@@ -16,6 +16,18 @@ namespace NeonHorizon.EditorTools
             if (NHBlend.Count(b) == 0) return; count++; using (BinaryWriter w = new BinaryWriter(File.Create(Root + "kaynak/" + key + ".bin"))) { w.Write(NHBlend.Count(b)); int n = 0; foreach (NHMat m in NHBlend.Mats) if (b.subs[(int)m] != null && b.subs[(int)m].i.Count > 0) n++; w.Write(n); foreach (NHMat m in NHBlend.Mats) { NHMeshBuilder.Sub s = b.subs[(int)m]; if (s == null || s.i.Count == 0) continue; tris += s.i.Count / 3; w.Write((int)m); w.Write(s.v.Count); w.Write(s.i.Count); foreach (Vector3 v in s.v) { w.Write(v.x); w.Write(v.y); w.Write(v.z); } foreach (Vector3 v in s.n) { w.Write(v.x); w.Write(v.y); w.Write(v.z); } foreach (Vector2 v in s.uv) { w.Write(v.x); w.Write(v.y); } foreach (int i in s.i) w.Write(i); } }
         }
         /// <summary>cikti/*.bytes dosyalarını ve doku sayfalarını projeye alır; sayfalar 4x4 kareden 16 katmanlı dizi olur.</summary>
+        /// <summary>Fotoğraf doku sayfalarını (betik/gercek.py çıktısı) projeye alır.</summary>
+        public static string Real()
+        {
+            string tx = "Assets/NeonHorizon/Resources/NeonHorizon/Tex/", log = "gerçek doku";
+            foreach (string t in new[] { "NH_GercekA", "NH_GercekN" })
+            {
+                File.Copy(Root + t + ".png", tx + t + ".png", true); UnityEditor.AssetDatabase.ImportAsset(tx + t + ".png"); UnityEditor.TextureImporter i = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(tx + t + ".png"); UnityEditor.TextureImporterSettings s = new UnityEditor.TextureImporterSettings(); i.ReadTextureSettings(s);
+                s.textureShape = UnityEditor.TextureImporterShape.Texture2DArray; s.flipbookColumns = s.flipbookRows = 4; s.sRGBTexture = false; s.alphaIsTransparency = false; s.mipmapEnabled = true; s.wrapMode = TextureWrapMode.Repeat; s.aniso = 8; s.filterMode = FilterMode.Trilinear; i.SetTextureSettings(s); i.maxTextureSize = 4096; i.textureCompression = UnityEditor.TextureImporterCompression.Compressed; i.SaveAndReimport();
+                Texture x = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture>(tx + t + ".png"); log += ", " + t + " " + x.dimension + " " + x.width + " " + (x as Texture2DArray)?.depth;
+            }
+            return log;
+        }
         public static string Import()
         {
             string md = "Assets/NeonHorizon/Resources/NeonHorizon/Mdl", tx = "Assets/NeonHorizon/Resources/NeonHorizon/Tex/"; Directory.CreateDirectory(md); int n = 0; foreach (string f in Directory.GetFiles(Root + "cikti", "*.bytes")) { File.Copy(f, md + "/" + Path.GetFileName(f), true); n++; }

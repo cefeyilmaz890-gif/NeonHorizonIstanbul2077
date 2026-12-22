@@ -100,9 +100,9 @@ namespace NeonHorizon
         private static void Walls(NHMeshBuilder m, NHMat mat, float w, float d, float y0, float y1, Vector2 uvo, float cx = 0, float cz = 0)
         {
             // Doku karosu: 8 pencere (24 m) x 8 kat (25.6 m)
-            float x = w * .5f, z = d * .5f; float v0 = uvo.y, v1 = uvo.y + (y1 - y0) / (8 * Floor);
+            Color32 kd = m.Kind; float x = w * .5f, z = d * .5f; float v0 = uvo.y, v1 = uvo.y + (y1 - y0) / (8 * Floor);
             Vector3 P(float a, float y, float b) => new Vector3(cx + a * x, y, cz + b * z);
-            void F(Vector3 a, Vector3 b, Vector3 c, Vector3 e, float len, float o) => m.Quad(mat, a, b, c, e, new Vector2(uvo.x + o, v0), new Vector2(uvo.x + o + len / 24f, v1));
+            void F(Vector3 a, Vector3 b, Vector3 c, Vector3 e, float len, float o) => m.Quad(mat, a, b, c, e, new Vector2(uvo.x + o, v0), new Vector2(uvo.x + o + len / 24f, v1), kd);
             F(P(-1, y0, -1), P(-1, y1, -1), P(1, y1, -1), P(1, y0, -1), w, 0);
             F(P(1, y0, -1), P(1, y1, -1), P(1, y1, 1), P(1, y0, 1), d, .25f);
             F(P(1, y0, 1), P(1, y1, 1), P(-1, y1, 1), P(-1, y0, 1), w, .5f);

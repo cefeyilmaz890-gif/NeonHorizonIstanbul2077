@@ -49,6 +49,8 @@ namespace NeonHorizon
             return s.v.Count - 1;
         }
 
+        /// <summary>Binanın yerinden türeyen cephe çeşidi (sıva, tuğla, renk).</summary>
+        public Color32 Kind => new Color32(255, (byte)((Mathf.Abs(Mathf.RoundToInt(M.m03 * 3.1f) * 73 ^ Mathf.RoundToInt(M.m23 * 2.7f) * 151)) % 250), 255, 255);
         private static readonly Color32 W = new Color32(255, 255, 255, 255);
 
         /// <summary>Önden bakınca a sol-alt, b sol-üst, c sağ-üst, d sağ-alt.</summary>

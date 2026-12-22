@@ -36,7 +36,7 @@ namespace NeonHorizon
         private static void Tower(Part p, NHMat f, Vector3 b, Vector3 s, float off = 0)
         {
             float x = s.x * .5f, z = s.z * .5f, v = s.y / 25.6f; Vector3 Q(float a, float y, float c) => b + new Vector3(a * x, y, c * z);
-            void F(Vector3 a, Vector3 c, Vector3 d, Vector3 e, float l, float u) => p.m.Quad(f, a, c, d, e, new Vector2(u + off, off), new Vector2(u + off + l / 24f, v + off));
+            void F(Vector3 a, Vector3 c, Vector3 d, Vector3 e, float l, float u) => p.m.Quad(f, a, c, d, e, new Vector2(u + off, off), new Vector2(u + off + l / 24f, v + off), p.m.Kind);
             F(Q(-1, 0, -1), Q(-1, s.y, -1), Q(1, s.y, -1), Q(1, 0, -1), s.x, 0); F(Q(1, 0, -1), Q(1, s.y, -1), Q(1, s.y, 1), Q(1, 0, 1), s.z, .25f);
             F(Q(1, 0, 1), Q(1, s.y, 1), Q(-1, s.y, 1), Q(-1, 0, 1), s.x, .5f); F(Q(-1, 0, 1), Q(-1, s.y, 1), Q(-1, s.y, -1), Q(-1, 0, -1), s.z, .75f);
             p.m.Quad(NHMat.Concrete, Q(-1, s.y, -1), Q(-1, s.y, 1), Q(1, s.y, 1), Q(1, s.y, -1), Vector2.zero, new Vector2(s.x / 6, s.z / 6)); p.c.Box(p.m.M, b + Vector3.up * (s.y * .5f - 2f), s + Vector3.up * 4f);

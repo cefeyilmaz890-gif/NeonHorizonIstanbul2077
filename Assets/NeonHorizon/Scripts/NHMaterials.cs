@@ -41,6 +41,12 @@ namespace NeonHorizon
             Shader s = Resources.Load<Shader>("NeonHorizon/Shaders/NHDoku"); Texture a = Resources.Load<Texture>("NeonHorizon/Tex/NH_DokuA"), n = Resources.Load<Texture>("NeonHorizon/Tex/NH_DokuN"); if (s == null || !s.isSupported || a == null || n == null || a.dimension != UnityEngine.Rendering.TextureDimension.Tex2DArray) return;
             Material q = m[(int)k]; q.shader = s; q.SetFloat("_DetailAlbedoMapScale", mode); Shader.SetGlobalTexture("_NHDokuA", a); Shader.SetGlobalTexture("_NHDokuN", n);
         }
+        /// <summary>Yol, zemin ve cephelere fotoğraf dokular (Poly Haven CC0). Dosya yoksa eski doku kalır.</summary>
+        private static void Real(NHMat k, float mode)
+        {
+            Shader s = Sh("NHGercek", "NeonHorizon/Gercek"); Texture a = Resources.Load<Texture>("NeonHorizon/Tex/NH_GercekA"), n = Resources.Load<Texture>("NeonHorizon/Tex/NH_GercekN"); if (s == null || !s.isSupported || a == null || n == null || a.dimension != UnityEngine.Rendering.TextureDimension.Tex2DArray) return;
+            Material q = m[(int)k]; q.shader = s; q.DisableKeyword("_DETAIL_MULX2"); q.SetFloat("_DetailAlbedoMapScale", mode); Shader.SetGlobalTexture("_NHGercekA", a); Shader.SetGlobalTexture("_NHGercekN", n);
+        }
         private static void Put(NHMat k, Material a, Color baseEmission) { m[(int)k] = a; emis[(int)k] = baseEmission; }
 
         public static void Create()
@@ -63,6 +69,7 @@ namespace NeonHorizon
             Put(NHMat.Paint, Lit("Paint", Palette, null, null, w, .88f, .35f), Color.black);
             Put(NHMat.PaintMatte, Lit("PaintMatte", Palette, null, null, w, .32f, 0), Color.black); Put(NHMat.PaintChrome, Lit("PaintChrome", Palette, null, null, w, .97f, .95f), Color.black);
             Detail(NHMat.Solid, 0); Detail(NHMat.Paint, 1); Detail(NHMat.PaintMatte, 1); Detail(NHMat.PaintChrome, 2);
+            Real(NHMat.Street, 0); Real(NHMat.Avenue, 0); Real(NHMat.Highway, 0); Real(NHMat.Pave, 1); Real(NHMat.Concrete, 2); Real(NHMat.Terrain, 3); Real(NHMat.FacadeApt, 4); Real(NHMat.FacadeOffice, 5); Real(NHMat.FacadeGlass, 6); Real(NHMat.FacadeInd, 7);
             Texture2D s2 = T("Signs2"); Put(NHMat.Sign2, Lit("Sign2", s2, null, s2, w, .4f, 0), w * 3.2f);
             Put(NHMat.Neon, Lit("Neon", Palette, null, Palette, w, .3f, 0), w * 6.5f);
             Put(NHMat.Lamp, Lit("Lamp", Palette, null, Palette, w, .3f, 0), w * 7f);
@@ -78,6 +85,7 @@ namespace NeonHorizon
         /// <summary>night 0..1, wet 0..1: pencere/lamba emisyonu ve ıslak asfalt.</summary>
         public static void SetTime(float night, float wet)
         {
+            Shader.SetGlobalFloat("_NH_Wet", wet);
             void E(NHMat k, float f) => m[(int)k].SetColor(EmissionColor, emis[(int)k] * f);
             float win = Mathf.SmoothStep(0, 1, night); E(NHMat.TerrainFar, win); E(NHMat.FacadeApt, win); E(NHMat.FacadeOffice, Mathf.Lerp(.06f, 1, win)); E(NHMat.FacadeGlass, Mathf.Lerp(.05f, 1, win)); E(NHMat.FacadeInd, Mathf.Lerp(.06f, 1, win));
             E(NHMat.Shop, Mathf.Lerp(.3f, 1, win)); E(NHMat.Neon, Mathf.Lerp(.28f, 1, win)); E(NHMat.Lamp, Mathf.Lerp(.12f, 1, win)); E(NHMat.Sign, Mathf.Lerp(.35f, 1, win)); E(NHMat.Sign2, Mathf.Lerp(.4f, 1, win)); E(NHMat.Ad, Mathf.Lerp(.45f, 1, win));

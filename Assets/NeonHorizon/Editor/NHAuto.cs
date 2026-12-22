@@ -56,13 +56,14 @@ namespace NeonHorizon.EditorTools
                 else if (cmd == "probe") { File.WriteAllText(Path.Combine(Dir, "probe.txt"), NHKarakter.Build()); Log("PROBE"); }
                 else if (cmd == "doku") { Log(NHBlenderAktar.Import() + "\nDOKU HAZIR"); }
                 else if (cmd == "blender") { Log(NHBlenderAktar.Run() + "AKTARILDI"); }
+                else if (cmd == "gercek") { Log(NHBlenderAktar.Real() + "\nGERCEK HAZIR"); }
                 else if (cmd == "urp") { NHSetup.Urp(); Log("URP HAZIR"); }
                 else if (cmd == "portre") { Portrait(); Log("PORTRE"); }
                 else if (cmd == "setup") { KeepOpenScene(); NHSetup.BuildScene(); Log("SAHNE KURULDU: " + SceneManager.GetActiveScene().path); }
                 else if (cmd == "test" || cmd == "isik")
                 {
                     KeepOpenScene(); SessionState.SetBool(Had, PlayerPrefs.HasKey("NH_save")); SessionState.SetString(Save, PlayerPrefs.GetString("NH_save", ""));
-                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
+                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
                 }
             }
             catch (Exception e) { Log("HATA " + e); }

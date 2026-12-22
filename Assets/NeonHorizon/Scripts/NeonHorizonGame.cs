@@ -82,7 +82,7 @@ namespace NeonHorizon
         public void LoadSettings() => NHSettings.Load(nearRadius, propDistance, neonLights, trafficCars, pedestrians, dayLengthMinutes, realtimeReflections);
         public void ApplySettings()
         {
-            QualitySettings.vSyncCount = NHSettings.VSync ? 1 : 0; streamer.nearRadius = NHSettings.Near; streamer.propDistance = NHSettings.Prop; atmo.dayMinutes = NHSettings.Day; atmo.Configure(NHSettings.Lights, NHSettings.Reflections); traffic.SetCounts(NHSettings.Cars, NHSettings.Peds);
+            QualitySettings.vSyncCount = NHSettings.VSync ? 1 : 0; Application.targetFrameRate = 144; streamer.nearRadius = NHSettings.Near; streamer.propDistance = NHSettings.Prop; atmo.dayMinutes = NHSettings.Day; atmo.Configure(NHSettings.Lights, NHSettings.Reflections); traffic.SetCounts(NHSettings.Cars, NHSettings.Peds);
         }
         private void ToMenu(NHMenu.Page p) { menu.Show(p); hud.hidden = true; player.Frozen = true; NHInput.Lock(false); Time.timeScale = p == NHMenu.Page.Pause ? 0 : 1; }
         public void Resume() { menu.Show(NHMenu.Page.None); hud.hidden = false; player.Frozen = false; Time.timeScale = 1; NHInput.Lock(true); }
