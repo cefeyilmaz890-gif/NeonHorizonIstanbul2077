@@ -1,0 +1,57 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NeonHorizon
+{
+    /// <summary>Bir aracın bütün modifiye bilgisi (kaydedilir).</summary>
+    [System.Serializable]
+    public class NHCarSpec
+    {
+        public int type, paint = 1, finish, front, rear, skirt, hood, spoiler, rim, rimCol, rimSize, tint, neon, vinyl, vinylCol, ride, exhaust, engine, turbo, tires, brakes, nitro; public string id = ""; public bool owned;
+        public NHCarSpec Copy() => (NHCarSpec)MemberwiseClone();
+        public int Get(int k) { switch (k) { case 0: return paint; case 1: return finish; case 2: return front; case 3: return rear; case 4: return skirt; case 5: return hood; case 6: return spoiler; case 7: return rim; case 8: return rimCol; case 9: return rimSize; case 10: return tint; case 11: return neon; case 12: return vinyl; case 13: return vinylCol; case 14: return ride; case 15: return exhaust; case 16: return engine; case 17: return turbo; case 18: return tires; case 19: return brakes; default: return nitro; } }
+        public void Set(int k, int v) { switch (k) { case 0: paint = v; break; case 1: finish = v; break; case 2: front = v; break; case 3: rear = v; break; case 4: skirt = v; break; case 5: hood = v; break; case 6: spoiler = v; break; case 7: rim = v; break; case 8: rimCol = v; break; case 9: rimSize = v; break; case 10: tint = v; break; case 11: neon = v; break; case 12: vinyl = v; break; case 13: vinylCol = v; break; case 14: ride = v; break; case 15: exhaust = v; break; case 16: engine = v; break; case 17: turbo = v; break; case 18: tires = v; break; case 19: brakes = v; break; default: nitro = v; break; } }
+        public static readonly NHCol[] Paints = { NHCol.Black, NHCol.DarkGrey, NHCol.LightGrey, NHCol.White, NHCol.Red, NHCol.Navy, NHCol.Purple, NHCol.Teal, NHCol.Orange, NHCol.Blue, NHCol.Yellow, NHCol.Green, NHCol.P0, NHCol.P1, NHCol.P2, NHCol.P3, NHCol.P4, NHCol.P5, NHCol.P6, NHCol.P7, NHCol.P8, NHCol.P9, NHCol.P10, NHCol.P11, NHCol.P12, NHCol.P13, NHCol.P14, NHCol.P15 };
+        public static readonly NHCol[] Neons = { NHCol.Black, NHCol.Cyan, NHCol.Magenta, NHCol.Blue, NHCol.Lime, NHCol.Violet, NHCol.Red, NHCol.Amber, NHCol.White };
+        public static readonly NHCol[] Rims = { NHCol.Chrome, NHCol.Black, NHCol.White, NHCol.P3, NHCol.Red, NHCol.Blue, NHCol.P0, NHCol.Yellow };
+        public static int PaintIndex(NHCol c) { int i = System.Array.IndexOf(Paints, c); return i < 0 ? 1 : i; }
+    }
+
+    /// <summary>Cüzdan, garaj, silahlar, ev eşyaları. Para birimi: Türk Lirası.</summary>
+    public static class NHSave
+    {
+        [System.Serializable] private class Data { public long money = 250000; public List<NHCarSpec> cars = new List<NHCarSpec>(); public int guns, furn; public int[] ammo = new int[16]; public int lara = 30, kerem = 65; public bool love, met; public int[] rep = new int[64]; public string last = ""; }
+        private static Data d = new Data(); private static System.Globalization.NumberFormatInfo nf;
+        public static readonly string[] CarNames = { "Martı Sedan", "Çakır Hatch", "Boğaz SUV", "Yıldırım GT", "Sarı Taksi", "Dolmuş" }; public static readonly long[] CarPrice = { 850000, 620000, 1450000, 3200000, 700000, 980000 };
+        public static long Money => d.money; public static List<NHCarSpec> Cars => d.cars; public static int Guns => d.guns; public static int Furn => d.furn;
+        public static void Load() { string s = PlayerPrefs.GetString("NH_save", ""); d = null; if (s.Length > 2) d = JsonUtility.FromJson<Data>(s); if (d == null) d = new Data(); if (d.cars == null) d.cars = new List<NHCarSpec>(); if (d.rep == null || d.rep.Length < 64) d.rep = new int[64]; if (d.ammo == null || d.ammo.Length < 16) d.ammo = new int[16]; }
+        public static int Lara => d.lara; public static int Kerem => d.kerem; public static void Bond(bool l, int v) { if (l) d.lara = Mathf.Clamp(d.lara + v, 0, 100); else d.kerem = Mathf.Clamp(d.kerem + v, 0, 100); Write(); }
+        public static bool Love { get => d.love; set { d.love = value; Write(); } } public static bool Met { get => d.met; set { d.met = value; Write(); } }
+        /// <summary>Mahalle hafızası: iyi davranış artırır, olay çıkarmak düşürür.</summary>
+        public static int Rep(int i) => i < 0 || i >= 64 ? 0 : d.rep[i]; public static void Rep(int i, int v) { if (i < 0 || i >= 64 || v == 0) return; d.rep[i] = Mathf.Clamp(d.rep[i] + v, -50, 100); Write(); }
+        public static void Write() { PlayerPrefs.SetString("NH_save", JsonUtility.ToJson(d)); PlayerPrefs.Save(); }
+        public static string TL(long v) { if (nf == null) nf = new System.Globalization.NumberFormatInfo { NumberGroupSeparator = "." }; return v.ToString("#,0", nf) + " TL"; }
+        public static bool Pay(long v) { if (d.money < v) { NHHud.Toast("Paran yetmiyor: " + TL(v) + " gerekli"); return false; } d.money -= v; Write(); NHAudio.Play(NHAudio.Sfx.Arrive, .5f, 1.3f); return true; }
+        public static void Earn(long v) { d.money += v; Write(); NHAudio.Play(NHAudio.Sfx.Arrive, .7f); }
+        public static void AddCar(NHCarSpec s) { s.owned = true; s.id = "C" + d.cars.Count + "_" + (d.money % 100000); d.cars.Add(s); Write(); }
+        public static void RemoveCar(NHCarSpec s) { d.cars.RemoveAll(c => c.id == s.id); Write(); }
+        public static int Ammo(int i) => d.ammo[i]; public static void AddAmmo(int i, int n) { d.ammo[i] = Mathf.Max(0, d.ammo[i] + n); Write(); }
+        public static void AddGun(int i) { d.guns |= 1 << i; Write(); } public static bool HasGun(int i) => (d.guns & 1 << i) != 0; public static void AddFurn(int i) { d.furn |= 1 << i; Write(); } public static bool HasFurn(int i) => (d.furn & 1 << i) != 0;
+        public static long Value(NHCarSpec s) { long v = CarPrice[s.type] * 60 / 100; for (int k = 0; k < NHGarage.Parts.Length; k++) v += NHGarage.Parts[k].Cost(s.Get(k)) / 2; return s.owned ? v : v * 35 / 100; }
+    }
+
+    /// <summary>Modifiye kataloğu.</summary>
+    public static class NHGarage
+    {
+        public struct Part { public string cat, name; public string[] opt; public int step; public int Cost(int v) => v <= 0 ? 0 : step * (name == "Renk" || name == "Jant rengi" || name == "Vinil rengi" ? 1 : v); }
+        private static Part P(string c, string n, int step, params string[] o) => new Part { cat = c, name = n, step = step, opt = o };
+        private static string[] Num(int n, string p) { string[] a = new string[n]; for (int i = 0; i < n; i++) a[i] = p + " " + (i + 1); return a; }
+        public static readonly string[] Cats = { "BOYA", "KAPORTA", "JANT", "NEON VE CAM", "PERFORMANS" };
+        public static readonly Part[] Parts =
+        {
+            P("BOYA", "Renk", 18000, Num(28, "Renk")), P("BOYA", "Boya tipi", 22000, "Metalik", "Mat", "Krom"), P("KAPORTA", "Ön tampon", 14000, "Standart", "Sokak", "Yarış", "Agresif", "Siber"), P("KAPORTA", "Arka tampon", 13000, "Standart", "Sokak", "Difüzör", "Agresif", "Siber"), P("KAPORTA", "Yan etek", 9000, "Standart", "İnce", "Kanatlı", "Neon şeritli"), P("KAPORTA", "Kaput", 12000, "Standart", "Hava girişli", "Çift kepçe", "Karbon"), P("KAPORTA", "Rüzgarlık", 15000, "Yok", "Dudak", "Sokak", "GT kanat", "Çift kat", "Uçak kuyruğu"),
+            P("JANT", "Jant modeli", 11000, "Çelik", "5 kollu", "10 kollu", "Yıldız", "Türbin", "Tam disk"), P("JANT", "Jant rengi", 6000, "Krom", "Siyah", "Beyaz", "Altın", "Kırmızı", "Mavi", "Bakır", "Sarı"), P("JANT", "Jant boyutu", 9000, "Standart", "+1 inç", "+2 inç", "+3 inç"), P("NEON VE CAM", "Cam filmi", 5000, "Açık", "Koyu"), P("NEON VE CAM", "Alt neon", 9000, "Yok", "Turkuaz", "Pembe", "Mavi", "Yeşil", "Mor", "Kırmızı", "Turuncu", "Beyaz"), P("BOYA", "Vinil", 8000, "Yok", "Çift şerit", "Yan şerit", "Alev", "Dama", "Tribal", "Yarış numarası"), P("BOYA", "Vinil rengi", 3000, Num(28, "Renk")),
+            P("KAPORTA", "Süspansiyon", 10000, "Standart", "Alçak", "Çok alçak", "Yere yapışık"), P("KAPORTA", "Egzoz", 7000, "Standart", "Çift çıkış", "Top egzoz", "Dörtlü"), P("PERFORMANS", "Motor", 60000, "Stok", "Stage 1", "Stage 2", "Stage 3"), P("PERFORMANS", "Turbo", 45000, "Yok", "Küçük", "Büyük", "Çift turbo"), P("PERFORMANS", "Lastik", 25000, "Stok", "Sokak", "Yarış"), P("PERFORMANS", "Fren", 22000, "Stok", "Spor", "Yarış"), P("PERFORMANS", "Nitro", 40000, "Yok", "Sokak", "Yarış", "Siber")
+        };
+    }
+}

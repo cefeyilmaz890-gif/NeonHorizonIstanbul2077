@@ -1,0 +1,31 @@
+NEON HORIZON - ISTANBUL 2077   (Unity 6.3 LTS / 6000.3, URP)
+
+KURULUM
+1. Unity Hub > New project > "Universal 3D" sablonu, surum: 6000.3 LTS
+2. Bu "NeonHorizon" klasorunu projenin Assets klasorune kopyala, derlenmesini bekle.
+3. Ust menu: Neon Horizon > 1 - Sahneyi Kur (tek tik) > PLAY
+
+KONTROLLER
+WASD yuru/sur | Mouse bak | Shift kos/turbo | Space zipla/el freni | E bin-in, trafikten araba al
+V kamera | F far | M harita ve rota (sag tik hedef) | Q sarki | G korna | N saat | T hiz | R yagmur | H yardim | Esc menu
+
+AYARLAR (NEON_HORIZON objesi, Inspector)
+FPS dusukse: Near Radius 1, Prop Distance 250, Neon Lights 16, Realtime Reflections kapali, Traffic Cars 25
+Guclu ekran karti: Near Radius 3, Neon Lights 64
+
+DOSYALAR
+NHMapData      haritandan olculen kiyi, ada, bolge, yol koordinatlari (km). Bolge/yol eklemek icin burasi.
+NHWorld        topografya, yol profilleri, sokak agi       NHCity / NHChunkData  binalar, yakin-uzak LOD
+NHStreamer     bolgesel yukleme                            NHLandmarks           kopru, marina, kuleler, kampusler, camiler
+NHModels       araba, motor, tekne, vapur, NPC modelleri   NHTraffic             trafik, yayalar, vapurlar, AV'ler, tramvay
+NHPlayer / NHVehicle  oyuncu ve surus                      NHAtmosphere          gece-gunduz, yagmur, isik, post-process
+
+SURUM 3
+NHVenues       mekan listesi (yeni mekan: Defs icine 1 satir)   NHVenueBuild  bina + ic mekan
+NHShop/NHSave  alisveris, galeri, modifiye, cuzdan (TL), kayit   NHTransit     tramvay, dolmus, minibus hatlari
+NHLife         ic mekan NPC'leri, kulup isiklari, ev esyalari
+NOT: Kizilkayalar, Wyndham, Hilton, Optimum, City's, Petrol Ofisi gibi adlar gercek markalardir. Oyunu yayinlayacaksan izin al ya da adlari degistir (tools gerekmez: tabela atlasi Signs2.png).
+
+SURUM 4
+NHWeapons  9 silah (1-9), sol tik ates, sag tik nisan, R sarjor, bomba, roket + ragdoll
+Bostanci Oto Sanayi: NHVenues.Industrial (bolge siniri, km) ve NHChunkData.Industry
