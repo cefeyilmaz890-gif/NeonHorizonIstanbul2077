@@ -18,6 +18,8 @@ Kurallar: her bölümden sonra test, yerel commit, H'ye yedek (üstüne yazılı
 15. **Gelişim**: Kavga, Sürüş, Teknik, Muhabbet dalları. Ayarlanabilir zorluk, ölüm/hastane, karakol, ekonomi, öğretici, hızlı yolculuk, harita işaretleri, çoklu kayıt.
 16. **Diğer**: modifiye, işler, yarış, ev/garaj, mini oyunlar, ekip emirleri, bölge mücadelesi, berber, iç mekân, dinamik müzik, çoklu son, NPC günlük hayatı, kol desteği, fotoğraf modu, erişilebilirlik, sırlar.
 
+17. **Başlangıç ekranı**: oyuna özel; gece İstanbul manzarası, neon ad, karakterler, yeni oyun/devam/ayarlar.
+
 Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkabı, motorun kaldırım/ıslak yol denemesi, motor/tekne sesi.
 
 ## Wifi bekleyen büyük indirmeler

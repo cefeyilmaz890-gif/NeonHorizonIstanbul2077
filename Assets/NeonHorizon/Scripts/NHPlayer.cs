@@ -8,7 +8,8 @@ namespace NeonHorizon
         public Camera cam; public NHTraffic traffic; public NHVehicle Vehicle { get; private set; } public string Prompt { get; set; } = "";
         public Vector3 WorldPos => Vehicle != null ? Vehicle.transform.position : transform.position;
         public float SpeedKmh => (Vehicle != null ? Vehicle.Speed : planar.magnitude) * 3.6f; public float Yaw => yaw; public Transform Ride { get; private set; } public bool Dancing, Aiming, Sitting; public NHSocial social; public float AimFov; private float kick; public void Kick(float k) { pitch = Mathf.Clamp(pitch - k * .55f, -80, 78); yaw += Random.Range(-.25f, .25f) * k; kick = Mathf.Min(kick + k * .02f, .16f); } public Transform Hand => body.armR; public NHLife life; public NHShop shop; public NHTransit transit; public bool Frozen; /// <summary>Bu karede oyuncu tuşları yok sayılır (sohbeti kapatan F feneri de açmasın).</summary>
-        public int Hush = -1; private float danceT; public bool Grounded { get; private set; } public bool Swimming { get; private set; }
+        public int Hush = -1; private float danceT, low, slide; private Vector3 slideDir; /// <summary>Eğik yürüyor (gizlilik).</summary>
+        public bool Crouched { get; private set; } public bool Sliding => slide > 0; public bool Grounded { get; private set; } public bool Swimming { get; private set; }
         private CharacterController cc; private NHHumanoid body; private float yaw, pitch = 12f, vy, dist = 4.2f, curDist = 4.2f, idleLook; private Vector3 planar; private bool fps, lamp; private Light torch; private Vector3 lastSafe;
 
         public static NHPlayer Create(Vector3 p, float yaw, Camera cam, NHTraffic tr, Transform parent)
@@ -33,13 +34,17 @@ namespace NeonHorizon
         private void Walking(float dt)
         {
             Vector2 m = NHInput.Move; Vector3 want = Quaternion.Euler(0, yaw, 0) * new Vector3(m.x, 0, m.y); bool swim = transform.position.y < -.55f && NHWorld.IsWater(transform.position.x, transform.position.z), run = NHInput.Held(NHKey.Shift); float sp = swim ? (run ? 3.4f : 2.2f) : AimFov > 0 ? 2.1f : run ? 7.6f : 2.9f;
-            bool gr = cc.isGrounded; Grounded = gr; Swimming = swim; planar = Vector3.MoveTowards(planar, want * sp, dt * (gr || swim ? 26f : 7f));
+            bool gr = cc.isGrounded; if (NHInput.Down(NHKey.X) && gr && !swim && !Dancing && !Sitting) { if (!Crouched && planar.magnitude > 5.5f) { slide = .95f; slideDir = planar.normalized * Mathf.Max(planar.magnitude, 7.6f); Crouched = true; } else if (Crouched && slide <= 0) { if (Headroom()) Crouched = false; else NHHud.Toast("Üstün kapalı"); } else Crouched = true; }
+            if (Crouched && slide <= 0 && (run && m.sqrMagnitude > .1f || NHInput.Down(NHKey.Space) || Dancing || Sitting) && Headroom()) Crouched = false; if (swim) { Crouched = false; slide = 0; } if (Crouched) sp = AimFov > 0 ? 1.3f : 1.7f;
+            low = Mathf.MoveTowards(low, Crouched ? 1 : 0, dt * 5.5f); cc.height = Mathf.Lerp(1.78f, 1.12f, low); cc.center = new Vector3(0, cc.height * .5f + .04f, 0); Grounded = gr; Swimming = swim; if (slide > 0) { slide -= dt; planar = slideDir * Mathf.Lerp(.35f, 1.12f, Mathf.Clamp01(slide / .7f)); if (!gr && slide < .6f) slide = 0; } else planar = Vector3.MoveTowards(planar, want * sp, dt * (gr || swim ? 26f : 7f));
             if (swim) { vy = Mathf.Lerp(vy, (-1.15f + NHTraffic.Wave(transform.position.x, transform.position.z, Time.time) - transform.position.y) * 3f, dt * 6f); if (NHInput.Held(NHKey.Space)) vy = 2.6f; } else if (gr) { vy = -3f; if (NHInput.Down(NHKey.Space)) vy = 6.4f; } else vy -= 18f * dt;
             cc.Move((planar + Vector3.up * vy) * dt); Vector3 p = transform.position;
             if (p.y < NHWorld.HeightAt(p.x, p.z) - 2.4f || p.y < -30f || Mathf.Abs(p.x) > 4970 || Mathf.Abs(p.z) > 4970) { cc.enabled = false; p.x = Mathf.Clamp(p.x, -4950, 4950); p.z = Mathf.Clamp(p.z, -4950, 4950); p.y = Mathf.Max(NHWorld.SurfaceY(p.x, p.z), -1f) + .3f; transform.position = p; cc.enabled = true; vy = 0; }
             if (planar.sqrMagnitude > .1f && !fps) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(planar), 620f * dt); else if (fps) transform.rotation = Quaternion.Euler(0, yaw, 0);
-            if (body is NHRig rg) rg.aim = Aiming && !Dancing; if (Sitting && planar.magnitude > .3f) Sitting = false; body.transform.localPosition = Sitting ? new Vector3(0, -.46f, 0) : Vector3.zero; if (Dancing || Sitting) { danceT += dt; body.Pose(Dancing ? 2 : 1, danceT); } else { body.head.localRotation = Quaternion.identity; body.Animate(planar.magnitude, gr || swim, dt); if (Aiming) { body.armR.localRotation = Quaternion.Euler(-90 + pitch, 0, 0); if (!fps) transform.rotation = Quaternion.Euler(0, yaw, 0); } } body.gameObject.SetActive(!fps); Interact();
+            if (body is NHRig rg) { rg.aim = Aiming && !Dancing; rg.low = low; rg.slide = Mathf.MoveTowards(rg.slide, slide > .12f ? 1 : 0, dt * 7f); } if (Sitting && planar.magnitude > .3f) Sitting = false; body.transform.localPosition = Sitting ? new Vector3(0, -.46f, 0) : Vector3.zero; if (Dancing || Sitting) { danceT += dt; body.Pose(Dancing ? 2 : 1, danceT); } else { body.head.localRotation = Quaternion.identity; body.Animate(slide > 0 ? 0 : planar.magnitude, gr || swim, dt); if (Aiming) { body.armR.localRotation = Quaternion.Euler(-90 + pitch, 0, 0); if (!fps) transform.rotation = Quaternion.Euler(0, yaw, 0); } } body.gameObject.SetActive(!fps); Interact();
         }
+
+        private bool Headroom() => !Physics.SphereCast(transform.position + Vector3.up * .8f, .26f, Vector3.up, out _, .72f, ~(1 << 2), QueryTriggerInteraction.Ignore);
 
         private void Interact()
         {
@@ -62,7 +67,7 @@ namespace NeonHorizon
 
         private void Enter(NHVehicle v)
         {
-            Vehicle = v; v.Driven = true; cc.enabled = false; yaw = v.transform.eulerAngles.y; pitch = 10; body.gameObject.SetActive(v.kind == NHVehicle.Kind.Bike || v.kind == NHVehicle.Kind.Boat && v.type != 1);
+            Crouched = false; low = slide = 0; if (body is NHRig r0) r0.low = r0.slide = 0; Vehicle = v; v.Driven = true; cc.enabled = false; yaw = v.transform.eulerAngles.y; pitch = 10; body.gameObject.SetActive(v.kind == NHVehicle.Kind.Bike || v.kind == NHVehicle.Kind.Boat && v.type != 1);
             if (v.kind == NHVehicle.Kind.Bike)
             {
                 body.legL.localRotation = body.legR.localRotation = Quaternion.Euler(-62, 0, 0); body.armL.localRotation = body.armR.localRotation = Quaternion.Euler(-62, 0, 0); body.torso.localRotation = Quaternion.Euler(16, 0, 0); if (body is NHRig rk) rk.Ride();
@@ -99,14 +104,14 @@ namespace NeonHorizon
             kick = Mathf.MoveTowards(kick, 0, dt * .7f); Quaternion q = Quaternion.Euler(pitch, yaw, 0); float fov = NHSettings.Fov; Vector3 pos;
             if (fps)
             {
-                pos = drv ? Vehicle.transform.TransformPoint(Vehicle.kind == NHVehicle.Kind.Car ? new Vector3(-.36f, Vehicle.type == NHModels.Sport ? 1.02f : Vehicle.type == NHModels.Dolmus ? 1.9f : 1.22f, Vehicle.type == NHModels.Dolmus ? 1.5f : .35f) : Vehicle.kind == NHVehicle.Kind.Boat ? Vehicle.type == 0 ? new Vector3(.42f, 2.45f, -.15f) : Vehicle.type == 1 ? new Vector3(0, 5.0f, 2.2f) : new Vector3(.55f, 2.75f, -3.2f) : new Vector3(0, 1.62f, .1f)) : transform.position + Vector3.up * 1.68f; fov = NHSettings.Fov + 10f;
+                pos = drv ? Vehicle.transform.TransformPoint(Vehicle.kind == NHVehicle.Kind.Car ? new Vector3(-.36f, Vehicle.type == NHModels.Sport ? 1.02f : Vehicle.type == NHModels.Dolmus ? 1.9f : 1.22f, Vehicle.type == NHModels.Dolmus ? 1.5f : .35f) : Vehicle.kind == NHVehicle.Kind.Boat ? Vehicle.type == 0 ? new Vector3(.42f, 2.45f, -.15f) : Vehicle.type == 1 ? new Vector3(0, 5.0f, 2.2f) : new Vector3(.55f, 2.75f, -3.2f) : new Vector3(0, 1.62f, .1f)) : transform.position + Vector3.up * (1.68f - .62f * low); fov = NHSettings.Fov + 10f;
             }
             else
             {
-                float want = drv ? (Vehicle.kind == NHVehicle.Kind.Boat ? Vehicle.type == 1 ? 27f : Vehicle.type == 2 ? 18f : 11f : Vehicle.kind == NHVehicle.Kind.Bike ? 5f : 6.8f) + Vehicle.Speed * .035f : AimFov > 0 ? 1.7f : dist; Vector3 piv = drv ? Vehicle.transform.position + Vector3.up * 1.6f : transform.position + Vector3.up * 1.58f + q * Vector3.right * (Aiming ? .55f : .38f); Vector3 back = q * Vector3.back;
+                float want = drv ? (Vehicle.kind == NHVehicle.Kind.Boat ? Vehicle.type == 1 ? 27f : Vehicle.type == 2 ? 18f : 11f : Vehicle.kind == NHVehicle.Kind.Bike ? 5f : 6.8f) + Vehicle.Speed * .035f : AimFov > 0 ? 1.7f : dist; Vector3 piv = drv ? Vehicle.transform.position + Vector3.up * 1.6f : transform.position + Vector3.up * (1.58f - .45f * low) + q * Vector3.right * (Aiming ? .55f : .38f); Vector3 back = q * Vector3.back;
                 float lim = want; if (Physics.SphereCast(piv, .22f, back, out RaycastHit h, want, ~(1 << 2), QueryTriggerInteraction.Ignore)) lim = Mathf.Max(.4f, h.distance - .05f); curDist = lim < curDist ? lim : Mathf.MoveTowards(curDist, lim, dt * 9f); pos = piv + back * curDist; pos.y = Mathf.Max(pos.y, .35f, NHWorld.HeightAt(pos.x, pos.z) + .25f); if (drv) fov = NHSettings.Fov + Mathf.Clamp(Vehicle.Speed * .35f, 0, 18f);
             }
-            if (!drv && AimFov > 0) { fov = AimFov; if (AimFov < 20) pos = transform.position + Vector3.up * 1.66f; } cam.transform.position = pos + q * Vector3.back * kick; cam.transform.rotation = q; cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 1f - Mathf.Exp(-6f * dt));
+            if (!drv && AimFov > 0) { fov = AimFov; if (AimFov < 20) pos = transform.position + Vector3.up * (1.66f - .62f * low); } cam.transform.position = pos + q * Vector3.back * kick; cam.transform.rotation = q; cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 1f - Mathf.Exp(-6f * dt));
         }
     }
 }

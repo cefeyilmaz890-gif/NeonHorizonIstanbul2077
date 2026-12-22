@@ -47,7 +47,7 @@ namespace NeonHorizon
         }
         private void Controls()
         {
-            string[] L = { "WASD", "Yürü / sür", "Fare", "Etrafa bak", "Shift", "Koş / turbo", "Space", "Zıpla / el freni", "E", "Araca bin - in, araba al", "M", "Harita", "V", "1. / 3. şahıs", "F", "Fener / far", "G", "Korna", "Q", "Sonraki şarkı", "1 - 9", "Silah (sol tık ateş, sağ tık nişan, R şarjör)", "N", "Sonraki saat dilimi", "T", "Zamanı hızlandır", "R", "Yağmur aç / kapat", "H", "Yardım kutusu", "Esc", "Duraklat" }; float y = 270; for (int i = 0; i < L.Length; i += 2) { hud.Box(new Rect(80, y + 2, 92, 30), new Color(1, 1, 1, .08f)); hud.Text(new Rect(92, y, 90, 34), L[i], hud.Small, NHHud.Cy); hud.Text(new Rect(196, y, 380, 34), L[i + 1], hud.Small, Color.white); y += 36; } if (hud.Button(new Rect(80, 900, 236, 46), "GERİ")) Close();
+            string[] L = { "WASD", "Yürü / sür", "Fare", "Etrafa bak", "Shift", "Koş / turbo", "Space", "Zıpla / el freni", "X", "Eğil (koşarken: kay)", "E", "Araca bin - in, araba al", "M", "Harita", "V", "1. / 3. şahıs", "F", "Fener / far", "G", "Korna", "Q", "Sonraki şarkı", "1 - 9", "Silah (sol tık ateş, sağ tık nişan, R şarjör)", "N", "Sonraki saat dilimi", "T", "Zamanı hızlandır", "R", "Yağmur aç / kapat", "H", "Yardım kutusu", "Esc", "Duraklat" }; float y = 250; for (int i = 0; i < L.Length; i += 2) { hud.Box(new Rect(80, y + 2, 92, 30), new Color(1, 1, 1, .08f)); hud.Text(new Rect(92, y, 90, 34), L[i], hud.Small, NHHud.Cy); hud.Text(new Rect(196, y, 380, 34), L[i + 1], hud.Small, Color.white); y += 36; } if (hud.Button(new Rect(80, 900, 236, 46), "GERİ")) Close();
         }
     }
 }

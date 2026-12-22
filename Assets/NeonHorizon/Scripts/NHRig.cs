@@ -5,7 +5,8 @@ namespace NeonHorizon
     /// <summary>Mixamo iskeletli karakter (Ceyhun, Kerem, Lara). NHHumanoid ile aynı komutları alır, Animator ile oynatır.</summary>
     public class NHRig : NHHumanoid
     {
-        public Animator anim; public bool aim, npc; public float hipK = 1; private Vector3 hipLast; private float seed;
+        public Animator anim; public bool aim, npc; public float hipK = 1; /// <summary>0 ayakta, 1 eğik.</summary>
+        [System.NonSerialized] public float low, slide; private Vector3 lowLast; private Vector3 hipLast; private float seed;
         private Transform hips, spine, upL, upR, foL, foR, haL, haR, thL, thR, shL, shR, ftL, ftR, hd; private int mode; private float sitT; private Vector3 look; private float lookW;
         private static readonly int Speed = Animator.StringToHash("Speed"), Rate = Animator.StringToHash("Rate"), Air = Animator.StringToHash("Air"), Dance = Animator.StringToHash("Dance");
 
@@ -60,9 +61,24 @@ namespace NeonHorizon
         {
             Dir(k, a, -u + f * .06f); Quaternion q = a.rotation; float s = transform.lossyScale.y, l = Vector3.Distance(k.position, a.position), c = Mathf.Clamp((Vector3.Dot(k.position - transform.position, u) - .51f * s) / Mathf.Max(l, .01f), .6f, .998f); Dir(k, a, f * Mathf.Sqrt(1 - c * c) - u * c); a.rotation = q;
         }
+        /// <summary>Kalçayı indirir, ayakları yerinde tutup dizleri büker; oynayan yürüyüşün üstüne eklenir. Kaymada geriye yaslanıp bacağı uzatır.</summary>
+        private void Crouch(Vector3 f, Vector3 u, Vector3 r)
+        {
+            if (hips.localPosition == lowLast) return; float k = low * low * (3 - 2 * low), s = slide, H = transform.lossyScale.y; Vector3 fl = ftL.position, fr = ftR.position; Quaternion ql = ftL.rotation, qr = ftR.rotation;
+            hips.position += -u * (Mathf.Lerp(.34f, .62f, s) * k * H) - f * (Mathf.Lerp(.07f, .12f, s) * k * H); hips.rotation = Quaternion.AngleAxis(Mathf.Lerp(16, -22, s) * k, r) * hips.rotation;
+            spine.rotation = Quaternion.AngleAxis(Mathf.Lerp(20, -8, s) * k, r) * spine.rotation; hd.rotation = Quaternion.AngleAxis(Mathf.Lerp(-30, 24, s) * k, r) * hd.rotation;
+            Vector3 yer = transform.position; if (s > 0) { fl = Vector3.Lerp(fl, yer + (f * .72f + u * .12f - r * .08f) * H, s); fr = Vector3.Lerp(fr, yer + (f * .3f + u * .1f + r * .16f) * H, s); ql = Quaternion.Slerp(ql, Quaternion.AngleAxis(-38, r) * ql, s); }
+            Leg(thL, shL, ftL, fl, f - r * .22f); Leg(thR, shR, ftR, fr, f + r * .22f); ftL.rotation = ql; ftR.rotation = qr;
+            if (s > .01f) { Dir(upR, foR, Vector3.Slerp(foR.position - upR.position, -f * .55f - u + r * .5f, s)); Dir(foR, haR, Vector3.Slerp(haR.position - foR.position, -f * .5f - u * .6f + r * .2f, s)); Dir(upL, foL, Vector3.Slerp(foL.position - upL.position, f * .5f - u * .7f - r * .5f, s)); Dir(foL, haL, Vector3.Slerp(haL.position - foL.position, f + u * .2f, s)); } lowLast = hips.localPosition;
+        }
+        private static void Leg(Transform a, Transform b, Transform c, Vector3 t, Vector3 pole)
+        {
+            float l1 = Vector3.Distance(a.position, b.position), l2 = Vector3.Distance(b.position, c.position); Vector3 d = t - a.position; float n = Mathf.Clamp(d.magnitude, Mathf.Abs(l1 - l2) + .02f, l1 + l2 - .002f); d.Normalize(); t = a.position + d * n;
+            float x = (l1 * l1 - l2 * l2 + n * n) / (2 * n), y = Mathf.Sqrt(Mathf.Max(0, l1 * l1 - x * x)); Vector3 p = Vector3.ProjectOnPlane(pole, d).normalized; Dir(a, b, d * x + p * y); Dir(b, c, t - b.position);
+        }
         private void LateUpdate()
         {
-            if (upR == null || haR == null) return; if (hipK != 1 && hips.localPosition != hipLast) { hips.localPosition *= hipK; hipLast = hips.localPosition; } if (npc && mode == 0 && lookW <= 0) return; Vector3 f = transform.forward, u = transform.up, r = transform.right;
+            if (upR == null || haR == null) return; if (hipK != 1 && hips.localPosition != hipLast) { hips.localPosition *= hipK; hipLast = hips.localPosition; } if (npc && mode == 0 && lookW <= 0 && low <= .01f) return; Vector3 f = transform.forward, u = transform.up, r = transform.right;
             if (mode == 1 || mode == 5)   // oturma / motor
             {
                 float s = Mathf.Sin(sitT) * .04f; bool bike = mode == 5; if (bike && spine != null) spine.rotation = Quaternion.AngleAxis(22, r) * spine.rotation;
@@ -70,7 +86,7 @@ namespace NeonHorizon
                 Vector3 a = bike ? f - u * .55f : f * .45f - u, b = bike ? f - u * .15f : f - u * (.25f + s); Dir(upL, foL, a - r * .2f); Dir(upR, foR, a + r * .2f); Dir(foL, haL, b + r * .1f); Dir(foR, haR, b - r * .1f);
             }
             else if (mode == 4) { float s = Mathf.Sin(sitT), c = Mathf.Cos(sitT * 1.3f); Dir(upL, foL, f * (.35f + s * .08f) - u - r * .22f); Dir(upR, foR, f * (.35f - c * .08f) - u + r * .22f); Dir(foL, haL, f - u * (.12f + s * .14f) + r * .25f); Dir(foR, haR, f - u * (.12f - c * .14f) - r * .25f); }
-            if (npc && lookW <= 0) return; if (aim) { armR.position = upR.position; Vector3 d = -armR.up; Dir(upR, foR, d - u * .12f); Dir(foR, haR, d); Vector3 g = haR.position + d * .04f; Dir(upL, foL, g - upL.position - u * .22f); Dir(foL, haL, g - foL.position); }
+            if (mode == 0 && low > .01f) Crouch(f, u, r); if (npc && lookW <= 0) return; if (aim) { armR.position = upR.position; Vector3 d = -armR.up; Dir(upR, foR, d - u * .12f); Dir(foR, haR, d); Vector3 g = haR.position + d * .04f; Dir(upL, foL, g - upL.position - u * .22f); Dir(foL, haL, g - foL.position); }
             else { Vector3 d = (haR.position - upR.position).normalized; armR.position = haR.position - d * .6f; Vector3 k = Vector3.Cross(r, d); if (k.sqrMagnitude > .001f) armR.rotation = Quaternion.LookRotation(-k, -d); }
             if (lookW > 0 && hd != null)
             {
