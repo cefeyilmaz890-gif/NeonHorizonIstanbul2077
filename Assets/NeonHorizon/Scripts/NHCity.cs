@@ -225,7 +225,7 @@ namespace NeonHorizon
                         if (r.Chance(.22f)) props.Box(NHMat.Solid, new Vector3(bx + 1f, y + .5f, -z - .3f), new Vector3(.8f, .6f, .4f), NHCol.LightGrey, true);
                     }
 
-            if (b.wealth != 0) Character(props, b, w2, d2, x, z);
+            if (b.wealth != 0) Character(props, b, w2, d2, x, z); if (b.wealth > 0) for (float q = -x + 1.4f; q < x - 1f; q += 5.6f) col.Box(m.M, new Vector3(q, .5f, -z - 1.1f), new Vector3(1.5f, 1f, .6f));
             // Çatı: klima, su deposu, anten
             int n = r.Int(1, 4);
             for (int k = 0; k < n; k++)

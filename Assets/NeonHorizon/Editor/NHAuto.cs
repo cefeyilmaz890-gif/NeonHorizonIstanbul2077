@@ -60,10 +60,10 @@ namespace NeonHorizon.EditorTools
                 else if (cmd == "urp") { NHSetup.Urp(); Log("URP HAZIR"); }
                 else if (cmd == "portre") { Portrait(); Log("PORTRE"); }
                 else if (cmd == "setup") { KeepOpenScene(); NHSetup.BuildScene(); Log("SAHNE KURULDU: " + SceneManager.GetActiveScene().path); }
-                else if (cmd == "test" || cmd == "isik")
+                else if (cmd == "test" || cmd == "isik" || cmd == "surus")
                 {
                     KeepOpenScene(); SessionState.SetBool(Had, PlayerPrefs.HasKey("NH_save")); SessionState.SetString(Save, PlayerPrefs.GetString("NH_save", ""));
-                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
+                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); SessionState.SetBool("NHAuto_surus", cmd == "surus"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
                 }
             }
             catch (Exception e) { Log("HATA " + e); }
@@ -114,10 +114,25 @@ namespace NeonHorizon.EditorTools
                 if (run is bool b && b) { Log("Oyun açıldı, " + total.ToString("0.0") + " sn, Blender modeli " + NHBlend.Used + ", uymayan " + NHBlend.Missed); Go(1, 3); }
                 return;
             }
+            NHVehicle.Auto = step > 111 && step < 115 ? drv : (Vector3?)null;
             if (step == 3) { if (Time.frameCount != frames) { frames = Time.frameCount; count++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); } }
             if (now < mark) return; NHPlayer pl = Get<NHPlayer>(g, "player");
             switch (step)
             {
+                case 1 when SessionState.GetBool("NHAuto_surus", false): NHSave.Met = true; g.Resume(); Track(g); Go(110, 1); break;
+                case 110: car = NHVehicle.Create(NHVehicle.Kind.Car, NHModels.Sport, NHCol.Red, pl.WorldPos + Vector3.up - pl.transform.right * 7.5f, pl.Yaw, g.transform); { NHAtmosphere la = Get<NHAtmosphere>(g, "atmo"); Day(g, true); la.hour = 17.2f; } typeof(NHPlayer).GetMethod("Enter", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(pl, new object[] { car }); Go(111, 1.5); break;
+                case 111: Shot("surus0"); Log("bindi " + (pl.Vehicle == car) + " y " + car.transform.position.y.ToString("0.00")); drv = new Vector3(0, 1, 0); Go(112, 2.6); break;
+                case 112: Shot("surus1"); Log("hız " + pl.SpeedKmh.ToString("0") + " vites " + car.Gear); drv = new Vector3(.8f, 1, 1); Go(113, .9); break;
+                case 113: Shot("surus2"); Log("hız " + pl.SpeedKmh.ToString("0") + " kayma açısı " + (car.DriftAngle * Mathf.Rad2Deg).ToString("0") + " kayma " + car.Slip.ToString("0.0")); drv = Vector3.zero; Go(114, 1); break;
+                case 114: typeof(NHPlayer).GetMethod("Leave", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(pl, new object[] { pl.WorldPos + Vector3.up * .5f }); car.gameObject.SetActive(false); Vitrin(g, pl); Go(115, .8); break;
+                case 115: Shot("vitrin0"); Go(116, .4); break;
+                case 116: vit.transform.position = vr + new Vector3(0, 1.1f, 28.4f); vit.transform.LookAt(vr + new Vector3(0, .95f, 30)); vit.fieldOfView = 46; Go(117, .5); break;
+                case 117: Shot("vitrin1"); Go(118, .4); break;
+                case 118: vit.transform.position = vr + new Vector3(17, 8.5f, 78); vit.transform.LookAt(vr + new Vector3(3, 1.5f, 59)); vit.fieldOfView = 50; Go(119, .5); break;
+                case 119: Shot("vitrin2"); Go(120, .4); break;
+                case 120: UnityEngine.Object.Destroy(vit.gameObject); { NHWeapons w = UnityEngine.Object.FindAnyObjectByType<NHWeapons>(); if (w != null) typeof(NHWeapons).GetMethod("Equip", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(w, new object[] { 3 }); Log("silah " + (w != null)); } Go(121, 1); break;
+                case 121: Shot("vitrin3"); Go(122, .5); break;
+                case 122: EditorApplication.isPlaying = false; break;
                 case 1 when SessionState.GetBool("NHAuto_isik", false): NHSave.Met = true; g.Resume(); lum = 0; Go(100, 1); break;
                 case 100: if (lum >= Lum.GetLength(0)) { EditorApplication.isPlaying = false; break; } if (Lum[lum, 2] > 0 && (lum == 0 || Lum[lum, 2] != Lum[lum - 1, 2])) { Vector3 lt = Lum[lum, 2] > 1 ? NHWorld.Ground(Get<NHSocial>(g, "social").PlacePos(2).x + 10, Get<NHSocial>(g, "social").PlacePos(2).z + 15, .3f) : new Vector3(NHWorld.ToWorld(new Vector2(9.0f, 7.75f)).x, 0, NHWorld.ToWorld(new Vector2(9.0f, 7.75f)).y); g.GetType().GetMethod("Travel", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, new object[] { lt }); Go(101, 5); } else Go(101, 0); break;
                 case 101: { NHAtmosphere la = Get<NHAtmosphere>(g, "atmo"); Day(g, Lum[lum, 1] < 1); la.hour = Lum[lum, 0]; foreach (string n in new[] { "rain", "wet" }) typeof(NHAtmosphere).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(la, Lum[lum, 1]); Go(102, 3.8); break; }
@@ -152,6 +167,32 @@ namespace NeonHorizon.EditorTools
         private static void Wheel(float y) { if (UnityEngine.InputSystem.Mouse.current != null) Push(UnityEngine.InputSystem.Mouse.current, new UnityEngine.InputSystem.LowLevel.MouseState { scroll = new Vector2(0, y) }); }
         private static void Key(UnityEngine.InputSystem.Key k, bool down) { if (UnityEngine.InputSystem.Keyboard.current != null) Push(UnityEngine.InputSystem.Keyboard.current, down ? new UnityEngine.InputSystem.LowLevel.KeyboardState(k) : new UnityEngine.InputSystem.LowLevel.KeyboardState()); }
         private static void Day(NeonHorizonGame g, bool on) { NHAtmosphere a = Get<NHAtmosphere>(g, "atmo"); a.autoWeather = false; a.raining = !on; a.hour = on ? 11f : 22f; if (on) foreach (string n in new[] { "rain", "wet" }) typeof(NHAtmosphere).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(a, 0f); }
+        private static NHVehicle car; private static Vector3 drv;
+        /// <summary>Şehrin 400 m üstünde düz pistte ölçüm: hızlanma, fren, viraj, drift, toparlanma.</summary>
+        private static void Track(NeonHorizonGame g)
+        {
+            GameObject f = GameObject.CreatePrimitive(PrimitiveType.Cube); f.transform.position = new Vector3(0, 400, 0); f.transform.localScale = new Vector3(6000, 2, 6000); f.GetComponent<Renderer>().enabled = false; Physics.SyncTransforms(); float wet = Shader.GetGlobalFloat("_NH_Wet"); Shader.SetGlobalFloat("_NH_Wet", 0); string[] nm = { "Sedan", "Hatch", "SUV", "Spor", "Taksi", "Dolmus" };
+            for (int t = 0; t < 6; t++)
+            {
+                NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, t, NHCol.White, new Vector3(-2000, 401.05f, -2500), 0, g.transform); const float D = 1f / 60; for (int i = 0; i < 60; i++) v.Drive(Vector2.zero, false, false, D); float y = v.transform.position.y, tm = 0; while (v.Speed < 27.78f && tm < 40) { v.Drive(new Vector2(0, 1), false, false, D); tm += D; } string s = nm[t] + ": yükseklik " + y.ToString("0.00") + ", 0-100 " + tm.ToString("0.0") + " sn";
+                Vector3 a = v.transform.position; float tb = 0; while (v.Speed > .5f && tb < 12) { v.Drive(new Vector2(0, -1), false, false, D); tb += D; } s += ", 100-0 " + (v.transform.position - a).magnitude.ToString("0") + " m"; for (int i = 0; i < 60 * 45 && v.transform.position.z < 2400; i++) v.Drive(new Vector2(0, 1), false, false, D); s += ", son hız " + (v.Speed * 3.6f).ToString("0");
+                foreach (int fps in new[] { 30, 60, 144 }) { v.Park(new Vector3(-2000, 401.05f, -2500), 0); v.vel = Vector3.forward * 22; float d = 1f / fps, lat = 0, yp = 0; int n = fps * 4; for (int i = 0; i < n; i++) { Vector3 b = v.vel; float ya = v.transform.eulerAngles.y; v.Drive(new Vector2(1, .35f), false, false, d); if (i > n / 2) { lat += (v.vel - b).magnitude / d / 9.81f / (n / 2); yp = Mathf.Max(yp, Mathf.Abs(v.DriftAngle) * Mathf.Rad2Deg); } } s += ", viraj" + fps + " " + lat.ToString("0.00") + "g/" + yp.ToString("0") + "°"; }
+                v.Park(new Vector3(-2000, 401.05f, -2500), 0); v.vel = Vector3.forward * 22; float mx = 0; for (int i = 0; i < 60; i++) { v.Drive(new Vector2(1, 1), i < 45, false, D); mx = Mathf.Max(mx, Mathf.Abs(v.DriftAngle) * Mathf.Rad2Deg); } int rec = 0; while (rec < 360 && (Mathf.Abs(v.DriftAngle) > .05f || rec < 5)) { v.Drive(new Vector2(0, .4f), false, false, D); rec++; } s += ", drift " + mx.ToString("0") + "°, toparlama " + (rec / 60f).ToString("0.0") + " sn"; Log(s); UnityEngine.Object.Destroy(v.gameObject);
+            }
+            Shader.SetGlobalFloat("_NH_Wet", wet); UnityEngine.Object.Destroy(f);
+        }
+        private static Camera vit; private static Vector3 vr;
+        /// <summary>Modelleri havadaki bir zemine dizip yakından çeker: araçlar, silahlar, tekneler.</summary>
+        private static void Vitrin(NeonHorizonGame g, NHPlayer pl)
+        {
+            Get<NHAtmosphere>(g, "atmo").hour = 16.2f; vr = pl.WorldPos + Vector3.up * 90; Transform r = new GameObject("Vitrin").transform; r.position = vr; GameObject f = GameObject.CreatePrimitive(PrimitiveType.Cube); f.transform.SetParent(r, false); f.transform.localPosition = new Vector3(0, -.5f, 30); f.transform.localScale = new Vector3(60, 1, 110); f.GetComponent<Renderer>().sharedMaterial.color = Color.gray;
+            void Put(GameObject o, float x, float z, float yaw) { o.transform.SetParent(r, false); o.transform.localPosition = new Vector3(x, 0, z); o.transform.localRotation = Quaternion.Euler(0, yaw, 0); }
+            NHCol[] pc = { NHCol.Navy, NHCol.Teal, NHCol.White, NHCol.Red, NHCol.Yellow, NHCol.Cream }; for (int k = 0; k < 6; k++) Put(NHModels.MakeCar(k, pc[k], false, true, r), -6.4f + k * 2.7f, 9 + (k % 2) * .6f, k % 2 == 0 ? 150 : -28);
+            Put(NHModels.MakeBike(NHCol.Red, true, r), -2.2f, 4.6f, 140); Put(NHModels.MakeBike(NHCol.Teal, false, r), 1.4f, 4.6f, -40);
+            for (int k = 0; k < 9; k++) { GameObject o = ((NHMeshBuilder)typeof(NHWeapons).GetMethod("Model", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { k })).ToObject("s" + k, r, false); o.transform.localPosition = new Vector3(-.95f + (k % 3) * .85f, 1.4f - (k / 3) * .42f, 30); o.transform.localRotation = Quaternion.Euler(0, 90 + 14, 0); }
+            Put(NHModels.MakeBoat(0, r), 9, 66, 40); Put(NHModels.MakeBoat(1, r), -1, 55, 50); foreach (Transform t in r) if (t.name.StartsWith("Boat")) t.localPosition += Vector3.up * 1;
+            Camera m = Camera.main; vit = new GameObject("VitrinKamera").AddComponent<Camera>(); vit.CopyFrom(m); vit.depth = 50; var d = vit.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); d.renderPostProcessing = true; vit.fieldOfView = 48; vit.transform.position = vr + new Vector3(0, 2.6f, -2.5f); vit.transform.LookAt(vr + new Vector3(0, .8f, 7)); vit.nearClipPlane = .05f;
+        }
         private static int Sel(NHSocial s) => (int)typeof(NHSocial).GetField("sel", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(s); private static int Opts(NHSocial s) => Get<System.Collections.IList>(s, "opts").Count;
     }
 }

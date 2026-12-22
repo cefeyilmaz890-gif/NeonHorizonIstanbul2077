@@ -8,7 +8,7 @@ namespace NeonHorizon
     {
         private static Material[] m = new Material[(int)NHMat.Count];
         private static Color[] emis = new Color[(int)NHMat.Count];
-        public static Material Water, Sky, Holo, Rain;
+        public static Material Water, Sky, Holo, Rain; public static Material Smoke;
         public static Texture2D Palette, World, WorldE;
         private static Material litBase, litEmis;
         public static Material Get(NHMat k) => m[(int)k];
@@ -78,6 +78,7 @@ namespace NeonHorizon
             Material gl = new Material(Sh("NHGlow", "NeonHorizon/Glow")) { name = "NH_Glow" }; gl.SetTexture("_MainTex", T("Glow")); Put(NHMat.Glow, gl, Color.black);
             Holo = new Material(gl) { name = "NH_Holo" }; Holo.SetFloat("_Scan", 1f); Holo.SetFloat("_DayAmount", .35f); Holo.SetColor("_Tint", w * .55f);
             Rain = new Material(gl) { name = "NH_Rain" }; Rain.SetTexture("_MainTex", Texture2D.whiteTexture); Rain.SetFloat("_DayAmount", 1f);
+            Smoke = new Material(gl) { name = "NH_Duman" }; Smoke.SetTexture("_MainTex", T("Glow")); Smoke.SetFloat("_DayAmount", 1f);
             Water = new Material(Sh("NHWater", "NeonHorizon/Water")) { name = "NH_Water" }; Water.SetTexture("_BumpMap", T("Water_N"));
             Sky = new Material(Sh("NHSky", "NeonHorizon/Sky")) { name = "NH_Sky" };
         }

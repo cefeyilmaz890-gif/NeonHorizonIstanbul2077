@@ -53,10 +53,12 @@ namespace NeonHorizon
             float fz = z[5], rz = z[0];
             for (int s = -1; s <= 1; s += 2)
             {
-                b.Box(NHMat.Lamp, new Vector3(s * w * .55f, y1[5] - .07f, fz + .005f), new Vector3(.34f, .09f, .05f), NHCol.ColdWhite);
-                b.Box(NHMat.Neon, new Vector3(s * w * .55f, y1[0] - .12f, rz - .01f), new Vector3(.36f, .09f, .05f), NHCol.Red);
+                // Far: iki mercek + ince gündüz ışığı. Stop: üst şerit + dış köşe
+                for (int k = 0; k < 2; k++) b.Box(NHMat.Lamp, new Vector3(s * (w * .55f + (k * 2 - 1) * .085f), y1[5] - .058f, fz + .008f), new Vector3(.105f, .052f, .03f), NHCol.ColdWhite);
+                b.Box(NHMat.Lamp, new Vector3(s * w * .56f, y1[5] - .112f, fz + .01f), new Vector3(.38f, .014f, .03f), NHCol.ColdWhite); b.Box(NHMat.Lamp, new Vector3(s * (w * .56f + .195f), y1[5] - .08f, fz + .006f), new Vector3(.014f, .075f, .03f), NHCol.ColdWhite);
+                b.Box(NHMat.Neon, new Vector3(s * w * .55f, y1[0] - .085f, rz - .012f), new Vector3(.40f, .022f, .04f), NHCol.Red); b.Box(NHMat.Neon, new Vector3(s * (w * .55f + .19f), y1[0] - .125f, rz - .01f), new Vector3(.022f, .10f, .04f), NHCol.Red); b.Box(NHMat.Neon, new Vector3(s * (w * .55f + .04f), y1[0] - .14f, rz - .01f), new Vector3(.20f, .03f, .035f), NHCol.Red);
             }
-            b.Box(NHMat.Neon, new Vector3(0, y1[0] - .12f, rz - .005f), new Vector3(w * .75f, .025f, .04f), NHCol.Red);
+            b.Box(NHMat.Neon, new Vector3(0, y1[0] - .085f, rz - .012f), new Vector3(w * .8f, .012f, .035f), NHCol.Red);
             b.Box(NHMat.Solid, new Vector3(0, gc + .2f, fz - .06f), new Vector3(w * 1.2f, .16f, .14f), NHCol.Black); b.Box(NHMat.Solid, new Vector3(0, gc + .28f, rz - .01f), new Vector3(.52f, .12f, .03f), NHCol.White);
             if (type == Taxi) b.Box(NHMat.Neon, new Vector3(0, roofY + .13f, -.4f), new Vector3(.6f, .18f, .2f), NHCol.Amber);
             if (ready) { NHBlend.Cut(b, mark); NHBlend.Stamp(b, bl, paint, pm, glass); }
