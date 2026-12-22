@@ -39,7 +39,7 @@ namespace NeonHorizon.EditorTools
 
         private static void OnPlay(PlayModeStateChange c)
         {
-            if (c != PlayModeStateChange.EnteredEditMode || !SessionState.GetBool(On, false)) return;
+            if (c == PlayModeStateChange.ExitingPlayMode) NHVehicle.Auto = null; if (c != PlayModeStateChange.EnteredEditMode || !SessionState.GetBool(On, false)) return;
             // Oyuncunun kaydı testten önceki hâline döner.
             if (SessionState.GetBool(Had, false)) PlayerPrefs.SetString("NH_save", SessionState.GetString(Save, "")); else PlayerPrefs.DeleteKey("NH_save");
             PlayerPrefs.Save(); SessionState.SetBool(On, false); Log("BITTI");
@@ -63,10 +63,10 @@ namespace NeonHorizon.EditorTools
                 else if (cmd == "kalabalik") { Crowd(); Log("KALABALIK"); }
                 else if (cmd == "portre") { Portrait(); Log("PORTRE"); }
                 else if (cmd == "setup") { KeepOpenScene(); NHSetup.BuildScene(); Log("SAHNE KURULDU: " + SceneManager.GetActiveScene().path); }
-                else if (cmd == "test" || cmd == "isik" || cmd == "surus" || cmd == "sokak")
+                else if (cmd == "test" || cmd == "isik" || cmd == "surus" || cmd == "sokak" || cmd == "tus")
                 {
                     KeepOpenScene(); SessionState.SetBool(Had, PlayerPrefs.HasKey("NH_save")); SessionState.SetString(Save, PlayerPrefs.GetString("NH_save", ""));
-                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); SessionState.SetBool("NHAuto_sokak", cmd == "sokak"); SessionState.SetBool("NHAuto_surus", cmd == "surus"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
+                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); SessionState.SetBool("NHAuto_sokak", cmd == "sokak"); SessionState.SetBool("NHAuto_tus", cmd == "tus"); if (cmd == "tus") NHVehicle.Auto = Vector3.zero; SessionState.SetBool("NHAuto_surus", cmd == "surus"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
                 }
             }
             catch (Exception e) { Log("HATA " + e); }
@@ -128,7 +128,7 @@ namespace NeonHorizon.EditorTools
                 if (run is bool b && b) { Log("Oyun açıldı, " + total.ToString("0.0") + " sn, Blender modeli " + NHBlend.Used + ", uymayan " + NHBlend.Missed); Go(1, 3); }
                 return;
             }
-            NHVehicle.Auto = step > 111 && step < 115 || step > 131 ? drv : (Vector3?)null;
+            NHVehicle.Auto = step > 111 && step < 115 || step > 131 && step < 200 ? drv : (Vector3?)null;
             if (step == 3) { if (Time.frameCount != frames) { frames = Time.frameCount; count++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); } }
             if (now < mark) return; NHPlayer pl = Get<NHPlayer>(g, "player");
             switch (step)
@@ -155,6 +155,11 @@ namespace NeonHorizon.EditorTools
                 case 136: drv = new Vector3(0, 1, 0); Go(137, lum == 0 ? 5 : 8); break;
                 case 137: Shot("fiz" + (3 + lum * 2)); Log("tekne " + lum + " hız " + pl.SpeedKmh.ToString("0") + " burun " + car.Trim.ToString("0.0") + "°"); drv = new Vector3(.9f, 1, 0); Go(138, 2.2); break;
                 case 138: Shot("fiz" + (4 + lum * 2)); drv = Vector3.zero; lum++; Go(135, .5); break;
+                case 1 when SessionState.GetBool("NHAuto_tus", false): NHSave.Met = true; g.Resume(); Behave(true); Track(g); lum = 0; Go(300, 1); break;
+                case 300: { NHVehicle.Kind kd = lum == 0 ? NHVehicle.Kind.Car : NHVehicle.Kind.Bike; Vector3 q = pl.WorldPos + Vector3.up - pl.transform.right * (lum == 0 ? 7.5f : 3); car = NHVehicle.Create(kd, lum == 0 ? NHModels.Sport : 0, NHCol.Red, q, pl.Yaw, g.transform); typeof(NHPlayer).GetMethod("Enter", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(pl, new object[] { car }); dest = car.transform.position; Keys(UnityEngine.InputSystem.Key.W); Go(301, 2); break; }
+                case 301: roadYaw = pl.Yaw; Log("tuş W " + car.kind + " hız " + pl.SpeedKmh.ToString("0") + " yol " + Vector3.Distance(dest, car.transform.position).ToString("0.0") + " m"); Keys(UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.D); roadYaw = car.transform.eulerAngles.y; Go(302, .8); break;
+                case 302: Log("tuş W+D dönüş " + Mathf.DeltaAngle(roadYaw, car.transform.eulerAngles.y).ToString("0") + "° hız " + pl.SpeedKmh.ToString("0")); start = pl.SpeedKmh; Keys(UnityEngine.InputSystem.Key.S); Go(303, .7); break;
+                case 303: Log("tuş S hız " + start.ToString("0") + " -> " + pl.SpeedKmh.ToString("0")); Keys(); typeof(NHPlayer).GetMethod("Leave", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(pl, new object[] { dest + Vector3.up * .5f }); car.gameObject.SetActive(false); if (++lum < 2) Go(300, .6); else { Behave(false); EditorApplication.isPlaying = false; } break;
                 case 1 when SessionState.GetBool("NHAuto_sokak", false): NHSave.Met = true; g.Resume(); lum = 0; Go(200, 1); break;
                 case 200: Day(g, true); Get<NHAtmosphere>(g, "atmo").hour = lum == 2 ? 20.5f : 14f; Go(201, lum == 1 ? 7 : 3.5); break;
                 case 201: case 204: if (count != -7) { count = -7; frames = Time.frameCount; start = now; Go(step, 2.5); break; } count = 0; Log("sokak " + lum + (step == 201 ? " kalabalık" : " boş") + " FPS " + ((Time.frameCount - frames) / (now - start)).ToString("0") + " yaya " + UnityEngine.Object.FindObjectsByType<NHRig>(FindObjectsInactive.Exclude).Length); if (step == 201) { Go(202, 0); } else { Get<NHTraffic>(g, "traffic").SetCounts(54, 46); if (++lum < 2) { Vector2 u = NHWorld.ToWorld(new Vector2(9.0f, 7.75f)); g.GetType().GetMethod("Travel", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, new object[] { new Vector3(u.x, 0, u.y) }); Go(200, 4); } else { EditorApplication.isPlaying = false; } } break;
@@ -202,6 +207,7 @@ namespace NeonHorizon.EditorTools
         private static void Push<T>(UnityEngine.InputSystem.InputDevice d, T s) where T : struct, UnityEngine.InputSystem.LowLevel.IInputStateTypeInfo { Action h = null; h = () => { if (UnityEngine.InputSystem.LowLevel.InputState.currentUpdateType != UnityEngine.InputSystem.LowLevel.InputUpdateType.Dynamic) return; UnityEngine.InputSystem.InputSystem.onAfterUpdate -= h; UnityEngine.InputSystem.LowLevel.InputState.Change(d, s); }; UnityEngine.InputSystem.InputSystem.onAfterUpdate += h; }
         private static void Wheel(float y) { if (UnityEngine.InputSystem.Mouse.current != null) Push(UnityEngine.InputSystem.Mouse.current, new UnityEngine.InputSystem.LowLevel.MouseState { scroll = new Vector2(0, y) }); }
         private static void Key(UnityEngine.InputSystem.Key k, bool down) { if (UnityEngine.InputSystem.Keyboard.current != null) Push(UnityEngine.InputSystem.Keyboard.current, down ? new UnityEngine.InputSystem.LowLevel.KeyboardState(k) : new UnityEngine.InputSystem.LowLevel.KeyboardState()); }
+        private static void Keys(params UnityEngine.InputSystem.Key[] k) { if (UnityEngine.InputSystem.Keyboard.current != null) Push(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState(k)); }
         private static void Day(NeonHorizonGame g, bool on) { NHAtmosphere a = Get<NHAtmosphere>(g, "atmo"); a.autoWeather = false; a.raining = !on; a.hour = on ? 11f : 22f; if (on) foreach (string n in new[] { "rain", "wet" }) typeof(NHAtmosphere).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(a, 0f); }
         private static NHVehicle car; private static Vector3 drv;
         /// <summary>Şehrin 400 m üstünde düz pistte ölçüm: hızlanma, fren, viraj, drift, toparlanma.</summary>

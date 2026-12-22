@@ -12,6 +12,8 @@ namespace NeonHorizon
         private readonly List<Transform> wheels = new List<Transform>(); private Transform body; private Light head; private float steer, vy, lean, spin, yaw; private Vector3 up = Vector3.up, safe; private Vector3 half; private float unstick;
         /// <summary>Yalnızca test aracı kullanır: x direksiyon, y gaz, z el freni (2: turbo).</summary>
         public static Vector3? Auto;
+        // Play'e basınca statikler sıfırlanmıyor (domain reload kapalı); testten kalan değer oyuncunun direksiyonunu kilitlemesin.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void ResetAuto() => Auto = null;
         private const int Mask = ~(1 << 2);
 
         public static NHVehicle Create(Kind k, int type, NHCol paint, Vector3 p, float yaw, Transform parent)
