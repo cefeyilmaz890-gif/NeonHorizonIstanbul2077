@@ -21,7 +21,7 @@ namespace NeonHorizon
         private class Av { public Transform t; public Vector3 c; public float r, a, v, tilt; }
 
         public readonly List<Car> pool = new List<Car>(); private readonly List<Ped> peds = new List<Ped>(); private readonly List<Ferry> ferries = new List<Ferry>(); private readonly List<Boat> boats = new List<Boat>(); private readonly List<Av> avs = new List<Av>();
-        private readonly List<Transform> moored = new List<Transform>(); private readonly List<Vector3> moorBase = new List<Vector3>(); private readonly List<KeyValuePair<Transform, Vector2>> trams = new List<KeyValuePair<Transform, Vector2>>();
+        private readonly List<Transform> moored = new List<Transform>(); private readonly List<Vector3> moorBase = new List<Vector3>(); private readonly List<int> moorType = new List<int>(); private readonly List<KeyValuePair<Transform, Vector2>> trams = new List<KeyValuePair<Transform, Vector2>>();
         private NHRng rng = new NHRng(4242); private float clock; private int phase = -1; private NHWorld.Road bagdat; private bool warm = true;
         private static readonly float[] LaneH = { 3.4f, 7.05f, 10.75f, 14.6f }, LaneA = { 3.8f, 7.4f, 11.05f };
 
@@ -37,7 +37,7 @@ namespace NeonHorizon
                 Vector2 c = new Vector2(rng.Range(-4300, 4300), rng.Range(-4700, 1500)); float r = rng.Range(70, 200); bool ok = true; for (int q = 0; q < 12; q++) { float a = q * Mathf.PI / 6; if (NHWorld.Sample(NHWorld.Coast, c.x + Mathf.Cos(a) * r, c.y + Mathf.Sin(a) * r) > -30f) ok = false; }
                 if (ok) boats.Add(new Boat { t = NHModels.MakeBoat(boats.Count % 3, transform).transform, c = c, r = r, a = rng.Range(0, 6), v = rng.Range(5, 13) * (rng.Chance(.5f) ? 1 : -1) });
             }
-            foreach (NHLandmarks.Moor m in NHLandmarks.Moorings) { Transform t = NHModels.MakeBoat(m.type, transform).transform; t.localPosition = m.p; t.localRotation = Quaternion.Euler(0, m.yaw, 0); moored.Add(t); moorBase.Add(m.p); }
+            foreach (NHLandmarks.Moor m in NHLandmarks.Moorings) { Transform t = NHModels.MakeBoat(m.type, transform).transform; t.localPosition = m.p; t.localRotation = Quaternion.Euler(0, m.yaw, 0); moored.Add(t); moorBase.Add(m.p); moorType.Add(m.type); }
             for (int k = 0; k < 14; k++) avs.Add(new Av { t = NHModels.MakeAV(transform).transform, c = new Vector3(rng.Range(-1800, 2600), rng.Range(95, 230), rng.Range(-900, 2600)), r = rng.Range(300, 1100), a = rng.Range(0, 6), v = rng.Range(28, 55) * (k % 2 == 0 ? 1 : -1) });
             foreach (NHWorld.Road R in NHWorld.Roads) if (R.name == "BAGDAT_CADDESI") bagdat = R;
             if (bagdat != null) for (int k = 0; k < 4; k++) trams.Add(new KeyValuePair<Transform, Vector2>(NHModels.MakeTram(transform).transform, new Vector2(k * .5f, k)));
@@ -107,6 +107,9 @@ namespace NeonHorizon
         }
         public Car Nearest(Vector3 p, float r) { Car b = null; foreach (Car c in pool) if (c.active) { float d = Vector3.Distance(c.t.position, p); if (d < r) { r = d; b = c; } } return b; }
         public void Take(Car c) => Off(c);
+        /// <summary>Bağlı teknelerden en yakını; yoksa -1.</summary>
+        public int NearBoat(Vector3 p, float r) { int b = -1; for (int k = 0; k < moored.Count; k++) { Transform t = moored[k]; if ((t.position - p).sqrMagnitude > 400f) continue; float d = NHVehicle.HullDistance(t.position, t.eulerAngles.y, moorType[k], p); if (d < r) { r = d; b = k; } } return b; }
+        public NHVehicle TakeBoat(int k, Transform parent) { Transform t = moored[k]; NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Boat, moorType[k], NHCol.White, t.position, t.eulerAngles.y, parent); Destroy(t.gameObject); moored.RemoveAt(k); moorBase.RemoveAt(k); moorType.RemoveAt(k); return v; }
 
         // ------------------------------------------------------------ ARAÇLAR
         private void Spawn(Car c, Vector3 f, float min)

@@ -43,8 +43,9 @@ namespace NeonHorizon
 
         private void Interact()
         {
-            Prompt = ""; Vector3 p = transform.position; if (social != null && social.Near(p, out string sq)) { Prompt = sq; if (NHInput.Down(NHKey.E)) social.Use(); return; } NHVehicle best = null; float bd = 5.2f; foreach (NHVehicle v in NHVehicle.All) { float d = Vector3.Distance(v.transform.position, p) - (v.kind == NHVehicle.Kind.Boat ? 4f : 0); if (d < bd) { bd = d; best = v; } }
+            Prompt = ""; Vector3 p = transform.position; if (social != null && social.Near(p, out string sq)) { Prompt = sq; if (NHInput.Down(NHKey.E)) social.Use(); return; } NHVehicle best = null; float bd = 5.2f; foreach (NHVehicle v in NHVehicle.All) { float d = v.Reach(p); if (d < bd) { bd = d; best = v; } }
             NHVenueBuild.Spot sp = default; NHVenueBuild pl = null; if (life != null && life.Nearest(p, false, out sp, out pl)) { Prompt = sp.prompt; if (NHInput.Down(NHKey.E)) shop.Do(pl, sp); return; } NHTransit.Bus bus = best == null && transit != null ? transit.Near(p) : null; if (bus != null) { Prompt = bus.l.kind == 0 ? "[E] Tramvaya bin (20 TL)" : "[E] " + (bus.l.kind == 1 ? "Dolmuşa" : "Minibüse") + " bin (20 TL)"; if (NHInput.Down(NHKey.E) && NHSave.Pay(20)) { Ride = bus.t; cc.enabled = false; body.gameObject.SetActive(false); NHHud.Toast(bus.l.name); } return; }
+            if (best == null && traffic.NearBoat(p, 5.2f) is int mb && mb >= 0) { Prompt = "[E] Tekneye bin"; if (NHInput.Down(NHKey.E)) Enter(traffic.TakeBoat(mb, transform.parent)); return; }
             NHTraffic.Car c = best == null ? traffic.Nearest(p, 4.2f) : null; if (best != null) Prompt = best.kind == NHVehicle.Kind.Boat ? "[E] Tekneye bin" : best.kind == NHVehicle.Kind.Bike ? "[E] Motora bin" : "[E] Arabaya bin"; else if (c != null) Prompt = c.bike ? "[E] Motoru al" : "[E] Arabayı al"; if (!NHInput.Down(NHKey.E)) return;
             if (best != null) Enter(best); else if (c != null) { NHVehicle v = NHVehicle.Create(c.bike ? NHVehicle.Kind.Bike : NHVehicle.Kind.Car, c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, c.t.position, c.t.eulerAngles.y, transform.parent); traffic.Take(c); Enter(v); }
         }
@@ -61,7 +62,7 @@ namespace NeonHorizon
 
         private void Enter(NHVehicle v)
         {
-            Vehicle = v; v.Driven = true; cc.enabled = false; yaw = v.transform.eulerAngles.y; pitch = 10; body.gameObject.SetActive(v.kind != NHVehicle.Kind.Car);
+            Vehicle = v; v.Driven = true; cc.enabled = false; yaw = v.transform.eulerAngles.y; pitch = 10; body.gameObject.SetActive(v.kind == NHVehicle.Kind.Bike || v.kind == NHVehicle.Kind.Boat && v.type != 1);
             if (v.kind == NHVehicle.Kind.Bike)
             {
                 body.legL.localRotation = body.legR.localRotation = Quaternion.Euler(-62, 0, 0); body.armL.localRotation = body.armR.localRotation = Quaternion.Euler(-62, 0, 0); body.torso.localRotation = Quaternion.Euler(16, 0, 0); if (body is NHRig rk) rk.Ride();
@@ -77,7 +78,7 @@ namespace NeonHorizon
         private bool ExitSpot(out Vector3 at)
         {
             Transform t = Vehicle.transform; bool boat = Vehicle.kind == NHVehicle.Kind.Boat; int mask = ~(1 << 2);
-            for (float r = boat ? 2.5f : 1.9f; r < (boat ? 16f : 4f); r += 1f) for (int k = 0; k < 12; k++)
+            for (float r = boat ? 2.5f : 1.9f; r < (boat ? Vehicle.HullSize.z + 9f : 4f); r += 1f) for (int k = 0; k < 12; k++)
             {
                 Vector3 d = Quaternion.Euler(0, 270 + k * 30, 0) * t.forward, p = t.position + new Vector3(d.x, 0, d.z).normalized * r; if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out RaycastHit h, 7f, mask, QueryTriggerInteraction.Ignore)) continue; if (h.point.y < .3f || h.normal.y < .7f || Physics.CheckCapsule(h.point + Vector3.up * .5f, h.point + Vector3.up * 1.5f, .28f, mask, QueryTriggerInteraction.Ignore)) continue; at = h.point + Vector3.up * .06f; return true;
             }
@@ -87,7 +88,7 @@ namespace NeonHorizon
         private void Driving(float dt)
         {
             Vehicle.Drive(NHInput.Move, NHInput.Held(NHKey.Space), NHInput.Held(NHKey.Shift), dt); Vehicle.Lights(lamp || NHAtmosphere.Night > .35f); Transform t = Vehicle.transform; transform.position = t.position;
-            if (Vehicle.kind == NHVehicle.Kind.Bike) { transform.rotation = t.rotation; body.transform.localPosition = new Vector3(0, -.06f, -.34f); } else if (Vehicle.kind == NHVehicle.Kind.Boat) { transform.rotation = t.rotation; body.transform.localPosition = new Vector3(0, .95f, -1.3f); }
+            if (Vehicle.kind == NHVehicle.Kind.Bike) { transform.rotation = t.rotation; body.transform.localPosition = new Vector3(0, -.06f, -.34f); } else if (Vehicle.kind == NHVehicle.Kind.Boat) { transform.rotation = t.rotation; body.transform.localPosition = Vehicle.type == 0 ? new Vector3(.42f, .84f, -.30f) : new Vector3(.55f, 1.06f, -3.4f); }
             if (Vehicle.Speed < 5f && life != null && life.Nearest(t.position, true, out NHVenueBuild.Spot sp, out NHVenueBuild pl)) { Prompt = sp.prompt + "    (uzaklaşıp E: in)"; if (NHInput.Down(NHKey.E)) shop.Do(pl, sp); return; }
             Prompt = Vehicle.Speed < 6f ? "[E] İn" : ""; if (NHInput.Down(NHKey.E) && Vehicle.Speed < 6f) { if (ExitSpot(out Vector3 at)) Leave(at); else NHHud.Toast("İnmek için iskeleye ya da kıyıya yanaş"); }
         }
@@ -98,11 +99,11 @@ namespace NeonHorizon
             kick = Mathf.MoveTowards(kick, 0, dt * .7f); Quaternion q = Quaternion.Euler(pitch, yaw, 0); float fov = NHSettings.Fov; Vector3 pos;
             if (fps)
             {
-                pos = drv ? Vehicle.transform.TransformPoint(Vehicle.kind == NHVehicle.Kind.Car ? new Vector3(-.36f, Vehicle.type == NHModels.Sport ? 1.02f : Vehicle.type == NHModels.Dolmus ? 1.9f : 1.22f, Vehicle.type == NHModels.Dolmus ? 1.5f : .35f) : new Vector3(0, Vehicle.kind == NHVehicle.Kind.Boat ? 2.5f : 1.62f, Vehicle.kind == NHVehicle.Kind.Boat ? -.9f : .1f)) : transform.position + Vector3.up * 1.68f; fov = NHSettings.Fov + 10f;
+                pos = drv ? Vehicle.transform.TransformPoint(Vehicle.kind == NHVehicle.Kind.Car ? new Vector3(-.36f, Vehicle.type == NHModels.Sport ? 1.02f : Vehicle.type == NHModels.Dolmus ? 1.9f : 1.22f, Vehicle.type == NHModels.Dolmus ? 1.5f : .35f) : Vehicle.kind == NHVehicle.Kind.Boat ? Vehicle.type == 0 ? new Vector3(.42f, 2.45f, -.15f) : Vehicle.type == 1 ? new Vector3(0, 5.0f, 2.2f) : new Vector3(.55f, 2.75f, -3.2f) : new Vector3(0, 1.62f, .1f)) : transform.position + Vector3.up * 1.68f; fov = NHSettings.Fov + 10f;
             }
             else
             {
-                float want = drv ? (Vehicle.kind == NHVehicle.Kind.Boat ? 11f : Vehicle.kind == NHVehicle.Kind.Bike ? 5f : 6.8f) + Vehicle.Speed * .035f : AimFov > 0 ? 1.7f : dist; Vector3 piv = drv ? Vehicle.transform.position + Vector3.up * 1.6f : transform.position + Vector3.up * 1.58f + q * Vector3.right * (Aiming ? .55f : .38f); Vector3 back = q * Vector3.back;
+                float want = drv ? (Vehicle.kind == NHVehicle.Kind.Boat ? Vehicle.type == 1 ? 27f : Vehicle.type == 2 ? 18f : 11f : Vehicle.kind == NHVehicle.Kind.Bike ? 5f : 6.8f) + Vehicle.Speed * .035f : AimFov > 0 ? 1.7f : dist; Vector3 piv = drv ? Vehicle.transform.position + Vector3.up * 1.6f : transform.position + Vector3.up * 1.58f + q * Vector3.right * (Aiming ? .55f : .38f); Vector3 back = q * Vector3.back;
                 float lim = want; if (Physics.SphereCast(piv, .22f, back, out RaycastHit h, want, ~(1 << 2), QueryTriggerInteraction.Ignore)) lim = Mathf.Max(.4f, h.distance - .05f); curDist = lim < curDist ? lim : Mathf.MoveTowards(curDist, lim, dt * 9f); pos = piv + back * curDist; pos.y = Mathf.Max(pos.y, .35f, NHWorld.HeightAt(pos.x, pos.z) + .25f); if (drv) fov = NHSettings.Fov + Mathf.Clamp(Vehicle.Speed * .35f, 0, 18f);
             }
             if (!drv && AimFov > 0) { fov = AimFov; if (AimFov < 20) pos = transform.position + Vector3.up * 1.66f; } cam.transform.position = pos + q * Vector3.back * kick; cam.transform.rotation = q; cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 1f - Mathf.Exp(-6f * dt));

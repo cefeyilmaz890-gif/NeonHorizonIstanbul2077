@@ -8,6 +8,13 @@ namespace NeonHorizon
     {
         private static Material[] m = new Material[(int)NHMat.Count];
         private static Color[] emis = new Color[(int)NHMat.Count];
+        /// <summary>Duman ve köpük için yumuşak, lekeli yuvarlak doku.</summary>
+        private static Texture2D Puff()
+        {
+            const int N = 64; Texture2D t = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "NH_Puf", wrapMode = TextureWrapMode.Clamp }; Color32[] c = new Color32[N * N];
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) { float u = (x + .5f) / N * 2 - 1, v = (y + .5f) / N * 2 - 1, r = Mathf.Sqrt(u * u + v * v), n = Mathf.PerlinNoise(x * .09f + 3, y * .09f + 7) * .65f + Mathf.PerlinNoise(x * .21f, y * .21f + 40) * .35f, a = Mathf.Clamp01(1f - r); a = a * a * (3 - 2 * a) * Mathf.Clamp01(n * 1.7f - .15f); byte b = (byte)(a * 255); c[y * N + x] = new Color32(b, b, b, b); }
+            t.SetPixels32(c); t.Apply(true, true); return t;
+        }
         public static Material Water, Sky, Holo, Rain; public static Material Smoke;
         public static Texture2D Palette, World, WorldE;
         private static Material litBase, litEmis;
@@ -78,7 +85,7 @@ namespace NeonHorizon
             Material gl = new Material(Sh("NHGlow", "NeonHorizon/Glow")) { name = "NH_Glow" }; gl.SetTexture("_MainTex", T("Glow")); Put(NHMat.Glow, gl, Color.black);
             Holo = new Material(gl) { name = "NH_Holo" }; Holo.SetFloat("_Scan", 1f); Holo.SetFloat("_DayAmount", .35f); Holo.SetColor("_Tint", w * .55f);
             Rain = new Material(gl) { name = "NH_Rain" }; Rain.SetTexture("_MainTex", Texture2D.whiteTexture); Rain.SetFloat("_DayAmount", 1f);
-            Smoke = new Material(gl) { name = "NH_Duman" }; Smoke.SetTexture("_MainTex", T("Glow")); Smoke.SetFloat("_DayAmount", 1f);
+            Smoke = new Material(gl) { name = "NH_Duman" }; Smoke.SetTexture("_MainTex", Puff()); Smoke.SetFloat("_DayAmount", 1f);
             Water = new Material(Sh("NHWater", "NeonHorizon/Water")) { name = "NH_Water" }; Water.SetTexture("_BumpMap", T("Water_N"));
             Sky = new Material(Sh("NHSky", "NeonHorizon/Sky")) { name = "NH_Sky" };
         }

@@ -3,23 +3,24 @@ using UnityEngine;
 
 namespace NeonHorizon
 {
-    /// <summary>Sürülebilir araba / motosiklet / sürat teknesi. Araba: dört noktadan süspansiyon, kayma açılı lastik modeli, ağırlık aktarımı, arkadan itiş. Motor ve tekne: arcade.</summary>
+    /// <summary>Sürülebilir araba / motosiklet / sürat teknesi. Araba: dört noktadan süspansiyon, kayma açılı lastik modeli. Motor: yatışla dönen tek izli model. Tekne: yüzdürme, kızak, dalga ve sürüklenme.</summary>
     public class NHVehicle : MonoBehaviour
     {
         public enum Kind { Car, Bike, Boat }
         public static readonly List<NHVehicle> All = new List<NHVehicle>();
         public Kind kind; public int type; public NHCarSpec Spec; public NHCol basePaint; public bool Driven; public Vector3 vel; public float Speed => vel.magnitude; public float Slip { get; private set; } public float Impact;
         private readonly List<Transform> wheels = new List<Transform>(); private Transform body; private Light head; private float steer, vy, lean, spin, yaw; private Vector3 up = Vector3.up, safe; private Vector3 half; private float unstick;
-        /// <summary>Yalnızca test aracı kullanır: x direksiyon, y gaz, z el freni.</summary>
+        /// <summary>Yalnızca test aracı kullanır: x direksiyon, y gaz, z el freni (2: turbo).</summary>
         public static Vector3? Auto;
         private const int Mask = ~(1 << 2);
 
         public static NHVehicle Create(Kind k, int type, NHCol paint, Vector3 p, float yaw, Transform parent)
         {
             GameObject g = new GameObject(k.ToString()) { layer = 2 }; g.transform.SetParent(parent, false); NHVehicle v = g.AddComponent<NHVehicle>(); v.kind = k; v.type = type; v.basePaint = paint; v.yaw = yaw; g.transform.position = p; g.transform.rotation = Quaternion.Euler(0, yaw, 0); v.safe = p;
-            v.body = (k == Kind.Car ? NHModels.MakeCar(type, paint, false, false, g.transform) : k == Kind.Bike ? NHModels.MakeBike(paint, false, g.transform) : NHModels.MakeBoat(0, g.transform)).transform; v.body.gameObject.layer = 2;
+            v.body = (k == Kind.Car ? NHModels.MakeCar(type, paint, false, false, g.transform) : k == Kind.Bike ? NHModels.MakeBikePart(0, paint, g.transform) : NHModels.MakeBoat(type, g.transform)).transform; v.body.gameObject.layer = 2;
             if (k == Kind.Car) for (int i = 0; i < 4; i++) { Transform w = NHModels.MakeWheel(type, g.transform).transform; w.localPosition = NHModels.WheelPos(type, i); w.gameObject.layer = 2; v.wheels.Add(w); }
-            v.half = k == Kind.Car ? new Vector3(.9f, .35f, type == NHModels.Dolmus ? 2.5f : 2.1f) : k == Kind.Bike ? new Vector3(.3f, .35f, .95f) : new Vector3(1.2f, .5f, 3.5f); BoxCollider bc = g.AddComponent<BoxCollider>(); bc.size = new Vector3(v.half.x * 2, 1.3f, v.half.z * 2); bc.center = new Vector3(0, .75f, 0);
+            if (k == Kind.Bike) { v.fork = NHModels.MakeBikePart(1, paint, g.transform).transform; v.fork.gameObject.layer = 2; for (int i = 0; i < 2; i++) { Transform w = NHModels.MakeBikePart(2 + i, NHCol.Black, g.transform).transform; w.localPosition = new Vector3(0, .33f, i == 0 ? WF : WR); w.gameObject.layer = 2; v.wheels.Add(w); } }
+            v.half = k == Kind.Car ? new Vector3(.9f, .35f, type == NHModels.Dolmus ? 2.5f : 2.1f) : k == Kind.Bike ? new Vector3(.3f, .35f, .95f) : HullHalf[type]; BoxCollider bc = g.AddComponent<BoxCollider>(); bc.size = new Vector3(v.half.x * 2, 1.3f, v.half.z * 2); bc.center = new Vector3(0, .75f, 0);
             GameObject l = new GameObject("Farlar"); l.transform.SetParent(g.transform, false); l.transform.localPosition = new Vector3(0, .9f, v.half.z + .1f); l.transform.localRotation = Quaternion.Euler(6, 0, 0); v.head = l.AddComponent<Light>(); v.head.type = LightType.Spot; v.head.range = 75; v.head.spotAngle = 68; v.head.innerSpotAngle = 30; v.head.color = new Color(.86f, .93f, 1f); v.head.intensity = 420; v.head.enabled = false; return v;
         }
         public static NHVehicle CreateSpec(NHCarSpec s, Vector3 p, float yaw, Transform parent) { NHVehicle v = Create(Kind.Car, s.type, NHCarSpec.Paints[s.paint], p, yaw, parent); v.SetSpec(s); return v; }
@@ -31,7 +32,7 @@ namespace NeonHorizon
         }
         private readonly List<Mesh> own = new List<Mesh>(); private float bodyY; private NHCarSpec perf; private void OnDestroy() { foreach (Mesh m in own) if (m != null) Destroy(m); }
         public void Blast(Vector3 v) { vel += new Vector3(v.x, 0, v.z); vy = v.y; transform.position += Vector3.up * .5f; }
-        public void Park(Vector3 p, float y) { vel = Vector3.zero; yawV = pitch = roll = pitchV = rollV = ax = ay = 0; yaw = y; transform.position = p; transform.rotation = Quaternion.Euler(0, y, 0); steer = lean = 0; body.localRotation = Quaternion.identity; safe = p; }
+        public void Park(Vector3 p, float y) { vel = off = Vector3.zero; leanV = wheelie = wheelieV = slope = steerVis = rpm = vy = 0; yawV = pitch = roll = pitchV = rollV = ax = ay = 0; yaw = y; transform.position = p; transform.rotation = Quaternion.Euler(0, y, 0); steer = lean = 0; body.localRotation = Quaternion.identity; safe = p; }
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
         public void Lights(bool on) { if (head != null) head.enabled = on; }
@@ -44,32 +45,9 @@ namespace NeonHorizon
 
         public void Drive(Vector2 input, bool hand, bool boost, float dt)
         {
-            if (Auto.HasValue && Driven) { input = new Vector2(Auto.Value.x, Auto.Value.y); hand = Auto.Value.z > .5f; }
+            if (Auto.HasValue && Driven) { input = new Vector2(Auto.Value.x, Auto.Value.y); hand = Auto.Value.z > .5f && Auto.Value.z < 1.5f; boost |= Auto.Value.z > 1.5f; }
             if (dt <= 0) return; if (kind == Kind.Boat) { DriveBoat(input, boost, dt); return; } if (kind == Kind.Car) { DriveCar(input, hand, boost, dt); return; }
-            bool bike = kind == Kind.Bike; float top = (bike ? 58f : type == NHModels.Sport ? 62f : type == NHModels.Dolmus ? 34f : 46f) * (boost ? 1.15f : 1f), acc = (bike ? 15f : type == NHModels.Sport ? 13.5f : 9f) * (boost ? 1.35f : 1f);
-            float grip = 7.5f, brk = 26f; if (perf != null) { top *= 1 + .07f * perf.engine + .035f * perf.turbo + (boost ? .06f * perf.nitro : 0); acc *= 1 + .16f * perf.engine + .13f * perf.turbo + (boost ? .28f * perf.nitro : 0); grip += perf.tires * 2.2f; brk += perf.brakes * 7f; }
-            Vector3 f = Quaternion.Euler(0, yaw, 0) * Vector3.forward, r = new Vector3(f.z, 0, -f.x); float vf = Vector3.Dot(vel, f), vr = Vector3.Dot(vel, r); Vector3 p = transform.position; Ground(p, out float gy, out Vector3 gn); bool air = p.y > gy + .35f;
-            steer = Mathf.MoveTowards(steer, input.x, dt * (Mathf.Abs(input.x) > .1f ? 3.2f : 5f));
-            if (!air)
-            {
-                if (Mathf.Abs(input.y) > .05f) { bool brake = vf * input.y < -.5f; vf += input.y * dt * (brake ? brk : input.y > 0 ? acc * Mathf.Clamp01(1.05f - Mathf.Max(0, vf) / top) : vf > -9f ? 7f : 0); } else vf = Mathf.MoveTowards(vf, 0, dt * (1.6f + Mathf.Abs(vf) * .04f));
-                if (hand) vf = Mathf.MoveTowards(vf, 0, dt * 9f); vf -= f.x * -gn.x * 6f * dt + f.z * -gn.z * 6f * dt; vr = Mathf.Lerp(vr, 0, 1f - Mathf.Exp(-(hand ? 1.5f : grip) * dt));
-                float turn = steer * Mathf.Clamp(vf / 6f, -1f, 1f) * Mathf.Lerp(105f, 34f, Mathf.Clamp01(Mathf.Abs(vf) / 42f)) * (hand ? 1.5f : 1f); yaw += turn * dt;
-            }
-            Slip = air ? 0 : Mathf.Abs(vr) + (hand ? Mathf.Abs(vf) * .25f : 0); vel = f * vf + r * vr; Vector3 move = vel * dt; Quaternion q = Quaternion.Euler(0, yaw, 0); float dist = move.magnitude;
-            if (dist > 1e-4f)
-            {
-                if (Physics.BoxCast(p + Vector3.up * .95f, half * .96f, move / dist, out RaycastHit h, q, dist + .06f, Mask, QueryTriggerInteraction.Ignore) && h.normal.y < .55f)
-                {
-                    Vector3 n = h.normal; n.y = 0; n.Normalize(); float into = Vector3.Dot(vel, n); if (into < 0) { Impact = Mathf.Max(Impact, -into); vel -= n * (into * 1.25f); vel *= Mathf.Abs(into) > 6f ? .55f : .9f; } move = move / dist * Mathf.Max(0, h.distance - .06f);
-                }
-            }
-            p += move; p.x = Mathf.Clamp(p.x, -4960, 4960); p.z = Mathf.Clamp(p.z, -4960, 4960); Ground(p, out gy, out gn);
-            if (p.y > gy + .12f) { vy -= 20f * dt; p.y += vy * dt; if (p.y < gy) { p.y = gy; vy = 0; } } else { vy = Mathf.Clamp((gy - p.y) / dt, 0, 9f) * .35f; p.y = Mathf.Lerp(p.y, gy, 1f - Mathf.Exp(-22f * dt)); up = Vector3.Slerp(up, gn, 1f - Mathf.Exp(-9f * dt)); }
-            if (p.y < -.9f && NHWorld.IsWater(p.x, p.z)) { p = safe + Vector3.up * .6f; vel = Vector3.zero; vy = 0; NHHud.Toast("Araç denizden çıkarıldı"); }
-            else if ((unstick += dt) > .5f && !air && NHWorld.Sample(NHWorld.Coast, p.x, p.z) > 25f) { unstick = 0; safe = p; }
-            transform.position = p; lean = Mathf.Lerp(lean, bike ? -steer * Mathf.Clamp01(Mathf.Abs(vf) / 16f) * 34f : steer * Mathf.Clamp01(Mathf.Abs(vf) / 25f) * 2.6f, 1f - Mathf.Exp(-7f * dt)); transform.rotation = Quaternion.FromToRotation(Vector3.up, up) * q; body.localRotation = Quaternion.Euler(bike ? 0 : -input.y * 1.2f, 0, lean);
-            spin += vf * dt / .34f * Mathf.Rad2Deg; for (int i = 0; i < wheels.Count; i++) wheels[i].localRotation = Quaternion.Euler(0, i < 2 ? steer * 27f : 0, 0) * Quaternion.Euler(spin, 0, 0);
+            DriveBike(input, hand, boost, dt);
         }
 
         // ------------------------------------------------------------ ARABA
@@ -134,24 +112,113 @@ namespace NeonHorizon
         /// <summary>Kayan arka tekerlerden çıkan lastik dumanı.</summary>
         private void Smoke(float k)
         {
-            if (smoke == null)
-            {
-                if (k <= 0) return; GameObject g = new GameObject("Duman") { layer = 2 }; g.transform.SetParent(transform, false); g.transform.localPosition = new Vector3(0, .12f, -NHModels.WheelPos(type, 0).z); smoke = g.AddComponent<ParticleSystem>(); smoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                ParticleSystem.MainModule m = smoke.main; m.simulationSpace = ParticleSystemSimulationSpace.World; m.startLifetime = new ParticleSystem.MinMaxCurve(.7f, 1.5f); m.startSpeed = .5f; m.startSize = new ParticleSystem.MinMaxCurve(.5f, .9f); m.startColor = new Color(.15f, .155f, .17f, 1); m.maxParticles = 160; m.startRotation = new ParticleSystem.MinMaxCurve(0, 6.28f);
-                ParticleSystem.ShapeModule sh = smoke.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(1.7f, .1f, .3f); ParticleSystem.VelocityOverLifetimeModule vl = smoke.velocityOverLifetime; vl.enabled = true; vl.space = ParticleSystemSimulationSpace.World; vl.x = vl.z = new ParticleSystem.MinMaxCurve(0); vl.y = new ParticleSystem.MinMaxCurve(.9f);
-                ParticleSystem.SizeOverLifetimeModule sz = smoke.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, .5f, 1, 3f)); ParticleSystem.ColorOverLifetimeModule cl = smoke.colorOverLifetime; cl.enabled = true; Gradient gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.black, 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 1) }); cl.color = gr;
-                g.GetComponent<ParticleSystemRenderer>().sharedMaterial = NHMaterials.Smoke; smoke.Play();
-            }
+            if (smoke == null) { if (k <= 0) return; bool bike = kind == Kind.Bike; smoke = Fx("Duman", new Vector3(bike ? .2f : 1.7f, .1f, .3f), new Vector2(.7f, 1.5f), new Vector2(.5f, .9f), 3f, new Color(.42f, .43f, .46f, 1), .9f, 0, 160, false); smoke.transform.localPosition = new Vector3(0, .12f, bike ? WR : -NHModels.WheelPos(type, 0).z); }
+            ParticleSystem.MainModule sm = smoke.main; sm.startColor = new Color(.42f, .43f, .46f) * (1f - .75f * NHAtmosphere.Night);
             ParticleSystem.EmissionModule e = smoke.emission; e.rateOverTime = k * 85f;
         }
 
+        // ------------------------------------------------------------ MOTOSİKLET
+        private Transform fork; private Vector3 off; private float leanV, wheelie, wheelieV, slope; private readonly float[] gb = new float[2];
+        private const float WF = .74f, WR = -.70f, BL = WF - WR; private static readonly Vector3 Head = new Vector3(0, 1f, .53f), Rake = new Vector3(0, .953f, -.304f);
+        public float LeanAngle => lean * Mathf.Rad2Deg; public float WheelieAngle => wheelie * Mathf.Rad2Deg;
+        /// <summary>Tek izli model: sürücü yatış açısını ister, viraj yatıştan doğar. Lastik sınırı fren ve gazla paylaşılır; gaz ön tekeri kaldırır, arka fren kaydırır.</summary>
+        private void DriveBike(Vector2 input, bool hand, bool boost, float dt)
+        {
+            const float G = 9.81f, CH = .68f, CB = .60f; dt = Mathf.Min(dt, .1f); float wet = Shader.GetGlobalFloat("_NH_Wet"), top = boost ? 78f : 70f, pow = boost ? 14.5f : 9.6f, cap = Grip * G * (1f - .30f * wet);
+            Vector3 p = transform.position - off, f = Quaternion.Euler(0, yaw, 0) * Vector3.forward, r = new Vector3(f.z, 0, -f.x), nn = Vector3.zero; int touch = 0;
+            for (int i = 0; i < 2; i++) { Ground(p + f * (i == 0 ? WF : WR), out gb[i], out Vector3 n); if (gb[i] > p.y + 1f) gb[i] = p.y; nn += n; if (p.y < gb[i] + .16f) touch++; }
+            nn.Normalize(); float avg = (gb[0] + gb[1]) * .5f; bool air = touch == 0; float v0 = Vector3.Dot(vel, f), av = Mathf.Abs(v0), axs = 0, latR = 0; DriftAngle = av > 3f ? Mathf.Atan2(Vector3.Dot(vel, r), av) : 0;
+            steer = Mathf.MoveTowards(steer, input.x, dt * (Mathf.Abs(input.x) > .1f ? 3.6f : 5f)); for (Gear = 1; Gear < 6 && av > Gears[Gear - 1];) Gear++;
+            float pull = Mathf.Lerp(1.2f, .6f, (Gear - 1) / 5f), thr = 0, br = 0; if (Mathf.Abs(input.y) > .05f) { if (v0 * input.y < -.6f) br = Mathf.Abs(input.y); else thr = input.y; }
+            int N = Mathf.Clamp(Mathf.CeilToInt(dt / .006f), 1, 16); float h = dt / N;
+            for (int s = 0; s < N; s++)
+            {
+                if (air) { yaw += yawV * .4f * h; continue; }
+                f = new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad), 0, Mathf.Cos(yaw * Mathf.Deg2Rad)); r = new Vector3(f.z, 0, -f.x); float vf = Vector3.Dot(vel, f), vr = Vector3.Dot(vel, r), a = Mathf.Abs(vf), sg = vf >= 0 ? 1 : -1;
+                // Boyuna: çekiş, tek teker sınırı (g·b/h), ön ve arka fren
+                float lift = G * CB / CH, X = thr > 0 ? thr * pow * pull * Mathf.Clamp01(1.03f - vf * vf / (top * top)) : vf > -2.2f ? thr * 2.5f : 0; if (thr > 0) X = Mathf.Min(X, boost ? cap : Mathf.Min(cap, lift * .97f)) * Mathf.Clamp01(1f - wheelie / 1.7f);
+                if (br > 0) X -= sg * Mathf.Min(9.6f * br, cap * .93f); float drag = .15f + a * .014f + a * a * .0007f + (thr == 0 ? .8f : 0); if (a > .03f) X -= sg * Mathf.Min(drag, a / h); if (hand && a > .05f) X -= sg * Mathf.Min(cap * .42f, a / h);
+                X = Mathf.Clamp(X, -cap * .96f, cap * .96f); float side = cap * Mathf.Sqrt(Mathf.Max(.12f, 1f - X * X / (cap * cap))) * (wheelie > .05f ? .6f : 1f);
+                // Yatış: istenen dönüş hızı -> gereken açı; yüksek hızda motor ağırlaşır
+                float want = steer * Mathf.Min(a * .68f / BL, side * .92f / Mathf.Max(a, .5f)), goal = Mathf.Atan(want * a / G), om = Mathf.Lerp(8.5f, 3.8f, a / 48f); leanV += ((goal - lean) * om * om - leanV * 1.8f * om) * h; lean += leanV * h;
+                float w = a < 2.5f ? Mathf.Lerp(want, G * Mathf.Tan(lean) / 2.5f, a / 2.5f) : G * Mathf.Tan(lean) / a; w *= sg; w += DriftAngle * 2.4f; if (hand) w += steer * 1.5f * Mathf.Clamp01(a / 7f) * Mathf.Clamp01(1f - Mathf.Abs(DriftAngle) / .75f);
+                yawV = Mathf.Lerp(yawV, w * Mathf.Rad2Deg, Mathf.Min(1, 13f * h)); yaw += yawV * h; float Y = Mathf.Clamp(-vr * 15f, -side, side) * (hand ? .5f : 1f); latR = Mathf.Max(latR, Mathf.Abs(vr));
+                vel += (f * X + r * Y) * h; vel += new Vector3(nn.x, 0, nn.z) * (G * .7f * nn.y * h); axs += X / N;
+                wheelieV += (X - lift * Mathf.Cos(wheelie)) * 2.4f * h; wheelieV -= wheelieV * 2.2f * h; wheelie += wheelieV * h; if (wheelie <= 0) { if (wheelieV < -1.2f) pitchV += -wheelieV * 14f; wheelie = wheelieV = 0; } else if (wheelie > .9f) { wheelie = .9f; wheelieV = Mathf.Min(0, wheelieV); }
+            }
+            if (!air && thr == 0 && new Vector2(vel.x, vel.z).magnitude < .3f) { vel = Vector3.zero; yawV = 0; } if (!Driven && vel == Vector3.zero) { lean = leanV = 0; }
+            ax = Mathf.Lerp(ax, axs, 1f - Mathf.Exp(-12f * dt)); vel.y = 0; float sp = vel.magnitude; Slip = air ? 0 : Mathf.Max(0, latR - 1.1f) * 1.6f + (hand ? sp * .3f : 0); Quaternion q = Quaternion.Euler(0, yaw, 0); f = q * Vector3.forward; r = q * Vector3.right;
+            Vector3 move = vel * dt; float dist = move.magnitude;
+            if (dist > 1e-4f && Physics.BoxCast(p + Vector3.up * .95f, half * .96f, move / dist, out RaycastHit hit, q, dist + .06f, Mask, QueryTriggerInteraction.Ignore) && hit.normal.y < .55f)
+            {
+                Vector3 n = hit.normal; n.y = 0; n.Normalize(); float into = Vector3.Dot(vel, n); if (into < 0) { Impact = Mathf.Max(Impact, -into); vel -= n * (into * 1.15f); vel *= Mathf.Clamp01(1f + into * .035f); leanV += Vector3.Dot(n, r) * Mathf.Min(-into, 12f) * .28f; pitchV += Mathf.Max(0, -Vector3.Dot(n, f)) * -into * 7f; } move = move / dist * Mathf.Max(0, hit.distance - .06f);
+            }
+            p += move; p.x = Mathf.Clamp(p.x, -4960, 4960); p.z = Mathf.Clamp(p.z, -4960, 4960); lean = Mathf.Clamp(lean, -.95f, .95f);
+            for (int s = 0; s < N; s++) { if (p.y < avg + .16f) vy += ((avg - p.y) * 190f - vy * 19f) * h; else vy -= 12f * h; p.y += vy * h; if (p.y < avg - .14f) { p.y = avg - .14f; if (vy < -3f) { pitchV -= vy * 6f; Impact = Mathf.Max(Impact, -vy * .5f); } vy = Mathf.Max(vy, 0); } }
+            slope = air ? Mathf.MoveTowards(slope, slope - input.y * 20f, 26f * dt) : Mathf.LerpAngle(slope, Mathf.Atan2(gb[0] - gb[1], BL) * Mathf.Rad2Deg, 1f - Mathf.Exp(-14f * dt)); slope = Mathf.Clamp(slope, -50, 50);
+            if (p.y < -.9f && NHWorld.IsWater(p.x, p.z)) { p = safe + Vector3.up * .6f; vel = Vector3.zero; vy = yawV = lean = leanV = wheelie = wheelieV = 0; NHHud.Toast("Araç denizden çıkarıldı"); }
+            else if ((unstick += dt) > .5f && !air && NHWorld.Sample(NHWorld.Coast, p.x, p.z) > 25f) { unstick = 0; safe = p; }
+            float tp = Mathf.Clamp(-ax * .5f, -3.5f, 6f); for (int s = 0; s < N; s++) { pitchV += ((tp - pitch) * 120f - pitchV * 12f) * h; pitch += pitchV * h; } pitch = Mathf.Clamp(pitch, -7, 9);
+            Quaternion face = q * Quaternion.Euler(-slope, 0, 0); Vector3 back = new Vector3(0, 0, WR); off = wheelie > .001f ? face * (back - Quaternion.Euler(-wheelie * Mathf.Rad2Deg, 0, 0) * back) : Vector3.zero;
+            transform.position = p + off; transform.rotation = face * Quaternion.Euler(-wheelie * Mathf.Rad2Deg, 0, -lean * Mathf.Rad2Deg); body.localRotation = Quaternion.Euler(pitch * .55f, 0, 0);
+            float vNow = Vector3.Dot(vel, f), turn = Mathf.Clamp(Mathf.Atan(yawV * Mathf.Deg2Rad * BL / Mathf.Max(av, 1.5f)) * Mathf.Rad2Deg * (vNow < 0 ? -1 : 1) - DriftAngle * Mathf.Rad2Deg * (hand ? -.8f : 0), -32, 32); if (av < 1f) turn = steer * 28f; steerVis = Mathf.Lerp(steerVis, turn, 1f - Mathf.Exp(-12f * dt)); spin += vNow * dt / .33f * Mathf.Rad2Deg;
+            Quaternion bar = body.localRotation * Quaternion.AngleAxis(steerVis, Rake); Vector3 hd = body.localRotation * Head; fork.localRotation = bar; fork.localPosition = hd - bar * Head;
+            wheels[0].localRotation = bar * Quaternion.Euler(spin, 0, 0); wheels[0].localPosition = hd + bar * (new Vector3(0, .33f, WF) - Head); wheels[1].localRotation = Quaternion.Euler(hand && av > 1f ? 0 : spin, 0, 0); Smoke(Slip > 3.2f && sp > 2f ? Mathf.Clamp01((Slip - 3f) / 6f) : 0);
+        }
+        private float steerVis;
+
+        // ------------------------------------------------------------ TEKNE: 0 sürat teknesi, 1 motor yat, 2 yelkenli (motorla)
+        private static readonly Vector3[] HullHalf = { new Vector3(1.25f, .5f, 3.6f), new Vector3(2.6f, .5f, 9.3f), new Vector3(1.6f, .5f, 5.4f) }; private static readonly float[] BMax = { 25f, 13.5f, 5f }, BPow = { 5.2f, 1.35f, .75f }, BYaw = { 40f, 11f, 17f }, BLat = { 7.5f, 1.6f, .9f }, BTau = { 2.6f, .75f, .95f }, BK1 = { 1f, .5f, 1.2f }, BK2 = { .35f, .5f, .8f }, BFloat = { 34f, 11f, 17f }, BDraft = { .5f, .9f, .8f };
+        private float rpm, seaT = -1; private ParticleSystem wake, spray; public Vector3 HullSize => HullHalf[type]; public float Trim => -pitch;
+        /// <summary>Deniz yüzeyi: uzun ölü dalga + yağmurda büyüyen kısa çırpıntı.</summary>
+        private static float Sea(float x, float z, float t, float chop) => NHTraffic.Wave(x, z, t) + (Mathf.Sin(x * .52f + z * .27f + t * 1.9f) * .075f + Mathf.Sin(z * .71f - x * .33f - t * 2.3f) * .055f) * chop;
+        /// <summary>Oyuncunun gövdeye uzaklığı (tekne dışındakilerde merkeze uzaklık).</summary>
+        public float Reach(Vector3 p) { if (kind != Kind.Boat) return Vector3.Distance(transform.position, p); return HullDistance(transform.position, yaw, type, p); }
+        public static float HullDistance(Vector3 at, float yaw, int type, Vector3 p) { Vector3 l = Quaternion.Euler(0, -yaw, 0) * (p - at), k = HullHalf[type]; return new Vector2(Mathf.Max(0, Mathf.Abs(l.x) - k.x), Mathf.Max(0, Mathf.Abs(l.z) - k.z)).magnitude + Mathf.Max(0, Mathf.Abs(l.y) - 4f) + 2f; }
+
         private void DriveBoat(Vector2 input, bool boost, float dt)
         {
-            Vector3 f = Quaternion.Euler(0, yaw, 0) * Vector3.forward, r = new Vector3(f.z, 0, -f.x); float vf = Vector3.Dot(vel, f), vr = Vector3.Dot(vel, r); steer = Mathf.MoveTowards(steer, input.x, dt * 2f);
-            vf += input.y * (input.y > 0 ? (boost ? 11f : 7.5f) : 5f) * dt; vf -= vf * (boost ? .28f : .33f) * dt; vr = Mathf.Lerp(vr, 0, 1f - Mathf.Exp(-1.6f * dt)); yaw += steer * Mathf.Clamp(vf / 7f, -1f, 1f) * 46f * dt; vel = f * vf + r * vr; Vector3 p = transform.position, m = vel * dt; float d = m.magnitude;
-            if (d > 1e-4f && Physics.BoxCast(p + Vector3.up * .9f, half * .9f, m / d, out RaycastHit h, Quaternion.Euler(0, yaw, 0), d + .1f, Mask, QueryTriggerInteraction.Ignore)) { Impact = Mathf.Max(Impact, vel.magnitude); m = Vector3.zero; vel = Vector3.Reflect(vel, new Vector3(h.normal.x, 0, h.normal.z).normalized) * .3f; }
-            Vector3 n = p + m + (m.sqrMagnitude > 0 ? m.normalized * 3f : Vector3.zero); if (NHWorld.HeightAt(n.x, n.z) > -1f || Mathf.Abs(n.x) > 4960 || Mathf.Abs(n.z) > 4960) { m = Vector3.zero; vel *= -.25f; }
-            p += m; p.y = NHTraffic.Wave(p.x, p.z, Time.time); transform.position = p; transform.rotation = Quaternion.Euler(0, yaw, 0); lean = Mathf.Lerp(lean, -steer * Mathf.Clamp01(Mathf.Abs(vf) / 14f) * 16f, dt * 4f); body.localRotation = Quaternion.Euler(-Mathf.Clamp(vf * .42f, 0, 8f) + Mathf.Sin(Time.time * 1.7f) * 1.2f, 0, lean);
+            const float G = 9.81f; dt = Mathf.Min(dt, .1f); int k = type; bool fast = k == 0; float top = BMax[k] * (boost ? 1.15f : 1f), A = BPow[k] * (boost ? 1.3f : 1f), chop = (.75f + .9f * Shader.GetGlobalFloat("_NH_Wet")) * (fast ? 1f : k == 1 ? .4f : .7f), kv = (.65f * A - .05f * top) / (top * top); if (seaT < 0) seaT = Time.time;
+            steer = Mathf.MoveTowards(steer, input.x, dt * (fast ? 2.6f : 1.1f)); Vector3 p = transform.position, h3 = HullHalf[k]; Quaternion q = Quaternion.Euler(0, yaw, 0); int N = Mathf.Clamp(Mathf.CeilToInt(dt / .008f), 1, 13); float h = dt / N, slam = 0, vNow = 0, plane = 0, w = yawV * Mathf.Deg2Rad;
+            Vector3 start = p; Vector3 lead = vel * dt; float[] s0 = surf, s1 = surfB; for (int i = 0; i < 4; i++) { Vector3 o = q * (i < 2 ? new Vector3(0, 0, h3.z * (i == 0 ? .8f : -.8f)) : new Vector3(h3.x * (i == 2 ? .9f : -.9f), 0, 0)); s0[i] = Sea(p.x + o.x, p.z + o.z, seaT, chop); s1[i] = Sea(p.x + o.x + lead.x, p.z + o.z + lead.z, seaT + dt, chop); } seaT += dt; Vector3 travel = Vector3.zero;
+            for (int s = 0; s < N; s++)
+            {
+                Vector3 f = new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad), 0, Mathf.Cos(yaw * Mathf.Deg2Rad)), r = new Vector3(f.z, 0, -f.x); float vf = Vector3.Dot(vel, f), vr = Vector3.Dot(vel, r), a = Mathf.Abs(vf), sg = vf >= 0 ? 1 : -1, u = (s + 1f) / N, bow = Mathf.Lerp(s0[0], s1[0], u), stern = Mathf.Lerp(s0[1], s1[1], u), rt = Mathf.Lerp(s0[2], s1[2], u), lt = Mathf.Lerp(s0[3], s1[3], u), sea = (bow + stern + rt + lt) * .25f, seaV = ((s1[0] + s1[1] + s1[2] + s1[3]) - (s0[0] + s0[1] + s0[2] + s0[3])) * .25f / dt;
+                plane = fast ? Mathf.SmoothStep(0, 1, (vf - 6f) / 6f) : 0; float ride = sea + plane * .1f - (fast ? .12f : 0), sub = ride - p.y; bool wetHull = sub > -.28f; rpm = Mathf.MoveTowards(rpm, input.y > 0 ? input.y : input.y * .55f, h * (fast ? 1.9f : .55f));
+                // Pervane itişi, kalkış direnci (tekne kendi dalgasına tırmanır), hıza göre sürtünme
+                float X = wetHull ? rpm * A * (1f - .35f * Mathf.Clamp01(vf / top)) : 0, hump = fast ? .26f * A * Mathf.Exp(-(vf - 6f) * (vf - 6f) / 4.8f) : 0; if (wetHull) X -= sg * Mathf.Min(kv * a * a + .05f * a + hump + (Mathf.Abs(rpm) < .1f ? a * (fast ? .16f : .035f) : 0), a / h);
+                float Y = wetHull ? -(BK1[k] * vr + BK2[k] * vr * Mathf.Abs(vr)) : 0, turn = steer * sg * Mathf.Min(BYaw[k] * Mathf.Deg2Rad, BLat[k] / Mathf.Max(a, 1f)) * Mathf.Clamp01(a / (fast ? 5f : 3f) + Mathf.Abs(rpm) * .35f); if (a < .5f && rpm < -.05f) turn = -Mathf.Abs(turn) * Mathf.Sign(steer);
+                if (wetHull) w += (turn - w) * BTau[k] * h; yaw += w * Mathf.Rad2Deg * h; vel += (f * X + r * Y) * h; vNow = vf; travel += vel * h; ax = Mathf.Lerp(ax, X, Mathf.Min(1, 5f * h));
+                // Yüzdürme: su altında yay, sudan çıkınca serbest düşüş
+                float acc = wetHull ? Mathf.Clamp(G + BFloat[k] * sub - (vy - seaV) * (fast ? 5.5f : 4f), 0, 46f) : 0; if (inAir && wetHull && vy < -1.3f) { slam = Mathf.Max(slam, -vy); pitchV += vy * 5f; } inAir = !wetHull; vy += (acc - G) * h; p.y += vy * h;
+                float trim = fast ? 8f * Mathf.Exp(-(vf - 7f) * (vf - 7f) / 10f) * Mathf.Clamp01(rpm) + 2.8f * plane : k == 1 ? 2.6f * Mathf.Clamp01(vf / 13f) : .6f * Mathf.Clamp01(vf / 5f), tp = -(Mathf.Atan2(bow - stern, h3.z * 1.6f) * Mathf.Rad2Deg + trim + ax * (fast ? .5f : .7f)), lat = vf * w, tr = Mathf.Clamp(lat * (fast ? -2.3f : k == 1 ? 1.7f : 5f), -20f, 20f) + Mathf.Atan2(rt - lt, h3.x * 1.8f) * Mathf.Rad2Deg * (fast ? .8f : .6f), K = fast ? 42f : k == 1 ? 3.2f : 6f, D = fast ? 8f : k == 1 ? 2.4f : 2.2f;
+                if (wetHull) { pitchV += ((tp - pitch) * K - pitchV * D) * h; rollV += ((tr - roll) * K - rollV * D) * h; } else pitchV += 9f * h; pitch = Mathf.Clamp(pitch + pitchV * h, -20, 14); roll = Mathf.Clamp(roll + rollV * h, -28, 28);
+            }
+            yawV = w * Mathf.Rad2Deg; vel.y = 0; float d = travel.magnitude, sp = vel.magnitude; q = Quaternion.Euler(0, yaw, 0); Vector3 m = travel;
+            if (d > 1e-4f && Physics.BoxCast(start + Vector3.up * .9f, h3 * .92f, m / d, out RaycastHit c, q, d + .1f, Mask, QueryTriggerInteraction.Ignore)) { Vector3 n = new Vector3(c.normal.x, 0, c.normal.z).normalized; float into = Vector3.Dot(vel, n); if (into < 0) { Impact = Mathf.Max(Impact, -into); Vector3 rel = c.point - start; vel -= n * (into * 1.3f); vel *= .8f; yawV = Mathf.Clamp(yawV + (rel.z * n.x - rel.x * n.z) * -into * 28f / (h3.z * h3.z), -60, 60); } m = m / d * Mathf.Max(0, c.distance - .1f); }
+            // Sığlık: karaya doğru gidemez, derine dönebilir
+            for (int i = 0; i < 4; i++) { Vector3 o = q * (i < 2 ? new Vector3(0, 0, h3.z * (i == 0 ? 1f : -1f)) : new Vector3(h3.x * (i == 2 ? 1f : -1f), 0, 0)); Vector3 b = start + o + m; float hn = NHWorld.HeightAt(b.x, b.z); if (hn > -(BDraft[k] + .15f) && hn > NHWorld.HeightAt(start.x + o.x, start.z + o.z) + 1e-4f || Mathf.Abs(b.x) > 4960 || Mathf.Abs(b.z) > 4960) { if (sp > 2f) Impact = Mathf.Max(Impact, sp * .6f); m = Vector3.zero; vel *= -.2f; yawV *= .3f; break; } }
+            transform.position = new Vector3(start.x + m.x, p.y, start.z + m.z); transform.rotation = Quaternion.Euler(pitch, yaw, roll); Slip = 0;
+            if (slam > 1.6f && Driven) NHAudio.Play(NHAudio.Sfx.Splash, Mathf.Clamp01(slam * .12f), 1.1f); if (Driven || wake != null) Foam(vNow, plane, slam, q);
+        }
+        private readonly float[] surf = new float[4], surfB = new float[4]; private bool inAir;
+        /// <summary>Kıçta köpük izi, başta su serpintisi.</summary>
+        private void Foam(float v, float plane, float slam, Quaternion q)
+        {
+            Vector3 k = HullHalf[type]; if (wake == null)
+            {
+                wake = Fx("Kopuk", new Vector3(k.x * 1.5f, .02f, .8f), new Vector2(2.2f, 4.5f), new Vector2(1.1f, 2.2f), 3.2f, new Color(.62f, .70f, .78f, 1), 0, 0, 420, true); spray = Fx("Serpinti", new Vector3(k.x * 2.1f, .1f, k.z * .5f), new Vector2(.45f, .9f), new Vector2(.25f, .7f), 2.2f, new Color(.55f, .62f, .68f, 1), 2.4f, 1.1f, 260, false);
+            }
+            Vector3 p = transform.position; wake.transform.SetPositionAndRotation(new Vector3(p.x, .05f, p.z) - q * Vector3.forward * k.z * .95f, q); spray.transform.SetPositionAndRotation(new Vector3(p.x, p.y + .15f, p.z) + q * Vector3.forward * k.z * (type == 0 ? .1f : .6f), q);
+            float lum = 1f - .75f * NHAtmosphere.Night; ParticleSystem.MainModule wm = wake.main; wm.startColor = new Color(.62f, .70f, .78f) * lum; wm = spray.main; wm.startColor = new Color(.55f, .62f, .68f) * lum;
+            ParticleSystem.EmissionModule e = wake.emission; e.rateOverTime = Mathf.Clamp01((Mathf.Abs(v) - .8f) / 7f) * 85f; e = spray.emission; e.rateOverTime = Mathf.Clamp01((v - 5f) / 12f) * 110f; if (slam > 1.2f) spray.Emit((int)Mathf.Min(60, slam * 16));
+        }
+        private ParticleSystem Fx(string n, Vector3 box, Vector2 life, Vector2 size, float grow, Color c, float rise, float grav, int max, bool flat)
+        {
+            GameObject g = new GameObject(n) { layer = 2 }; g.transform.SetParent(transform, false); ParticleSystem ps = g.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); ParticleSystem.MainModule m = ps.main; m.simulationSpace = ParticleSystemSimulationSpace.World; m.startLifetime = new ParticleSystem.MinMaxCurve(life.x, life.y); m.startSpeed = flat ? .1f : .5f; m.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y); m.startColor = c; m.maxParticles = max; m.startRotation = new ParticleSystem.MinMaxCurve(0, 6.28f); m.gravityModifier = grav;
+            ParticleSystem.ShapeModule sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = box; if (rise > 0) { ParticleSystem.VelocityOverLifetimeModule vl = ps.velocityOverLifetime; vl.enabled = true; vl.space = ParticleSystemSimulationSpace.World; vl.x = vl.z = new ParticleSystem.MinMaxCurve(0); vl.y = new ParticleSystem.MinMaxCurve(rise); }
+            ParticleSystem.SizeOverLifetimeModule sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, .5f, 1, grow)); ParticleSystem.ColorOverLifetimeModule cl = ps.colorOverLifetime; cl.enabled = true; Gradient gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.black, 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 1) }); cl.color = gr;
+            ParticleSystemRenderer pr = g.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = NHMaterials.Smoke; if (flat) pr.renderMode = ParticleSystemRenderMode.HorizontalBillboard; ps.Play(); return ps;
         }
 
         private void Update()

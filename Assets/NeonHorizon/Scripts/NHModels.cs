@@ -116,18 +116,19 @@ namespace NeonHorizon
         }
         public static Vector3 WheelPos(int type, int k) => new Vector3((k % 2 == 0 ? -1 : 1) * (type == Dolmus ? .9f : type == Suv ? .87f : .82f), WheelR[type], (k < 2 ? 1 : -1) * WheelZ[type]);
 
-        public static void Bike(NHMeshBuilder b, NHCol paint, bool rider)
+        public static void Bike(NHMeshBuilder b, NHCol paint, bool rider, int part = 0)
         {
             Matrix4x4 m = b.M;
-            Wheel(b, m, new Vector3(0, .33f, .74f), .33f, .14f, NHCol.Magenta); Wheel(b, m, new Vector3(0, .33f, -.70f), .33f, .19f, NHCol.Magenta);
+            if (part == 2) { for (int s = -1; s <= 1; s += 2) { b.Beam(NHMat.Paint, new Vector3(s * .1f, .36f, .76f), new Vector3(s * .1f, 1.02f, .52f), .05f, NHCol.Chrome); b.Beam(NHMat.Solid, new Vector3(s * .05f, 1.03f, .5f), new Vector3(s * .36f, 1.08f, .38f), .045f, NHCol.Black); } b.Box(NHMat.Lamp, new Vector3(0, .88f, .8f), new Vector3(.17f, .1f, .05f), NHCol.ColdWhite); return; }
+            if (part == 0) Wheel(b, m, new Vector3(0, .33f, .74f), .33f, .14f, NHCol.Magenta); if (part == 0) Wheel(b, m, new Vector3(0, .33f, -.70f), .33f, .19f, NHCol.Magenta);
             b.Hull(NHMat.Paint, new[] { -.98f, -.45f, .05f, .5f, .78f }, new[] { .07f, .14f, .17f, .14f, .05f }, new[] { .05f, .13f, .18f, .13f, .05f }, new[] { .78f, .52f, .38f, .45f, .72f }, new[] { .90f, .82f, .98f, 1.02f, .90f }, paint);
             b.Box(NHMat.Solid, new Vector3(0, .84f, -.42f), new Vector3(.27f, .08f, .62f), NHCol.Black); b.Box(NHMat.Solid, new Vector3(0, .42f, .02f), new Vector3(.3f, .34f, .42f), NHCol.DarkGrey, true);
             for (int s = -1; s <= 1; s += 2)
             {
-                b.Beam(NHMat.Paint, new Vector3(s * .1f, .36f, .76f), new Vector3(s * .1f, 1.02f, .52f), .05f, NHCol.Chrome); b.Beam(NHMat.Paint, new Vector3(s * .1f, .36f, -.70f), new Vector3(s * .1f, .55f, -.1f), .06f, NHCol.DarkGrey);
-                b.Beam(NHMat.Solid, new Vector3(s * .05f, 1.03f, .5f), new Vector3(s * .36f, 1.08f, .38f), .045f, NHCol.Black); b.Box(NHMat.Neon, new Vector3(s * .185f, .62f, .1f), new Vector3(.015f, .03f, .7f), NHCol.Cyan);
+                if (part == 0) b.Beam(NHMat.Paint, new Vector3(s * .1f, .36f, .76f), new Vector3(s * .1f, 1.02f, .52f), .05f, NHCol.Chrome); b.Beam(NHMat.Paint, new Vector3(s * .1f, .36f, -.70f), new Vector3(s * .1f, .55f, -.1f), .06f, NHCol.DarkGrey);
+                if (part == 0) b.Beam(NHMat.Solid, new Vector3(s * .05f, 1.03f, .5f), new Vector3(s * .36f, 1.08f, .38f), .045f, NHCol.Black); b.Box(NHMat.Neon, new Vector3(s * .185f, .62f, .1f), new Vector3(.015f, .03f, .7f), NHCol.Cyan);
             }
-            b.Box(NHMat.Lamp, new Vector3(0, .88f, .8f), new Vector3(.17f, .1f, .05f), NHCol.ColdWhite); b.Box(NHMat.Neon, new Vector3(0, .86f, -1f), new Vector3(.16f, .05f, .04f), NHCol.Red);
+            if (part == 0) b.Box(NHMat.Lamp, new Vector3(0, .88f, .8f), new Vector3(.17f, .1f, .05f), NHCol.ColdWhite); b.Box(NHMat.Neon, new Vector3(0, .86f, -1f), new Vector3(.16f, .05f, .04f), NHCol.Red);
             b.GroundGlow(new Vector3(0, .06f, 0), 1.5f, new Color32(120, 0, 90, 255));
             if (rider)
             {
@@ -244,6 +245,9 @@ namespace NeonHorizon
         }
         public static GameObject MakeCar(int type, NHCol paint, bool beams, bool wheels, Transform p) => Make("Car", 1000 + type * 1000 + (int)paint * 4 + (beams ? 1 : 0) + (wheels ? 2 : 0), b => Car(b, type, paint, beams, wheels), p);
         public static GameObject MakeBike(NHCol paint, bool rider, Transform p) => Make("Motorcycle", 20000 + (int)paint * 2 + (rider ? 1 : 0), b => Bike(b, paint, rider), p, rider ? "Motor_1" : "Motor_0", paint);
+        /// <summary>Sürülen motorun hareketli parçaları: 0 gövde, 1 gidon-çatal, 2 ön teker, 3 arka teker.</summary>
+        public static GameObject MakeBikePart(int part, NHCol paint, Transform p) => part < 2 ? Make("BikePart", 21000 + (int)paint * 2 + part, b => Bike(b, paint, false, part + 1), p, "Motor_" + (part + 2), paint) : Make("BikeWheel", 31010 + part, b => BikeWheel(b, part == 2), p, "Teker_" + (part + 4));
+        public static void BikeWheel(NHMeshBuilder b, bool front) => Wheel(b, Matrix4x4.identity, Vector3.zero, .33f, front ? .14f : .19f, NHCol.Magenta);
         public static GameObject MakeBoat(int type, Transform p) => Make("Boat", 30000 + type, b => Boat(b, type), p, "Tekne_" + type);
         public static GameObject MakeWheel(int type, Transform p) => Make("Wheel", 31000 + type, b => Wheel(b, Matrix4x4.identity, Vector3.zero, WheelR[type], .23f, type == Sport ? NHCol.Cyan : (NHCol?)null), p, "Teker_" + type);
         public static GameObject MakeAV(Transform p) => Make("AV", 32000, AV, p, "AV");
