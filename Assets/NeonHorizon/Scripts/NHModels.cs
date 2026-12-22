@@ -253,8 +253,14 @@ namespace NeonHorizon
         public static GameObject MakeAV(Transform p) => Make("AV", 32000, AV, p, "AV");
         public static GameObject MakeOldTram(Transform p) => Make("OldTram", 32002, OldTram, p, "NostaljikTramvay");
         public static GameObject MakeTram(Transform p) => Make("Tram", 32001, Tram, p, "Tramvay");
+        private static readonly Dictionary<int, GameObject> npc = new Dictionary<int, GameObject>();
+        /// <summary>Sokak insanı türleri: 1-16 her yerde, 24-31 varlıklı semt, 32-39 emekçi semt. 20-23 sahne ve güvenlik, 40-43 çocuk.</summary>
+        public static int Street(int k) => k % 4 == 1 ? 24 + k / 4 % 8 : k % 4 == 3 ? 32 + k / 4 % 8 : 1 + k / 2 % 16;
+        /// <summary>İnsan modellerini açılışta belleğe alır; oyun sırasında takılma olmaz.</summary>
+        public static void LoadPeople() { for (int i = 1; i < 44; i++) if (!npc.ContainsKey(i)) npc[i] = Resources.Load<GameObject>("NeonHorizon/Npc/N" + i); }
         public static NHHumanoid MakeHuman(int variant, Transform p)
         {
+            if (!npc.TryGetValue(variant, out GameObject pf)) npc[variant] = pf = Resources.Load<GameObject>("NeonHorizon/Npc/N" + variant); if (pf != null) return Object.Instantiate(pf, p, false).GetComponent<NHHumanoid>();
             GameObject g = new GameObject("Human_" + variant); g.transform.SetParent(p, false); NHHumanoid h = g.AddComponent<NHHumanoid>();
             Transform P(int part, Vector3 at) { Transform t = Make("P" + part, 40000 + variant * 4 + part, b => Human(b, part, variant), g.transform, "Insan_" + variant + "_" + part).transform; t.localPosition = at; return t; }
             h.torso = P(0, new Vector3(0, Hip, 0)); h.head = P(1, new Vector3(0, HeadY, 0)); h.armL = P(2, new Vector3(-.235f, Shoulder, 0)); h.armR = P(2, new Vector3(.235f, Shoulder, 0)); h.legL = P(3, new Vector3(-.09f, Hip, 0)); h.legR = P(3, new Vector3(.09f, Hip, 0));

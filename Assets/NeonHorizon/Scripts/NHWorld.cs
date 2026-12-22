@@ -472,6 +472,12 @@ namespace NeonHorizon
         }
         public static bool IsWater(float x, float z) => HeightAt(x, z) < -0.6f;
 
+        /// <summary>Semtin gelir düzeyi: 0 emekçi, 1 orta, 2 varlıklı. Sokaktaki insanların giyimini belirler.</summary>
+        public static int Wealth(float x, float z)
+        {
+            int d = DistrictAt(x, z); if (d < 0) return 1; string n = NHMapData.Districts[d].name;
+            if (n == "UMRANIYE" || n == "FIKIRTEPE" || n == "TEKNO_SANAYI" || n == "KUCUKYALI" || n == "BEYKOZ_KOY") return 0; return n.StartsWith("KALAMIS") || n == "CADDEBOSTAN" || n == "FENERBAHCE" || n == "SUADIYE" || n == "BAGDAT_CADDESI" || n == "ERENKOY" || n.StartsWith("MODA") || n == "KOZYATAGI" ? 2 : 1;
+        }
         public static string DistrictName(Vector3 p)
         {
             if (Sample(Coast, p.x, p.z) < 0) return p.x < -2600f && p.z > 700f ? "İSTANBUL BOĞAZI" : "MARMARA DENİZİ";

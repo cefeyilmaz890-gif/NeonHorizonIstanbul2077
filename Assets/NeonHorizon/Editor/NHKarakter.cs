@@ -22,7 +22,7 @@ namespace NeonHorizon.EditorTools
         public static string Build()
         {
             log.Clear(); if (!AssetDatabase.IsValidFolder("Assets/NeonHorizon/Karakter")) AssetDatabase.CreateFolder("Assets/NeonHorizon", "Karakter");
-            Lara(); Man("Ceyhun", 1.80f); Man("Kerem", 1.78f); AssetDatabase.SaveAssets(); return log.ToString();
+            Lara(); if (File.Exists(Ins + "Ceyhun.fbx")) { string a = log.ToString(); return a + People(); } Man("Ceyhun", 1.80f); Man("Kerem", 1.78f); AssetDatabase.SaveAssets(); return log.ToString();
         }
         private static GameObject Fbx(string n) => AssetDatabase.LoadAssetAtPath<GameObject>(Src + n + ".fbx");
         private static Transform Bone(Transform r, string n) => r.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith(":" + n));

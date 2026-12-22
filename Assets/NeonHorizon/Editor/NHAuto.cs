@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -58,12 +59,14 @@ namespace NeonHorizon.EditorTools
                 else if (cmd == "blender") { Log(NHBlenderAktar.Run() + "AKTARILDI"); }
                 else if (cmd == "gercek") { Log(NHBlenderAktar.Real() + "\nGERCEK HAZIR"); }
                 else if (cmd == "urp") { NHSetup.Urp(); Log("URP HAZIR"); }
+                else if (cmd == "insan") { Log(NHKarakter.People().Trim()); Log("INSANLAR HAZIR"); }
+                else if (cmd == "kalabalik") { Crowd(); Log("KALABALIK"); }
                 else if (cmd == "portre") { Portrait(); Log("PORTRE"); }
                 else if (cmd == "setup") { KeepOpenScene(); NHSetup.BuildScene(); Log("SAHNE KURULDU: " + SceneManager.GetActiveScene().path); }
-                else if (cmd == "test" || cmd == "isik" || cmd == "surus")
+                else if (cmd == "test" || cmd == "isik" || cmd == "surus" || cmd == "sokak")
                 {
                     KeepOpenScene(); SessionState.SetBool(Had, PlayerPrefs.HasKey("NH_save")); SessionState.SetString(Save, PlayerPrefs.GetString("NH_save", ""));
-                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); SessionState.SetBool("NHAuto_surus", cmd == "surus"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
+                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); SessionState.SetBool("NHAuto_sokak", cmd == "sokak"); SessionState.SetBool("NHAuto_surus", cmd == "surus"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
                 }
             }
             catch (Exception e) { Log("HATA " + e); }
@@ -86,6 +89,17 @@ namespace NeonHorizon.EditorTools
             for (int i = 0; i < 60; i++) { T.GetMethod("Fish", F).Invoke(s, null); T.GetField("fishState", F).SetValue(s, 2); T.GetMethod("Pull", F).Invoke(s, null); }
             int ks = 0; foreach (Vector3 k in Get<NHStreamer>(s, "streamer").Kiosks()) ks++; Log("Sosyal test: " + runs + " konuşma, " + picks + " seçim, takılan " + stuck + ", hata " + bad + ", yakındaki büfe " + ks + ", donuk " + pl.Frozen + ", ilişki K" + NHSave.Kerem + " L" + NHSave.Lara);
         }
+        /// <summary>Bütün insanları yürürken, dururken ve yakından çizer (insan0..3.png).</summary>
+        private static void Crowd()
+        {
+            GameObject root = new GameObject("NHKalabalik") { hideFlags = HideFlags.HideAndDontSave }; root.transform.position = new Vector3(0, -3000, 0); List<string> ad = new List<string>(); for (int i = 1; i < 44; i++) if (Resources.Load<GameObject>("NeonHorizon/Npc/N" + i) != null) ad.Add("Npc/N" + i); ad.Add("Chr_Ceyhun"); ad.Add("Chr_Kerem"); ad.Add("Chr_Lara"); string[] kl = { "dur", "yuru", "dur", "kos" };
+            for (int i = 0; i < ad.Count; i++) { GameObject g = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("NeonHorizon/" + ad[i]), root.transform); g.transform.localPosition = new Vector3(i % 15 * .85f, 0, i / 15 * 30); g.transform.localRotation = Quaternion.Euler(0, 155, 0); NHRig r = g.GetComponent<NHRig>(); LODGroup lg = g.GetComponent<LODGroup>(); if (lg != null) lg.ForceLOD(0); if (ad[i] == "Chr_Lara") continue; string k = kl[i % 4]; if (k != "dur" && r.anim != null && r.anim.runtimeAnimatorController != null) k += r.anim.runtimeAnimatorController.name == "Kadin" ? "_k" : "_e"; if (r.anim == null || r.anim.runtimeAnimatorController == null) { Log("HATA denetleyicisiz " + ad[i]); continue; } AnimationClip c = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/NeonHorizon/Karakter/Insan/Anim/" + k + ".anim"); c.SampleAnimation(r.anim.gameObject, i * .137f % c.length); Transform h = g.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith(":Hips")); h.localPosition *= r.hipK; }
+            Light l = new GameObject("l") { hideFlags = HideFlags.HideAndDontSave }.AddComponent<Light>(); l.transform.SetParent(root.transform); l.type = LightType.Directional; l.intensity = 2.2f; l.shadows = LightShadows.Soft; l.transform.rotation = Quaternion.Euler(35, 30, 0); GameObject yer = GameObject.CreatePrimitive(PrimitiveType.Cube); yer.hideFlags = HideFlags.HideAndDontSave; yer.transform.SetParent(root.transform); yer.transform.localPosition = new Vector3(6, -.05f, 45); yer.transform.localScale = new Vector3(40, .1f, 110);
+            Camera cam = new GameObject("c") { hideFlags = HideFlags.HideAndDontSave }.AddComponent<Camera>(); cam.transform.SetParent(root.transform); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.45f, .5f, .56f); cam.farClipPlane = 22; cam.nearClipPlane = .1f;
+            void Snap(string n, Vector3 p, float fov, int W, int H) { cam.transform.localPosition = p; cam.fieldOfView = fov; RenderTexture rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); cam.targetTexture = rt; cam.Render(); cam.Render(); RenderTexture.active = rt; Texture2D t = new Texture2D(W, H, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, W, H), 0, 0); File.WriteAllBytes(Path.Combine(Dir, n + ".png"), t.EncodeToPNG()); cam.targetTexture = null; RenderTexture.active = null; }
+            for (int q = 0; q < 3; q++) { Snap("insan" + q, new Vector3(5.95f, 1.0f, q * 30 - 9), 14.5f, 1900, 340); Snap("insanyuz" + q, new Vector3(1.7f, 1.62f, q * 30 - 3.2f), 9, 1900, 460); } UnityEngine.Object.DestroyImmediate(root);
+        }
+
         /// <summary>Üç karakteri yan yana çizip portre.png yazar.</summary>
         private static void Portrait()
         {
@@ -141,6 +155,20 @@ namespace NeonHorizon.EditorTools
                 case 136: drv = new Vector3(0, 1, 0); Go(137, lum == 0 ? 5 : 8); break;
                 case 137: Shot("fiz" + (3 + lum * 2)); Log("tekne " + lum + " hız " + pl.SpeedKmh.ToString("0") + " burun " + car.Trim.ToString("0.0") + "°"); drv = new Vector3(.9f, 1, 0); Go(138, 2.2); break;
                 case 138: Shot("fiz" + (4 + lum * 2)); drv = Vector3.zero; lum++; Go(135, .5); break;
+                case 1 when SessionState.GetBool("NHAuto_sokak", false): NHSave.Met = true; g.Resume(); lum = 0; Go(200, 1); break;
+                case 200: Day(g, true); Get<NHAtmosphere>(g, "atmo").hour = lum == 2 ? 20.5f : 14f; Go(201, lum == 1 ? 7 : 3.5); break;
+                case 201: case 204: if (count != -7) { count = -7; frames = Time.frameCount; start = now; Go(step, 2.5); break; } count = 0; Log("sokak " + lum + (step == 201 ? " kalabalık" : " boş") + " FPS " + ((Time.frameCount - frames) / (now - start)).ToString("0") + " yaya " + UnityEngine.Object.FindObjectsByType<NHRig>(FindObjectsInactive.Exclude).Length); if (step == 201) { Go(202, 0); } else { Get<NHTraffic>(g, "traffic").SetCounts(54, 46); if (++lum < 2) { Vector2 u = NHWorld.ToWorld(new Vector2(9.0f, 7.75f)); g.GetType().GetMethod("Travel", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, new object[] { new Vector3(u.x, 0, u.y) }); Go(200, 4); } else { EditorApplication.isPlaying = false; } } break;
+                case 202:
+                    if (vit == null) { vit = new GameObject("SokakKamera").AddComponent<Camera>(); vit.CopyFrom(Camera.main); vit.depth = 50; vit.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true; vit.nearClipPlane = .05f; count = 0; }
+                    { NHRig[] rs = UnityEngine.Object.FindObjectsByType<NHRig>(FindObjectsInactive.Exclude).Where(x => x.npc).OrderBy(x => (x.transform.position - pl.WorldPos).sqrMagnitude).ToArray(); if (rs.Length > count) { Transform q = rs[count].transform; vit.fieldOfView = count == 2 ? 28 : 40; vit.transform.position = q.position + q.forward * (count == 2 ? 1.5f : 3f) + q.right * .5f + Vector3.up * 1.6f; vit.transform.LookAt(q.position + Vector3.up * (count == 2 ? 1.55f : 1f)); Log("çekim " + q.name); } } Go(203, .12); break;
+                case 203: Shot("sokak" + lum + "_" + count); count++; if (count < 3) Go(202, .4); else Go(lum == 0 ? 208 : 205, .4); break;
+                case 208:
+                    { int[] pv = { 3, 6, 33, 20, 21, 25 }, pz = { 1, 1, 4, 2, 2, 4 }; GameObject kok = new GameObject("Pozlar"); Vector3 f0 = pl.transform.forward, r0 = pl.transform.right; for (int i = 0; i < pv.Length; i++) { Vector3 q = pl.WorldPos + f0 * 5 + r0 * ((i - 2.5f) * 1.15f); var h = NHModels.MakeHuman(pv[i], kok.transform); h.transform.position = new Vector3(q.x, pl.WorldPos.y - (pz[i] == 1 ? .42f : 0), q.z); h.transform.rotation = pl.transform.rotation * Quaternion.Euler(0, 150, 0); h.Pose(pz[i], i); } vit.transform.position = pl.WorldPos + f0 * .6f + Vector3.up * 1.5f; vit.transform.rotation = pl.transform.rotation * Quaternion.Euler(8, 0, 0); vit.fieldOfView = 50; Go(209, 1.6); break; }
+                case 209: foreach (NHRig x in GameObject.Find("Pozlar").GetComponentsInChildren<NHRig>()) { Transform[] ts = x.GetComponentsInChildren<Transform>(); float Y(string n) => ts.First(k => k.name.EndsWith(":" + n)).position.y - pl.WorldPos.y; Log("poz " + x.name + " kalça " + Y("Hips").ToString("0.00") + " bilek " + Y("LeftFoot").ToString("0.00") + " / " + Y("RightFoot").ToString("0.00")); } Shot("poz"); Go(210, .4); break;
+                case 210: UnityEngine.Object.Destroy(GameObject.Find("Pozlar")); Go(205, .2); break;
+                case 205: NHRagdoll.Spawn(lum == 0 ? 3 : 33, pl.WorldPos + pl.transform.forward * 3f + Vector3.up * .3f, 0, pl.transform.forward * 4f + Vector3.up * 2f, g.transform); vit.transform.position = pl.WorldPos + Vector3.up * 1.7f + pl.transform.forward * .5f; vit.transform.rotation = pl.transform.rotation * Quaternion.Euler(12, 0, 0); vit.fieldOfView = 55; Go(206, 2.2); break;
+                case 206: { Shot("sokak" + lum + "_3"); NHRagdoll rd = UnityEngine.Object.FindAnyObjectByType<NHRagdoll>(); Transform h = rd == null ? null : rd.GetComponentsInChildren<Transform>().FirstOrDefault(x => x.name.EndsWith(":Hips")); Log("düşen kalça yüksekliği " + (h == null ? "yok" : (h.position.y - NHWorld.HeightAt(h.position.x, h.position.z)).ToString("0.00"))); } Go(207, .4); break;
+                case 207: UnityEngine.Object.Destroy(vit.gameObject); vit = null; Get<NHTraffic>(g, "traffic").SetCounts(54, 0); count = 0; Go(204, 1); break;
                 case 1 when SessionState.GetBool("NHAuto_isik", false): NHSave.Met = true; g.Resume(); lum = 0; Go(100, 1); break;
                 case 100: if (lum >= Lum.GetLength(0)) { EditorApplication.isPlaying = false; break; } if (Lum[lum, 2] > 0 && (lum == 0 || Lum[lum, 2] != Lum[lum - 1, 2])) { Vector3 lt = Lum[lum, 2] > 1 ? NHWorld.Ground(Get<NHSocial>(g, "social").PlacePos(2).x + 10, Get<NHSocial>(g, "social").PlacePos(2).z + 15, .3f) : new Vector3(NHWorld.ToWorld(new Vector2(9.0f, 7.75f)).x, 0, NHWorld.ToWorld(new Vector2(9.0f, 7.75f)).y); g.GetType().GetMethod("Travel", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, new object[] { lt }); Go(101, 5); } else Go(101, 0); break;
                 case 101: { NHAtmosphere la = Get<NHAtmosphere>(g, "atmo"); Day(g, Lum[lum, 1] < 1); la.hour = Lum[lum, 0]; foreach (string n in new[] { "rain", "wet" }) typeof(NHAtmosphere).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(la, Lum[lum, 1]); Go(102, 3.8); break; }

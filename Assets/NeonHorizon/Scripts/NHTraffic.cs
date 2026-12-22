@@ -15,7 +15,7 @@ namespace NeonHorizon
             public int i, j, di, dj, ni, nj; public bool curve; public float u; public Vector2 a, b, c; public float len;   // sokak
             public float speed, max, wait, ghost; public Vector3 fwd;
         }
-        private class Ped { public NHHumanoid h; public bool active, idle, plaza; public Vector2[] q = new Vector2[4]; public int e, dir; public float t, speed, ang, rad; public Vector2 push; public Vector3 pos; public float yaw, hold; }
+        private class Ped { public NHHumanoid h; public int v; public bool active, idle, plaza; public Vector2[] q = new Vector2[4]; public int e, dir; public float t, speed, ang, rad; public Vector2 push; public Vector3 pos; public float yaw, hold; }
         private class Ferry { public Transform t; public List<Vector2> p; public float s, wait, v; public int dir = 1; }
         private class Boat { public Transform t; public Vector2 c; public float r, a, v; }
         private class Av { public Transform t; public Vector3 c; public float r, a, v, tilt; }
@@ -52,7 +52,7 @@ namespace NeonHorizon
                 Car c = new Car { bike = k % 9 == 0, type = k % 7 == 1 ? NHModels.Taxi : k % 11 == 2 ? NHModels.Dolmus : rng.Int(0, 4), paint = NHModels.RandomPaint(ref rng) };
                 c.t = (c.bike ? NHModels.MakeBike(c.paint, true, transform) : NHModels.MakeCar(c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, true, true, transform)).transform; c.t.gameObject.SetActive(false); pool.Add(c);
             }
-            for (int k = peds.Count; k < np; k++) { Ped p = new Ped { h = NHModels.MakeHuman(k % 16 + 1, transform) }; p.h.gameObject.SetActive(false); peds.Add(p); }
+            for (int k = peds.Count; k < np; k++) { int v = NHModels.Street(k); Ped p = new Ped { v = v, h = NHModels.MakeHuman(v, transform) }; p.h.gameObject.SetActive(false); peds.Add(p); }
             cars = nc; people = np;
         }
 
@@ -99,7 +99,7 @@ namespace NeonHorizon
         {
             Ped b = null; float bt = max; at = o; foreach (Ped p in peds) { if (!p.active) continue; Vector3 c = p.pos + Vector3.up * .95f - o; float t = Vector3.Dot(c, d); if (t < 0 || t > bt) continue; Vector3 e = c - d * t; if (e.x * e.x + e.z * e.z < .09f && Mathf.Abs(e.y) < .9f) { b = p; bt = t; } } if (b == null) return false; at = o + d * bt; Down(b, new Vector3(d.x, .25f, d.z) * push); return true;
         }
-        private void Down(Ped p, Vector3 push) { NHRagdoll.Spawn(peds.IndexOf(p) % 16 + 1, p.pos + Vector3.up * .04f, p.yaw, push, transform); p.active = false; p.h.gameObject.SetActive(false); }
+        private void Down(Ped p, Vector3 push) { NHRagdoll.Spawn(p.v, p.pos + Vector3.up * .04f, p.yaw, push, transform); p.active = false; p.h.gameObject.SetActive(false); }
         public Car HitCar(Vector3 o, Vector3 d, float max, out Vector3 at) { Car b = null; float bt = max; foreach (Car c in pool) { if (!c.active) continue; Vector3 q = c.t.position + Vector3.up * .8f - o; float t = Vector3.Dot(q, d); if (t < 0 || t > bt) continue; if ((q - d * t).sqrMagnitude < 1.4f) { b = c; bt = t - 1; } } at = o + d * bt; return b; }
         public void Blast(Vector3 p, float r)
         {
@@ -203,7 +203,7 @@ namespace NeonHorizon
         // ------------------------------------------------------------ YAYALAR
         private void SpawnPed(Ped p, Vector3 f, float min)
         {
-            NHWorld.Reserve sq = NHWorld.GetReserve("MEYDAN_KADIKOY"); p.push = Vector2.zero; p.hold = 0; p.dir = rng.Chance(.5f) ? 1 : -1; p.speed = rng.Range(1.05f, 1.7f); p.plaza = false;
+            NHWorld.Reserve sq = NHWorld.GetReserve("MEYDAN_KADIKOY"); p.push = Vector2.zero; p.hold = 0; p.dir = rng.Chance(.5f) ? 1 : -1; p.speed = rng.Range(1.05f, 1.6f) * (p.v == 7 || p.v == 12 || p.v == 27 || p.v == 30 || p.v == 36 ? .68f : 1f); p.plaza = false;
             if (Mathf.Abs(f.x - sq.c.x) < 130 && Mathf.Abs(f.z - sq.c.y) < 130 && rng.Chance(.6f)) { p.plaza = true; p.idle = rng.Chance(.35f); p.ang = rng.Range(0, 6.28f); p.rad = rng.Range(20, 60); }
             else
             {
@@ -212,6 +212,7 @@ namespace NeonHorizon
                 p.e = rng.Int(0, 4); p.t = rng.Value; p.idle = rng.Chance(.16f);
             }
             Vector2 w = PedPos(p, out Vector2 d); Vector3 g = NHWorld.Ground(w.x, w.y, .2f); float q2 = (g - f).sqrMagnitude; if (q2 < min * min || q2 > 150f * 150f || NHWorld.Sample(NHWorld.MajorDist, w.x, w.y) < 1.5f) return;
+            int sinif = NHWorld.Wealth(g.x, g.z); if (sinif == 2 && p.v >= 32 && p.v < 40 || sinif == 0 && p.v >= 24 && p.v < 32) return;
             p.pos = g; p.yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg + (p.idle ? rng.Range(60, 120) : 0); p.active = true; p.h.gameObject.SetActive(true);
         }
         private Vector2 PedPos(Ped p, out Vector2 dir)
