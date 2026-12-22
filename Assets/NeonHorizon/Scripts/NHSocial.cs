@@ -17,7 +17,7 @@ namespace NeonHorizon
         private class Place { public string name; public Vector3 p; public int kind; }   // 0 bar 1 sahil 2 iskele 3 tekne 4 yemek
         private class Friend { public string name; public NHHumanoid h; public int state; public Vector3 pos; public float yaw, last = -99; public Place at; public int talk; }   // state 0 yok 1 yanında 2 mekânda bekliyor
         private Friend kerem, lara; private readonly List<Spot> spots = new List<Spot>(); private readonly List<Place> places = new List<Place>(); private readonly List<Vector3> trail = new List<Vector3>();
-        private string who = "", text = ""; private readonly List<Opt> opts = new List<Opt>(); private float openT; private Spot cur; private int ped = -1, evPed = -1; private float evT = 70, callT = 14; private int evId; private string hint = ""; private NHRng rng = new NHRng(2077);
+        private string who = "", text = ""; private readonly List<Opt> opts = new List<Opt>(); private float openT, rollT, rowY; private int sel; private Spot cur; private int ped = -1, evPed = -1; private float evT = 70, callT = 14; private int evId; private string hint = ""; private NHRng rng = new NHRng(2077);
         private float fish; private int fishState; private Vector3 fishPos; private static NHSocial me; private readonly HashSet<int> told = new HashSet<int>();
 
         // ------------------------------------------------------------ KURULUM
@@ -37,8 +37,15 @@ namespace NeonHorizon
         public void Summon(bool l) => Join(l ? lara : kerem); public Vector3 PlacePos(int i) => places[i].p; public int PlaceCount => places.Count; public string PlaceName(int i) => places[i].name; public void DebugTalk() => Street(0);
 
         // ------------------------------------------------------------ DİYALOG
-        private void Say(string w, string t, params Opt[] o) { who = w; text = t; opts.Clear(); opts.AddRange(o); if (o.Length == 0) opts.Add(new Opt("Eyvallah", null)); if (!Open) { Open = true; player.Frozen = true; player.Prompt = ""; } openT = 0; }
-        private void Close() { Open = false; opts.Clear(); player.Frozen = false; }
+        private void Say(string w, string t, params Opt[] o) { who = w; text = t; opts.Clear(); opts.AddRange(o); if (o.Length == 0) opts.Add(new Opt("Eyvallah", null)); if (!Open) { Open = true; player.Frozen = true; player.Prompt = ""; } openT = 0; sel = 0; rowY = 0; }
+        private void Close() { Open = false; opts.Clear(); player.Frozen = false; player.Hush = Time.frameCount; }
+        /// <summary>Tekerlek (ya da W/S) seçer, F onaylar, Esc kapatır.</summary>
+        private void Choose(float dt)
+        {
+            rollT -= dt; float w = NHInput.Scroll, m = NHInput.Move.y; int d = w > .01f || m > .5f ? -1 : w < -.01f || m < -.5f ? 1 : 0;
+            if (d != 0 && rollT <= 0 && opts.Count > 1) { sel = (sel + d + opts.Count) % opts.Count; rollT = Mathf.Abs(w) > .01f ? .06f : .2f; NHAudio.Play(NHAudio.Sfx.Click, .25f, 1.5f); }
+            rowY = Mathf.Lerp(rowY, sel, 1 - Mathf.Exp(-22 * dt)); if (openT < .25f) return; if (NHInput.Down(NHKey.F)) Pick(sel); else if (NHInput.Down(NHKey.Esc)) Close();
+        }
         private void Pick(int i) { if (i < 0 || i >= opts.Count) return; Action a = opts[i].a; NHAudio.Play(NHAudio.Sfx.Click); string t0 = text; if (a == null) { Close(); return; } a(); if (Open && ReferenceEquals(t0, text)) Close(); }
         private static string Heart(int v) => v >= 85 ? "çok yakın" : v >= 60 ? "yakın" : v >= 35 ? "iyi" : v >= 15 ? "mesafeli" : "soğuk";
         private void Bond(Friend f, int d) { NHSave.Bond(f == lara, d); if (d != 0) NHHud.Toast(f.name + (d > 0 ? " bunu sevdi" : " buna bozuldu")); }
@@ -170,10 +177,10 @@ namespace NeonHorizon
         public void Tick(float dt)
         {
             hint = ""; openT += dt; Vector3 p = player.WorldPos; bool foot = player.Vehicle == null && player.Ride == null;
-            if (foot && trail.Count > 0 && (trail[trail.Count - 1] - player.transform.position).sqrMagnitude > 144) { trail.Clear(); foreach (Friend q in new[] { kerem, lara }) if (q.state == 1) Beside(q); }   // ışınlanma ya da araçtan iniş
-            if (foot && (trail.Count == 0 || (trail[trail.Count - 1] - p).sqrMagnitude > .3f)) { trail.Add(player.transform.position); if (trail.Count > 260) trail.RemoveRange(0, 60); }
+            if (foot && player.Grounded && trail.Count > 0 && (trail[trail.Count - 1] - player.transform.position).sqrMagnitude > 144) { trail.Clear(); foreach (Friend q in new[] { kerem, lara }) if (q.state == 1) Beside(q); }   // ışınlanma ya da araçtan iniş
+            if (foot && player.Grounded && (trail.Count == 0 || (trail[trail.Count - 1] - p).sqrMagnitude > .3f)) { trail.Add(player.transform.position); if (trail.Count > 260) trail.RemoveRange(0, 60); }
             Move(kerem, 3, dt, foot); Move(lara, 6, dt, foot);
-            if (Open) { if (openT > .15f) { int k = NHInput.Digit; if (k > 0) Pick(k - 1); else if (NHInput.Down(NHKey.Esc)) Close(); } if (!Open && ped >= 0) { traffic.HoldPed(ped, .4f); ped = -1; } return; }
+            if (Open) { hud.Cool(dt); Choose(dt); if (!Open && ped >= 0) { traffic.HoldPed(ped, .4f); ped = -1; } return; }
             if (fishState > 0) { if ((p - fishPos).sqrMagnitude > 4) { fishState = 0; NHHud.Toast("Oltayı bıraktın"); } else if ((fish -= dt) < 0) { if (fishState == 1) { fishState = 2; fish = 1.3f; NHHud.Toast("VURDU!"); NHAudio.Play(NHAudio.Sfx.Click); } else { fishState = 0; NHHud.Toast("Kaçtı! Bir dahaki sefere."); } } }
             if (!NHSave.Met && (callT -= dt) < 0) { NHSave.Met = true; Say("Kerem arıyor", "Ulan C, hâlâ uyuyor musun? Akşam oldu, haberin var mı?", new Opt("Saatin ne önemi var? İş var mı?", () => Say("Kerem", "Var. Bostancı'da bir balıkçının motoru. Parası az, çayı bol. Canın sıkılırsa ara beni, Lara'yı da al. (Telefon: P, sohbet: C)")), new Opt("Uyuyordum, sonra ararım", () => Say("Kerem", "Tamam uyuyan güzel. Uyanınca P'ye bas, ararsın."))); return; }
             if (NHInput.Down(NHKey.P)) { Phone(); return; } if (!foot) return;
@@ -199,16 +206,21 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------ EKRAN
+        private static readonly System.Globalization.CultureInfo TR = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
         private void OnGUI()
         {
             if (hud == null || !hud.done || hud.hidden || hud.MapOpen) return; hud.Styles(); float k = Screen.height / 1080f; Matrix4x4 m0 = GUI.matrix; GUI.matrix = Matrix4x4.Scale(new Vector3(k, k, 1)); float W = Screen.width / k, H = 1080f;
-            if (hint.Length > 0) { Rect q = new Rect(W * .5f - 190, H * .78f, 380, 40); hud.Box(q, NHHud.Bg); hud.Box(new Rect(q.x, q.yMax - 3, q.width, 3), NHHud.Mg); hud.Text(q, hint, hud.Center, Color.white); }
+            if (hint.Length > 0) hud.Hint(W * .5f, H * .78f, hint, NHHud.Ye);
             if (evPed >= 0 && traffic.PedPos(evPed, out Vector3 ep)) { Vector3 s = hud.cam.WorldToScreenPoint(ep + Vector3.up * 2.25f); if (s.z > 0 && s.z < 40) hud.Text(new Rect(s.x / k - 30, H - s.y / k - 26, 60, 44), "!", hud.Center, new Color(1, .8f, .2f)); }
             if (Open)
             {
-                float w = 1040, h = 176 + opts.Count * 38; Rect r = new Rect((W - w) * .5f, H - h - 40, w, h); hud.Box(r, new Color(.02f, .015f, .05f, .9f)); hud.Box(new Rect(r.x, r.y, 5, h), who.StartsWith("Lara") ? NHHud.Cy : who.StartsWith("Kerem") ? new Color(1, .55f, .15f) : NHHud.Mg);
-                hud.Text(new Rect(r.x + 28, r.y + 12, w - 56, 30), who, hud.Mid, NHHud.Cy); GUIStyle g = new GUIStyle(hud.Mid) { wordWrap = true, alignment = TextAnchor.UpperLeft, fontStyle = FontStyle.Normal }; hud.Text(new Rect(r.x + 28, r.y + 48, w - 56, 104), text, g, Color.white);
-                for (int i = 0; i < opts.Count; i++) hud.Text(new Rect(r.x + 28, r.y + 152 + i * 38, w - 56, 34), "<color=#ff1a99>" + (i + 1) + "</color>   " + opts[i].t, hud.Mid, new Color(.86f, .9f, 1));
+                // Kutu yok: konuşma altyazı gibi altta, seçenekler hemen üstünde; seçili satır parlar ve F simgesini taşır.
+                bool la = who.StartsWith("Lara"), ke = who.StartsWith("Kerem"); Color wc = la ? NHHud.Cy : ke ? new Color(1, .6f, .2f) : NHHud.Mg; float a = Mathf.Clamp01(openT / .18f), w = Mathf.Min(1120, W - 120), th = hud.Sub.CalcHeight(new GUIContent(text), w), ty = H - 62 - th;
+                const float R = 44; float oy = ty - 66 - opts.Count * R; hud.Shade(new Rect(0, oy - 90, W, H - oy + 90), .78f);
+                hud.Glyph(new Rect((W - w) * .5f, ty - 38, w, 32), who.ToUpper(TR), hud.Sub, new Color(wc.r, wc.g, wc.b, a)); hud.Glyph(new Rect((W - w) * .5f, ty, w, th + 6), text, hud.Sub, new Color(1, 1, 1, a));
+                float ow = 0; foreach (Opt o in opts) ow = Mathf.Max(ow, hud.Pick.CalcSize(new GUIContent(o.t)).x); float x = Mathf.Clamp((W - ow) * .5f, 90, Mathf.Max(90, W - 40 - ow)), oa = Mathf.Clamp01((openT - .1f) / .15f);
+                Rect bar = new Rect(x - 14, oy + rowY * R + 2, ow + 130, R - 4); hud.GlowRow(bar, new Color(1, .86f, .25f, .34f * oa)); hud.Box(new Rect(bar.x, bar.y, 3, bar.height), new Color(1, .86f, .25f, oa)); hud.KeyCap(new Rect(bar.x - 44, bar.y + 4, 32, 32), "F", new Color(1, .86f, .25f, oa));
+                for (int i = 0; i < opts.Count; i++) { float f = Mathf.Clamp01((openT - .1f - i * .05f) / .15f); hud.Glyph(new Rect(x + (1 - f) * 18, oy + i * R, ow + 30, R), opts[i].t, hud.Pick, i == sel ? new Color(1, .93f, .6f, f) : new Color(.9f, .97f, 1f, f)); }
             }
             GUI.matrix = m0;
         }

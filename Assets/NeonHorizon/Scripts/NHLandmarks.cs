@@ -6,7 +6,9 @@ namespace NeonHorizon
     /// <summary>Haritadaki özel yapılar: Boğaz köprüsü, Kalamış Marina, Çamlıca Kulesi, Kız Kulesi, kampüsler, camiler, gar, stadyum, iskeleler.</summary>
     public static class NHLandmarks
     {
-        public class Part { public string name; public NHMeshBuilder m = new NHMeshBuilder(); public NHCollision c = new NHCollision(); }
+        /// <summary>Kampüs otoparkındaki araç; yapı Blender modeliyle değiştikten sonra eklenir.</summary>
+        public struct Parked { public Matrix4x4 at; public int type; public NHCol paint; }
+        public class Part { public readonly List<Parked> cars = new List<Parked>(); public string name; public NHMeshBuilder m = new NHMeshBuilder(); public NHCollision c = new NHCollision(); }
         public struct Kid { public NHVenueBuild.Actor a; } public static readonly List<Kid> Extra = new List<Kid>();
         public struct Moor { public Vector3 p; public float yaw; public int type; }
         public static readonly List<Moor> Moorings = new List<Moor>();
@@ -164,7 +166,7 @@ namespace NeonHorizon
             for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) { p.m.Box(NHMat.Neon, new Vector3(sx * 30, b + 16 + hh * .275f, sz * 21), new Vector3(.7f, hh * .55f, .7f), nc); p.m.Box(NHMat.Neon, new Vector3(sx * 21, b + 16 + hh * .775f, sz * 15), new Vector3(.6f, hh * .45f, .6f), nc); }
             AdBoard(p, ad, new Vector3(0, b + 16 + hh * .4f, -21.8f), 44); AdBoard(p, ad, new Vector3(0, b + 16 + hh * .4f, 21.8f), 44, true); p.m.Box(NHMat.Solid, new Vector3(0, b + 26 + hh, 0), new Vector3(.8f, 20, .8f), NHCol.Grey); p.m.Box(NHMat.Neon, new Vector3(0, b + 37 + hh, 0), new Vector3(1.4f, 1.4f, 1.4f), NHCol.Red);
             // Boş alan dolgusu: otopark, ağaç, bank
-            for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) { for (int k = 0; k < 11; k++) { Vector3 q = new Vector3(sx * (66 + k * 4.2f), b, sz * 12f); if (q.x * sx > hx - 20 || !r.Chance(.72f)) continue; p.m.Set(new Vector3(c.x, g, c.y) + q, sz > 0 ? 180 : 0); NHModels.Car(p.m, r.Int(0, 4), NHModels.RandomPaint(ref r), false, true); p.c.Box(p.m.M, Vector3.up * .7f, new Vector3(1.8f, 1.4f, 4.2f)); } p.m.Set(new Vector3(c.x, g, c.y), 0); for (int k = 0; k < 14; k++) { Vector3 q = new Vector3(sx * r.Range(56, hx - 8), b, sz * (hz - r.Range(5, 11))); p.m.Lathe(NHMat.Solid, q, new[] { new Vector2(.22f, 0), new Vector2(.14f, 3) }, 5, NHCol.Trunk); p.m.Ellipsoid(NHMat.Solid, q + Vector3.up * 4.2f, new Vector3(1.7f, 1.6f, 1.7f), 7, 4, NHCol.Leaf2); if (k % 4 == 0) p.m.Box(NHMat.Solid, q + new Vector3(2.5f, .45f, 0), new Vector3(2, .1f, .6f), NHCol.Wood, true); } }
+            for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) { for (int k = 0; k < 11; k++) { Vector3 q = new Vector3(sx * (66 + k * 4.2f), b, sz * 12f); if (q.x * sx > hx - 20 || !r.Chance(.72f)) continue; p.m.Set(new Vector3(c.x, g, c.y) + q, sz > 0 ? 180 : 0); p.cars.Add(new Parked { at = p.m.M, type = r.Int(0, 4), paint = NHModels.RandomPaint(ref r) }); p.c.Box(p.m.M, Vector3.up * .7f, new Vector3(1.8f, 1.4f, 4.2f)); } p.m.Set(new Vector3(c.x, g, c.y), 0); for (int k = 0; k < 14; k++) { Vector3 q = new Vector3(sx * r.Range(56, hx - 8), b, sz * (hz - r.Range(5, 11))); p.m.Lathe(NHMat.Solid, q, new[] { new Vector2(.22f, 0), new Vector2(.14f, 3) }, 5, NHCol.Trunk); p.m.Ellipsoid(NHMat.Solid, q + Vector3.up * 4.2f, new Vector3(1.7f, 1.6f, 1.7f), 7, 4, NHCol.Leaf2); if (k % 4 == 0) p.m.Box(NHMat.Solid, q + new Vector3(2.5f, .45f, 0), new Vector3(2, .1f, .6f), NHCol.Wood, true); } }
             // Yan binalar
             for (int sx = -1; sx <= 1; sx += 2) for (int k = 0; k < 4; k++)
             {

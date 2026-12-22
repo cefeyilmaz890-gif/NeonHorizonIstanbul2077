@@ -23,7 +23,7 @@ namespace NeonHorizon
         }
         public void Setup(Color32[] b)
         {
-            baseTex = new Texture2D(BS, BS, TextureFormat.RGBA32, true) { name = "NH_CityMap", wrapMode = TextureWrapMode.Clamp, anisoLevel = 1 }; baseTex.SetPixels32(b); baseTex.Apply(true, true); icons = Resources.Load<Texture2D>("NeonHorizon/NH_Icons"); Shader s = Resources.Load<Shader>("NeonHorizon/Shaders/NHMapGL"); if (s == null) s = Shader.Find("UI/Default"); mat = new Material(s); Mini = new RenderTexture(640, 420, 0, RenderTextureFormat.ARGB32) { name = "NH_MiniMap" };
+            baseTex = new Texture2D(BS, BS, TextureFormat.RGBA32, true) { name = "NH_CityMap", wrapMode = TextureWrapMode.Clamp, anisoLevel = 1 }; baseTex.SetPixels32(b); baseTex.Apply(true, true); icons = Resources.Load<Texture2D>("NeonHorizon/NH_Icons"); Shader s = Resources.Load<Shader>("NeonHorizon/Shaders/NHMapGL"); if (s == null) s = Shader.Find("UI/Default"); mat = new Material(s); Mini = new RenderTexture(440, 440, 0, RenderTextureFormat.ARGB32) { name = "NH_MiniMap" };
             void P(string n, Vector2 w, int ic, int cat) => pois.Add(new Poi { name = n, p = w, icon = ic, cat = cat }); void R(string r, string n, int ic, int cat) => P(n, NHWorld.GetReserve(r).c, ic, cat);
             NHWorld.Road br = NHWorld.Roads[0]; P("Boğaz Köprüsü", new Vector2(br.p[br.p.Length / 2].x, br.p[br.p.Length / 2].z), 11, 0); P("Kız Kulesi", NHWorld.ToWorld(NHMapData.LM_KIZ_KULESI), 15, 0); R("CAMLICA_KULESI", "Çamlıca Kulesi", 5, 0); R("MEYDAN_KADIKOY", "Kadıköy Meydanı", 10, 0); R("HAYDARPASA_GAR", "Haydarpaşa Garı", 7, 0); R("STADYUM", "Stadyum", 8, 0); R("POLONEZ_LAB", "Polonez Araştırma Tesisi", 9, 0);
             foreach (NHMapData.Campus c in NHMapData.Campuses) P(NHNames.Pretty(c.name), NHWorld.ToWorld(c.c), 6, 1); P("Bostancı Oto Sanayi", NHWorld.ToWorld(new Vector2(8.42f, 4.42f)), 29, 6); P("Kalamış Marina", NHWorld.ToWorld(NHMapData.LM_KALAMIS_MARINA), 3, 2); P("Kadıköy Balıkçı İskelesi", new Vector2(NHLandmarks.FishSpot.x, NHLandmarks.FishSpot.z), 2, 2); P("Teknen", new Vector2(NHLandmarks.BoatSpot.x, NHLandmarks.BoatSpot.z), 3, 2); string[] pn = { "Kadıköy", "Haydarpaşa", "Moda", "Caddebostan", "Bostancı", "Dragos", "Kınalıada", "Burgazada", "Heybeliada", "Büyükada", "Sedef Adası" }; for (int i = 0; i < NHMapData.Piers.Length; i++) P(pn[i] + " İskelesi", NHWorld.ToWorld(NHMapData.Piers[i].p), 2, 2); foreach (NHVenues.Venue v in NHVenues.All) P(v.name, v.c, v.icon, v.icon >= 23 && v.icon <= 25 ? 7 : v.icon == 21 || v.icon == 22 || v.icon >= 26 ? 6 : 5); for (int j = 0; j < NHWorld.Cells; j++) for (int i = 0; i < NHWorld.Cells; i++) if (NHChunkData.DecorKind(i, j) == 0) { Vector3 c = NHChunkData.DecorMatrix(i, j).MultiplyPoint3x4(Vector3.zero); P("Semt Pazarı", Flat(c), 31, 6); } R("CAMI_USKUDAR", "Üsküdar Camii", 4, 3); R("CAMI_KADIKOY", "Kadıköy Camii", 4, 3); R("CAMI_UMRANIYE", "Ümraniye Camii", 4, 3);
@@ -79,18 +79,29 @@ namespace NeonHorizon
 
         private void View(RenderTexture rt, Vector2 c, float m, float rot, float ui, bool mini, float yaw)
         {
-            vc = c; vm = m; vw = rt.width; vhgt = rt.height; float a = rot * Mathf.Deg2Rad; vr = new Vector2(Mathf.Cos(a), -Mathf.Sin(a)); vh = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); if (mini) vc += vh * (vhgt * .18f * m); RenderTexture.active = rt; GL.PushMatrix(); GL.LoadPixelMatrix(0, vw, vhgt, 0); GL.Clear(true, true, Lin(new Color(.028f, .075f, .125f, 1))); Quad(baseTex, -NHWorld.Half, -NHWorld.Half, NHWorld.Size, Color.white);
+            vc = c; vm = m; vw = rt.width; vhgt = rt.height; float a = rot * Mathf.Deg2Rad; vr = new Vector2(Mathf.Cos(a), -Mathf.Sin(a)); vh = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); if (mini) vc += vh * (vhgt * .12f * m); RenderTexture.active = rt; GL.PushMatrix(); GL.LoadPixelMatrix(0, vw, vhgt, 0); GL.Clear(true, true, Lin(new Color(.028f, .075f, .125f, 1))); Quad(baseTex, -NHWorld.Half, -NHWorld.Half, NHWorld.Size, Color.white);
             if (m < 1.9f)
             {
                 float r = Mathf.Sqrt(vw * vw + vhgt * vhgt) * .5f * m, rx = mini ? r : vw * .5f * m, rz = mini ? r : vhgt * .5f * m; int i0 = Mathf.Max(0, Mathf.FloorToInt((vc.x - rx + NHWorld.Half) / TM)), i1 = Mathf.Min(19, Mathf.FloorToInt((vc.x + rx + NHWorld.Half) / TM)), j0 = Mathf.Max(0, Mathf.FloorToInt((vc.y - rz + NHWorld.Half) / TM)), j1 = Mathf.Min(19, Mathf.FloorToInt((vc.y + rz + NHWorld.Half) / TM));
                 for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { int id = j * 20 + i; float x = i * TM - NHWorld.Half, z = j * TM - NHWorld.Half; if (tiles.TryGetValue(id, out Tl t)) { t.used = Time.frameCount; Quad(t.t, x, z, TM, Color.white); } else if (pend.Count < 4 && pend.Add(id)) Task.Run(() => done.Enqueue(new KeyValuePair<int, Color32[]>(id, NHMapRender.Tile(x, z, TM / TS, TS)))); }
             }
             if (show[8]) { Tex(Texture2D.whiteTexture); foreach (NHTransit.Line l in NHTransit.Lines) { Color k = l.c; k.a = mini ? .6f : .85f; Strip(l.p, (l.kind == 0 ? 2.4f : 1.7f) * ui, k); } GL.Begin(GL.QUADS); foreach (NHTransit.Line l in NHTransit.Lines) { GL.Color(Color.white); foreach (NHTransit.Bus b in l.bus) { Vector2 q = S(Flat(b.t.position)); if (In(q, 20)) { float e = 5 * ui; V(q + new Vector2(-e, e), 0, 0); V(q + new Vector2(-e, -e), 0, 1); V(q + new Vector2(e, -e), 1, 1); V(q + new Vector2(e, e), 1, 0); } } } GL.End(); }
+            if (mini) Mask(NHHud.MapAlpha);
             if (HasTarget && route.Count > 1) { Tex(Texture2D.whiteTexture); Path(6.2f * ui, new Color(.05f, .02f, .08f, .9f)); Path(4f * ui, new Color(1f, .16f, .62f)); }
             Tex(icons); GL.Begin(GL.QUADS); float s = (mini ? 25f : Mathf.Lerp(40f, 28f, Mathf.InverseLerp(2f, 9f, mpp))) * ui;
             foreach (Poi p in pois) if (show[p.cat] && (mini || mpp < 6.5f || p.cat < 5 || p.icon == 21 || p.icon == 18)) { Vector2 q = S(p.p); if (In(q, s)) Icon(p.icon, q, s * (p.icon == 31 ? .7f : 1f), 0); } if (show[4]) foreach (NHVehicle v in NHVehicle.All) if (v != player.Vehicle) { Vector2 q = S(Flat(v.transform.position)); if (In(q, s)) Icon(v.kind == NHVehicle.Kind.Car ? 12 : v.kind == NHVehicle.Kind.Bike ? 13 : 14, q, s * .86f, 0); }
-            if (HasTarget) { Vector2 q = S(Target); if (mini) { float e = 16 * ui * .5f + 6; q.x = Mathf.Clamp(q.x, e, vw - e); q.y = Mathf.Clamp(q.y, e + 14, vhgt - e); } Icon(1, q - new Vector2(0, s * .45f), s * 1.15f, 0); } if (sel && !mini) Icon(1, S(selP) - new Vector2(0, s * .45f), s * 1.15f, 0, .55f);
-            Icon(0, S(Flat(player.WorldPos)), (mini ? 24f : 36f) * ui, yaw - rot); GL.End(); GL.PopMatrix();
+            if (HasTarget) { Vector2 q = S(Target); if (mini) { Vector2 o = new Vector2(vw, vhgt) * .5f; q = o + Vector2.ClampMagnitude(q - o, vw * .5f - s * .8f); } Icon(1, q - new Vector2(0, s * .45f), s * 1.15f, 0); } if (sel && !mini) Icon(1, S(selP) - new Vector2(0, s * .45f), s * 1.15f, 0, .55f);
+            Icon(0, S(Flat(player.WorldPos)), (mini ? 24f : 36f) * ui, yaw - rot); GL.End(); if (mini) { Mask(1); Ring(vw * .5f - 6, 2.2f, new Color(.1f, .9f, 1f, .75f)); } GL.PopMatrix();
+        }
+        /// <summary>Mini haritayı daireye keser ve saydamlaştırır; sonradan çizilen rota ve simgeler net kalır.</summary>
+        private void Mask(float a)
+        {
+            if (mat.passCount < 2) return; mat.SetPass(1); GL.Begin(GL.QUADS); GL.Color(new Color(1, 1, 1, a)); V(Vector2.zero, 0, 0); V(new Vector2(0, vhgt), 0, 1); V(new Vector2(vw, vhgt), 1, 1); V(new Vector2(vw, 0), 1, 0); GL.End();
+        }
+        private void Ring(float r, float w, Color c)
+        {
+            Tex(Texture2D.whiteTexture); GL.Begin(GL.QUADS); GL.Color(Lin(c)); Vector2 o = new Vector2(vw, vhgt) * .5f; const int N = 96;
+            for (int i = 0; i < N; i++) { float a = i * Mathf.PI * 2 / N, b = (i + 1) * Mathf.PI * 2 / N; Vector2 p = new Vector2(Mathf.Cos(a), Mathf.Sin(a)), q = new Vector2(Mathf.Cos(b), Mathf.Sin(b)); V(o + p * (r - w), 0, 0); V(o + p * (r + w), 0, 1); V(o + q * (r + w), 1, 1); V(o + q * (r - w), 1, 0); } GL.End();
         }
         private bool In(Vector2 q, float s) => q.x > -s && q.y > -s && q.x < vw + s && q.y < vhgt + s;
 

@@ -7,7 +7,8 @@ namespace NeonHorizon
     {
         public Camera cam; public NHTraffic traffic; public NHVehicle Vehicle { get; private set; } public string Prompt { get; set; } = "";
         public Vector3 WorldPos => Vehicle != null ? Vehicle.transform.position : transform.position;
-        public float SpeedKmh => (Vehicle != null ? Vehicle.Speed : planar.magnitude) * 3.6f; public float Yaw => yaw; public Transform Ride { get; private set; } public bool Dancing, Aiming, Sitting; public NHSocial social; public float AimFov; private float kick; public void Kick(float k) { pitch = Mathf.Clamp(pitch - k * .55f, -80, 78); yaw += Random.Range(-.25f, .25f) * k; kick = Mathf.Min(kick + k * .02f, .16f); } public Transform Hand => body.armR; public NHLife life; public NHShop shop; public NHTransit transit; public bool Frozen; private float danceT; public bool Grounded { get; private set; } public bool Swimming { get; private set; }
+        public float SpeedKmh => (Vehicle != null ? Vehicle.Speed : planar.magnitude) * 3.6f; public float Yaw => yaw; public Transform Ride { get; private set; } public bool Dancing, Aiming, Sitting; public NHSocial social; public float AimFov; private float kick; public void Kick(float k) { pitch = Mathf.Clamp(pitch - k * .55f, -80, 78); yaw += Random.Range(-.25f, .25f) * k; kick = Mathf.Min(kick + k * .02f, .16f); } public Transform Hand => body.armR; public NHLife life; public NHShop shop; public NHTransit transit; public bool Frozen; /// <summary>Bu karede oyuncu tuşları yok sayılır (sohbeti kapatan F feneri de açmasın).</summary>
+        public int Hush = -1; private float danceT; public bool Grounded { get; private set; } public bool Swimming { get; private set; }
         private CharacterController cc; private NHHumanoid body; private float yaw, pitch = 12f, vy, dist = 4.2f, curDist = 4.2f, idleLook; private Vector3 planar; private bool fps, lamp; private Light torch; private Vector3 lastSafe;
 
         public static NHPlayer Create(Vector3 p, float yaw, Camera cam, NHTraffic tr, Transform parent)
@@ -24,7 +25,7 @@ namespace NeonHorizon
 
         private void Update()
         {
-            if (Frozen || !NHWorld.Ready) return; float dt = Mathf.Min(Time.deltaTime, .05f); Vector2 look = NHInput.Look * NHSettings.Sens * (AimFov > 0 && Vehicle == null ? Mathf.Clamp(AimFov / 62f, .22f, 1f) : 1f); if (NHSettings.InvertY) look.y = -look.y; yaw += look.x; pitch = Mathf.Clamp(pitch - look.y, fps ? -80 : -25, 78); idleLook = look.sqrMagnitude > .0004f ? 1.6f : idleLook - dt;
+            if (Frozen || Hush == Time.frameCount || !NHWorld.Ready) return; float dt = Mathf.Min(Time.deltaTime, .05f); Vector2 look = NHInput.Look * NHSettings.Sens * (AimFov > 0 && Vehicle == null ? Mathf.Clamp(AimFov / 62f, .22f, 1f) : 1f); if (NHSettings.InvertY) look.y = -look.y; yaw += look.x; pitch = Mathf.Clamp(pitch - look.y, fps ? -80 : -25, 78); idleLook = look.sqrMagnitude > .0004f ? 1.6f : idleLook - dt;
             if (Ride != null) { Riding(dt); return; }
             if (NHInput.Down(NHKey.V)) fps = !fps; if (NHInput.Down(NHKey.F)) lamp = !lamp; dist = Mathf.Clamp(dist - NHInput.Scroll * .6f, 2.2f, 9f); if (Vehicle != null) Driving(dt); else Walking(dt); torch.enabled = lamp && Vehicle == null; Cam(dt);
         }

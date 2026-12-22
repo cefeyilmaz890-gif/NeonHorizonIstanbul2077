@@ -37,6 +37,7 @@ namespace NeonHorizon
             }
             hb = new[] { w * .84f, w * .95f, w, w, w * .95f, w * .78f }; ht = new[] { w * .8f, w * .9f, w * .95f, w * .95f, w * .88f, w * .7f }; float gc = type == Suv ? .38f : type == Sport ? .2f : .28f;
             y0 = new[] { gc + .16f, gc, gc, gc, gc, gc + .08f };
+            string bl = "Araba_" + type + (spec != null || !wheels ? "_0" : beams ? "_1" : "_2"); bool ready = NHBlend.Has(bl); int[] mark = ready ? NHBlend.Mark(b) : null;   // Blender gövdesi: paletli parçalar damgalanır, ışıklar koddan
             b.Hull(pm, z, ht, hb, y0, y1, paint);
             // Kabin: camlar + tavan
             float by = y1[2] - .02f, gw = w * .9f, tw = w * .72f;
@@ -58,10 +59,11 @@ namespace NeonHorizon
             b.Box(NHMat.Neon, new Vector3(0, y1[0] - .12f, rz - .005f), new Vector3(w * .75f, .025f, .04f), NHCol.Red);
             b.Box(NHMat.Solid, new Vector3(0, gc + .2f, fz - .06f), new Vector3(w * 1.2f, .16f, .14f), NHCol.Black); b.Box(NHMat.Solid, new Vector3(0, gc + .28f, rz - .01f), new Vector3(.52f, .12f, .03f), NHCol.White);
             if (type == Taxi) b.Box(NHMat.Neon, new Vector3(0, roofY + .13f, -.4f), new Vector3(.6f, .18f, .2f), NHCol.Amber);
+            if (ready) { NHBlend.Cut(b, mark); NHBlend.Stamp(b, bl, paint, pm, glass); }
             if (spec != null) Mods(b, spec, type, paint, pm, w, z, y1, gc, roofY, r0);
             if (type == Sport && spec == null)
             {
-                b.Box(NHMat.Paint, new Vector3(0, 1.12f, -2.02f), new Vector3(1.7f, .04f, .34f), NHCol.Black, true); b.Box(NHMat.Paint, new Vector3(-.6f, 1f, -1.98f), new Vector3(.05f, .24f, .15f), NHCol.Black); b.Box(NHMat.Paint, new Vector3(.6f, 1f, -1.98f), new Vector3(.05f, .24f, .15f), NHCol.Black);
+                if (!ready) b.Box(NHMat.Paint, new Vector3(0, 1.12f, -2.02f), new Vector3(1.7f, .04f, .34f), NHCol.Black, true); if (!ready) b.Box(NHMat.Paint, new Vector3(-.6f, 1f, -1.98f), new Vector3(.05f, .24f, .15f), NHCol.Black); if (!ready) b.Box(NHMat.Paint, new Vector3(.6f, 1f, -1.98f), new Vector3(.05f, .24f, .15f), NHCol.Black);
                 for (int s = -1; s <= 1; s += 2) b.Box(NHMat.Neon, new Vector3(s * w * 1.02f, gc + .02f, 0), new Vector3(.03f, .03f, 2f), NHCol.Cyan);
                 b.GroundGlow(new Vector3(0, .06f, 0), 2.6f, new Color32(0, 110, 140, 255));
             }
@@ -71,7 +73,8 @@ namespace NeonHorizon
                 Vector3 h = new Vector3(s * .55f, .09f, fz + .2f); b.GlowQuad(h + new Vector3(-1.5f, 0, 11f), h + new Vector3(-.25f, 0, 0), h + new Vector3(.25f, 0, 0), h + new Vector3(1.5f, 0, 11f), 1, new Color32(120, 125, 140, 255));
                 b.GlowQuad(h + new Vector3(1.5f, 0, 11f), h + new Vector3(.25f, 0, 0), h + new Vector3(-.25f, 0, 0), h + new Vector3(-1.5f, 0, 11f), 1, new Color32(120, 125, 140, 255));
             }
-            if (wheels) for (int k = 0; k < 4; k++) if (spec != null) Rim(b, m, WheelPos(type, k), WheelR[type], spec, k % 2 == 0); else Wheel(b, m, WheelPos(type, k), WheelR[type], .23f, type == Sport ? NHCol.Cyan : (NHCol?)null);
+            if (wheels && ready && spec == null) { if (type == Sport) for (int k = 0; k < 4; k++) { Vector3 q = WheelPos(type, k); b.Set(m * Matrix4x4.TRS(q, Quaternion.Euler(0, 0, q.x < 0 ? 90 : -90), Vector3.one)); b.Lathe(NHMat.Neon, new Vector3(0, .119f, 0), new[] { new Vector2(WheelR[type] * .72f, 0), new Vector2(WheelR[type] * .64f, .012f) }, 14, NHCol.Cyan); b.Set(m); } }
+            else if (wheels) for (int k = 0; k < 4; k++) if (spec != null) Rim(b, m, WheelPos(type, k), WheelR[type], spec, k % 2 == 0); else Wheel(b, m, WheelPos(type, k), WheelR[type], .23f, type == Sport ? NHCol.Cyan : (NHCol?)null);
             b.Set(m);
         }
         /// <summary>Modifiye parçaları: tampon, etek, kaput, rüzgarlık, vinil, egzoz, alt neon.</summary>
@@ -89,10 +92,10 @@ namespace NeonHorizon
             if (s.exhaust > 0) { int c = s.exhaust == 3 ? 4 : s.exhaust == 1 ? 2 : 1; for (int k = 0; k < c; k++) { float x = c == 1 ? .5f : c == 2 ? (k * 2 - 1) * .5f : (k < 2 ? -1 : 1) * (.42f + (k % 2) * .16f), rr = s.exhaust == 2 ? .1f : .055f; Matrix4x4 kM = b.M; b.Set(kM * Matrix4x4.TRS(V(x, gc + .02f, rz - .02f), Quaternion.Euler(-90, 0, 0), Vector3.one)); b.Lathe(NHMat.PaintChrome, Vector3.zero, new[] { new Vector2(rr, 0), new Vector2(rr, .24f), new Vector2(rr * .8f, .24f), new Vector2(rr * .75f, .1f), new Vector2(.004f, .1f) }, 10, NHCol.Chrome); b.Set(kM); } }
             if (s.neon > 0) { Color nc = Pal(n) * .8f; Color32 g = nc; g.a = 255; b.GroundGlow(V(0, .05f, 0), 2.9f, g); foreach (int q in new[] { -1, 1 }) b.Box(NHMat.Neon, V(q * w * .9f, gc - .05f, 0), V(.03f, .03f, z[4] - z[1] - 1.7f), n, true); }
             // vinil
-            float sy = gc + .3f, sh = y1[2] - gc - .3f, sx = w + .012f; void Side(float za, float zb, float ya, float yb) { foreach (int q in new[] { -1, 1 }) { if (q < 0) b.Quad(pm, V(-sx, ya, zb), V(-sx, yb, zb), V(-sx, yb, za), V(-sx, ya, za), vc); else b.Quad(pm, V(sx, ya, za), V(sx, yb, za), V(sx, yb, zb), V(sx, ya, zb), vc); } } void TriS(Vector2 a, Vector2 c, Vector2 d) { b.Quad(pm, V(sx, a.y, a.x), V(sx, c.y, c.x), V(sx, d.y, d.x), V(sx, d.y, d.x), vc); b.Quad(pm, V(-sx, d.y, d.x), V(-sx, c.y, c.x), V(-sx, a.y, a.x), V(-sx, a.y, a.x), vc); b.Quad(pm, V(sx, d.y, d.x), V(sx, c.y, c.x), V(sx, a.y, a.x), V(sx, a.y, a.x), vc); b.Quad(pm, V(-sx, a.y, a.x), V(-sx, c.y, c.x), V(-sx, d.y, d.x), V(-sx, d.y, d.x), vc); }
+            float sy = gc + .3f, sh = y1[2] - gc - .3f, sx = w + (NHBlend.Has("Araba_" + type + "_0") ? .024f : .012f), lift = NHBlend.Has("Araba_" + type + "_0") ? .018f : 0; void Side(float za, float zb, float ya, float yb) { foreach (int q in new[] { -1, 1 }) { if (q < 0) b.Quad(pm, V(-sx, ya, zb), V(-sx, yb, zb), V(-sx, yb, za), V(-sx, ya, za), vc); else b.Quad(pm, V(sx, ya, za), V(sx, yb, za), V(sx, yb, zb), V(sx, ya, zb), vc); } } void TriS(Vector2 a, Vector2 c, Vector2 d) { b.Quad(pm, V(sx, a.y, a.x), V(sx, c.y, c.x), V(sx, d.y, d.x), V(sx, d.y, d.x), vc); b.Quad(pm, V(-sx, d.y, d.x), V(-sx, c.y, c.x), V(-sx, a.y, a.x), V(-sx, a.y, a.x), vc); b.Quad(pm, V(sx, d.y, d.x), V(sx, c.y, c.x), V(sx, a.y, a.x), V(sx, a.y, a.x), vc); b.Quad(pm, V(-sx, a.y, a.x), V(-sx, c.y, c.x), V(-sx, d.y, d.x), V(-sx, d.y, d.x), vc); }
             switch (s.vinyl)
             {
-                case 1: foreach (int q in new[] { -1, 1 }) { float x = q * .24f; b.Quad(pm, V(x - .12f, y1[3] + .016f, z[3] + .22f), V(x - .12f, y1[4] + .016f, z[4]), V(x + .12f, y1[4] + .016f, z[4]), V(x + .12f, y1[3] + .016f, z[3] + .22f), vc); b.Box(pm, V(x, roofY + .045f, r0 * .5f), V(.24f, .012f, Mathf.Abs(r0) + .1f), vc); } break;
+                case 1: foreach (int q in new[] { -1, 1 }) { float x = q * .24f; b.Quad(pm, V(x - .12f, y1[3] + .016f + lift, z[3] + .22f), V(x - .12f, y1[4] + .016f + lift, z[4]), V(x + .12f, y1[4] + .016f + lift, z[4]), V(x + .12f, y1[3] + .016f + lift, z[3] + .22f), vc); b.Box(pm, V(x, roofY + .045f, r0 * .5f), V(.24f, .012f, Mathf.Abs(r0) + .1f), vc); } break;
                 case 2: Side(z[1] + .1f, z[4] - .05f, sy + sh * .35f, sy + sh * .55f); Side(z[1] + .1f, z[4] - .05f, sy + sh * .62f, sy + sh * .68f); break;
                 case 3: for (int k = 0; k < 6; k++) { float q = z[4] - .1f - k * .16f; TriS(new Vector2(q, sy), new Vector2(q - .1f, sy + sh * .75f), new Vector2(q - .95f - k * .1f, sy + sh * (.2f + .12f * k))); } break;
                 case 4: for (int k = 0; k < 12; k++) { float q = z[1] + .2f + k * .28f; if (q + .28f < z[4]) Side(q, q + .28f, sy + (k % 2) * sh * .35f, sy + sh * .35f + (k % 2) * sh * .35f); } break;
@@ -229,25 +232,25 @@ namespace NeonHorizon
         // ------------------------------------------------------------ MESH ÖNBELLEĞİ
         private static readonly Dictionary<int, KeyValuePair<Mesh, Material[]>> cache = new Dictionary<int, KeyValuePair<Mesh, Material[]>>();
         public static void ClearCache() => cache.Clear();
-        public static GameObject Make(string name, int key, System.Action<NHMeshBuilder> build, Transform parent)
+        public static GameObject Make(string name, int key, System.Action<NHMeshBuilder> build, Transform parent, string bl = null, NHCol paint = NHBlend.Marker)
         {
             if (!cache.TryGetValue(key, out KeyValuePair<Mesh, Material[]> e) || e.Key == null)
             {
-                NHMeshBuilder b = new NHMeshBuilder(); build(b); Mesh m = b.ToMesh(name, out Material[] mats); cache[key] = e = new KeyValuePair<Mesh, Material[]>(m, mats);
+                NHMeshBuilder b = new NHMeshBuilder(); build(b); NHBlend.Apply(b, bl, paint); Mesh m = b.ToMesh(name, out Material[] mats); cache[key] = e = new KeyValuePair<Mesh, Material[]>(m, mats);
             }
             GameObject go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = e.Key; go.AddComponent<MeshRenderer>().sharedMaterials = e.Value; return go;
         }
         public static GameObject MakeCar(int type, NHCol paint, bool beams, bool wheels, Transform p) => Make("Car", 1000 + type * 1000 + (int)paint * 4 + (beams ? 1 : 0) + (wheels ? 2 : 0), b => Car(b, type, paint, beams, wheels), p);
-        public static GameObject MakeBike(NHCol paint, bool rider, Transform p) => Make("Motorcycle", 20000 + (int)paint * 2 + (rider ? 1 : 0), b => Bike(b, paint, rider), p);
-        public static GameObject MakeBoat(int type, Transform p) => Make("Boat", 30000 + type, b => Boat(b, type), p);
-        public static GameObject MakeWheel(int type, Transform p) => Make("Wheel", 31000 + type, b => Wheel(b, Matrix4x4.identity, Vector3.zero, WheelR[type], .23f, type == Sport ? NHCol.Cyan : (NHCol?)null), p);
-        public static GameObject MakeAV(Transform p) => Make("AV", 32000, AV, p);
-        public static GameObject MakeOldTram(Transform p) => Make("OldTram", 32002, OldTram, p);
-        public static GameObject MakeTram(Transform p) => Make("Tram", 32001, Tram, p);
+        public static GameObject MakeBike(NHCol paint, bool rider, Transform p) => Make("Motorcycle", 20000 + (int)paint * 2 + (rider ? 1 : 0), b => Bike(b, paint, rider), p, rider ? "Motor_1" : "Motor_0", paint);
+        public static GameObject MakeBoat(int type, Transform p) => Make("Boat", 30000 + type, b => Boat(b, type), p, "Tekne_" + type);
+        public static GameObject MakeWheel(int type, Transform p) => Make("Wheel", 31000 + type, b => Wheel(b, Matrix4x4.identity, Vector3.zero, WheelR[type], .23f, type == Sport ? NHCol.Cyan : (NHCol?)null), p, "Teker_" + type);
+        public static GameObject MakeAV(Transform p) => Make("AV", 32000, AV, p, "AV");
+        public static GameObject MakeOldTram(Transform p) => Make("OldTram", 32002, OldTram, p, "NostaljikTramvay");
+        public static GameObject MakeTram(Transform p) => Make("Tram", 32001, Tram, p, "Tramvay");
         public static NHHumanoid MakeHuman(int variant, Transform p)
         {
             GameObject g = new GameObject("Human_" + variant); g.transform.SetParent(p, false); NHHumanoid h = g.AddComponent<NHHumanoid>();
-            Transform P(int part, Vector3 at) { Transform t = Make("P" + part, 40000 + variant * 4 + part, b => Human(b, part, variant), g.transform).transform; t.localPosition = at; return t; }
+            Transform P(int part, Vector3 at) { Transform t = Make("P" + part, 40000 + variant * 4 + part, b => Human(b, part, variant), g.transform, "Insan_" + variant + "_" + part).transform; t.localPosition = at; return t; }
             h.torso = P(0, new Vector3(0, Hip, 0)); h.head = P(1, new Vector3(0, HeadY, 0)); h.armL = P(2, new Vector3(-.235f, Shoulder, 0)); h.armR = P(2, new Vector3(.235f, Shoulder, 0)); h.legL = P(3, new Vector3(-.09f, Hip, 0)); h.legR = P(3, new Vector3(.09f, Hip, 0));
             return h;
         }

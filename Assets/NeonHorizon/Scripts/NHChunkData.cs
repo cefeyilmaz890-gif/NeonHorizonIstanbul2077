@@ -374,14 +374,16 @@ namespace NeonHorizon
             props.Reset();
         }
 
-        public void Tree(Vector3 p, float h, ref NHRng r)
+        public void Tree(Vector3 p, float h, ref NHRng r, bool forest = false)
         {
+            int va = (int)(Mathf.Abs(p.x * 7.3f + p.z * 3.1f)) % 4 + (forest ? 4 : 0); bool ready = NHBlend.Has("Agac_" + va); int[] mark = ready ? NHBlend.Mark(props) : null; NHCol leaf = NHCol.Leaf1;
             props.Lathe(NHMat.Solid, p - Vector3.up * .4f, new[] { new Vector2(h * .035f + .05f, 0), new Vector2(h * .022f + .03f, h * .55f) }, 5, NHCol.Trunk); int n = r.Int(2, 4);
             for (int k = 0; k < n; k++)
             {
                 float s = h * r.Range(.2f, .3f); Vector3 o = new Vector3(r.Range(-.16f, .16f) * h, h * (.55f + .16f * k), r.Range(-.16f, .16f) * h);
-                props.Ellipsoid(NHMat.Solid, p + o, new Vector3(s, s * .85f, s * 1.05f), 7, 4, (NHCol)((int)NHCol.Leaf1 + r.Int(0, 3)));
+                props.Ellipsoid(NHMat.Solid, p + o, new Vector3(s, s * .85f, s * 1.05f), 7, 4, leaf = (NHCol)((int)NHCol.Leaf1 + r.Int(0, 3)));
             }
+            if (ready) { NHBlend.Cut(props, mark); Matrix4x4 k = props.M; props.Set(k * Matrix4x4.TRS(p, Quaternion.Euler(0, (p.x * 53 + p.z * 91) % 360, 0), Vector3.one * h)); NHBlend.Stamp(props, "Agac_" + va, leaf); props.Set(k); }
         }
 
         public void Palm(Vector3 p, float h, ref NHRng r)
@@ -399,7 +401,7 @@ namespace NeonHorizon
         private void Forest()
         {
             NHRng r = NHRng.At(cx, cz, 77);
-            for (int k = 0; k < 330; k++) { float x = X0 + r.Value * 250f, z = Z0 + r.Value * 250f, h = r.Range(6f, 13f); if (TreeOk(x, z)) Tree(NHWorld.Ground(x, z), h, ref r); }
+            for (int k = 0; k < 330; k++) { float x = X0 + r.Value * 250f, z = Z0 + r.Value * 250f, h = r.Range(6f, 13f); if (TreeOk(x, z)) Tree(NHWorld.Ground(x, z), h, ref r, true); }
         }
 
         private void CoastProps()

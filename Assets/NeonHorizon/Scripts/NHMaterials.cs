@@ -35,6 +35,12 @@ namespace NeonHorizon
             if (em != null) { a.SetTexture("_EmissionMap", em); a.SetColor(EmissionColor, emC); a.EnableKeyword("_EMISSION"); a.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; }
             a.enableInstancing = true; return a;
         }
+        /// <summary>Paletli malzemeye renge göre doku veren gölgelendirici takar (Blender'da üretilen 14 doku). Dosya yoksa düz renk kalır.</summary>
+        private static void Detail(NHMat k, float mode)
+        {
+            Shader s = Resources.Load<Shader>("NeonHorizon/Shaders/NHDoku"); Texture a = Resources.Load<Texture>("NeonHorizon/Tex/NH_DokuA"), n = Resources.Load<Texture>("NeonHorizon/Tex/NH_DokuN"); if (s == null || !s.isSupported || a == null || n == null || a.dimension != UnityEngine.Rendering.TextureDimension.Tex2DArray) return;
+            Material q = m[(int)k]; q.shader = s; q.SetFloat("_DetailAlbedoMapScale", mode); Shader.SetGlobalTexture("_NHDokuA", a); Shader.SetGlobalTexture("_NHDokuN", n);
+        }
         private static void Put(NHMat k, Material a, Color baseEmission) { m[(int)k] = a; emis[(int)k] = baseEmission; }
 
         public static void Create()
@@ -56,6 +62,7 @@ namespace NeonHorizon
             Put(NHMat.Solid, Lit("Solid", Palette, null, null, w, .2f, 0), Color.black);
             Put(NHMat.Paint, Lit("Paint", Palette, null, null, w, .88f, .35f), Color.black);
             Put(NHMat.PaintMatte, Lit("PaintMatte", Palette, null, null, w, .32f, 0), Color.black); Put(NHMat.PaintChrome, Lit("PaintChrome", Palette, null, null, w, .97f, .95f), Color.black);
+            Detail(NHMat.Solid, 0); Detail(NHMat.Paint, 1); Detail(NHMat.PaintMatte, 1); Detail(NHMat.PaintChrome, 2);
             Texture2D s2 = T("Signs2"); Put(NHMat.Sign2, Lit("Sign2", s2, null, s2, w, .4f, 0), w * 3.2f);
             Put(NHMat.Neon, Lit("Neon", Palette, null, Palette, w, .3f, 0), w * 6.5f);
             Put(NHMat.Lamp, Lit("Lamp", Palette, null, Palette, w, .3f, 0), w * 7f);

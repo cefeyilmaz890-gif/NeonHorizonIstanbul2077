@@ -43,7 +43,7 @@ namespace NeonHorizon
                 case 7: b.Ellipsoid(NHMat.Solid, Vector3.zero, new Vector3(.05f, .065f, .05f), 10, 7, NHCol.P14); B(0, .07f, 0, .025f, .04f, .025f, NHCol.Chrome); n = NHCol.Red; break;
                 default: Barrel(-.35f, 1.1f, .06f); Grip(0); Grip(.25f); B(0, .11f, .1f, .03f, .07f, .12f, NHCol.Black); { Matrix4x4 k = b.M; b.Set(Matrix4x4.TRS(new Vector3(0, .015f, .75f), Quaternion.Euler(90, 0, 0), Vector3.one)); b.Cylinder(NHMat.Paint, Vector3.zero, .075f, .01f, .2f, 10, NHCol.Red); b.Set(k); } break;
             }
-            B(.03f, .02f, .1f, .005f, .012f, i == 7 ? .02f : .14f, n, NHMat.Neon); return b;
+            B(.03f, .02f, .1f, .005f, .012f, i == 7 ? .02f : .14f, n, NHMat.Neon); return NHBlend.Apply(b, "Silah_" + i);
         }
         private void StartReload() { if (cur < 0 || reload > 0 || mag[cur] >= All[cur].mag) return; if (NHSave.Ammo(cur) <= 0) { NHHud.Toast("Mermi bitti: Silah Dünyası'ndan al"); return; } reload = All[cur].reload; NHAudio.Play(NHAudio.Sfx.Door, .35f, 1.7f); }
 

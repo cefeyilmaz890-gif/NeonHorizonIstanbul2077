@@ -51,9 +51,20 @@ namespace NeonHorizon.EditorTools
         [MenuItem("Neon Horizon/2 - URP Ayarlarını Uygula", false, 2)]
         public static void Urp()
         {
-            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a)) return; a.supportsHDR = true; a.shadowDistance = 190f; a.shadowCascadeCount = 4; EditorUtility.SetDirty(a);
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a)) return; a.supportsHDR = true; a.shadowDistance = 190f; a.shadowCascadeCount = 4; a.mainLightShadowmapResolution = 4096; EditorUtility.SetDirty(a);
             SerializedObject so = new SerializedObject(a); SerializedProperty list = so.FindProperty("m_RendererDataList"); if (list != null) for (int i = 0; i < list.arraySize; i++) if (list.GetArrayElementAtIndex(i).objectReferenceValue is UniversalRendererData r) { r.renderingMode = RenderingMode.ForwardPlus; EditorUtility.SetDirty(r); }
+            if (list != null) for (int i = 0; i < list.arraySize; i++) if (list.GetArrayElementAtIndex(i).objectReferenceValue is UniversalRendererData rd) Features(rd);
             PlayerSettings.colorSpace = ColorSpace.Linear; AssetDatabase.SaveAssets(); Debug.Log("NEON HORIZON: URP ayarlandı (Forward+, HDR, 190 m gölge).");
+        }
+
+        /// <summary>Ekran yansıması, sis/huzme geçişi ve temas gölgesi ayarlarını PC renderer'a ekler (varsa dokunmaz).</summary>
+        private static void Features(UniversalRendererData rd)
+        {
+            T Need<T>(string n) where T : ScriptableRendererFeature { foreach (ScriptableRendererFeature x in rd.rendererFeatures) if (x is T y && (typeof(T) != typeof(FullScreenPassRendererFeature) || x.name == n)) return y; T f = ScriptableObject.CreateInstance<T>(); f.name = n; AssetDatabase.AddObjectToAsset(f, rd); AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out string _, out long id); SerializedObject o = new SerializedObject(rd); SerializedProperty l = o.FindProperty("m_RendererFeatures"), m = o.FindProperty("m_RendererFeatureMap"); l.arraySize++; l.GetArrayElementAtIndex(l.arraySize - 1).objectReferenceValue = f; m.arraySize++; m.GetArrayElementAtIndex(m.arraySize - 1).longValue = id; o.ApplyModifiedProperties(); return f; }
+            string p = Root() + "/Resources/NeonHorizon/NH_Sis.mat"; Material mat = AssetDatabase.LoadAssetAtPath<Material>(p); if (mat == null) { mat = new Material(Shader.Find("NeonHorizon/Sis")); AssetDatabase.CreateAsset(mat, p); }
+            Need<ScreenSpaceReflectionRendererFeature>("NH_Yansima"); FullScreenPassRendererFeature fs = Need<FullScreenPassRendererFeature>("NH_Sis"); fs.passMaterial = mat; fs.fetchColorBuffer = false; fs.requirements = ScriptableRenderPassInput.Depth; fs.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingTransparents; EditorUtility.SetDirty(fs);
+            foreach (ScriptableRendererFeature x in rd.rendererFeatures) if (x != null && x.GetType().Name == "ScreenSpaceAmbientOcclusion") { SerializedObject o = new SerializedObject(x); void S(string n, float v) { SerializedProperty q = o.FindProperty("m_Settings." + n); if (q == null) return; if (q.propertyType == SerializedPropertyType.Float) q.floatValue = v; else q.intValue = (int)v; } S("Mode", 1); S("Intensity", 1.1f); S("Radius", 1.1f); S("DirectLightingStrength", .3f); o.ApplyModifiedProperties(); }
+            rd.SetDirty(); EditorUtility.SetDirty(rd);
         }
 
         private const string Prev = "NH_ONIZLEME";

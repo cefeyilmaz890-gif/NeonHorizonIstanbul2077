@@ -30,7 +30,10 @@ Shader "NeonHorizon/Sky"
                 float3 c = lerp(_NH_SkyHor.rgb, _NH_SkyMid.rgb, smoothstep(0.0, 0.28, y));
                 c = lerp(c, _NH_SkyTop.rgb, smoothstep(0.15, 0.85, y));
                 float sd = saturate(dot(d, _NH_SunDir.xyz));
-                c += _NH_SunCol.rgb * (pow(sd, 900.0) * 14.0 + pow(sd, 24.0) * 0.22 + pow(sd, 5.0) * 0.10);
+                // ufuk: gunese bakan taraf sicak, karsi taraf serin
+                float low = saturate(1.0 - abs(_NH_SunDir.y) * 2.6) * (1.0 - _NH_Night), az = dot(normalize(d.xz + 1e-4), normalize(_NH_SunDir.xz + 1e-4));
+                c *= lerp(float3(1, 1, 1), lerp(float3(0.62, 0.72, 0.98), float3(1.30, 1.02, 0.82), az * 0.5 + 0.5), low * smoothstep(0.7, 0.0, y));
+                c += _NH_SunCol.rgb * (smoothstep(0.99985, 0.99996, sd) * 26.0 + pow(sd, 1400.0) * 5.0 + pow(sd, 90.0) * 0.30 + pow(sd, 12.0) * 0.16 + pow(sd, 3.0) * 0.07 * low);
                 // yildizlar
                 float2 su = d.xz / max(0.12, d.y + 0.35) * 95.0; float s = h21(floor(su)); float2 sf = frac(su) - 0.5;
                 c += _NH_Night * step(0.985, s) * smoothstep(0.16, 0.0, length(sf)) * smoothstep(0.05, 0.4, d.y) * 0.9;
@@ -42,9 +45,12 @@ Shader "NeonHorizon/Sky"
                 {
                     float2 uv = d.xz / (d.y + 0.12) * 1.15 + _NH_T * float2(0.006, 0.003);
                     float n = fbm(uv * 1.6), m = smoothstep(1.0 - _NH_Cloud, 1.25 - _NH_Cloud * 0.6, n + 0.28) * smoothstep(0.02, 0.2, d.y);
-                    float3 day = lerp(_NH_SkyHor.rgb, _NH_SunCol.rgb, 0.4) * 1.15 + 0.05;
+                    // gunese dogru ikinci ornek: kalin taraf golgede kalir, kenar parlar
+                    float2 su2 = _NH_SunDir.xz / max(0.25, _NH_SunDir.y + 0.25) * 0.16; float n2 = fbm((uv + su2) * 1.6);
+                    float lit = saturate(0.62 + (n - n2) * 2.6), edge = pow(sd, 10.0) * (1.0 - smoothstep(0.35, 0.8, n));
+                    float3 day = lerp(lerp(_NH_SkyMid.rgb, _NH_SkyHor.rgb, 0.45) * 0.72, _NH_SunCol.rgb * 0.95 + _NH_SkyHor.rgb * 0.30, lit) + _NH_SunCol.rgb * edge * 1.6;
                     float3 neon = lerp(float3(0.30, 0.05, 0.22), float3(0.03, 0.17, 0.24), vn(uv * 0.7 + 3.0)) * (0.35 + n);
-                    c = lerp(c, lerp(day * (0.55 + 0.6 * n), neon, _NH_Night), m * 0.8);
+                    c = lerp(c, lerp(day * (0.72 + 0.4 * n), neon, _NH_Night), m * 0.88);
                 }
                 c = lerp(c, _NH_SkyHor.rgb, smoothstep(0.03, -0.06, d.y));
                 return half4(c, 1.0);

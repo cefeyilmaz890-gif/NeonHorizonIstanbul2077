@@ -54,12 +54,15 @@ namespace NeonHorizon.EditorTools
             {
                 if (cmd == "refresh") { Log("refresh"); AssetDatabase.Refresh(); }
                 else if (cmd == "probe") { File.WriteAllText(Path.Combine(Dir, "probe.txt"), NHKarakter.Build()); Log("PROBE"); }
+                else if (cmd == "doku") { Log(NHBlenderAktar.Import() + "\nDOKU HAZIR"); }
+                else if (cmd == "blender") { Log(NHBlenderAktar.Run() + "AKTARILDI"); }
+                else if (cmd == "urp") { NHSetup.Urp(); Log("URP HAZIR"); }
                 else if (cmd == "portre") { Portrait(); Log("PORTRE"); }
                 else if (cmd == "setup") { KeepOpenScene(); NHSetup.BuildScene(); Log("SAHNE KURULDU: " + SceneManager.GetActiveScene().path); }
-                else if (cmd == "test")
+                else if (cmd == "test" || cmd == "isik")
                 {
                     KeepOpenScene(); SessionState.SetBool(Had, PlayerPrefs.HasKey("NH_save")); SessionState.SetString(Save, PlayerPrefs.GetString("NH_save", ""));
-                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
+                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
                 }
             }
             catch (Exception e) { Log("HATA " + e); }
@@ -96,6 +99,7 @@ namespace NeonHorizon.EditorTools
 
         private static T Get<T>(object o, string n) where T : class => o.GetType().GetField(n, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(o) as T;
         private static void Shot(string n) => ScreenCapture.CaptureScreenshot(Path.Combine(Dir, n + ".png"));
+        private static int lum; private static readonly float[,] Lum = { { 7.2f, 0, 0 }, { 12f, 0, 0 }, { 18.3f, 0, 0 }, { 22f, 1, 0 }, { 11f, 0, 1 }, { 17.6f, 0, 1 }, { 18.4f, 0, 2 }, { 22f, 0, 2 } };
         private static void Go(int s, double wait) { step = s; mark = EditorApplication.timeSinceStartup + wait; }
 
         private static void Test()
@@ -106,13 +110,18 @@ namespace NeonHorizon.EditorTools
             if (step == 0)
             {
                 object run = typeof(NeonHorizonGame).GetField("running", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(g);
-                if (run is bool b && b) { Log("Oyun açıldı, " + total.ToString("0.0") + " sn"); Go(1, 3); }
+                if (run is bool b && b) { Log("Oyun açıldı, " + total.ToString("0.0") + " sn, Blender modeli " + NHBlend.Used + ", uymayan " + NHBlend.Missed); Go(1, 3); }
                 return;
             }
             if (step == 3) { if (Time.frameCount != frames) { frames = Time.frameCount; count++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); } }
             if (now < mark) return; NHPlayer pl = Get<NHPlayer>(g, "player");
             switch (step)
             {
+                case 1 when SessionState.GetBool("NHAuto_isik", false): NHSave.Met = true; g.Resume(); lum = 0; Go(100, 1); break;
+                case 100: if (lum >= Lum.GetLength(0)) { EditorApplication.isPlaying = false; break; } if (Lum[lum, 2] > 0 && (lum == 0 || Lum[lum, 2] != Lum[lum - 1, 2])) { Vector3 lt = Lum[lum, 2] > 1 ? NHWorld.Ground(Get<NHSocial>(g, "social").PlacePos(2).x + 10, Get<NHSocial>(g, "social").PlacePos(2).z + 15, .3f) : new Vector3(NHWorld.ToWorld(new Vector2(9.0f, 7.75f)).x, 0, NHWorld.ToWorld(new Vector2(9.0f, 7.75f)).y); g.GetType().GetMethod("Travel", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, new object[] { lt }); Go(101, 5); } else Go(101, 0); break;
+                case 101: { NHAtmosphere la = Get<NHAtmosphere>(g, "atmo"); Day(g, Lum[lum, 1] < 1); la.hour = Lum[lum, 0]; foreach (string n in new[] { "rain", "wet" }) typeof(NHAtmosphere).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(la, Lum[lum, 1]); Go(102, 3.8); break; }
+                case 102: count = 0; start = now; frames = Time.frameCount; Go(103, 1.5); break;
+                case 103: Log("isik " + lum + " saat " + Lum[lum, 0] + " FPS " + ((Time.frameCount - frames) / (now - start)).ToString("0")); Shot("isik" + lum); lum++; Go(100, .4); break;
                 case 1: Shot("1_menu"); Go(2, 1.5); break;
                 case 2: NHSave.Met = true; g.Resume(); count = 0; worst = 0; start = now; Go(3, 6); break;
                 case 3: Log("FPS ort " + (count / (now - start)).ToString("0") + ", en kötü kare " + (worst * 1000).ToString("0") + " ms, konum " + pl.WorldPos); Shot("2_oyun"); Go(4, 1.5); break;
@@ -123,11 +132,25 @@ namespace NeonHorizon.EditorTools
                     if (Spots[spot] == "sohbet") { so.DebugTalk(); Go(7, .6); break; }
                     Vector3 to = Spots[spot] == "iskele" ? so.PlacePos(3) : Spots[spot] == "tekne" ? so.PlacePos(4) : Spots[spot] == "caddebostan" ? so.PlacePos(2) : Spots[spot] == "bayrak" ? NHWorld.Ground(so.PlacePos(2).x + 10, so.PlacePos(2).z + 15, .3f) : new Vector3(NHWorld.ToWorld(new Vector2(9.0f, 7.75f)).x, 0, NHWorld.ToWorld(new Vector2(9.0f, 7.75f)).y);
                     g.GetType().GetMethod("Travel", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, new object[] { to }); dest = to; Go(9, 5); break;
-                case 9: NHSocial s2 = Get<NHSocial>(g, "social"); if (Spots[spot] != "umraniye") pl.Warp(dest + Vector3.up * .3f, Spots[spot] == "iskele" ? 82 : Spots[spot] == "tekne" ? 0 : Spots[spot] == "bayrak" ? 180 : 150); s2.Summon(true); s2.Summon(false); Go(7, 2.5); break;
-                case 7: Shot("4_" + Spots[spot]); Log(Spots[spot] + " hedef " + dest + " konum " + pl.WorldPos + " ipucu: " + pl.Prompt); spot++; Go(6, .8); break;
+                case 9: NHSocial s2 = Get<NHSocial>(g, "social"); if (Spots[spot] != "umraniye") pl.Warp(dest + Vector3.up * .3f, Spots[spot] == "iskele" ? 82 : Spots[spot] == "tekne" ? 0 : Spots[spot] == "bayrak" ? 180 : 150); Go(15, .8); break;
+                case 15: s2 = Get<NHSocial>(g, "social"); s2.Summon(true); s2.Summon(false); Day(g, Spots[spot] == "umraniye" || Spots[spot] == "bayrak"); if (Spots[spot] == "bayrak") for (int k = 0; k < 6; k++) NHVehicle.Create(NHVehicle.Kind.Car, k, k == 0 ? NHCol.Blue : k == 1 ? NHCol.White : k == 2 ? NHCol.DarkGrey : k == 3 ? NHCol.Red : NHCol.Orange, dest + new Vector3((k - 2.5f) * 3.1f, 1.2f, -8.5f), 35, g.transform); if (Spots[spot] == "umraniye") { object w = g.GetType().GetField("guns", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(g); w.GetType().GetMethod("Equip", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(w, new object[] { 3 }); } Go(7, 2.5); break;
+                case 10: so1 = Get<NHSocial>(g, "social"); Key(UnityEngine.InputSystem.Key.F, false); Log("tekerlek: seçim " + sel0 + " -> " + Sel(so1) + " (" + Opts(so1) + " seçenek)"); txt0 = Get<string>(so1, "text"); Shot("5_secim"); Go(11, .6); break;
+                case 11: Key(UnityEngine.InputSystem.Key.F, true); Go(12, .15); break;
+                case 12: { var kb = UnityEngine.InputSystem.Keyboard.current; Log("tuş: klavye " + (kb != null) + ", açık " + kb?.enabled + ", F basılı " + kb?.fKey.isPressed + ", pencere önde " + Application.isFocused + ", ayar " + UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior + "/" + UnityEngine.InputSystem.InputSystem.settings.editorInputBehaviorInPlayMode + ", süre " + typeof(NHSocial).GetField("openT", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(Get<NHSocial>(g, "social"))); } Key(UnityEngine.InputSystem.Key.F, false); so1 = Get<NHSocial>(g, "social"); Log("F: " + (!so1.Open ? "sohbet kapandı" : Get<string>(so1, "text") != txt0 ? "cevap geldi" : "HATA, bir şey olmadı")); Go(13, .5); break;
+                case 13: so1 = Get<NHSocial>(g, "social"); Shot("6_cevap"); if (so1.Open && ++guard < 6) { Go(11, .6); break; } Log(so1.Open ? "HATA: sohbet kapanmadı" : "sohbet F ile kapandı, fener " + typeof(NHPlayer).GetField("lamp", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(pl)); Behave(false); Go(6, .3); break;
+                case 7: if (Spots[spot] == "sohbet") { so1 = Get<NHSocial>(g, "social"); sel0 = Sel(so1); guard = 0; Behave(true); Wheel(-1); Shot("4_sohbet"); spot++; Go(10, .5); break; } Shot("4_" + Spots[spot]); Log(Spots[spot] + " hedef " + dest + " konum " + pl.WorldPos + " ipucu: " + pl.Prompt); spot++; Go(6, .8); break;
                 case 8: SelfTest(Get<NHSocial>(g, "social"), pl); EditorApplication.isPlaying = false; break;
             }
         }
-        private static int count; private static double start; private static Vector3 dest;
+        private static int count, sel0, guard; private static double start; private static Vector3 dest; private static NHSocial so1; private static string txt0;
+        // Gerçek tuş yolunu dener: sahte klavye/fare olayı gönderir, oyun bunu oyuncudan gelmiş gibi okur.
+        private static UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode eb; private static UnityEngine.InputSystem.InputSettings.BackgroundBehavior bb;
+        private static void Behave(bool on) { var s = UnityEngine.InputSystem.InputSystem.settings; if (on) { eb = s.editorInputBehaviorInPlayMode; bb = s.backgroundBehavior; s.editorInputBehaviorInPlayMode = UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView; s.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus; } else { s.editorInputBehaviorInPlayMode = eb; s.backgroundBehavior = bb; } }
+        // Pencere arkadayken kuyruk olayları düşer; durum, bir sonraki oyun güncellemesinden hemen önce doğrudan yazılır.
+        private static void Push<T>(UnityEngine.InputSystem.InputDevice d, T s) where T : struct, UnityEngine.InputSystem.LowLevel.IInputStateTypeInfo { Action h = null; h = () => { if (UnityEngine.InputSystem.LowLevel.InputState.currentUpdateType != UnityEngine.InputSystem.LowLevel.InputUpdateType.Dynamic) return; UnityEngine.InputSystem.InputSystem.onAfterUpdate -= h; UnityEngine.InputSystem.LowLevel.InputState.Change(d, s); }; UnityEngine.InputSystem.InputSystem.onAfterUpdate += h; }
+        private static void Wheel(float y) { if (UnityEngine.InputSystem.Mouse.current != null) Push(UnityEngine.InputSystem.Mouse.current, new UnityEngine.InputSystem.LowLevel.MouseState { scroll = new Vector2(0, y) }); }
+        private static void Key(UnityEngine.InputSystem.Key k, bool down) { if (UnityEngine.InputSystem.Keyboard.current != null) Push(UnityEngine.InputSystem.Keyboard.current, down ? new UnityEngine.InputSystem.LowLevel.KeyboardState(k) : new UnityEngine.InputSystem.LowLevel.KeyboardState()); }
+        private static void Day(NeonHorizonGame g, bool on) { NHAtmosphere a = Get<NHAtmosphere>(g, "atmo"); a.autoWeather = false; a.raining = !on; a.hour = on ? 11f : 22f; if (on) foreach (string n in new[] { "rain", "wet" }) typeof(NHAtmosphere).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(a, 0f); }
+        private static int Sel(NHSocial s) => (int)typeof(NHSocial).GetField("sel", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(s); private static int Opts(NHSocial s) => Get<System.Collections.IList>(s, "opts").Count;
     }
 }
