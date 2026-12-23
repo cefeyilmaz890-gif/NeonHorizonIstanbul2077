@@ -20,19 +20,25 @@ namespace NeonHorizon
     /// <summary>Cüzdan, garaj, silahlar, ev eşyaları. Para birimi: Türk Lirası.</summary>
     public static class NHSave
     {
-        [System.Serializable] private class Data { public long money = 250000; public List<NHCarSpec> cars = new List<NHCarSpec>(); public int guns, furn; public int[] ammo = new int[16]; public int lara = 30, kerem = 65; public bool love, met; public int[] rep = new int[64]; public float[] xp = new float[4]; public string last = "", loot = "", siber = "", diyalog = ""; }
+        [System.Serializable] private class Data { public long money = 250000; public List<NHCarSpec> cars = new List<NHCarSpec>(); public int guns, furn; public int[] ammo = new int[16]; public int lara = 30, kerem = 65; public bool love, met; public int[] rep = new int[64]; public float[] xp = new float[4]; public string last = "", loot = "", siber = "", diyalog = "", isaret = ""; public bool egitim; }
         private static Data d = new Data(); private static System.Globalization.NumberFormatInfo nf;
         public static readonly string[] CarNames = { "Martı Sedan", "Çakır Hatch", "Boğaz SUV", "Yıldırım GT", "Sarı Taksi", "Dolmuş" }; public static readonly long[] CarPrice = { 850000, 620000, 1450000, 3200000, 700000, 980000 };
         public static float[] Xp => d.xp; public static long Money => d.money; public static List<NHCarSpec> Cars => d.cars; public static int Guns => d.guns; public static int Furn => d.furn;
-        private static bool kilit;
-        /// <summary>Sıfırdan başlar. Eski kayıt NH_save_eski anahtarında durur. Şehir yeniden yüklenene kadar yazma kapalıdır; kapanan sistemler eski veriyi geri yazamaz.</summary>
-        public static void YeniOyun() { string s = PlayerPrefs.GetString("NH_save", ""); if (s.Length > 2) PlayerPrefs.SetString("NH_save_eski", s); d = new Data(); PlayerPrefs.DeleteKey("NH_save"); PlayerPrefs.Save(); kilit = true; }
-        public static void Load() { kilit = false; string s = PlayerPrefs.GetString("NH_save", ""); d = null; if (s.Length > 2) d = JsonUtility.FromJson<Data>(s); if (d == null) d = new Data(); if (d.cars == null) d.cars = new List<NHCarSpec>(); if (d.rep == null || d.rep.Length < 64) d.rep = new int[64]; if (d.xp == null || d.xp.Length < 4) d.xp = new float[4]; if (d.ammo == null || d.ammo.Length < 16) d.ammo = new int[16]; }
+        private static bool kilit; public const int YuvaSayisi = 3;
+        /// <summary>Etkin kayıt yuvası (0-2). İlk yuva eski sürümlerin kaydıdır.</summary>
+        public static int Yuva => Mathf.Clamp(PlayerPrefs.GetInt("NH_yuva", 0), 0, YuvaSayisi - 1); private static string Ad(int i) => i == 0 ? "NH_save" : "NH_save_" + i; private static string Anahtar => Ad(Yuva); public static bool Var => PlayerPrefs.HasKey(Anahtar);
+        public static string Ozet(int i) { string s = PlayerPrefs.GetString(Ad(i), ""); if (s.Length < 3) return "Boş. Yeni bir hayat başlar"; Data q = JsonUtility.FromJson<Data>(s); return q == null ? "Okunamadı" : TL(q.money) + ", " + (q.cars == null ? 0 : q.cars.Count) + " araç"; }
+        /// <summary>Yuva değiştirir. Şehir yeniden yüklenene kadar yazma kapalıdır.</summary>
+        public static void YuvaSec(int i) { Write(); kilit = true; PlayerPrefs.SetInt("NH_yuva", i); PlayerPrefs.Save(); }
+        public static bool Egitim { get => d.egitim; set { d.egitim = value; Write(); } } public static string Isaret { get => d.isaret ?? ""; set { d.isaret = value; Write(); } }
+        /// <summary>Sıfırdan başlar. Eski kayıt aynı anahtarın _eski halinde durur. Şehir yeniden yüklenene kadar yazma kapalıdır; kapanan sistemler eski veriyi geri yazamaz.</summary>
+        public static void YeniOyun() { string s = PlayerPrefs.GetString(Anahtar, ""); if (s.Length > 2) PlayerPrefs.SetString(Anahtar + "_eski", s); d = new Data(); PlayerPrefs.DeleteKey(Anahtar); PlayerPrefs.Save(); kilit = true; }
+        public static void Load() { kilit = false; string s = PlayerPrefs.GetString(Anahtar, ""); d = null; if (s.Length > 2) d = JsonUtility.FromJson<Data>(s); if (d == null) d = new Data(); if (d.cars == null) d.cars = new List<NHCarSpec>(); if (d.rep == null || d.rep.Length < 64) d.rep = new int[64]; if (d.xp == null || d.xp.Length < 4) d.xp = new float[4]; if (d.ammo == null || d.ammo.Length < 16) d.ammo = new int[16]; }
         public static string Siber { get => d.siber ?? ""; set { d.siber = value; Write(); } } public static string Diyalog { get => d.diyalog ?? ""; set { d.diyalog = value; Write(); } } public static string Loot { get => d.loot ?? ""; set { d.loot = value; Write(); } } public static int Lara => d.lara; public static int Kerem => d.kerem; public static void Bond(bool l, int v) { if (l) d.lara = Mathf.Clamp(d.lara + v, 0, 100); else d.kerem = Mathf.Clamp(d.kerem + v, 0, 100); Write(); }
         public static bool Love { get => d.love; set { d.love = value; Write(); } } public static bool Met { get => d.met; set { d.met = value; Write(); } }
         /// <summary>Mahalle hafızası: iyi davranış artırır, olay çıkarmak düşürür.</summary>
         public static int Rep(int i) => i < 0 || i >= 64 ? 0 : d.rep[i]; public static void Rep(int i, int v) { if (i < 0 || i >= 64 || v == 0) return; if (v > 0) { float t = v * NHGelisim.Itibar; v = (int)t + (Random.value < t - (int)t ? 1 : 0); NHGelisim.Kazan(NHDal.Muhabbet, 1.5f); } d.rep[i] = Mathf.Clamp(d.rep[i] + v, -50, 100); Write(); }
-        public static void Write() { if (kilit) return; PlayerPrefs.SetString("NH_save", JsonUtility.ToJson(d)); PlayerPrefs.Save(); }
+        public static void Write() { if (kilit) return; PlayerPrefs.SetString(Anahtar, JsonUtility.ToJson(d)); PlayerPrefs.Save(); }
         public static string TL(long v) { if (nf == null) nf = new System.Globalization.NumberFormatInfo { NumberGroupSeparator = "." }; return v.ToString("#,0", nf) + " TL"; }
         public static bool Pay(long v) { if (d.money < v) { NHHud.Toast("Paran yetmiyor: " + TL(v) + " gerekli"); return false; } d.money -= v; Write(); NHAudio.Play(NHAudio.Sfx.Arrive, .5f, 1.3f); return true; }
         public static void Earn(long v) { d.money += v; Write(); NHAudio.Play(NHAudio.Sfx.Arrive, .7f); }

@@ -9,8 +9,8 @@ namespace NeonHorizon
     public class NHMap : MonoBehaviour
     {
         public struct Poi { public string name; public Vector2 p; public int icon, cat; }
-        public static readonly string[] Cats = { "Simge Yapılar", "Şirketler", "Marina ve İskeleler", "Camiler", "Araçların", "Yeme İçme ve Eğlence", "Alışveriş ve Oto", "Kamu Hizmetleri", "Toplu Taşıma" };
-        public readonly bool[] show = { true, true, true, true, true, true, true, true, true }; public readonly List<Poi> pois = new List<Poi>();
+        public static readonly string[] Cats = { "Simge Yapılar", "Şirketler", "Marina ve İskeleler", "Camiler", "Araçların", "Yeme İçme ve Eğlence", "Alışveriş ve Oto", "Kamu Hizmetleri", "Toplu Taşıma", "İşaretlerin" };
+        public readonly bool[] show = { true, true, true, true, true, true, true, true, true, true }; public readonly List<Poi> pois = new List<Poi>();
         public NHPlayer player; public bool HasTarget { get; private set; } public Vector2 Target { get; private set; } public float RouteLength { get; private set; }
         private const int TS = 512; private const float TM = 500f; private const int BS = 4096; private Texture2D baseTex, icons; private Material mat; public RenderTexture Mini { get; private set; } public RenderTexture Full { get; private set; }
         private class Tl { public Texture2D t; public int used; } private readonly Dictionary<int, Tl> tiles = new Dictionary<int, Tl>(); private readonly HashSet<int> pend = new HashSet<int>(); private readonly ConcurrentQueue<KeyValuePair<int, Color32[]>> done = new ConcurrentQueue<KeyValuePair<int, Color32[]>>();
@@ -29,13 +29,23 @@ namespace NeonHorizon
             foreach (NHMapData.Campus c in NHMapData.Campuses) P(NHNames.Pretty(c.name), NHWorld.ToWorld(c.c), 6, 1); foreach (NHWorld.Reserve q in NHWorld.Reserves) if (q.name == "SANAYI_0") P("Oto Sanayi", q.c, 29, 6); P("Kalamış Marina", NHWorld.ToWorld(NHMapData.LM_KALAMIS_MARINA), 3, 2); P("Kadıköy Balıkçı İskelesi", new Vector2(NHLandmarks.FishSpot.x, NHLandmarks.FishSpot.z), 2, 2); P("Teknen", new Vector2(NHLandmarks.BoatSpot.x, NHLandmarks.BoatSpot.z), 3, 2); foreach (NHMapData.PierDef d in NHMapData.Piers) P(d.title + " İskelesi", NHWorld.ToWorld(d.p), 2, 2); foreach (NHVenues.Venue v in NHVenues.All) P(v.name, v.c, v.icon, v.icon >= 23 && v.icon <= 25 ? 7 : v.icon == 21 || v.icon == 22 || v.icon >= 26 ? 6 : 5); foreach (NHWorld.Dec d in NHWorld.Decors) if (d.kind == 0) { Vector3 c = NHChunkData.DecorMatrix(d).MultiplyPoint3x4(Vector3.zero); P("Semt Pazarı", Flat(c), 31, 6); } R("CAMI_USKUDAR", "Üsküdar Camii", 4, 3); R("CAMI_KADIKOY", "Kadıköy Camii", 4, 3); R("CAMI_UMRANIYE", "Ümraniye Camii", 4, 3);
         }
 
+        // ------------------------------------------------------------ OYUNCUNUN İŞARETLERİ (kayıt: x,z;x,z)
+        private const int IsCat = 9; private bool isOku;
+        private void IsaretOku() { isOku = true; int n = 0; foreach (string s in NHSave.Isaret.Split(';')) { string[] q = s.Split(','); if (q.Length == 2 && int.TryParse(q[0], out int x) && int.TryParse(q[1], out int z)) pois.Add(new Poi { name = "İşaret " + ++n, p = new Vector2(x, z), icon = 1, cat = IsCat }); } }
+        private int IsaretBul(Vector2 p) { for (int i = 0; i < pois.Count; i++) if (pois[i].cat == IsCat && (pois[i].p - p).sqrMagnitude < 4) return i; return -1; }
+        public void IsaretDegis(Vector2 p)
+        {
+            p = new Vector2(Mathf.Round(p.x), Mathf.Round(p.y)); int b = IsaretBul(p); if (b >= 0) pois.RemoveAt(b); else { int n = 1; while (pois.Exists(q => q.cat == IsCat && q.name == "İşaret " + n)) n++; if (n > 20) { NHHud.Toast("En çok 20 işaret koyabilirsin"); return; } pois.Add(new Poi { name = "İşaret " + n, p = p, icon = 1, cat = IsCat }); }
+            System.Text.StringBuilder s = new System.Text.StringBuilder(); foreach (Poi q in pois) if (q.cat == IsCat) s.Append(s.Length > 0 ? ";" : "").Append((int)q.p.x).Append(',').Append((int)q.p.y); NHSave.Isaret = s.ToString();
+        }
+
         // ------------------------------------------------------------ HEDEF / ROTA
         private static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
         public void SetTarget(Vector2 p) { Target = p; HasTarget = true; reT = 0; job = null; route.Clear(); prog = 0; }
         public void ClearTarget() { HasTarget = false; route.Clear(); job = null; RouteLength = 0; }
         public void Tick(float dt, bool open)
         {
-            int up = 2; while (up-- > 0 && done.TryDequeue(out KeyValuePair<int, Color32[]> d)) { pend.Remove(d.Key); if (tiles.ContainsKey(d.Key)) continue; Texture2D t = new Texture2D(TS, TS, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "MapTile" }; t.SetPixels32(d.Value); t.Apply(true, true); tiles[d.Key] = new Tl { t = t, used = Time.frameCount }; }
+            if (!isOku) IsaretOku(); int up = 2; while (up-- > 0 && done.TryDequeue(out KeyValuePair<int, Color32[]> d)) { pend.Remove(d.Key); if (tiles.ContainsKey(d.Key)) continue; Texture2D t = new Texture2D(TS, TS, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "MapTile" }; t.SetPixels32(d.Value); t.Apply(true, true); tiles[d.Key] = new Tl { t = t, used = Time.frameCount }; }
             if (tiles.Count > 110) { int old = -1, f = int.MaxValue; foreach (KeyValuePair<int, Tl> k in tiles) if (k.Value.used < f) { f = k.Value.used; old = k.Key; } if (f < Time.frameCount - 30) { Destroy(tiles[old].t); tiles.Remove(old); } }
             if (player == null) return; Vector2 me = Flat(player.WorldPos);
             if (HasTarget)
@@ -129,7 +139,7 @@ namespace NeonHorizon
             Rect card = new Rect(W * .5f - 60, H - 176, 480, 124); bool cardOn = sel; if (sel)
             {
                 float km = Vector2.Distance(selP, Flat(player.WorldPos)) / 1000f; hud.Box(card, new Color(.02f, .018f, .05f, .92f)); hud.Box(new Rect(card.x, card.y, 4, card.height), NHHud.Mg); hud.Text(new Rect(card.x + 20, card.y + 8, 440, 34), selName, hud.Mid, Color.white); hud.Text(new Rect(card.x + 20, card.y + 38, 440, 26), "Kuş uçuşu " + km.ToString("0.0") + " km", hud.Small, NHHud.Cy);
-                if (hud.Button(new Rect(card.x + 20, card.y + 72, 210, 38), "ROTA ÇİZ")) { SetTarget(selP); sel = false; } if (hud.Button(new Rect(card.x + 246, card.y + 72, 214, 38), "IŞINLAN")) { Vector2 t = selP; sel = false; hud.CloseMap(); hud.onTravel?.Invoke(new Vector3(t.x, 0, t.y)); return; }
+                if (hud.Button(new Rect(card.x + 20, card.y + 72, 140, 38), "ROTA ÇİZ")) { SetTarget(selP); sel = false; } if (hud.Button(new Rect(card.x + 170, card.y + 72, 140, 38), IsaretBul(new Vector2(Mathf.Round(selP.x), Mathf.Round(selP.y))) >= 0 ? "SİL" : "İŞARETLE")) { IsaretDegis(selP); sel = false; } if (hud.Button(new Rect(card.x + 320, card.y + 72, 140, 38), "IŞINLAN")) { Vector2 t = selP; sel = false; hud.CloseMap(); hud.onTravel?.Invoke(new Vector3(t.x, 0, t.y)); return; }
             }
             Rect clr = new Rect(W - 260, 24, 230, 40); if (HasTarget && hud.Button(clr, "HEDEFİ KALDIR")) ClearTarget(); hud.Box(new Rect(330, H - 40, W - 330, 40), new Color(.02f, .018f, .05f, .8f)); hud.Text(new Rect(350, H - 38, W - 360, 36), "Sürükle: gez    Tekerlek: yakınlaştır    Sol tık: seç    Sağ tık: rota çiz    M / Esc: kapat", hud.Small, new Color(.8f, .85f, 1f)); float bar = 200f / mpp > 60 ? 200f : 1000f; Rect sb = new Rect(W - 60 - bar / mpp, H - 70, bar / mpp, 4); hud.Box(sb, Color.white); hud.Text(new Rect(sb.x, sb.y - 28, 200, 26), bar < 999 ? bar + " m" : "1 km", hud.Small, Color.white);
             // Fare
