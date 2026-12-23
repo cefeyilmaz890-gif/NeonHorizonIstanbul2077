@@ -23,7 +23,7 @@ namespace NeonHorizon
         // ------------------------------------------------------------ KURULUM
         public void Setup()
         {
-            me = this; rng = new NHRng((int)(DateTime.Now.Ticks & 0xFFFFFF)); kerem = Make("Kerem", 5); lara = Make("Lara", 2);
+            me = this; NHDefne.Goster = Akit; NHDefne.Yaninda = ad => (ad == "Lara" ? lara : kerem).state == 1; NHDefne.Ara = ad => Call(ad == "Lara" ? lara : kerem); rng = new NHRng((int)(DateTime.Now.Ticks & 0xFFFFFF)); kerem = Make("Kerem", 5); lara = Make("Lara", 2);
             void Pl(string n, int k, Vector3 p) => places.Add(new Place { name = n, kind = k, p = p });
             foreach (NHVenues.Venue v in NHVenues.All) { if (v.name == "BeforeLife") Pl("BeforeLife", 0, NeonHorizonGame.SpawnPoint(v.c, out _)); if (v.name == "Kızılkayalar") Pl("Kızılkayalar", 4, NeonHorizonGame.SpawnPoint(v.c, out _)); }
             Vector3 sh = NHLandmarks.Shores[0]; Pl("Caddebostan Sahili", 1, sh); Pl("Kadıköy Balıkçı İskelesi", 2, NHLandmarks.FishSpot); Pl("Teknen (Kalamış)", 3, NHLandmarks.BoatSpot);
@@ -38,6 +38,13 @@ namespace NeonHorizon
 
         // ------------------------------------------------------------ DİYALOG
         private void Say(string w, string t, params Opt[] o) { who = w; text = t; opts.Clear(); opts.AddRange(o); if (o.Length == 0) opts.Add(new Opt("Eyvallah", null)); if (!Open) { Open = true; player.Frozen = true; player.Prompt = ""; } openT = 0; sel = 0; rowY = 0; }
+        /// <summary>Diyalog grafiğindeki bir sohbeti bu ekranda yürütür.</summary>
+        private void Akit(NHAkis a)
+        {
+            if (a.Bitti) { Close(); return; } List<Opt> o = new List<Opt>();
+            if (a.SecimVar) for (int i = 0; i < a.Secenekler.Count; i++) { int k = i; NHSecenek x = a.Secenekler[i]; o.Add(new Opt(x.bedel > 0 ? x.metin + "  (" + NHSave.TL(x.bedel) + ")" : x.metin, () => { a.Sec(k); Akit(a); })); } else o.Add(new Opt(a.SonSoz ? "Eyvallah" : "Devam", () => { a.Ilerle(); Akit(a); }));
+            Say(a.Kim, new string(a.Metin.ToCharArray()), o.ToArray());
+        }
         private void Close() { Open = false; opts.Clear(); player.Frozen = false; player.Hush = Time.frameCount; }
         /// <summary>Tekerlek (ya da W/S) seçer, F onaylar, Esc kapatır.</summary>
         private void Choose(float dt)
@@ -51,7 +58,7 @@ namespace NeonHorizon
         private void Bond(Friend f, int d) { NHSave.Bond(f == lara, d); if (d != 0) NHHud.Toast(f.name + (d > 0 ? " bunu sevdi" : " buna bozuldu")); }
         private int Bond(Friend f) => f == lara ? NHSave.Lara : NHSave.Kerem;
         private int District => NHWorld.DistrictAt(player.WorldPos.x, player.WorldPos.z);
-        public static void OnViolence(Vector3 p) { if (me == null) return; int d = NHWorld.DistrictAt(p.x, p.z); NHSave.Rep(d, -4); foreach (Friend f in new[] { me.kerem, me.lara }) if (f.state == 1 && Time.time - f.last > 40) { f.last = Time.time; NHSave.Bond(f == me.lara, -2); NHHud.Toast(f == me.lara ? "Lara: Bunu görmemiş olmayı isterdim." : "Kerem: C, ne yapıyorsun lan? Millet bakıyor!"); } }
+        public static void OnViolence(Vector3 p) { if (me == null) return; int d = NHWorld.DistrictAt(p.x, p.z); NHSave.Rep(d, -4); NHTelefon.Olay("siddet"); foreach (Friend f in new[] { me.kerem, me.lara }) if (f.state == 1 && Time.time - f.last > 40) { f.last = Time.time; NHSave.Bond(f == me.lara, -2); NHHud.Toast(f == me.lara ? "Lara: Bunu görmemiş olmayı isterdim." : "Kerem: C, ne yapıyorsun lan? Millet bakıyor!"); } }
 
         // ------------------------------------------------------------ E TUŞU NOKTALARI
         public bool Near(Vector3 p, out string s)
@@ -100,7 +107,7 @@ namespace NeonHorizon
         private static readonly string[] LaraTalk = { "Fikirtepe'de bir duvar vardı, altmış yıllık. Dün üstüne reklam ekranı astılar. Ben de gece gidip ekranın çerçevesini boyadım.", "İnsanlar deniz manzarasını ekrandan izliyor artık. Deniz iki sokak aşağıda C. İki sokak.", "Annem de resim yapardı. Mavi en çok ona yakışırdı... Neyse, boş ver.", "Bir belgesel çekiyorum: \"Kaybolan Mahalleler\". Ümraniye'de bir teyze bana sarma yedirdi, kamerayı açamadım bile.", "Şirketler şehri temiz gösteriyor. Oysa İstanbul biraz dağınıkken güzel." };
         private void Chat(Friend f, bool phone = false)
         {
-            string[] T = f == lara ? LaraTalk : KeremTalk; string t = T[f.talk++ % T.Length]; Say(f.name, t,
+            if (NHDefne.Sohbet(f.name, phone)) return; string[] T = f == lara ? LaraTalk : KeremTalk; string t = T[f.talk++ % T.Length]; Say(f.name, t,
                 new Opt(f == lara ? "Anlatsana, dinliyorum" : "Güldürme beni ya", () => { Bond(f, 2); Say(f.name, f == lara ? "Gerçekten dinliyorsun. Bu şehirde nadir bulunan bir şey bu." : "Gülmek bedava kardeşim, bir o zamlanmadı."); }),
                 new Opt(f == lara ? "Birlikte bir şeyler yapalım" : "Sen olmasan ne yapardım", () => { Bond(f, 3); Say(f.name, f == lara ? "Kamerayı sen tutarsın, ben koşarım. Anlaştık." : "Motoru çalıştıramazdın mesela. Ama sağ ol lan."); }),
                 new Opt("Bunları dert etme", () => { Bond(f, -1); Say(f.name, f == lara ? "Dert etmeyen çok zaten. Ben edeceğim." : "Birimiz etsin de C, ikimiz birden batmayalım."); }), new Opt(phone ? "Kapatmam lazım" : "Hadi yürüyelim", null));
@@ -152,7 +159,7 @@ namespace NeonHorizon
         private void Street(int id)
         {
             ped = id; Vector3 me0 = player.WorldPos; if (id >= 0) traffic.HoldPed(id, 60); int d = District, w = NHMapData.Wealth(d), rep = NHSave.Rep(d); if (rep <= -8 && rng.Chance(.6f)) { Say("Mahalleli", "Seni tanıyorum ben. Geçen gün ortalığı birbirine katan sensin. Bizden uzak dur."); return; }
-            if (id >= 0 && id == evPed) { evPed = -1; Events(evId); return; }
+            if (id >= 0 && id == evPed) { evPed = -1; Events(evId); return; } if (rng.Chance(.65f) && NHDefne.Basla("sokak")) return;
             Topic t = null; for (int k = 0; k < 40; k++) { int i = rng.Int(0, Topics.Length); Topic q = Topics[i]; if (q.w != 0 && q.w != w || told.Contains(i) && k < 30) continue; t = q; told.Add(i); if (told.Count > 20) told.Clear(); break; } if (t == null) t = Topics[0];
             string nm = w < 0 ? "Mahalleli" : w > 0 ? "Semt sakini" : "Yoldan geçen"; if (rep >= 15) nm += "  (seni tanıyor)";
             Say(nm, (rep >= 15 ? "Oo, hoş geldin! " : "") + t.n, new Opt(t.a, () => { if (t.a.Contains("(500 TL)") && !NHSave.Pay(500)) return; NHSave.Rep(d, t.da); Say(nm, t.ra); }), new Opt(t.b, () => { NHSave.Rep(d, t.db); Say(nm, t.rb); }), new Opt("Görüşürüz", null));
@@ -183,7 +190,7 @@ namespace NeonHorizon
             if (Open) { hud.Cool(dt); Choose(dt); if (!Open && ped >= 0) { traffic.HoldPed(ped, .4f); ped = -1; } return; }
             if (fishState > 0) { if ((p - fishPos).sqrMagnitude > 4) { fishState = 0; NHHud.Toast("Oltayı bıraktın"); } else if ((fish -= dt) < 0) { if (fishState == 1) { fishState = 2; fish = 1.3f; NHHud.Toast("VURDU!"); NHAudio.Play(NHAudio.Sfx.Click); } else { fishState = 0; NHHud.Toast("Kaçtı! Bir dahaki sefere."); } } }
             if (!NHSave.Met && (callT -= dt) < 0) { NHSave.Met = true; Say("Kerem arıyor", "Ulan C, hâlâ uyuyor musun? Akşam oldu, haberin var mı?", new Opt("Saatin ne önemi var? İş var mı?", () => Say("Kerem", "Var. Bostancı'da bir balıkçının motoru. Parası az, çayı bol. Canın sıkılırsa ara beni, Lara'yı da al. (Telefon: P, sohbet: C)")), new Opt("Uyuyordum, sonra ararım", () => Say("Kerem", "Tamam uyuyan güzel. Uyanınca P'ye bas, ararsın."))); return; }
-            if (NHInput.Down(NHKey.P)) { Phone(); return; } if (!foot) return;
+            if (NHInput.Down(NHKey.P)) { if (!NHTelefon.Ac()) Phone(); return; } if (!foot) return; if (NHDefne.Yakin(p, out string dq)) { hint = dq; if (NHInput.Down(NHKey.C)) NHDefne.Konus(); return; }
             Friend f = null; foreach (Friend q in new[] { kerem, lara }) if (q.state > 0 && (q.pos - p).sqrMagnitude < 3.2f * 3.2f && (f == null || (q.pos - p).sqrMagnitude < (f.pos - p).sqrMagnitude)) f = q;
             if (f != null)
             {

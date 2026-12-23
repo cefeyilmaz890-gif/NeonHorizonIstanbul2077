@@ -83,7 +83,7 @@ namespace NeonHorizon
             float m = (me.player.WorldPos + Vector3.up - p).magnitude; if (m < r) me.HurtPlayer(95 * (1 - m / r), p);
         }
         /// <summary>Oyuncuya dışarıdan hasar (araba çarpması, yangın...).</summary>
-        public static void DamagePlayer(float dmg, Vector3 from) { if (me != null) me.HurtPlayer(dmg, from); }
+        public static void DamagePlayer(float dmg, Vector3 from) { if (me != null) me.HurtPlayer(NHSiber.HasarSuz(dmg), from); }
         /// <summary>Can ve zırh verir; slow: can yavaş yavaş gelir. Hiçbir işe yaramayacaksa false (eşya harcanmaz).</summary>
         public static bool Heal(float h, float armor, bool slow)
         {
@@ -242,7 +242,7 @@ namespace NeonHorizon
         /// <summary>Nişan sapması (derece): silah x zorluk x uzaklık x hedefin yana hızı x kendi hareketi x hedefin eğilmesi x yeni nişan (settled saniye).</summary>
         public static float AimError(float weapon, NHZorluk z, float dist, float targetSpeed, float ownSpeed, bool targetLow, float settled) => weapon * zErr[(int)z] * (1 + dist / 28) * (1 + Mathf.Min(targetSpeed, 14) * .13f) * (1 + Mathf.Min(ownSpeed, 5) * .16f) * (targetLow ? 1.25f : 1) * Mathf.Lerp(1.7f, 1, settled / 1.4f);
         private void Shoot(Unit u, float dist, int z)
-        {
+        { if (NHSiberKisi.SilahTutuk(u.h) || NHSiberKisi.Kor(u.h)) return;
             Wpn w = W[u.wpn]; u.mag--; Vector3 fwd = u.root.forward, o = u.pos + Vector3.up * (1.45f - .5f * u.low) + fwd * .35f, c = Chest(u), to = c - o; float l = to.magnitude; if (l < .1f) return; to /= l; Vector3 r = Vector3.Cross(Vector3.up, to).normalized, up = Vector3.Cross(to, r), muzzle = u.gun.position + fwd * .4f, tv = u.foe != null ? u.foe.vel : pVel; tv -= to * Vector3.Dot(tv, to); bool tl = u.foe != null ? u.foe.low > .5f : player.Crouched;
             float e = AimError(w.err, (NHZorluk)z, dist, tv.magnitude, u.vel.magnitude, tl, u.settle) * Mathf.Deg2Rad; Unit foe = u.foe;
             for (int k = 0; k < w.pellets; k++)

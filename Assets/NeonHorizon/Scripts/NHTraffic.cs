@@ -6,7 +6,7 @@ namespace NeonHorizon
     /// <summary>Trafik (ana yol + sokak + ışıklar), yayalar, tramvay, vapurlar, tekneler ve uçan araçlar. Oyuncunun çevresinde havuzdan üretilir.</summary>
     public class NHTraffic : MonoBehaviour
     {
-        public int cars = 54, people = 46; public Transform focus; public NHPlayer player; public NHTransit transit; private float scare; private Vector3 scareP; public void Scare(Vector3 p) { if (scare < 1) NHSocial.OnViolence(p); scare = 5; scareP = p; }
+        public int cars = 54, people = 46; public Transform focus; public NHPlayer player; public NHTransit transit; private float scare; private Vector3 scareP; public void Panic(Vector3 p) { scare = 5; scareP = p; } public void Scare(Vector3 p) { if (scare < 1) NHSocial.OnViolence(p); scare = 5; scareP = p; }
 
         public class Car
         {
@@ -68,7 +68,7 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------ TRAFİK IŞIĞI
-        private bool Green(bool xAxis) { float p = clock % 26f; return xAxis ? p < 11f : p >= 13f && p < 24f; }
+        private bool Green(bool xAxis) { if (NHSiberHack.Dalga >= 0) return NHSiberHack.Dalga == 0 == xAxis; float p = clock % 26f; return xAxis ? p < 11f : p >= 13f && p < 24f; }
         private void Signals()
         {
             float p = clock % 26f; int ph = p < 11 ? 0 : p < 13 ? 1 : p < 24 ? 2 : 3; if (ph == phase) return; phase = ph; Color g = new Color(.1f, 1f, .35f), y = new Color(1f, .6f, .05f), r = new Color(1f, .06f, .05f);
@@ -99,7 +99,7 @@ namespace NeonHorizon
         {
             Ped b = null; float bt = max; at = o; foreach (Ped p in peds) { if (!p.active) continue; Vector3 c = p.pos + Vector3.up * .95f - o; float t = Vector3.Dot(c, d); if (t < 0 || t > bt) continue; Vector3 e = c - d * t; if (e.x * e.x + e.z * e.z < .09f && Mathf.Abs(e.y) < .9f) { b = p; bt = t; } } if (b == null) return false; at = o + d * bt; Down(b, new Vector3(d.x, .25f, d.z) * push); return true;
         }
-        private void Down(Ped p, Vector3 push) { NHRagdoll.Spawn(p.v, p.pos + Vector3.up * .04f, p.yaw, push, transform); p.active = false; p.h.gameObject.SetActive(false); }
+        private void Down(Ped p, Vector3 push) { NHLootSystem.PedLoot(p.pos, p.v); NHRagdoll.Spawn(p.v, p.pos + Vector3.up * .04f, p.yaw, push, transform); p.active = false; p.h.gameObject.SetActive(false); }
         public Car HitCar(Vector3 o, Vector3 d, float max, out Vector3 at) { Car b = null; float bt = max; foreach (Car c in pool) { if (!c.active) continue; Vector3 q = c.t.position + Vector3.up * .8f - o; float t = Vector3.Dot(q, d); if (t < 0 || t > bt) continue; if ((q - d * t).sqrMagnitude < 1.4f) { b = c; bt = t - 1; } } at = o + d * bt; return b; }
         public void Blast(Vector3 p, float r)
         {
@@ -225,7 +225,7 @@ namespace NeonHorizon
         public bool PedPos(int id, out Vector3 p) { p = Vector3.zero; if (id < 0 || id >= peds.Count || !peds[id].active) return false; p = peds[id].pos; return true; }
         private void StepPed(Ped p, float dt, Vector3 f)
         {
-            if (p.hold > 0 && scare <= 0) { p.hold -= dt; Vector3 h = f - p.pos; if (h.sqrMagnitude < 36) p.yaw = Mathf.MoveTowardsAngle(p.yaw, Mathf.Atan2(h.x, h.z) * Mathf.Rad2Deg, 300f * dt); p.h.transform.rotation = Quaternion.Euler(0, p.yaw, 0); p.h.Animate(0, true, dt); return; }
+            if (NHSiberKisi.Kilitli(p.h)) { int z = NHSiberKisi.Poz(p.h, -1); if (z >= 0) p.h.Pose(z, Time.time); else p.h.Animate(0, true, dt); return; } if (p.hold > 0 && scare <= 0) { p.hold -= dt; Vector3 h = f - p.pos; if (h.sqrMagnitude < 36) p.yaw = Mathf.MoveTowardsAngle(p.yaw, Mathf.Atan2(h.x, h.z) * Mathf.Rad2Deg, 300f * dt); p.h.transform.rotation = Quaternion.Euler(0, p.yaw, 0); p.h.Animate(0, true, dt); return; }
             bool run = scare > 0 && (p.pos - scareP).sqrMagnitude < 900; float v = run ? 5.2f : p.idle ? 0 : p.speed;
             if (!p.idle || run)
             {

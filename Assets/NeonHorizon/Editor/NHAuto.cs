@@ -63,10 +63,10 @@ namespace NeonHorizon.EditorTools
                 else if (cmd == "kalabalik") { Crowd(); Log("KALABALIK"); }
                 else if (cmd == "portre") { Portrait(); Log("PORTRE"); }
                 else if (cmd == "setup") { KeepOpenScene(); NHSetup.BuildScene(); Log("SAHNE KURULDU: " + SceneManager.GetActiveScene().path); }
-                else if (cmd == "test" || cmd == "isik" || cmd == "surus" || cmd == "sokak" || cmd == "tus" || cmd == "egil")
+                else if (cmd == "test" || cmd == "isik" || cmd == "surus" || cmd == "sokak" || cmd == "tus" || cmd == "egil" || cmd == "yeni")
                 {
                     KeepOpenScene(); SessionState.SetBool(Had, PlayerPrefs.HasKey("NH_save")); SessionState.SetString(Save, PlayerPrefs.GetString("NH_save", ""));
-                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); SessionState.SetBool("NHAuto_sokak", cmd == "sokak"); SessionState.SetBool("NHAuto_tus", cmd == "tus"); SessionState.SetBool("NHAuto_egil", cmd == "egil"); if (cmd == "tus") NHVehicle.Auto = Vector3.zero; SessionState.SetBool("NHAuto_surus", cmd == "surus"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
+                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_isik", cmd == "isik"); SessionState.SetBool("NHAuto_sokak", cmd == "sokak"); SessionState.SetBool("NHAuto_tus", cmd == "tus"); SessionState.SetBool("NHAuto_egil", cmd == "egil"); SessionState.SetBool("NHAuto_yeni", cmd == "yeni"); if (cmd == "tus") NHVehicle.Auto = Vector3.zero; SessionState.SetBool("NHAuto_surus", cmd == "surus"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
                 }
             }
             catch (Exception e) { Log("HATA " + e); }
@@ -155,6 +155,30 @@ namespace NeonHorizon.EditorTools
                 case 136: drv = new Vector3(0, 1, 0); Go(137, lum == 0 ? 5 : 8); break;
                 case 137: Shot("fiz" + (3 + lum * 2)); Log("tekne " + lum + " hız " + pl.SpeedKmh.ToString("0") + " burun " + car.Trim.ToString("0.0") + "°"); drv = new Vector3(.9f, 1, 0); Go(138, 2.2); break;
                 case 138: Shot("fiz" + (4 + lum * 2)); drv = Vector3.zero; lum++; Go(135, .5); break;
+                case 1 when SessionState.GetBool("NHAuto_yeni", false): NHSave.Met = true; Shot("y0_menu"); Go(400, .6); break;
+                case 400: g.Resume(); Behave(true); Day(g, true); Go(401, 1); break;
+                case 401: { List<string> e = NHDefne.Denetle(); Log("diyalog " + NHDefne.Graf.Sayim() + " sorun " + e.Count + " " + string.Join(" / ", e.Take(6))); Log("defne " + NHDefne.Basla("defne") + " konuşma açık " + Get<NHSocial>(g, "social").Open); } Go(402, 1); break;
+                case 402: Shot("y1_defne"); Go(403, .3); break;
+                case 403: Keys(UnityEngine.InputSystem.Key.Escape); Go(404, .3); break;
+                case 404: Keys(); Go(405, .3); break;
+                case 405: Log("konuşma kapandı " + !Get<NHSocial>(g, "social").Open + " telefon " + NHTelefon.Ac()); Go(406, 1); break;
+                case 406: Shot("y2_telefon"); Go(407, .3); break;
+                case 407: Keys(UnityEngine.InputSystem.Key.P); Go(408, .3); break;
+                case 408: Keys(); Log("telefon kapandı " + !NHTelefon.Acik + " donuk " + pl.Frozen); NHLootWorld.Scatter(NHLootSource.Sandik, pl.WorldPos + pl.transform.forward * 2.5f, 6); Go(409, 1.2); break;
+                case 409: Shot("y3_ganimet"); Keys(UnityEngine.InputSystem.Key.E); Go(410, .3); break;
+                case 410: Keys(); Go(411, .3); break;
+                case 411: Keys(UnityEngine.InputSystem.Key.I); Go(412, .3); break;
+                case 412: Keys(); Go(413, .6); break;
+                case 413: Log("çanta açık " + NHLootSystem.Open); Shot("y4_canta"); Go(414, .3); break;
+                case 414: Keys(UnityEngine.InputSystem.Key.I); Go(415, .3); break;
+                case 415: Keys(); Log("çanta kapandı " + !NHLootSystem.Open); NHSiberSistem.I.dukkan.Ac(NHCipci.Hepsi[0]); Go(416, 1.2); break;
+                case 416: Shot("y5_cipci"); Go(417, .3); break;
+                case 417: NHSiberSistem.I.dukkan.Kapat(); Keys(UnityEngine.InputSystem.Key.Tab); Go(418, .9); break;
+                case 418: Log("tarama " + NHSiberSistem.Tarama + " donuk " + pl.Frozen); Shot("y6_tarama"); Go(419, .3); break;
+                case 419: Keys(); { NHLootFight.Squad q = NHLootFight.Spawn(pl.WorldPos + pl.transform.forward * 13, 5, NHTaraf.Cete, 1, true, true); Log("çete " + (q != null)); } count = 0; Go(420, 2.5); break;
+                case 420: Shot("y7_cete"); frames = Time.frameCount; start = now; Go(421, 4); break;
+                case 421: Log("çatışma FPS " + ((Time.frameCount - frames) / (now - start)).ToString("0")); Shot("y8_cete"); Go(422, .3); break;
+                case 422: NHLootFight.ClearAll(); Behave(false); EditorApplication.isPlaying = false; break;
                 case 1 when SessionState.GetBool("NHAuto_egil", false): NHSave.Met = true; g.Resume(); Behave(true); Day(g, true); lum = 0; Go(320, 1); break;
                 case 320: vit = new GameObject("EgilKamera").AddComponent<Camera>(); vit.CopyFrom(Camera.main); vit.depth = 50; vit.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true; vit.fieldOfView = 38; Keys(UnityEngine.InputSystem.Key.X); Go(321, .8); break;
                 case 321: Yan(pl); Log("eğik " + pl.Crouched + " boy " + pl.GetComponent<CharacterController>().height.ToString("0.00")); Keys(); Go(322, .1); break;

@@ -50,7 +50,7 @@ namespace NeonHorizon
         public void Tick(float dt)
         {
             Effects(dt); Shells(dt); cool -= dt; hitT -= dt; bloomS = Mathf.MoveTowards(bloomS, 0, dt * 5f); bool can = !Blocked && player.Vehicle == null && player.Ride == null && !player.Swimming; if (go != null) go.SetActive(can); Aim = can && cur >= 0 && NHInput.Aim; player.AimFov = Aim ? All[cur].zoom : 0; player.Aiming = can && cur >= 0; if (!can) return;
-            int k = NHInput.Digit; if (k >= 1 && k <= All.Length) { if (NHSave.HasGun(k - 1)) Equip(k - 1); else NHHud.Toast(All[k - 1].n + " sende yok: Silah Dünyası'na uğra"); } if (cur < 0) return; Gun g = All[cur];
+            int k = NHInput.Digit; if (k >= 1 && k <= All.Length) { if (NHSave.HasGun(k - 1)) Equip(k - 1); else NHHud.Toast(All[k - 1].n + " sende yok: Silah Dünyası'na uğra"); } if (cur >= 0 && !NHSave.HasGun(cur)) Equip(cur); if (cur < 0) return; Gun g = All[cur];
             if (reload > 0) { reload -= dt; if (reload <= 0) { int need = Mathf.Min(g.mag - mag[cur], NHSave.Ammo(cur)); mag[cur] += need; NHSave.AddAmmo(cur, -need); } return; } if (NHInput.Down(NHKey.R)) { StartReload(); return; }
             if (!NHInput.Locked || cool > 0 || !(g.auto ? NHInput.Fire : NHInput.Click)) return; if (mag[cur] <= 0) { NHAudio.Play(NHAudio.Sfx.Click); cool = .3f; StartReload(); return; } Fire(g);
         }
@@ -62,7 +62,7 @@ namespace NeonHorizon
             for (int i = 0; i < g.pellets; i++)
             {
                 Vector3 d = (f + cam.transform.right * Random.Range(-sp, sp) + cam.transform.up * Random.Range(-sp, sp)).normalized, e = o + d * g.range; float max = g.range; if (Hit(o, d, g.range, out Vector3 p, out Vector3 n)) { e = p; max = (p - o).magnitude; }
-                if (traffic.HitPed(o, d, max, g.push, out Vector3 hp)) { hitT = .18f; e = hp; } else { NHTraffic.Car c = traffic.HitCar(o, d, max, out Vector3 cp); if (c != null) { e = cp; hitT = .1f; c.speed *= .8f; } if ((e - o).magnitude < g.range - .1f) Flash(e, .07f, NHCol.Amber, .3f, 0); } if (g.pellets < 3 || i % 2 == 0) Trace(muzzle, e);
+                if (NHLootFight.Hit(o, d, max, cur, g.push, out Vector3 hp) || traffic.HitPed(o, d, max, g.push, out hp)) { hitT = .18f; e = hp; } else { NHTraffic.Car c = traffic.HitCar(o, d, max, out Vector3 cp); if (c != null) { e = cp; hitT = .1f; c.speed *= .8f; } if ((e - o).magnitude < g.range - .1f) Flash(e, .07f, NHCol.Amber, .3f, 0); } if (g.pellets < 3 || i % 2 == 0) Trace(muzzle, e);
             }
             if (mag[cur] <= 0) StartReload();
         }
@@ -75,12 +75,12 @@ namespace NeonHorizon
         {
             if (dt <= 0) return; for (int i = shells.Count - 1; i >= 0; i--)
             {
-                Shell s = shells[i]; s.life -= dt; if (!s.rocket) s.v.y -= 14f * dt; Vector3 p = s.t.position, m = s.v * dt; float l = m.magnitude; bool boom = s.life <= 0; if (l > 1e-4f && Physics.Raycast(p, m / l, out RaycastHit h, l + .1f, ~(1 << 2), QueryTriggerInteraction.Ignore)) { if (s.rocket) { boom = true; p = h.point; } else { s.v = Vector3.Reflect(s.v, h.normal) * .42f; p = h.point + h.normal * .12f; } } else p += m; if (s.rocket) { if (traffic.HitPed(s.t.position, m / Mathf.Max(l, 1e-4f), l, 1, out Vector3 _)) boom = true; s.t.rotation = Quaternion.LookRotation(s.v); } s.t.position = p; if (!boom) continue; Destroy(s.t.gameObject); shells.RemoveAt(i); Explode(p);
+                Shell s = shells[i]; s.life -= dt; if (!s.rocket) s.v.y -= 14f * dt; Vector3 p = s.t.position, m = s.v * dt; float l = m.magnitude; bool boom = s.life <= 0; if (l > 1e-4f && Physics.Raycast(p, m / l, out RaycastHit h, l + .1f, ~(1 << 2), QueryTriggerInteraction.Ignore)) { if (s.rocket) { boom = true; p = h.point; } else { s.v = Vector3.Reflect(s.v, h.normal) * .42f; p = h.point + h.normal * .12f; } } else p += m; if (s.rocket) { if (NHLootFight.Hit(s.t.position, m / Mathf.Max(l, 1e-4f), l + .3f, 8, 1, out Vector3 _) || traffic.HitPed(s.t.position, m / Mathf.Max(l, 1e-4f), l, 1, out Vector3 _)) boom = true; s.t.rotation = Quaternion.LookRotation(s.v); } s.t.position = p; if (!boom) continue; Destroy(s.t.gameObject); shells.RemoveAt(i); Explode(p);
             }
         }
         private void Explode(Vector3 p)
         {
-            NHAudio.Play(NHAudio.Sfx.Crash, 1f, .45f); NHAudio.Play(NHAudio.Sfx.Shot, .9f, .4f); Flash(p, .6f, NHCol.Amber, .45f, 6); Flash(p + Vector3.up * .8f, .4f, NHCol.Orange, .6f, 7); for (int k = 0; k < 7; k++) Flash(p + new Vector3(Random.Range(-2f, 2f), Random.Range(.2f, 2.4f), Random.Range(-2f, 2f)), .18f, k % 2 == 0 ? NHCol.Red : NHCol.Yellow, Random.Range(.3f, .8f), 2.5f); traffic.Blast(p, 7.5f); foreach (NHVehicle v in NHVehicle.All) { Vector3 d = v.transform.position - p; if (d.magnitude < 8) v.Blast(d.normalized * 9 + Vector3.up * 7); } float m = (player.WorldPos - p).magnitude; if (m < 30) player.Kick(6 * (1 - m / 30)); traffic.Scare(p);
+            NHAudio.Play(NHAudio.Sfx.Crash, 1f, .45f); NHAudio.Play(NHAudio.Sfx.Shot, .9f, .4f); Flash(p, .6f, NHCol.Amber, .45f, 6); Flash(p + Vector3.up * .8f, .4f, NHCol.Orange, .6f, 7); for (int k = 0; k < 7; k++) Flash(p + new Vector3(Random.Range(-2f, 2f), Random.Range(.2f, 2.4f), Random.Range(-2f, 2f)), .18f, k % 2 == 0 ? NHCol.Red : NHCol.Yellow, Random.Range(.3f, .8f), 2.5f); traffic.Blast(p, 7.5f); NHLootFight.Blast(p, 7.5f); foreach (NHVehicle v in NHVehicle.All) { Vector3 d = v.transform.position - p; if (d.magnitude < 8) v.Blast(d.normalized * 9 + Vector3.up * 7); } float m = (player.WorldPos - p).magnitude; if (m < 30) player.Kick(6 * (1 - m / 30)); traffic.Scare(p);
         }
 
         private void OnGUI()

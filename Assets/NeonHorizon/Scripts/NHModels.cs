@@ -260,7 +260,7 @@ namespace NeonHorizon
         public static void LoadPeople() { for (int i = 1; i < 44; i++) if (!npc.ContainsKey(i)) npc[i] = Resources.Load<GameObject>("NeonHorizon/Npc/N" + i); }
         public static NHHumanoid MakeHuman(int variant, Transform p)
         {
-            if (!npc.TryGetValue(variant, out GameObject pf)) npc[variant] = pf = Resources.Load<GameObject>("NeonHorizon/Npc/N" + variant); if (pf != null) return Object.Instantiate(pf, p, false).GetComponent<NHHumanoid>();
+            if (!npc.TryGetValue(variant, out GameObject pf)) npc[variant] = pf = Resources.Load<GameObject>("NeonHorizon/Npc/N" + variant); if (pf != null) return NHSiberGorunum.Tak(Object.Instantiate(pf, p, false).GetComponent<NHHumanoid>(), variant);
             GameObject g = new GameObject("Human_" + variant); g.transform.SetParent(p, false); NHHumanoid h = g.AddComponent<NHHumanoid>();
             Transform P(int part, Vector3 at) { Transform t = Make("P" + part, 40000 + variant * 4 + part, b => Human(b, part, variant), g.transform, "Insan_" + variant + "_" + part).transform; t.localPosition = at; return t; }
             h.torso = P(0, new Vector3(0, Hip, 0)); h.head = P(1, new Vector3(0, HeadY, 0)); h.armL = P(2, new Vector3(-.235f, Shoulder, 0)); h.armR = P(2, new Vector3(.235f, Shoulder, 0)); h.legL = P(3, new Vector3(-.09f, Hip, 0)); h.legR = P(3, new Vector3(.09f, Hip, 0));

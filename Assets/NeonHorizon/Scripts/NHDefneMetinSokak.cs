@@ -164,6 +164,8 @@ Sokak kemancısı: İstek alıyorum. Ama uyarayım, bildiğim beş parça var, �
   ~ İki çocuk dans etmeye başlıyor, bir teyze poşetiyle tempo tutuyor. Üç dakikalık düğün.
 - Defne'nin dükkânında çalsana [def_tanis] {itibar+2,defne+3,kemanci} -> son
   Cızırtı mı? Önünden geçip içeri giremiyordum utancımdan. Gideceğim, söz.
+- Kolay gelsin, dinleyip geçeyim -> son
+  ~ Başıyla selam veriyor. Yay telin üstünde, sokak bir anlığına yavaşlıyor.
 # def_kemanci @defne! [kemanci]
 Defne: Bir kemancı geldi, “beni bir kaptan yolladı” dedi. Cuma akşamları çalacak. Dükkân doldu, bardak yetmedi!
 - Beşinci parçayı öğrenmiş mi? {defne+3} -> son

@@ -20,12 +20,12 @@ namespace NeonHorizon
     /// <summary>Cüzdan, garaj, silahlar, ev eşyaları. Para birimi: Türk Lirası.</summary>
     public static class NHSave
     {
-        [System.Serializable] private class Data { public long money = 250000; public List<NHCarSpec> cars = new List<NHCarSpec>(); public int guns, furn; public int[] ammo = new int[16]; public int lara = 30, kerem = 65; public bool love, met; public int[] rep = new int[64]; public string last = ""; }
+        [System.Serializable] private class Data { public long money = 250000; public List<NHCarSpec> cars = new List<NHCarSpec>(); public int guns, furn; public int[] ammo = new int[16]; public int lara = 30, kerem = 65; public bool love, met; public int[] rep = new int[64]; public string last = "", loot = "", siber = "", diyalog = ""; }
         private static Data d = new Data(); private static System.Globalization.NumberFormatInfo nf;
         public static readonly string[] CarNames = { "Martı Sedan", "Çakır Hatch", "Boğaz SUV", "Yıldırım GT", "Sarı Taksi", "Dolmuş" }; public static readonly long[] CarPrice = { 850000, 620000, 1450000, 3200000, 700000, 980000 };
         public static long Money => d.money; public static List<NHCarSpec> Cars => d.cars; public static int Guns => d.guns; public static int Furn => d.furn;
         public static void Load() { string s = PlayerPrefs.GetString("NH_save", ""); d = null; if (s.Length > 2) d = JsonUtility.FromJson<Data>(s); if (d == null) d = new Data(); if (d.cars == null) d.cars = new List<NHCarSpec>(); if (d.rep == null || d.rep.Length < 64) d.rep = new int[64]; if (d.ammo == null || d.ammo.Length < 16) d.ammo = new int[16]; }
-        public static int Lara => d.lara; public static int Kerem => d.kerem; public static void Bond(bool l, int v) { if (l) d.lara = Mathf.Clamp(d.lara + v, 0, 100); else d.kerem = Mathf.Clamp(d.kerem + v, 0, 100); Write(); }
+        public static string Siber { get => d.siber ?? ""; set { d.siber = value; Write(); } } public static string Diyalog { get => d.diyalog ?? ""; set { d.diyalog = value; Write(); } } public static string Loot { get => d.loot ?? ""; set { d.loot = value; Write(); } } public static int Lara => d.lara; public static int Kerem => d.kerem; public static void Bond(bool l, int v) { if (l) d.lara = Mathf.Clamp(d.lara + v, 0, 100); else d.kerem = Mathf.Clamp(d.kerem + v, 0, 100); Write(); }
         public static bool Love { get => d.love; set { d.love = value; Write(); } } public static bool Met { get => d.met; set { d.met = value; Write(); } }
         /// <summary>Mahalle hafızası: iyi davranış artırır, olay çıkarmak düşürür.</summary>
         public static int Rep(int i) => i < 0 || i >= 64 ? 0 : d.rep[i]; public static void Rep(int i, int v) { if (i < 0 || i >= 64 || v == 0) return; d.rep[i] = Mathf.Clamp(d.rep[i] + v, -50, 100); Write(); }
@@ -36,7 +36,7 @@ namespace NeonHorizon
         public static void AddCar(NHCarSpec s) { s.owned = true; s.id = "C" + d.cars.Count + "_" + (d.money % 100000); d.cars.Add(s); Write(); }
         public static void RemoveCar(NHCarSpec s) { d.cars.RemoveAll(c => c.id == s.id); Write(); }
         public static int Ammo(int i) => d.ammo[i]; public static void AddAmmo(int i, int n) { d.ammo[i] = Mathf.Max(0, d.ammo[i] + n); Write(); }
-        public static void AddGun(int i) { d.guns |= 1 << i; Write(); } public static bool HasGun(int i) => (d.guns & 1 << i) != 0; public static void AddFurn(int i) { d.furn |= 1 << i; Write(); } public static bool HasFurn(int i) => (d.furn & 1 << i) != 0;
+        public static void AddGun(int i) { d.guns |= 1 << i; Write(); } public static bool HasGun(int i) => (d.guns & 1 << i) != 0 || NHLootSystem.HasGun(i); public static void AddFurn(int i) { d.furn |= 1 << i; Write(); } public static bool HasFurn(int i) => (d.furn & 1 << i) != 0;
         public static long Value(NHCarSpec s) { long v = CarPrice[s.type] * 60 / 100; for (int k = 0; k < NHGarage.Parts.Length; k++) v += NHGarage.Parts[k].Cost(s.Get(k)) / 2; return s.owned ? v : v * 35 / 100; }
     }
 
