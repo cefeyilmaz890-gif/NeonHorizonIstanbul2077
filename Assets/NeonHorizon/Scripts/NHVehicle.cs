@@ -29,14 +29,31 @@ namespace NeonHorizon
         /// <summary>Modifiyeyi uygular. keep false: garajda önizleme.</summary>
         public void SetSpec(NHCarSpec s, bool keep = true)
         {
-            if (kind != Kind.Car || s == null) return; if (keep) Spec = s; if (own.Count > 0) foreach (Mesh m in own) Destroy(m); own.Clear(); if (body != null) Destroy(body.gameObject); foreach (Transform w in wheels) if (w != null) Destroy(w.gameObject); wheels.Clear(); GameObject G(string n, NHMeshBuilder b) { GameObject g = b.ToObject(n, transform); g.layer = 2; own.Add(g.GetComponent<MeshFilter>().sharedMesh); return g; }
+            if (kind != Kind.Car || s == null) return; if (keep) Spec = s; if (own.Count > 0) foreach (Mesh m in own) Destroy(m); own.Clear(); ham.Clear(); Hasar = 0; if (buhar != null) Destroy(buhar.gameObject); if (body != null) Destroy(body.gameObject); foreach (Transform w in wheels) if (w != null) Destroy(w.gameObject); wheels.Clear(); GameObject G(string n, NHMeshBuilder b) { GameObject g = b.ToObject(n, transform); g.layer = 2; own.Add(g.GetComponent<MeshFilter>().sharedMesh); return g; }
             NHMeshBuilder q = new NHMeshBuilder(); NHModels.Car(q, type, NHCol.Black, false, false, s); body = G("Govde", q).transform; for (int i = 0; i < 4; i++) { NHMeshBuilder r = new NHMeshBuilder(); NHModels.Rim(r, Matrix4x4.identity, Vector3.zero, NHModels.WheelR[type], s, i % 2 == 0); Transform w = G("Jant", r).transform; w.localPosition = NHModels.WheelPos(type, i); wheels.Add(w); } bodyY = -.035f * s.ride; body.localPosition = new Vector3(0, bodyY, 0); perf = s;
         }
         private readonly List<Mesh> own = new List<Mesh>(); private float bodyY; private NHCarSpec perf; private void OnDestroy() { foreach (Mesh m in own) if (m != null) Destroy(m); }
         public void Blast(Vector3 v) { vel += new Vector3(v.x, 0, v.z); vy = v.y; transform.position += Vector3.up * .5f; }
         public void Park(Vector3 p, float y) { vel = off = Vector3.zero; leanV = wheelie = wheelieV = slope = steerVis = rpm = vy = 0; yawV = pitch = roll = pitchV = rollV = ax = ay = 0; yaw = y; transform.position = p; transform.rotation = Quaternion.Euler(0, y, 0); steer = lean = 0; body.localRotation = Quaternion.identity; safe = p; }
+        // ------------------------------------------------------------ HASAR
+        /// <summary>0 sağlam, 100 külüstür. Motor 50'den sonra güç kaybeder, 45'ten sonra duman çıkar; garajda onarılır.</summary>
+        public float Hasar { get; private set; } private readonly Dictionary<MeshFilter, Vector3[]> ham = new Dictionary<MeshFilter, Vector3[]>(); private ParticleSystem buhar; private float sonEzik;
+        /// <summary>Kaportayı temas noktasından içeri göçertir. dv: arabanın yediği hız değişimi (dünya).</summary>
+        public void Ezil(Vector3 temas, Vector3 dv)
+        {
+            float g = dv.magnitude; if (kind != Kind.Car || body == null || g < 2.5f) return; Hasar = Mathf.Min(100, Hasar + (g - 2) * (Driven ? 1.5f : 2.4f)); if (Driven && g > 13) NHLootFight.DamagePlayer((g - 13) * 2.2f, temas); if (Time.time - sonEzik < .12f) return; sonEzik = Time.time;
+            Vector3 c = transform.InverseTransformPoint(temas), d = transform.InverseTransformDirection(dv) / g; c.y = 0; d.y = 0; if (d.sqrMagnitude < .01f) return; float k = Mathf.Min(half.x / Mathf.Max(.01f, Mathf.Abs(d.x)), (half.z + .15f) / Mathf.Max(.01f, Mathf.Abs(d.z))); Vector3 yuz = -d * k; if (Mathf.Abs(yuz.x) > half.x * .95f) yuz.z = Mathf.Clamp(c.z, -half.z, half.z); else yuz.x = Mathf.Clamp(c.x, -half.x, half.x); yuz.y = .62f;
+            float R = Mathf.Min(1.3f, .45f + g * .055f), derin = Mathf.Min(.42f, (g - 2) * .024f);
+            foreach (MeshFilter f in body.GetComponentsInChildren<MeshFilter>())
+            {
+                Mesh m = f.sharedMesh; if (m == null) continue; if (!ham.TryGetValue(f, out Vector3[] o)) { if (!m.isReadable) continue; if (!own.Contains(m)) { m = Instantiate(m); own.Add(m); f.sharedMesh = m; } ham[f] = o = m.vertices; }
+                Vector3[] v = m.vertices; bool deg = false; for (int i = 0; i < v.Length; i++) { Vector3 u = v[i] - yuz; u.y *= .75f; float q = u.magnitude / R; if (q >= 1) continue; Vector3 a = o[i]; float s = Mathf.Sin(a.x * 17.3f + a.y * 23.1f) * Mathf.Sin(a.z * 19.7f + a.y * 11.9f), w = (1 - q * q) * derin * (.8f + .45f * s); Vector3 n = v[i] + d * w + Vector3.up * (s * w * .35f), e = n - a; if (e.sqrMagnitude > .2f) n = a + e.normalized * .447f; v[i] = n; deg = true; }
+                if (deg) { m.vertices = v; m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds(); }
+            }
+        }
+        private void MotorDumani(float dt) { if (buhar == null) { buhar = Fx("Motor_Dumani", new Vector3(.8f, .1f, .5f), new Vector2(.9f, 1.8f), new Vector2(.35f, .7f), 3.2f, Color.grey, 1.5f, 0, 90, false); buhar.transform.localPosition = new Vector3(0, .95f, half.z - .6f); } ParticleSystem.MainModule m = buhar.main; m.startColor = Color.Lerp(new Color(.5f, .5f, .52f), new Color(.10f, .10f, .11f), (Hasar - 55) / 40) * (1f - .7f * NHAtmosphere.Night); ParticleSystem.EmissionModule e = buhar.emission; e.rateOverTime = Mathf.Lerp(6, 34, (Hasar - 45) / 55); }
         /// <summary>Başka arabadan gelen darbe: hız değişimi ve temas noktasına göre savrulma.</summary>
-        public void Darbe(Vector3 dv, Vector3 temas) { dv.y = 0; Vector3 rel = temas - transform.position; vel += dv; Impact = Mathf.Max(Impact, dv.magnitude); yawV = Mathf.Clamp(yawV + (rel.z * dv.x - rel.x * dv.z) * 7f, -150, 150); pitchV -= Vector3.Dot(dv, transform.forward) * 5f; rollV += Vector3.Dot(dv, transform.right) * 5f; }
+        public void Darbe(Vector3 dv, Vector3 temas) { dv.y = 0; Vector3 rel = temas - transform.position; vel += dv; Impact = Mathf.Max(Impact, dv.magnitude); Ezil(temas, dv); yawV = Mathf.Clamp(yawV + (rel.z * dv.x - rel.x * dv.z) * 7f, -150, 150); pitchV -= Vector3.Dot(dv, transform.forward) * 5f; rollV += Vector3.Dot(dv, transform.right) * 5f; }
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
         public void Lights(bool on) { if (head != null) head.enabled = on; }
@@ -64,6 +81,7 @@ namespace NeonHorizon
         {
             dt = Mathf.Min(dt, .1f); bool sport = type == NHModels.Sport, bus = type == NHModels.Dolmus; float top = (sport ? 66f : bus ? 36f : 49f) * (boost ? 1.12f : 1f), pow = (sport ? 9.6f : bus ? 4.2f : 6.2f) * (boost ? 1.4f : 1f), mu = Grip * (sport ? 1.12f : bus ? .86f : 1f), brk = sport ? 11.5f : 10f, cg = bus ? .85f : sport ? .42f : .55f;
             if (perf != null) { top *= 1 + .07f * perf.engine + .035f * perf.turbo + (boost ? .06f * perf.nitro : 0); pow *= 1 + .16f * perf.engine + .13f * perf.turbo + (boost ? .28f * perf.nitro : 0); mu *= 1 + perf.tires * .07f; brk += perf.brakes * 1.2f; }
+            if (Hasar > 50) { float a = Mathf.InverseLerp(50, 100, Hasar); pow *= 1 - .6f * a; top *= 1 - .55f * a; }
             mu *= 1f - .24f * Shader.GetGlobalFloat("_NH_Wet"); brk = Mathf.Min(brk, mu * 9.81f);
             Vector3 p = transform.position; float L = Mathf.Abs(NHModels.WheelPos(type, 0).z), W = L * 2; Quaternion q = Quaternion.Euler(0, yaw, 0); float avg = 0; Vector3 nn = Vector3.zero; int touch = 0;
             for (int i = 0; i < 4; i++) { Vector3 w = p + q * Vector3.Scale(NHModels.WheelPos(type, i), new Vector3(1, 0, 1)); Ground(w, out gw[i], out Vector3 n); if (Mathf.Abs(gw[i] - p.y) > 1.1f && gw[i] > p.y) gw[i] = p.y; nn += n; avg += gw[i] * .25f; if (p.y < gw[i] + .16f) touch++; }
@@ -97,10 +115,11 @@ namespace NeonHorizon
             if (dist > 1e-4f && Physics.BoxCast(p + Vector3.up * .95f, half * .96f, move / dist, out RaycastHit hit, q, dist + .06f, Mask, QueryTriggerInteraction.Ignore) && hit.normal.y < .55f)
             {
                 Vector3 n = hit.normal; n.y = 0; n.Normalize(); float into = Vector3.Dot(vel, n);
-                if (into < 0) { Impact = Mathf.Max(Impact, -into); Vector3 J = n * (-into * 1.22f), rel = hit.point - p; vel += J; Vector3 tg = vel - n * Vector3.Dot(vel, n); vel -= tg * Mathf.Min(.45f, -into * .03f); yawV = Mathf.Clamp(yawV + (rel.z * J.x - rel.x * J.z) * 9f, -150, 150); pitchV += Vector3.Dot(J, f) * -5f; rollV += Vector3.Dot(J, r) * 5f; } move = move / dist * Mathf.Max(0, hit.distance - .06f);
+                if (into < -2.5f) Ezil(hit.point, n * -into); if (into < 0) { Impact = Mathf.Max(Impact, -into); Vector3 J = n * (-into * 1.22f), rel = hit.point - p; vel += J; Vector3 tg = vel - n * Vector3.Dot(vel, n); vel -= tg * Mathf.Min(.45f, -into * .03f); yawV = Mathf.Clamp(yawV + (rel.z * J.x - rel.x * J.z) * 9f, -150, 150); pitchV += Vector3.Dot(J, f) * -5f; rollV += Vector3.Dot(J, r) * 5f; } move = move / dist * Mathf.Max(0, hit.distance - .06f);
             }
             p += move; p.x = Mathf.Clamp(p.x, -4960, 4960); p.z = Mathf.Clamp(p.z, -4960, 4960);
             // Gövde yüksekliği: yay + amortisör; havadayken serbest düşüş
+            if (Hasar > 45) MotorDumani(dt);
             for (int s = 0; s < N; s++) { if (p.y < avg + .16f) vy += ((avg - p.y) * 210f - vy * 21f) * h; else vy -= 12f * h; p.y += vy * h; if (p.y < avg - .14f) { p.y = avg - .14f; if (vy < -3f) { pitchV += vy * 4f; Impact = Mathf.Max(Impact, -vy * .5f); } vy = Mathf.Max(vy, 0); } }
             if (!air) { Vector3 a0 = new Vector3(0, gw[0] + gw[1] - gw[2] - gw[3], W * 2), a1 = new Vector3(Mathf.Abs(NHModels.WheelPos(type, 0).x) * 4, gw[1] + gw[3] - gw[0] - gw[2], 0); Vector3 u = q * Vector3.Cross(a0, a1).normalized; if (u.y > .5f) up = Vector3.Slerp(up, u, 1f - Mathf.Exp(-13f * dt)); }
             if (p.y < -.9f && NHWorld.IsWater(p.x, p.z)) { p = safe + Vector3.up * .6f; vel = Vector3.zero; vy = yawV = 0; NHHud.Toast("Araç denizden çıkarıldı"); }

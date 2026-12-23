@@ -54,7 +54,7 @@ namespace NeonHorizon
         // ------------------------------------------------------------ MODİFİYE GARAJI
         private void Garage(NHVenueBuild b, NHVenueBuild.Spot s)
         {
-            car = player.Vehicle; if (car == null || car.kind != NHVehicle.Kind.Car) { NHHud.Toast("Garaja arabayla gir"); return; } if (car.Spec == null) car.SetSpec(new NHCarSpec { type = car.type, paint = NHCarSpec.PaintIndex(car.basePaint), rim = car.type == NHModels.Sport ? 1 : 0 }); work = car.Spec.Copy(); car.Park(s.p, s.yaw); cat = 0; ang = s.yaw + 35; mode = 2; Freeze(true);
+            car = player.Vehicle; if (car == null || car.kind != NHVehicle.Kind.Car) { NHHud.Toast("Garaja arabayla gir"); return; } if (car.Spec == null) car.SetSpec(new NHCarSpec { type = car.type, paint = NHCarSpec.PaintIndex(car.basePaint), rim = car.type == NHModels.Sport ? 1 : 0 }); if (car.Hasar > 4) { long onar = (long)(car.Hasar * 70) / 100 * 100 + 200; if (NHSave.Pay(onar)) { car.SetSpec(car.Spec); NHHud.Toast("Kaporta ve motor onarıldı: " + NHSave.TL(onar)); } else NHHud.Toast("Onarım " + NHSave.TL(onar) + " tutuyor, paran yetmiyor"); } work = car.Spec.Copy(); car.Park(s.p, s.yaw); cat = 0; ang = s.yaw + 35; mode = 2; Freeze(true);
         }
         private long Cost() { long c = 0; for (int k = 0; k < NHGarage.Parts.Length; k++) if (work.Get(k) != car.Spec.Get(k)) c += Mathf.Max(1500, NHGarage.Parts[k].Cost(work.Get(k))); return c; }
 
