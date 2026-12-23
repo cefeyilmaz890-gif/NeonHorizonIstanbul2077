@@ -19,6 +19,9 @@ namespace NeonHorizon
             new[] { "Mısırcı: Tuzu az mı koydum? Buyur, sen at.", "Mısırcı: Közde bu, tüpte değil. Kokusundan belli.", "Mısırcı: Ye ye, saha soğuk, enerji lazım." } };
         private static readonly string[] KediLaf = { "Mırıldanıyor. Sokağın sahibi seni onayladı.", "Sana göz kırptı. Bu, kedicede \"idare eder\" demek.", "Peşine takıldı. Artık bir mesainiz var.", "Karnını açtı ama sakın dokunma, tuzak o." };
         private AudioClip vapur, kasik, hav; private float vapurT = 25, havT = 15; /// <summary>Çay ısmarlanınca bardak sesi.</summary>
+        /// <summary>Görev için kayıp kedi.</summary>
+        public static GameObject GorevKedi(Vector3 p, float yaw, Transform kok) { if (me == null) return null; Kedi k = me.KediYap(p, Random.Range(0, 6), -1, yaw); k.t.SetParent(kok, false); k.t.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); return k.t.gameObject; }
+        public static void Miyavla(Vector3 p) { if (me != null && me.miyav != null) me.Cal(me.miyav, p, 1, Random.Range(1.05f, 1.2f)); }
         public static void Cay(Vector3 p) { if (me != null) me.Cal(me.kasik, p, .8f, Random.Range(.96f, 1.05f)); }
         public static int KediSay => me == null ? 0 : me.kedi.Count; public static int TezgahSay => me == null ? 0 : me.tez.Count; public static int MartiSay => me == null || me.martiVar <= 0 ? 0 : me.marti.Count;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Sifirla() => me = null;

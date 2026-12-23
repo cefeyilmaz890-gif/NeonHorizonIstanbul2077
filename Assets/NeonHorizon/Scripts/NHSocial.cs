@@ -37,6 +37,8 @@ namespace NeonHorizon
         public void Summon(bool l) => Join(l ? lara : kerem); public Vector3 PlacePos(int i) => places[i].p; public int PlaceCount => places.Count; public string PlaceName(int i) => places[i].name; public void DebugTalk() => Street(0);
 
         // ------------------------------------------------------------ DİYALOG
+        /// <summary>Dışarıdan konuşma penceresi: seçilen yazının işi çalışır; iş yeni pencere açmazsa kapanır.</summary>
+        public static void Sor(string kim, string soz, params (string, Action)[] sec) { if (me == null) return; Opt[] o = new Opt[sec.Length]; for (int i = 0; i < o.Length; i++) o[i] = new Opt(sec[i].Item1, sec[i].Item2); me.Say(kim, soz, o); }
         private void Say(string w, string t, params Opt[] o) { who = w; text = t; opts.Clear(); opts.AddRange(o); if (o.Length == 0) opts.Add(new Opt("Eyvallah", null)); if (!Open) { Open = true; player.Frozen = true; player.Prompt = ""; } openT = 0; sel = 0; rowY = 0; }
         /// <summary>Diyalog grafiğindeki bir sohbeti bu ekranda yürütür.</summary>
         private void Akit(NHAkis a)

@@ -1,0 +1,15 @@
+Sıcak Kutu | Fırın ustası | Kadıköy | paket götür | Susamlar soğumamış, helal olsun sana.
+Gece Yolcusu | Kafe sahibi | Caddebostan | birini arabayla bırak | Kapıda bıraktıysan bahşişi hak ettin.
+Paslı Direksiyon | Galeri dayısı | Ümraniye | çalınan arabayı getir | Çiziksiz geldiyse bu araba ölümsüz.
+Neon Çetesi | Bakkal amca | Yeldeğirmeni | çeteyi dağıt | Mahalle nefes aldı, çay benden.
+Patili Sinyal | Teyze | Moda | kayıp kediyi bul | Bu kedi beni yine rezil edecek.
+Acil Teslimat | Çiğköfteci | Bostancı | paket götür | Acısı gözünü yaşarttıysa doğru yoldasın.
+Vapur Kaçkını | İskele görevlisi | Üsküdar | birini arabayla bırak | Vapur kalkmadan yetiştirdiysen kralsın.
+Kayıp Teneke | Tamirci çırağı | Kozyatağı | çalınan arabayı getir | Aküsü bitmiş ama ruhu sağlam.
+Kaldırım Kavgası | Terzi | Hasanpaşa | çeteyi dağıt | İğne iplik sağ kaldı, eyvallah.
+Lazer Kedi | Veteriner | Ataşehir | kayıp kediyi bul | Pilini sökmüş ama hâlâ havalı.
+Soğuk Kargo | Kasap | Salacak | paket götür | Buz gibi gitti, kimse şikayet etmez.
+Düğün Kaçığı | Kuaför | Erenköy | birini arabayla bırak | Saçı bozulmadan indi, harikasın.
+Sahte Plaka | Çekici şoförü | Fikirtepe | çalınan arabayı getir | Şasi numarası bile mahalleli çıktı.
+Gece Çetesi | Nargileci | Göztepe | çeteyi dağıt | Sandalyeler kırıldı ama gurur sağlam.
+Çatı Kedisi | Çaycı | Kuzguncuk | kayıp kediyi bul | Çatıdan inmiş, demliğe göz dikmiş.

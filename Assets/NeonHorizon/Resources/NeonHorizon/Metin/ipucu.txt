@@ -1,0 +1,25 @@
+Makas | Sisin içinde gaz kesersen tamponun da ses keser.
+Simit | Aç karnına kovalamaya girersen ilk virajda başın döner.
+Pil | Şarjın %5 altındaysa feneri değil, aklını kullan.
+Mahalle | Her dar sokak kestirme değildir, bazen tuzaktır.
+Fren | Yağmurda ani fren yaparsan drift dersine döner.
+Dron | Yukarı bakmadan geçersen tepene kargo inebilir.
+Kedi | Kediler yalan söylemez ama yerlerini de kolay vermez.
+Tamir | Hurda motorun sesi kötüyse yağını değil, şansını kontrol et.
+Radar | Hız kamerasını görünce gülümse, zaten fiş kesildi.
+İtibar | Mahallede selam ver, bazen mermiden ucuzdur.
+Kasa | Cüzdanın hafifse kavga yerine kaçmayı seç.
+Gürültü | Gece yarısı korna çalmak polis mıknatısı gibidir.
+Kısayol | Çatı araları hızlıdır ama inişi her zaman yumuşak değil.
+Görüş | Neon ışığına güvenme, gölge her zaman daha kalındır.
+Sabır | Görev bitmeden sevinme, son sokakta sürpriz çıkar.
+Kalkan | Kaporta çizilir ama canın tek parça kalsın.
+Sinyal | Jammer varken haritaya değil, duvara bak.
+Bütçe | Her tezgaha uğrarsan akşam çaya para kalmaz.
+Sürpriz | Boş görünen otoparkta genelde biri pusudadır.
+Zaman | Vapur saati kimseyi beklemez, gaz pedalını dinle.
+İz | Lastik izi bırakırsan mahalleli hemen bilir.
+Kayıp | Kayıp eşya genelde en gürültülü yerdedir.
+Ayar | Sesini kısarsan adım seslerini daha iyi duyarsın.
+Racon | Büyük konuşma, bu şehirde herkesin bir açığı var.
+Kapanış | İşin bitince ortalıkta durma, çayını başka yerde iç.

@@ -31,5 +31,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 
 **Bilinen küçük kusurlar:** bazı binalarda balkon dikey tabelanın önüne geliyor; dar pencerede bildirim yazısı iş kutusunun üstüne biniyor.
 
+18. **Kıraathane** (kullanıcı isteği, 23 Aralık): bazı sokaklarda mahalle kıraathanesi, içinde yaşlı amcalar. Yarısı 2077, yarısı nostalji (soba, tüplü televizyon, demlik; yanında hologram ve neon). Ceyhun, Lara, Kerem, Defne dört kişi masaya oturup 101 okey ve iskambil (batak) oynayabilir. Tavla da burada.
+
 ## Wifi bekleyen büyük indirmeler
 (henüz yok)

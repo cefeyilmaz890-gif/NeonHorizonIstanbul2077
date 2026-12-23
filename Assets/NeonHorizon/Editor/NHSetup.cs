@@ -14,8 +14,8 @@ namespace NeonHorizon.EditorTools
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.Contains("NeonHorizon/")) return; TextureImporter t = (TextureImporter)assetImporter; string n = Path.GetFileNameWithoutExtension(assetPath); t.maxTextureSize = n == "Signs2" || n.StartsWith("NH_Gercek") ? 4096 : 2048; t.anisoLevel = 8;
-            if (n == "NH_Map" || n == "NH_Icons") { t.mipmapEnabled = n == "NH_Icons"; t.alphaIsTransparency = n == "NH_Icons"; t.npotScale = TextureImporterNPOTScale.None; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.Uncompressed; return; }
+            if (!assetPath.Contains("NeonHorizon/")) return; TextureImporter t = (TextureImporter)assetImporter; string n = Path.GetFileNameWithoutExtension(assetPath); t.maxTextureSize = n == "Signs2" || n == "Ads" || n.StartsWith("NH_Gercek") ? 4096 : 2048; t.anisoLevel = 8;
+            if (n == "NH_Map" || n == "NH_Kapak" || n == "NH_Icons") { t.mipmapEnabled = n == "NH_Icons"; t.alphaIsTransparency = n == "NH_Icons"; t.npotScale = TextureImporterNPOTScale.None; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.Uncompressed; return; }
             if (n == "Water_N" || n == "Detail" || n == "Glow") { t.sRGBTexture = false; t.textureCompression = TextureImporterCompression.CompressedHQ; } else if (n.EndsWith("_N")) t.textureType = TextureImporterType.NormalMap; else if (n == "Signs" || n == "Signs2" || n == "Ads" || n.EndsWith("_E")) t.textureCompression = TextureImporterCompression.CompressedHQ; t.wrapMode = TextureWrapMode.Repeat;
         }
 

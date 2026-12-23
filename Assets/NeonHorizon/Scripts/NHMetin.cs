@@ -12,7 +12,7 @@ namespace NeonHorizon
         private static void Oku(string dosya)
         {
             if (!okunan.Add(dosya)) return; TextAsset f = Resources.Load<TextAsset>("NeonHorizon/Metin/" + dosya); if (f == null) return;
-            foreach (string s in f.text.Split('\n')) { int p = s.IndexOf('|'); if (p < 1) continue; string a = s.Substring(0, p).Trim(), b = s.Substring(p + 1).Trim(); bool isim = dosya == "radyo" || dosya == "telefon"; string k = isim ? dosya : dosya + "/" + a; if (!hepsi.TryGetValue(k, out List<string> l)) hepsi[k] = l = new List<string>(); l.Add(isim ? a + ": " + b : b); }
+            foreach (string s in f.text.Split('\n')) { int p = s.IndexOf('|'); if (p < 1) continue; string a = s.Substring(0, p).Trim(), b = s.Substring(p + 1).Trim(); bool isim = dosya == "radyo" || dosya == "telefon" || dosya == "haber" || dosya == "ipucu" || dosya == "reklam" || dosya == "fal"; string k = isim ? dosya : dosya + "/" + a; if (!hepsi.TryGetValue(k, out List<string> l)) hepsi[k] = l = new List<string>(); l.Add(isim ? a + ": " + b : b); }
         }
         public static int Say(string dosya) { Oku(dosya); int n = 0; foreach (KeyValuePair<string, List<string>> k in hepsi) if (k.Key.StartsWith(dosya)) n += k.Value.Count; return n; }
         /// <summary>Sıradaki söz; dosya ya da tür yoksa null.</summary>
@@ -25,7 +25,7 @@ namespace NeonHorizon
         {
             if (dt <= 0) return; NHVehicle v = pl.Vehicle; bool arac = v != null && v.kind != NHVehicle.Kind.Boat;
             if (NHPolis.Yildiz > 0) { if (arac && NHPolis.Goruluyor && (polisT -= dt) <= 0 && NHHud.Bos) { polisT = Random.Range(9f, 14f); string s = Sec("polis", NHPolis.Yildiz == 1 ? "uyarı" : "kovalama"); if (s != null) NHHud.Toast("Polis megafonu: " + s); } return; }
-            polisT = 3; if (v != null && v.kind == NHVehicle.Kind.Car && !yaris && NHLootFight.Fighting == 0 && (radyoT -= dt) <= 0 && NHHud.Bos) { radyoT = Random.Range(50f, 90f); string s = Sec("radyo"); if (s != null) NHHud.Toast(s); }
+            polisT = 3; if (v != null && v.kind == NHVehicle.Kind.Car && !yaris && NHLootFight.Fighting == 0 && (radyoT -= dt) <= 0 && NHHud.Bos) { radyoT = Random.Range(50f, 90f); string s = Random.value < .3f ? Sec("reklam") : null; if (s != null) NHHud.Toast("Reklam  " + s); else if ((s = Sec("radyo")) != null) NHHud.Toast(s); }
             if (NHSave.Met && !yaris && (spamT -= dt) <= 0) { spamT = Random.Range(420f, 800f); string s = Sec("telefon"); if (s != null) NHTelefon.Mesaj("İstenmeyen", s); }
         }
         /// <summary>Otomatik test: üç sayacı da hemen doldurur.</summary>

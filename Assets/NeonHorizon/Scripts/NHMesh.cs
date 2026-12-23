@@ -148,6 +148,9 @@ namespace NeonHorizon
         public void GroundGlow(Vector3 p, float r, Color32 col) => GlowQuad(p + new Vector3(-r, 0, -r), p + new Vector3(-r, 0, r), p + new Vector3(r, 0, r), p + new Vector3(r, 0, -r), 0, col);
 
         /// <summary>Tabela atlası: 0-19 yatay (2:1), 20-27 dikey (1:3).</summary>
+        /// <summary>Reklam atlası: 0-15 küçük panolar (sol üstte 4x4), 16-27 sol yarıdaki, 28-43 sağ yarıdaki büyük panolar. AdSay dolu olanların sayısıdır.</summary>
+        public const int AdSay = 33;
+        public static void AdUV(int id, out Vector2 a, out Vector2 b) { if (id < 16) { a = new Vector2(id % 4 * .125f + .0008f, (15 - id / 4) * .0625f + .0008f); b = a + new Vector2(.1234f, .0609f); } else { bool sag = id >= 28; int k = sag ? id - 28 : id - 12; a = new Vector2((sag ? .5f : 0) + k % 2 * .25f + .0008f, (7 - k / 2) * .125f + .0008f); b = a + new Vector2(.2484f, .1234f); } }
         public static void SignUV(int id, out Vector2 a, out Vector2 b)
         {
             const float e = .002f;

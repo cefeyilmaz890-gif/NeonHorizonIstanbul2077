@@ -6,11 +6,11 @@ namespace NeonHorizon
     public class NHHud : MonoBehaviour
     {
         public NHPlayer player; public NHAtmosphere atmo; public NHMap map; public Camera cam; public float loading; public string loadingText = ""; public bool done, hidden; public bool MapOpen { get; private set; } public System.Action<Vector3> onTravel; public bool help = true;
-        private Texture2D art; public GUIStyle Title, Big, Mid, Small, Center; private string zone = "", street = ""; private float stT; private float zoneT, helpT = 12f; private static string toast = ""; private static float toastT;
+        private Texture2D art, kapak; private string ipucu = ""; public GUIStyle Title, Big, Mid, Small, Center; private string zone = "", street = ""; private float stT; private float zoneT, helpT = 12f; private static string toast = ""; private static float toastT;
         public static readonly Color Cy = new Color(.1f, .9f, 1f), Mg = new Color(1f, .1f, .6f), Bg = new Color(.02f, .015f, .05f, .74f);
         public static bool Bos => toastT <= 0;
         public static void Toast(string s) { toast = s; toastT = 3.5f; }
-        private void Awake() { art = Resources.Load<Texture2D>("NeonHorizon/NH_Map"); toastT = 0; }
+        private void Awake() { art = Resources.Load<Texture2D>("NeonHorizon/NH_Map"); kapak = Resources.Load<Texture2D>("NeonHorizon/NH_Kapak"); ipucu = NHMetin.Sec("ipucu") ?? ""; toastT = 0; }
 
         public void Tick(float dt)
         {
@@ -52,6 +52,7 @@ namespace NeonHorizon
 
         private void Loading(float W, float H)
         {
+            if (kapak != null) { GUI.DrawTexture(new Rect(0, 0, W, H), kapak, ScaleMode.ScaleAndCrop); for (int i = 0; i < 24; i++) Box(new Rect(0, H - 260 + i * 11, W, 11), new Color(.01f, .008f, .02f, i / 24f * .92f)); Rect c = new Rect(W * .5f - 520, H - 96, 1040, 8); Box(c, new Color(1, 1, 1, .16f)); Box(new Rect(c.x, c.y, c.width * Mathf.Clamp01(loading), 8), Ye); Text(new Rect(c.x, c.y + 16, 700, 30), loadingText, Small, Cy); Text(new Rect(c.x, c.y - 52, c.width, 40), ipucu, Mid, Color.white); return; }
             Box(new Rect(0, 0, W, H), new Color(.012f, .008f, .03f, 1)); if (art != null) { Color c = GUI.color; GUI.color = new Color(1, 1, 1, .2f); GUI.DrawTexture(new Rect(0, 0, W, H), art, ScaleMode.ScaleAndCrop); GUI.color = c; } float w = 620, x = (W - w) * .5f; Text(new Rect(x, H * .38f, w, 76), "<color=#ff1a99>NEON</color> <color=#1ae6ff>HORIZON</color>", Title, Color.white); Text(new Rect(x + 3, H * .45f, w, 36), "İSTANBUL 2077", Mid, Color.white); Rect r = new Rect(x, H * .55f, w, 8); Box(r, new Color(1, 1, 1, .12f)); Box(new Rect(r.x, r.y, w * Mathf.Clamp01(loading), 8), Mg); Text(new Rect(r.x, r.y + 14, w, 30), loadingText, Small, Cy);
         }
 

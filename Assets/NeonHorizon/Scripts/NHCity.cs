@@ -130,7 +130,7 @@ namespace NeonHorizon
             }
             if (b.h > 24 && len > 14 && r.Chance(D.neon * .4f))
             {
-                int ad = r.Int(0, 8); Vector2 ua = new Vector2((ad % 2) * .5f + .002f, (ad / 2) * .25f + .002f), ub = ua + new Vector2(.496f, .246f); float sw = Mathf.Min(14f, len - 3f), sh = sw * .5f, sy = r.Range(9.5f, Mathf.Max(10, b.h - sh - 2));
+                int ad = r.Int(0, NHMeshBuilder.AdSay); NHMeshBuilder.AdUV(ad, out Vector2 ua, out Vector2 ub); float sw = Mathf.Min(14f, len - 3f), sh = sw * .5f, sy = r.Range(9.5f, Mathf.Max(10, b.h - sh - 2));
                 p.Box(NHMat.Solid, new Vector3(0, sy + sh * .5f, -1.3f), new Vector3(sw + .5f, sh + .5f, .3f), NHCol.Black, true); p.Quad(NHMat.Ad, new Vector3(-sw * .5f, sy, -1.48f), new Vector3(-sw * .5f, sy + sh, -1.48f), new Vector3(sw * .5f, sy + sh, -1.48f), new Vector3(sw * .5f, sy, -1.48f), ua, ub); lights.Add(new NHChunkData.L { p = p.M.MultiplyPoint3x4(new Vector3(0, sy, -6f)), c = ad % 2 == 0 ? new Color(1f, .2f, .7f) : new Color(.2f, .8f, 1f), r = 24f, i = 3.6f });
             }
         }
