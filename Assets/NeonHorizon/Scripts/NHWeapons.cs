@@ -49,7 +49,7 @@ namespace NeonHorizon
 
         public void Tick(float dt)
         {
-            Effects(dt); Shells(dt); cool -= dt; hitT -= dt; bloomS = Mathf.MoveTowards(bloomS, 0, dt * 5f); bool can = !Blocked && player.Vehicle == null && player.Ride == null && !player.Swimming; if (go != null) go.SetActive(can); Aim = can && cur >= 0 && NHInput.Aim; player.AimFov = Aim ? All[cur].zoom : 0; player.Aiming = can && cur >= 0; if (!can) return;
+            Effects(dt); Shells(dt); cool -= dt; hitT -= dt; bloomS = Mathf.MoveTowards(bloomS, 0, dt * 5f); bool can = !Blocked && player.Vehicle == null && player.Ride == null && !player.Swimming; if (go != null) go.SetActive(can); Aim = can && cur >= 0 && NHInput.Aim; player.AimFov = Aim ? All[cur].zoom : 0; player.Aiming = can && cur >= 0; if (Aim) traffic.Dogrult(cam.transform.position + cam.transform.forward * 1.5f, cam.transform.forward); if (!can) return;
             int k = NHInput.Digit; if (k >= 1 && k <= All.Length) { if (NHSave.HasGun(k - 1)) Equip(k - 1); else NHHud.Toast(All[k - 1].n + " sende yok: Silah Dünyası'na uğra"); } if (cur >= 0 && !NHSave.HasGun(cur)) Equip(cur); if (cur < 0) return; Gun g = All[cur];
             if (reload > 0) { reload -= dt; if (reload <= 0) { int need = Mathf.Min(g.mag - mag[cur], NHSave.Ammo(cur)); mag[cur] += need; NHSave.AddAmmo(cur, -need); } return; } if (NHInput.Down(NHKey.R)) { StartReload(); return; }
             if (!NHInput.Locked || cool > 0 || !(g.auto ? NHInput.Fire : NHInput.Click)) return; if (mag[cur] <= 0) { NHAudio.Play(NHAudio.Sfx.Click); cool = .3f; StartReload(); return; } Fire(g);

@@ -49,7 +49,7 @@ namespace NeonHorizon
         }
         public override void Pose(int pose, float t)
         {
-            mode = pose == 1 ? 1 : pose == 4 ? 4 : 0; sitT = t; if (anim == null) return; anim.SetFloat(Speed, 0); anim.SetFloat(Rate, 1); anim.SetBool(Air, false); anim.SetBool(Dance, pose == 2);
+            mode = pose == 1 ? 1 : pose == 4 ? 4 : pose >= 6 && pose <= 9 ? pose : 0; sitT = t; if (anim == null) return; anim.SetFloat(Speed, 0); anim.SetFloat(Rate, 1); anim.SetBool(Air, false); anim.SetBool(Dance, pose == 2);
         }
         public override void Animate(float speed, bool grounded, float dt)
         {
@@ -86,6 +86,10 @@ namespace NeonHorizon
                 Vector3 a = bike ? f - u * .55f : f * .45f - u, b = bike ? f - u * .15f : f - u * (.25f + s); Dir(upL, foL, a - r * .2f); Dir(upR, foR, a + r * .2f); Dir(foL, haL, b + r * .1f); Dir(foR, haR, b - r * .1f);
             }
             else if (mode == 4) { float s = Mathf.Sin(sitT), c = Mathf.Cos(sitT * 1.3f); Dir(upL, foL, f * (.35f + s * .08f) - u - r * .22f); Dir(upR, foR, f * (.35f - c * .08f) - u + r * .22f); Dir(foL, haL, f - u * (.12f + s * .14f) + r * .25f); Dir(foR, haR, f - u * (.12f - c * .14f) - r * .25f); }
+            else if (mode == 6) { float s = Mathf.Sin(sitT * 7) * .05f; Dir(upL, foL, -r + u * (.35f + s)); Dir(upR, foR, r + u * (.35f - s)); Dir(foL, haL, u + f * .12f + r * .12f); Dir(foR, haR, u + f * .12f - r * .12f); }   // eller yukarı
+            else if (mode == 7) { float e = low; low = 1.25f; Crouch(f, u, r); low = e; spine.rotation = Quaternion.AngleAxis(22 + Mathf.Sin(sitT * 9) * 1.5f, r) * spine.rotation; Dir(upL, foL, f * .7f + u * .75f - r * .45f); Dir(upR, foR, f * .7f + u * .75f + r * .45f); Dir(foL, haL, u * .35f - f * .55f + r * .5f); Dir(foR, haR, u * .35f - f * .55f - r * .5f); }   // çömelip başını korur
+            else if (mode == 8) { Dir(upR, foR, f * .35f - u * .75f + r * .35f); Dir(foR, haR, hd.position + u * .07f + r * .09f - foR.position); hd.rotation = Quaternion.AngleAxis(8 + Mathf.Sin(sitT * .9f) * 6, u) * hd.rotation; }   // telefonla ihbar
+            else if (mode == 9) { float s = Mathf.Sin(sitT * 1.7f) * .03f; Dir(upR, foR, f - u * (.25f + s) + r * .1f); Dir(foR, haR, f + u * (.45f + s) - r * .25f); Dir(upL, foL, f - u * (.3f + s) - r * .1f); Dir(foL, haL, f + u * (.4f + s) + r * .3f); }   // video çeker
             if (mode == 0 && low > .01f) Crouch(f, u, r); if (npc && lookW <= 0) return; if (aim) { armR.position = upR.position; Vector3 d = -armR.up; Dir(upR, foR, d - u * .12f); Dir(foR, haR, d); Vector3 g = haR.position + d * .04f; Dir(upL, foL, g - upL.position - u * .22f); Dir(foL, haL, g - foL.position); }
             else { Vector3 d = (haR.position - upR.position).normalized; armR.position = haR.position - d * .6f; Vector3 k = Vector3.Cross(r, d); if (k.sqrMagnitude > .001f) armR.rotation = Quaternion.LookRotation(-k, -d); }
             if (lookW > 0 && hd != null)

@@ -176,7 +176,7 @@ namespace NeonHorizon
             if (calan != null && !social.Open) Kart(W, calB, null, acTus); else if (!acik && bildirim.Count > 0) Kart(W, bildirim[0].b, bildirim[0].m, okuTus); if (acik) Govde(new Rect(W - G - 28, 120, G, Y)); GUI.matrix = m0;
         }
         /// <summary>Oyunu durdurmayan bildirim: sağda, saat kutusunun altında.</summary>
-        private void Kart(float W, GUIContent b, GUIContent m, GUIContent t) { Rect r = new Rect(W - 468, 200, 440, m != null ? 84 : 60); hud.Box(r, NHHud.Bg); hud.Box(new Rect(r.x, r.y, 4, r.height), NHHud.Mg); Yazi(new Rect(r.x + 18, r.y + 10, 320, 30), b, ad_, NHHud.Cy); if (m != null) Yazi(new Rect(r.x + 18, r.y + 46, 416, 26), m, alt_, Color.white); hud.KeyCap(new Rect(r.xMax - 92, r.y + 12, 28, 28), "P", NHHud.Ye); Yazi(new Rect(r.xMax - 56, r.y + 12, 54, 28), t, alt_, NHHud.Ye); }
+        private void Kart(float W, GUIContent b, GUIContent m, GUIContent t) { Rect r = new Rect(W - 468, NHPolis.Yildiz > 0 ? 272 : 200, 440, m != null ? 84 : 60); hud.Box(r, NHHud.Bg); hud.Box(new Rect(r.x, r.y, 4, r.height), NHHud.Mg); Yazi(new Rect(r.x + 18, r.y + 10, 320, 30), b, ad_, NHHud.Cy); if (m != null) Yazi(new Rect(r.x + 18, r.y + 46, 416, 26), m, alt_, Color.white); hud.KeyCap(new Rect(r.xMax - 92, r.y + 12, 28, 28), "P", NHHud.Ye); Yazi(new Rect(r.xMax - 56, r.y + 12, 54, 28), t, alt_, NHHud.Ye); }
         private void Govde(Rect r)
         {
             if (kirliEkran) Doldur(); int dk = (int)(atmo.hour * 60); if (dk != saatDk) { saatDk = dk; saatC.text = atmo.Clock; }
