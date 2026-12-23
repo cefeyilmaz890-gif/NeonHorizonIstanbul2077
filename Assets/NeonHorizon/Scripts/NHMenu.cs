@@ -12,7 +12,7 @@ namespace NeonHorizon
     /// </summary>
     public class NHMenu : MonoBehaviour
     {
-        public enum Page { None, Main, Pause, Settings, Controls }
+        public enum Page { None, Main, Pause, Settings, Controls, NewGame }
         public Page page = Page.None; public NHHud hud; public NeonHorizonGame game;
         public bool ClosedThisFrame { get; private set; }
 
@@ -51,7 +51,7 @@ namespace NeonHorizon
         {
             float dt = Time.unscaledDeltaTime; t += dt; dockT += dt;
             if (page == Page.None) { if (PadStart && CanPause) game.SendMessage("ToMenu", Page.Pause); return; }
-            if ((page == Page.Settings || page == Page.Controls) && NHInput.Down(NHKey.Esc)) { Close(); return; }
+            if ((page == Page.Settings || page == Page.Controls || page == Page.NewGame) && NHInput.Down(NHKey.Esc)) { Close(); return; }
             Vector2 v = NHInput.Move + PadCross; Vector2Int d = Mathf.Abs(v.y) > .5f && Mathf.Abs(v.y) >= Mathf.Abs(v.x) ? new Vector2Int(0, v.y > 0 ? -1 : 1) : Mathf.Abs(v.x) > .5f ? new Vector2Int(v.x > 0 ? 1 : -1, 0) : Vector2Int.zero; bool step = false;
             if (d != held) { held = d; repeat = .38f; step = d != Vector2Int.zero; } else if (d != Vector2Int.zero && (repeat -= dt) <= 0) { repeat = d.x != 0 ? .05f : .13f; step = true; }
             if (t < .15f) return; if (PadUsed) pad = true; else if (KeyUsed) pad = false;
@@ -86,7 +86,7 @@ namespace NeonHorizon
             k = Mathf.Min(Screen.height / 1080f, Screen.width / 1280f); W = Screen.width / k; H = Screen.height / k; Fonts(); alpha = Mathf.Clamp01(t * 4f); paint = Event.current.type == EventType.Repaint; n = 0;
             Matrix4x4 m = GUI.matrix; GUI.matrix = Matrix4x4.identity; if (paint) { Vector2 p = Event.current.mousePosition; mouseMoved = (p - lastMouse).sqrMagnitude > 1f; lastMouse = p; if (mouseMoved) pad = false; if (sel != lastSel) { if (lastSel >= 0) NHAudio.Play(NHAudio.Sfx.Click, .25f, 1.5f); lastSel = sel; dockT = 0; } }
             Page now = page; Backdrop();
-            switch (page) { case Page.Main: Main(); break; case Page.Pause: Pause(); break; case Page.Settings: Settings(); break; case Page.Controls: Controls(); break; }
+            switch (page) { case Page.Main: Main(); break; case Page.Pause: Pause(); break; case Page.Settings: Settings(); break; case Page.Controls: Controls(); break; case Page.NewGame: NewGame(); break; }
             if (paint) { count = n; adj = 0; fire = false; if (goBack && page == now) { goBack = false; if (page == Page.Pause) game.Resume(); else if (page != Page.Main) Close(); } }
             GUI.matrix = m;
         }
@@ -146,9 +146,16 @@ namespace NeonHorizon
         {
             Board(place + " vapur tarifesi", saved ? "Cüzdan: " + money : "İlk sefer. Bavulunu al, güverteye geç."); float y = 334;
             if (Trip(ref y, saved ? "Devam et" : "Oyuna başla", saved ? "Paran, araçların ve silahların duruyor" : "Şehre in, gerisini İstanbul anlatır")) { game.Resume(); return; }
+            if (saved && Trip(ref y, "Yeni oyun", "Her şeye sıfırdan başla")) { Open(Page.NewGame); return; }
             if (Trip(ref y, "Ayarlar", "Ses, grafik ve oyun")) { Open(Page.Settings); return; }
             if (Trip(ref y, "Kontroller", "Klavye, fare ve oyun kolu")) { Open(Page.Controls); return; }
             if (Trip(ref y, "Çıkış", "Masaüstüne dön", true)) game.Quit();
+        }
+        private void NewGame()
+        {
+            Board("Yeni oyun", "Paran (" + money + "), araçların, silahların ve dostlukların sıfırlanır."); float y = 334;
+            if (Trip(ref y, "Vazgeç", "Kaydın olduğu gibi kalır")) { Close(); return; }
+            if (Trip(ref y, "Sıfırdan başla", "Şehir yeniden yüklenir", true)) game.YeniOyun();
         }
         private void Pause()
         {

@@ -7,7 +7,7 @@ namespace NeonHorizon
     public enum NHMat
     {
         Terrain, TerrainFar, Pave, Street, Avenue, Highway, FacadeApt, FacadeOffice, FacadeGlass, FacadeInd,
-        Shop, Concrete, Solid, Paint, PaintMatte, PaintChrome, Neon, Lamp, Sign, Sign2, Ad, SignalA, SignalB, Glow, Count
+        Shop, Concrete, Solid, Paint, PaintMatte, PaintChrome, Neon, Lamp, Sign, Sign2, Ad, SignalA, SignalB, Glow, Yaprak, Count
     }
 
     /// <summary>16x16 palet: Solid / Paint / Neon / Lamp malzemeleri tek texture paylaşır (az draw call).</summary>

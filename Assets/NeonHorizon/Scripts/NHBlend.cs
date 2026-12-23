@@ -19,7 +19,7 @@ namespace NeonHorizon
         /// <summary>Ana iş parçacığında, dünya kurulmadan önce çağrılır.</summary>
         public static void Preload()
         {
-            stamps.Clear(); for (int t = 0; t < NHModels.CarTypes; t++) for (int k = 0; k < 3; k++) Load("Araba_" + t + "_" + k); for (int k = 0; k < 8; k++) Load("Agac_" + k);
+            NHAgac.Kur(Resources.Load<Shader>("NeonHorizon/Shaders/NHYaprak") != null && Resources.Load<Texture2D>("NeonHorizon/Tex/NH_Yaprak") != null); stamps.Clear(); for (int t = 0; t < NHModels.CarTypes; t++) for (int k = 0; k < 3; k++) Load("Araba_" + t + "_" + k); for (int k = 0; k < 8; k++) Load("Agac_" + k);
             void Load(string key) { NHMeshBuilder b = new NHMeshBuilder(); Read(b, key, Marker, false); System.Collections.Generic.List<Part> o = new System.Collections.Generic.List<Part>(); foreach (NHMat m in Mats) { NHMeshBuilder.Sub s = b.subs[(int)m]; if (s == null) continue; Part p = new Part { m = m, v = s.v.ToArray(), n = s.n.ToArray(), i = s.i.ToArray(), c = new byte[s.v.Count], a = new byte[s.v.Count], l = new byte[s.v.Count] }; for (int i = 0; i < p.c.Length; i++) { p.c[i] = (byte)(Mathf.FloorToInt(s.uv[i].x * 16) + Mathf.FloorToInt(s.uv[i].y * 16) * 16); p.a[i] = s.c[i].r; p.l[i] = s.c[i].g; } o.Add(p); } if (o.Count > 0) stamps[key] = o.ToArray(); }
         }
         public static bool Has(string key) => !Off && stamps.ContainsKey(key);

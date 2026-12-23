@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NeonHorizon
+{
+    /// <summary>Gerçek yolları izleyerek araba süren sürücü. Polis ve düğün konvoyu kullanır; araba oyuncununkiyle aynı fiziktedir.</summary>
+    public class NHSurucu
+    {
+        public NHVehicle v; public float hiz = 20; public bool dur, Vardi, yalnizHesap; public Vector3 cikti; public Vector3? dogrudan;
+        private List<Vector2> yol = new List<Vector2>(); private int i; private float takili, geri, kay, yon = 1; private int takilma;
+        public Vector2 Son => yol.Count > 0 ? yol[yol.Count - 1] : new Vector2(v.transform.position.x, v.transform.position.z);
+        public int Takilma => takilma;
+        public void Rota(Vector2 h) { Vector3 p = v.transform.position; yol = NHNav.Route(new Vector2(p.x, p.z), h); i = 0; Vardi = yol.Count < 2; }
+        public void Rota(List<Vector2> r) { yol = r; i = 0; Vardi = r.Count < 2; }
+
+        /// <summary>Yol üstünde, ilerideki nokta. Geçilen parçalar atlanır.</summary>
+        private Vector3 Ileri(Vector2 me, float ls)
+        {
+            float best = 1e9f; int bi = i; float bt = 0; for (int k = i; k < Mathf.Min(yol.Count - 1, i + 8); k++) { Vector2 d = yol[k + 1] - yol[k]; float t = Mathf.Clamp01(Vector2.Dot(me - yol[k], d) / Mathf.Max(.01f, d.sqrMagnitude)), q = (yol[k] + d * t - me).sqrMagnitude; if (q < best - .01f) { best = q; bi = k; bt = t; } }
+            i = bi; Vector2 at = Vector2.Lerp(yol[bi], yol[bi + 1], bt); int j = bi + 1; while (j < yol.Count) { float l = (yol[j] - at).magnitude; if (l >= ls) { at += (yol[j] - at) / l * ls; return new Vector3(at.x, 0, at.y); } ls -= l; at = yol[j]; j++; }
+            Vardi = (at - me).sqrMagnitude < 81; return new Vector3(at.x, 0, at.y);
+        }
+
+        private void Sur(Vector2 g, bool el, float dt) { cikti = new Vector3(g.x, g.y, el ? 1 : 0); if (!yalnizHesap) v.Drive(g, el, false, dt); }
+        public void Tick(float dt, NHTraffic tr)
+        {
+            if (v == null || dt <= 0) return; Transform t = v.transform; Vector3 p = t.position, f = t.forward; f.y = 0; f.Normalize(); Vector3 r = new Vector3(f.z, 0, -f.x); float s = Vector3.Dot(v.vel, f); Vector2 me = new Vector2(p.x, p.z);
+            if (dur || yol.Count < 2 && dogrudan == null) { Sur(new Vector2(0, s > .8f ? -1 : 0), s < 3f, dt); takili = 0; return; }
+            Vector3 a = dogrudan ?? Ileri(me, 5f + Mathf.Max(0, s) * .55f); float want = hiz;
+            if (dogrudan == null) { Vector3 far = Ileri(me, 12f + Mathf.Max(0, s) * 1.5f), d0 = a - p, d1 = far - a; d0.y = d1.y = 0; if (d1.sqrMagnitude > 1) want = Mathf.Lerp(hiz, 6.5f, Mathf.Clamp01((Vector3.Angle(d0, d1) - 8) / 60)); if (Vardi) want = 0; }
+            // Trafikteki arabaların yanından geçmeye çalışır, yer yoksa arkasında yavaşlar.
+            float hedefKay = 0; if (tr != null) foreach (NHTraffic.Car c in tr.pool) { if (!c.active) continue; Vector3 q = c.t.position - p; if (q.sqrMagnitude > 900) continue; float z = Vector3.Dot(q, f), x = Vector3.Dot(q, r); if (z < 0 || z > 8 + Mathf.Max(0, s) * 1.1f || Mathf.Abs(x) > 2.3f) continue; hedefKay = x > 0 ? -3f : 3f; if (z < 9 && Mathf.Abs(x) < 1.5f) want = Mathf.Min(want, Mathf.Max(5, c.speed + 3)); }
+            kay = Mathf.MoveTowards(kay, hedefKay, dt * 6); a += r * kay; Vector3 e = a - p; float ang = Mathf.Atan2(Vector3.Dot(e, r), Vector3.Dot(e, f)) * Mathf.Rad2Deg; if (Mathf.Abs(ang) > 45) want = Mathf.Min(want, 6);
+            if (geri > 0) { geri -= dt; Sur(new Vector2(-yon, -1), false, dt); return; }
+            if (Mathf.Abs(s) < .8f && want > 3) { if ((takili += dt) > 1.6f) { takili = 0; geri = 1.3f; takilma++; yon = ang >= 0 ? 1 : -1; } } else { takili = Mathf.Max(0, takili - dt); if (s > 9) takilma = 0; }
+            Sur(new Vector2(Mathf.Clamp(ang / 32f, -1, 1), Mathf.Clamp((want - s) * .45f, -1, 1)), false, dt);
+        }
+    }
+
+    /// <summary>Araba araba çarpışması: oyuncu, polis, park hâlindekiler ve trafik. Trafikteki arabaya vurulunca o da gerçek fizikli arabaya dönüşür.</summary>
+    public static class NHCarpma
+    {
+        private class Enkaz { public NHVehicle v; public float t; }
+        private static readonly List<Enkaz> enkaz = new List<Enkaz>(); private static readonly List<NHVehicle> kopya = new List<NHVehicle>(); public static int Sayi;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Sifirla() { enkaz.Clear(); kopya.Clear(); Sayi = 0; }
+
+        private static Vector2 Yari(NHVehicle v) => v.kind == NHVehicle.Kind.Bike ? new Vector2(.35f, 1f) : new Vector2(.92f, v.type == NHModels.Dolmus ? 2.6f : 2.15f);
+        /// <summary>İki dönük dikdörtgen (ayıran eksen testi). n: b'den a'ya doğru itme yönü.</summary>
+        private static bool Kesisir(Vector3 pa, Vector3 fa, Vector2 ha, Vector3 pb, Vector3 fb, Vector2 hb, out Vector3 n, out float derin)
+        {
+            n = Vector3.zero; derin = 1e9f; if (Mathf.Abs(pa.y - pb.y) > 2) return false; fa.y = fb.y = 0; fa.Normalize(); fb.Normalize(); Vector3 ra = new Vector3(fa.z, 0, -fa.x), rb = new Vector3(fb.z, 0, -fb.x), d = pa - pb; d.y = 0;
+            for (int k = 0; k < 4; k++) { Vector3 x = k == 0 ? fa : k == 1 ? ra : k == 2 ? fb : rb; float R = ha.y * Mathf.Abs(Vector3.Dot(fa, x)) + ha.x * Mathf.Abs(Vector3.Dot(ra, x)) + hb.y * Mathf.Abs(Vector3.Dot(fb, x)) + hb.x * Mathf.Abs(Vector3.Dot(rb, x)), q = Vector3.Dot(d, x), o = R - Mathf.Abs(q); if (o <= 0) return false; if (o < derin) { derin = o; n = q < 0 ? -x : x; } }
+            return true;
+        }
+        private static bool Boy(Vector3 a, Vector3 b) { float x = a.x - b.x, z = a.z - b.z; return x * x + z * z < 40; }
+
+        public static void Tick(float dt, NHPlayer pl, NHTraffic tr, Transform kok)
+        {
+            if (dt <= 0) return; kopya.Clear(); foreach (NHVehicle v in NHVehicle.All) if (v != null && v.kind != NHVehicle.Kind.Boat) kopya.Add(v);
+            for (int i = 0; i < kopya.Count; i++)
+            {
+                NHVehicle a = kopya[i]; bool ha = a.vel.sqrMagnitude > .2f; Vector2 ya = Yari(a);
+                for (int j = i + 1; j < kopya.Count; j++) { NHVehicle b = kopya[j]; if (!ha && b.vel.sqrMagnitude < .2f || !Boy(a.transform.position, b.transform.position)) continue; if (Kesisir(a.transform.position, a.transform.forward, ya, b.transform.position, b.transform.forward, Yari(b), out Vector3 n, out float d)) Coz(a, b, n, d, pl); }
+                if (a.vel.sqrMagnitude < 4) continue;
+                for (int k = 0; k < tr.pool.Count; k++)
+                {
+                    NHTraffic.Car c = tr.pool[k]; if (!c.active || !Boy(a.transform.position, c.t.position)) continue; Vector2 yb = c.bike ? new Vector2(.35f, 1f) : new Vector2(.92f, c.type == NHModels.Dolmus ? 2.6f : 2.15f); if (!Kesisir(a.transform.position, a.transform.forward, ya, c.t.position, c.t.forward, yb, out Vector3 n, out float d)) continue;
+                    if (Vector3.Dot(a.vel - c.fwd * c.speed, n) > -1.2f) { a.transform.position += n * Mathf.Min(d, .25f); continue; }
+                    NHVehicle b = Fizige(c, tr, kok); Coz(a, b, n, d, pl); break;
+                }
+            }
+            for (int i = enkaz.Count - 1; i >= 0; i--) { Enkaz e = enkaz[i]; if (e.v == null) { enkaz.RemoveAt(i); continue; } if (e.v == pl.Vehicle) { enkaz.RemoveAt(i); continue; } e.t += dt; float u = (e.v.transform.position - pl.WorldPos).sqrMagnitude; if (e.t > 45 && u > 70 * 70 || u > 260 * 260 || enkaz.Count > 10 && i == 0 && u > 40 * 40) { Object.Destroy(e.v.gameObject); enkaz.RemoveAt(i); } }
+        }
+        /// <summary>Trafikteki arabayı aynı yerde, aynı hızda gerçek fizikli arabaya çevirir.</summary>
+        public static NHVehicle Fizige(NHTraffic.Car c, NHTraffic tr, Transform kok)
+        {
+            NHVehicle b = NHVehicle.Create(c.bike ? NHVehicle.Kind.Bike : NHVehicle.Kind.Car, c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, c.t.position, c.t.eulerAngles.y, kok); b.vel = new Vector3(c.fwd.x, 0, c.fwd.z).normalized * c.speed; tr.Take(c); enkaz.Add(new Enkaz { v = b }); return b;
+        }
+        private static void Coz(NHVehicle a, NHVehicle b, Vector3 n, float d, NHPlayer pl)
+        {
+            float ma = a.kind == NHVehicle.Kind.Bike ? .25f : a.type == NHModels.Dolmus ? 1.8f : 1, mb = b.kind == NHVehicle.Kind.Bike ? .25f : b.type == NHModels.Dolmus ? 1.8f : 1, w = mb / (ma + mb); d = Mathf.Min(d, .5f); a.transform.position += n * (d * w); b.transform.position -= n * (d * (1 - w));
+            float hiz = Vector3.Dot(a.vel - b.vel, n); if (hiz >= 0) return; float J = -hiz * 1.25f / (1 / ma + 1 / mb); Vector3 temas = (a.transform.position + b.transform.position) * .5f; a.Darbe(n * (J / ma), temas); b.Darbe(-n * (J / mb), temas); Sayi++;
+            if (hiz > -3) return; if (a == pl.Vehicle || b == pl.Vehicle) { pl.Kick(Mathf.Min(3, -hiz * .15f)); if (hiz < -13) NHLootFight.DamagePlayer((-hiz - 13) * 2.2f, temas); NHVehicle o = a == pl.Vehicle ? b : a; if (hiz < -5) NHPolis.Suc(temas, o.polis ? 26 : 5, o.polis ? "Polis arabasına çarptın" : "Trafikte çarpıp kaçma"); } else if ((temas - pl.WorldPos).sqrMagnitude < 3600) NHAudio.Play(NHAudio.Sfx.Crash, Mathf.Clamp01(-hiz * .04f), Random.Range(.9f, 1.1f));
+        }
+    }
+}

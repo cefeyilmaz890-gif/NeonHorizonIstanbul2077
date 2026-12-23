@@ -291,6 +291,7 @@ namespace NeonHorizon
 
         public void Tree(Vector3 p, float h, ref NHRng r, bool forest = false)
         {
+            if (NHAgac.Hazir) { int kk = r.Int(2, 4); for (int k = 0; k < kk * 4; k++) r.Chance(.5f); int t = (int)Mathf.Abs(p.x * 7.3f + p.z * 3.1f), u = t % 16, tur = forest ? (u < 6 ? 4 : u < 10 ? 5 : u < 13 ? 6 : 7) : u < 6 ? 0 : u < 10 ? 1 : u < 12 ? 2 : u < 14 ? 3 : u == 14 ? 5 : 7; NHAgac.Bas(props, p, h * (tur == 7 ? 1.25f : tur == 0 ? 1.2f : 1.08f), tur); return; }
             int va = (int)(Mathf.Abs(p.x * 7.3f + p.z * 3.1f)) % 4 + (forest ? 4 : 0); bool ready = NHBlend.Has("Agac_" + va); int[] mark = ready ? NHBlend.Mark(props) : null; NHCol leaf = NHCol.Leaf1;
             props.Lathe(NHMat.Solid, p - Vector3.up * .4f, new[] { new Vector2(h * .035f + .05f, 0), new Vector2(h * .022f + .03f, h * .55f) }, 5, NHCol.Trunk); int n = r.Int(2, 4);
             for (int k = 0; k < n; k++)

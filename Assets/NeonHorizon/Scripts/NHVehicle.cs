@@ -8,7 +8,7 @@ namespace NeonHorizon
     {
         public enum Kind { Car, Bike, Boat }
         public static readonly List<NHVehicle> All = new List<NHVehicle>();
-        public Kind kind; public int type; public NHCarSpec Spec; public NHCol basePaint; public bool Driven; public Vector3 vel; public float Speed => vel.magnitude; public float Slip { get; private set; } public float Impact;
+        public Kind kind; public int type; public NHCarSpec Spec; public NHCol basePaint; public bool Driven, polis; public Vector3 vel; public float Speed => vel.magnitude; public float Slip { get; private set; } public float Impact;
         private readonly List<Transform> wheels = new List<Transform>(); private Transform body; private Light head; private float steer, vy, lean, spin, yaw; private Vector3 up = Vector3.up, safe; private Vector3 half; private float unstick;
         /// <summary>Yalnızca test aracı kullanır: x direksiyon, y gaz, z el freni (2: turbo).</summary>
         public static Vector3? Auto;
@@ -35,6 +35,8 @@ namespace NeonHorizon
         private readonly List<Mesh> own = new List<Mesh>(); private float bodyY; private NHCarSpec perf; private void OnDestroy() { foreach (Mesh m in own) if (m != null) Destroy(m); }
         public void Blast(Vector3 v) { vel += new Vector3(v.x, 0, v.z); vy = v.y; transform.position += Vector3.up * .5f; }
         public void Park(Vector3 p, float y) { vel = off = Vector3.zero; leanV = wheelie = wheelieV = slope = steerVis = rpm = vy = 0; yawV = pitch = roll = pitchV = rollV = ax = ay = 0; yaw = y; transform.position = p; transform.rotation = Quaternion.Euler(0, y, 0); steer = lean = 0; body.localRotation = Quaternion.identity; safe = p; }
+        /// <summary>Başka arabadan gelen darbe: hız değişimi ve temas noktasına göre savrulma.</summary>
+        public void Darbe(Vector3 dv, Vector3 temas) { dv.y = 0; Vector3 rel = temas - transform.position; vel += dv; Impact = Mathf.Max(Impact, dv.magnitude); yawV = Mathf.Clamp(yawV + (rel.z * dv.x - rel.x * dv.z) * 7f, -150, 150); pitchV -= Vector3.Dot(dv, transform.forward) * 5f; rollV += Vector3.Dot(dv, transform.right) * 5f; }
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
         public void Lights(bool on) { if (head != null) head.enabled = on; }
