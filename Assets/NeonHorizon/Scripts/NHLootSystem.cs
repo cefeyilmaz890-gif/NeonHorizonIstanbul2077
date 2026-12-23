@@ -70,7 +70,7 @@ namespace NeonHorizon
             if (me == null || i == null) return 0; if (i.def.cat == NHLootCat.Nakit) { NHSave.Earn(i.n); NHHud.Toast("+" + NHSave.TL(i.n)); return 0; }
             if (Loads(i)) { Load(i.def.slot, i.n); NHHud.Toast("+" + i.n + " " + i.def.name); NHAudio.Play(NHAudio.Sfx.Door, .4f, 1.6f); return 0; }
             int left = me.bag.Add(i); if (left == i.n) { NHHud.Toast("Çanta dolu"); return left; } if (fresh && i.def.cat == NHLootCat.Silah) NHSave.AddAmmo(i.def.slot, NHWeapons.All[i.def.slot].mag);
-            NHHud.Toast(NHLoot.TierName[i.tier] + ": " + i.Name + (i.n - left > 1 ? " x" + (i.n - left) : "")); NHAudio.Play(i.tier >= 3 ? NHAudio.Sfx.Arrive : NHAudio.Sfx.Door, .5f, i.tier >= 3 ? 1.2f : 1.5f); return left;
+            NHHud.Toast(NHLoot.TierName[i.tier] + ": " + i.Name + (i.n - left > 1 ? " x" + (i.n - left) : "") + (i.tier == 0 && Random.value < .3f && NHMetin.Sec("esya") is string cop ? "   Dibinden bir de şu çıktı: " + cop : "")); NHAudio.Play(i.tier >= 3 ? NHAudio.Sfx.Arrive : NHAudio.Sfx.Door, .5f, i.tier >= 3 ? 1.2f : 1.5f); return left;
         }
         /// <summary>Kuşan / kullan. Dönen: ekranda gösterilecek kısa mesaj.</summary>
         internal string Use(int k)
