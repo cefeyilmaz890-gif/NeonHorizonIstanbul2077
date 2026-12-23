@@ -213,7 +213,7 @@ Tekstil işçisi: Bin iki yüz fermuar, bir mont parası etmiyor. Hesabı yaptı
 - Böyle gelmiş böyle gider {itibar-2} -> son
   Gitmesin diye konuşuyoruz işte kardeşim. Neyse, iyi akşamlar.
 
-# sok_umr_bakkal @sokak [semt=UMRANIYE|semt=FIKIRTEPE|semt=KUCUKYALI]
+# sok_umr_bakkal @sokak [semt=UMRANIYE|semt=FIKIRTEPE|semt=ICERENKOY]
 Bakkal: Gel gel, içeri bak, gerçek domates geldi. Bahçeden. Şekli bozuk, tadı düzgün, insan gibi.
 - İki kilo tart {para-180,itibar+4} -> son
   Al. İçine bir de biber koydum, yalnız kalmasın domates.
@@ -241,7 +241,7 @@ Fikirtepeli: Mutfağın karosunda bir çatlak. Annem onu “Kızılırmak” diy
 - Çatlak bile özleniyor demek {itibar+2} -> son
   En çok o özleniyor. Sağlam yerleri hatırlamıyorum bile.
 
-# sok_umr_usta @sokak [semt=UMRANIYE|semt=TEKNO_SANAYI,saat>=8,saat<20]
+# sok_umr_usta @sokak [semt=UMRANIYE|semt=OTO_SANAYI,saat>=8,saat<20]
 Sanayi ustası: Kaportadan anlar mısın? Yok? Güzel, anlayan gelince fiyatı tartışıyor. Ne lazım?
 - Bir arkadaş için eski parça bakıyorum {itibar+1,kerem+1} -> son
   Kerem mi? Bütün sanayi onu tanır. Borcu yok, alacağı var, onu da istemeye utanıyor. Söyle, sandığı ayırdım.
@@ -301,7 +301,7 @@ Beyaz yaka: Müdürüm mesaj atmış: “Bugün çok iyisin.” İki yıldır il
 - Belki müdür de yapaydır {itibar+3} -> son
   ... Bir dakika. Hiç göz kırpmıyor o adam. Bir dakika!
 
-# sok_kalamis @sokak [semt=KALAMIS|semt=KALAMIS_DOGU|semt=FENERBAHCE]
+# sok_kalamis @sokak [semt=KALAMIS|semt=KIZILTOPRAK|semt=FENERBAHCE]
 Yat sahibi: Şu ahşap tekne sizin mi? İlyas Kaptan yazıyor kıçında. Bütün marinada boyası dökülen bir o var, bir de o güzel duruyor.
 - Babamın adı {itibar+3} -> sok_kalamis_baba
 - Satılık değil, sormadan söyleyeyim {itibar+2} -> son
@@ -315,7 +315,7 @@ Yat sahibi: Hatırlıyorum onu. Acemiyken halatımı yanlış bağlamıştım, g
 - Bunu bilmiyordum {itibar+4,ilyas_iz} -> son
   İyi insanlar anlatmaz, başkasından duyarsınız. On altı yıl gecikti, kusura bakmayın.
 
-# sok_cadde @sokak [semt=BAGDAT_CADDESI|semt=SUADIYE|semt=ERENKOY|semt=CADDEBOSTAN]
+# sok_cadde @sokak [semt=CIFTEHAVUZLAR|semt=SUADIYE|semt=ERENKOY|semt=CADDEBOSTAN]
 Butik sahibi: Vitrindeki manken bana sabah “günaydın” dedi. Ben kurmadım onu. Üreticiyi aradım, “size alışmış” dediler.
 - Siz de ona günaydın deyin {itibar+2} -> son
   Diyorum zaten. Bugün kazağımı beğenmedi, onu da söyledi. Haklıydı.
@@ -338,7 +338,7 @@ Eski semt sakini: Bir dalını kestim, saksıya diktim. Yedinci katta, balkonda.
 - Martıya da pay vermişsiniz {itibar+3} -> son
   Vermedim, aldı. Ama usulüyle aldı, itiraz edemedim.
 
-# sok_spor @sokak [semt=CADDEBOSTAN|semt=SUADIYE|semt=BOSTANCI|semt=DRAGOS_SAHIL,saat<22]
+# sok_spor @sokak [semt=CADDEBOSTAN|semt=SUADIYE|semt=BOSTANCI|semt=FENERBAHCE,saat<22]
 Sahil koşucusu: Bacaklarım Çekirge Tier 2. Günde kırk kilometre koşuyorum. Yorulmuyorum. Sorun da bu, artık koştuğumu anlamıyorum.
 - Kapatıp yürümeyi dene {itibar+3} -> son
   Kapattım. Ah... Dizim! Dizim ağrıyor! Ne kadar özlemişim, ha ha!
@@ -369,7 +369,7 @@ Balık pazarı esnafı: Yanına yaklaş, sessiz konuşalım. Şu taraf çiftlik,
 - Dürüst esnafmışsın {itibar+3} -> son
   Kırk yıldır buradayım. Yalan söylesem beş yılda zengin olurdum, on beş yılda yalnız.
 
-# sok_kad_plak @sokak [semt=KADIKOY_MERKEZ|semt=MODA|semt=MODA_BURNU]
+# sok_kad_plak @sokak [semt=KADIKOY_MERKEZ|semt=MODA|semt=YELDEGIRMENI]
 Sahaf: Şiir kitabı ister misin? Okuması on dakika, unutması kırk yıl.
 - En kısasını ver {para-90,itibar+3} -> son
   Bu tek dize: “Deniz bitti, sen bitmedin.” Yazan bilinmiyor. Bence bir kaptan.
@@ -383,7 +383,7 @@ Sahaf: Kaldı. Geçen kış bir genç geldi, kitabı kokladı, ağladı. Dedesin
 - Koku satıyorsun demek {itibar+2} -> son
   Kâğıt, toz, biraz da nem. Parfüm firması formülünü istedi. “Zaman” dedim, şişelemeye çalışıyorlar.
 
-# sok_moda @sokak [semt=MODA|semt=MODA_BURNU]
+# sok_moda @sokak [semt=MODA]
 Çay bahçesi garsonu: Kenar masa boşaldı, koş! O masa için insanlar burada yaşlanıyor.
 - Bir çay getir {para-35,itibar+2} -> son
   ~ Çay gelmeden önce manzara geliyor. Karşıda ışıklar, aşağıda dalga. Garson seni acele ettirmiyor.
@@ -392,7 +392,7 @@ Sahaf: Kaldı. Geçen kış bir genç geldi, kitabı kokladı, ağladı. Dedesin
 - Hep bu kadar kalabalık mı? {itibar+1} -> son
   Güneş batarken evet. Güneş bedava ya, belki ondan.
 
-# sok_moda_sanat @sokak [semt=MODA|semt=MODA_BURNU,saat>=14]
+# sok_moda_sanat @sokak [semt=MODA|semt=YELDEGIRMENI,saat>=14]
 Ressam: Sahilin resmini yapıyorum, dokuz yıldır. Aynı kayalık. Her gün başka bir yerinden eksiliyor, yetişemiyorum.
 - Bugün neresi eksik? {itibar+2} -> son
   Sağdaki küçük taş. Dün gece dalga almış. Resimde duruyor ama, orada kimse alamaz.
@@ -436,8 +436,8 @@ Eski demiryolcu: Cebimde. Çalmam ama. Çalarsam birisi gerçekten tren gelecek 
 - Haklısınız, dursun cebinizde {itibar+3} -> son
   Dursun. Bazı sesler çalınmadan da duyuluyor.
 
-# sok_ada @sokak [semt=ISL_BUYUKADA|semt=ISL_HEYBELIADA|semt=ISL_BURGAZADA|semt=ISL_KINALIADA|semt=ISL_SEDEF]
-Adalı: Hoş geldin. Burada iki hız var: yavaş ve bisiklet. Şehirli yürüyüşünü iskelede bırak, dönüşte alırsın.
+# sok_ada @sokak [semt=KADIKOY_MERKEZ|semt=BOSTANCI]
+Adalı: Büyükada'dan indim, dönüş vapurunu bekliyorum. Bizde iki hız var: yavaş ve bisiklet. Gelirsen şehirli yürüyüşünü iskelede bırak.
 - Nereye gitmeli? {itibar+2} -> sok_ada_yer
 - Kışın sıkılmıyor musunuz? {itibar+2} -> son
   Kışın ada bize kalıyor. Kırk kişiyiz, kırkımız da birbirimize küsüz, yine de aynı sobada oturuyoruz.
@@ -450,7 +450,7 @@ Adalı: Yukarı çık. Yol seni bir yere götürür, neresi olduğu önemli değ
 - Susmasını bilirim {itibar+3} -> son
   Denizciymişsin, belli. O zaman akşam vapurunu kaçır, sofra kuruyoruz.
 
-# sok_bos_iskele @sokak [semt=BOSTANCI|semt=BOSTANCI_KUZEY]
+# sok_bos_iskele @sokak [semt=BOSTANCI]
 Balıkçı: Lodos geliyor, bak martılar karaya döndü. Uygulama “hafif esinti” diyor. Martı yıllardır yanılmadı, uygulama iki ayda bir özür diliyor.
 - Tekneyi bağlayayım o zaman {itibar+3} -> son
   Çift halat. Baş tarafı kısa tut. Babadan öğrenmişsin gibi bakıyorsun, tamam, sen biliyorsun.
@@ -478,7 +478,7 @@ Plaza çalışanı: Masada, barın içinden. Barda “ızgara köfte aromalı”
 - Afiyet olsun yine de -> son
   Sağ olun. Aromalı teşekkürler.
 
-# sok_sirket @sokak [semt=ATASEHIR|semt=KOZYATAGI|semt=TEKNO_SANAYI]
+# sok_sirket @sokak [semt=ATASEHIR|semt=KOZYATAGI|semt=ALTUNIZADE]
 Şirket güvenliği: Burada durmak serbest, beklemek yasak. Farkı ben de bilmiyorum, tabelada öyle yazıyor.
 - Yürüyormuş gibi durayım {itibar+2} -> son
   Olur. Ben de bakıyormuş gibi bakmayayım. Böyle geçiniyoruz.
@@ -487,7 +487,7 @@ Plaza çalışanı: Masada, barın içinden. Barda “ızgara köfte aromalı”
 - Tabelayı kim yazdı? {itibar+1} -> son
   Kimse. Üç kişiye sordum, üçü de öbürünü gösterdi. Tabela hepimizden kıdemli.
 
-# sok_camlica @sokak [semt=CAMLICA|semt=BEYKOZ_KOY]
+# sok_camlica @sokak [semt=CAMLICA|semt=ALTUNIZADE]
 Piknikçi: Gel otur, mangal yandı, köz tam kıvamında. Tanımıyoruz seni ama aç insanın yüzünü tanırız.
 - Bir köfte alırım, ellerinize sağlık {itibar+4} -> son
   Bir köfte olmaz, bir ekmek olur. Hanım, soğan koy! Soğan seviyor musun? Koy koy.

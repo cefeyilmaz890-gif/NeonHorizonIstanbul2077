@@ -8,12 +8,11 @@ namespace NeonHorizon
     /// <summary>İçine girilebilen mekanların listesi ve yer seçimi. Yeni mekan eklemek için Defs'e satır ekle.</summary>
     public static class NHVenues
     {
-        public class Venue { public string name, sign; public NHVenueType type; public Vector2 km, c, half; public float yaw; public int icon, bi = -1, bj; public bool free; }
+        public class Venue { public string name, sign; public NHVenueType type; public Vector2 km, c, half; public float yaw; public int icon; public bool free; }
         /// <summary>face: ön cephe yönü 0 güney, 1 batı, 2 kuzey, 3 doğu. free: konum birebir (blok ızgarasına oturmaz).</summary>
         private static Venue D(string n, string sign, NHVenueType t, float x, float z, int face, int icon, float hx = 0, float hz = 0) =>
             new Venue { name = n, sign = sign, type = t, km = new Vector2(x, z), yaw = face * 90f, icon = icon, free = hx > 0, half = hx > 0 ? new Vector2(hx, hz) : new Vector2(36, 36) };
         public static readonly List<Venue> All = new List<Venue>();
-        public static string ZiverbeyKey = "";
 
         private static List<Venue> Defs() => new List<Venue>
         {
@@ -36,49 +35,15 @@ namespace NeonHorizon
             D("Underground Garaj Kadıköy", "UNDERGROUND GARAJ", NHVenueType.Mod, 3.05f, 6.35f, 0, 29), D("Underground Garaj Ataşehir", "UNDERGROUND GARAJ", NHVenueType.Mod, 8.15f, 8.10f, 0, 29), D("Underground Garaj Oto Sanayi", "UNDERGROUND GARAJ", NHVenueType.Mod, 8.30f, 4.35f, 0, 29)
         };
 
-        private static float RoadGap(Vector2 p)
-        {
-            float b = 1e9f; foreach (NHMapData.RoadDef r in NHMapData.Roads) for (int i = 0; i < r.pts.Length - 1; i++) { Vector2 a = NHWorld.ToWorld(r.pts[i]), d = NHWorld.ToWorld(r.pts[i + 1]) - a; float t = Mathf.Clamp01(Vector2.Dot(p - a, d) / Mathf.Max(1, d.sqrMagnitude)); b = Mathf.Min(b, (a + d * t - p).magnitude - r.width * .5f); } return b;
-        }
-        /// <summary>NHWorld.BuildReserves içinde, yollardan önce çağrılır.</summary>
+        /// <summary>Yerleri haritadan (VENUE_ arsaları) alır; haritada arsası olmayan mekân açılmaz.</summary>
         public static void Resolve(List<NHWorld.Reserve> res)
         {
-            All.Clear(); int zj = -1; foreach (Venue v in Defs())
-            {
-                Vector2 w = NHWorld.ToWorld(v.km); if (v.free) v.c = w;
-                else
-                {
-                    int ci = Mathf.FloorToInt((w.x + NHWorld.Half) / NHWorld.CellSize), cj = Mathf.FloorToInt((w.y + NHWorld.Half) / NHWorld.CellSize), row = v.type == NHVenueType.Gallery ? 0 : 5; float best = 1e18f; if (v.type == NHVenueType.Gallery && zj >= 0) cj = zj;
-                    for (int j = cj - row; j <= cj + row; j++) for (int i = ci - 5; i <= ci + 5; i++)
-                    {
-                        if (i < 1 || j < 1 || i >= NHWorld.Cells - 1 || j >= NHWorld.Cells - 1) continue; Vector2 p = (NHWorld.NodeAt(i, j) + NHWorld.NodeAt(i + 1, j) + NHWorld.NodeAt(i, j + 1) + NHWorld.NodeAt(i + 1, j + 1)) * .25f; float q = (p - w).sqrMagnitude; if (q >= best) continue;
-                        bool ok = NHWorld.Sample(NHWorld.Coast, p.x, p.y) > 62f && NHWorld.Sample(NHWorld.Density, p.x, p.y) > .3f && RoadGap(p) > 62f; foreach (NHWorld.Reserve r in res) if (Mathf.Abs(p.x - r.c.x) < r.h.x + 48 && Mathf.Abs(p.y - r.c.y) < r.h.y + 48) ok = false; if (!ok) continue; best = q; v.c = p; v.bi = i; v.bj = j;
-                    }
-                    if (best > 1e17f) continue; if (v.type == NHVenueType.Gallery) { zj = v.bj; ZiverbeyKey = "X" + v.bj; } Vector2 dx = NHWorld.NodeAt(v.bi + 1, v.bj) - NHWorld.NodeAt(v.bi, v.bj); v.yaw += NHCity.Yaw(dx.normalized);
-                }
-                All.Add(v); res.Add(new NHWorld.Reserve { name = "VENUE_" + v.name, c = v.c, h = v.half });
-            }
+            All.Clear(); foreach (Venue v in Defs()) foreach (NHWorld.Reserve q in res) if (q.name == "VENUE_" + v.name) { v.c = q.c; v.half = q.h; v.yaw = q.yaw + 180; All.Add(v); break; }
         }
-        /// <summary>Bostancı Oto Sanayi: D100 ile TEM arasındaki bölge (km).</summary>
-        public static bool Industrial(Vector2 w) { Vector2 k = new Vector2(w.x / 1000f + 5f, w.y / 1000f + 5f); return k.x > 7.72f && k.x < 9.02f && k.y > 3.98f && k.y < 4.98f; }
-        public static bool IsBlock(int i, int j) { foreach (Venue v in All) if (v.bi == i && v.bj == j) return true; return false; }
+        public static bool Industrial(Vector2 w) { foreach (NHWorld.Reserve q in NHWorld.Reserves) if (q.name.StartsWith("SANAYI") && (q.c - w).sqrMagnitude < 3600) return true; return false; }
         public static Venue Find(NHVenueType t) { foreach (Venue v in All) if (v.type == t) return v; return null; }
 
         // ------------------------------------------------------------ SOKAK / GÜZERGAH ADLARI
-        private static readonly string[] St = { "Çınar", "Lale", "Söğüt", "Akasya", "Zümrüt", "Bahariye", "Karanfil", "Hasırcı", "Balıkçı", "Fener", "Sakız Gülü", "Dalga", "Martı", "Kuşdili", "Yelkenci", "Rıhtım", "Ihlamur", "Neşet", "Kırlangıç", "Osmanağa", "Tellal", "Mühürdar", "Papatya", "Çeşme", "Kadife", "Nergis", "Ay Işığı", "Gökkuşağı", "Pınar", "Defne", "Zeytin", "Ceviz", "Poyraz", "Lodos", "Yakamoz", "Mercan", "İnci", "Kaptan", "Dümen", "Pusula", "Bostan", "Değirmen", "Tütüncü", "Nalbant", "Saatçi", "Kitapçı", "Neon", "Devre", "Sinyal", "Kristal", "Gümüş", "Bakır", "Hilal", "Yıldız", "Şafak", "Seher", "Turna", "Leylak", "Manolya", "Menekşe" };
-        public static string StreetName(bool xLine, int i, int j)
-        {
-            if (xLine && ZiverbeyKey == "X" + j && i > 22 && i < 34) return "Ziverbey Cd."; int line = xLine ? j : i, part = (xLine ? i : j) / 7; NHRng r = NHRng.At(line * 2 + (xLine ? 0 : 1), part, 555); return St[r.Int(0, St.Length)] + (r.Chance(.14f) ? " Cd." : " Sk.");
-        }
-        public static string RoadName(string k)
-        {
-            switch (k) { case "O7_BATI_KOPRU": return "Boğaz Köprüsü"; case "O7_KUZEY_CEVRE": return "O-7 Kuzey Çevre Otoyolu"; case "BOGAZ_SAHIL": return "Boğaz Sahil Yolu"; case "O7_DOGU_INIS": return "D100 / E-5"; case "TEM_DOGU": return "TEM Otoyolu"; case "TEM_BAGLANTI": return "TEM Bağlantı Yolu"; case "KUZEY_ARTER": return "Şile Otoyolu"; case "BAGDAT_CADDESI": return "Bağdat Caddesi"; case "KADIKOY_ARTER": return "Söğütlüçeşme Cd."; case "GUNEY_ARTER_1": return "Kalamış Cd."; case "GUNEY_ARTER_2": return "Göztepe Cd."; case "SAHIL_YOLU_1": return "Moda Sahil Yolu"; case "SAHIL_YOLU_2": return "Caddebostan Sahil Yolu"; case "TEKNO_ARTER": return "Teknoloji Bulvarı"; case "TEKNO_ARTER_2": return "Sanayi Bulvarı"; case "TEKNO_YATAY": return "İnönü Cd."; case "TEKNO_YATAY_2": return "Fikirtepe Bulvarı"; default: return "Kayışdağı Cd."; }
-        }
-        public static string StreetAt(Vector3 p)
-        {
-            if (NHWorld.Sample(NHWorld.MajorDist, p.x, p.z) < 3f) { float b = 1e9f; string n = ""; foreach (NHWorld.Road R in NHWorld.Roads) for (int k = 0; k < R.p.Length; k += 3) { float d = (R.p[k].x - p.x) * (R.p[k].x - p.x) + (R.p[k].z - p.z) * (R.p[k].z - p.z); if (d < b) { b = d; n = R.name; } } return RoadName(n); }
-            int ci = Mathf.FloorToInt((p.x + NHWorld.Half) / NHWorld.CellSize), cj = Mathf.FloorToInt((p.z + NHWorld.Half) / NHWorld.CellSize); Vector2 q = new Vector2(p.x, p.z); float best = 22f; string o = "";
-            for (int j = Mathf.Max(0, cj - 1); j <= Mathf.Min(NHWorld.Cells, cj + 2); j++) for (int i = Mathf.Max(0, ci - 1); i <= Mathf.Min(NHWorld.Cells, ci + 2); i++) for (int e = 0; e < 2; e++) { if (!(e == 0 ? NHWorld.EdgeX[i, j] : NHWorld.EdgeZ[i, j])) continue; Vector2 a = NHWorld.Nodes[i, j], d = (e == 0 ? NHWorld.Nodes[i + 1, j] : NHWorld.Nodes[i, j + 1]) - a; float t = Mathf.Clamp01(Vector2.Dot(q - a, d) / d.sqrMagnitude), l = (a + d * t - q).magnitude; if (l < best) { best = l; o = StreetName(e == 0, i, j); } } return o;
-        }
+        public static string StreetAt(Vector3 p) { NHWorld.Edge e = NHWorld.Nearest(p.x, p.z, 26f, 0x7F, out _, out _); return e == null ? "" : e.name.Length > 0 ? e.name : e.cls == 0 ? "Bağlantı Yolu" : ""; }
     }
 }

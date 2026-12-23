@@ -29,7 +29,7 @@ namespace NeonHorizon
         {
             root = transform; root.SetPositionAndRotation(Vector3.zero, Quaternion.identity); root.localScale = Vector3.one; cam = Camera.main; if (cam == null) { cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>(); cam.gameObject.AddComponent<AudioListener>(); }
             cam.nearClipPlane = .12f; cam.farClipPlane = 9000f; cam.transform.SetParent(null); Time.timeScale = 1; LoadSettings(); sound = Make<NHAudio>("Ses"); sound.Setup(); hud = Make<NHHud>("HUD"); hud.cam = cam; hud.loadingText = "Topoğrafya ve kıyı şeridi hesaplanıyor..."; yield return null; int sd = seed;
-            NHBlend.Preload(); Task init = Task.Run(() => { NHWorld.Init(sd); NHNav.Build(); NHTransit.Plan(); }); NHSave.Load(); while (!init.IsCompleted) { hud.loading = NHWorld.Progress * .45f; yield return null; } if (init.IsFaulted) { Debug.LogException(init.Exception); hud.loadingText = "HATA: Console penceresine bak"; yield break; }
+            NHBlend.Preload(); NHWorld.Raw = Resources.Load<TextAsset>("NeonHorizon/harita").bytes; Task init = Task.Run(() => { NHWorld.Init(sd); NHNav.Build(); NHTransit.Plan(); }); NHSave.Load(); while (!init.IsCompleted) { hud.loading = NHWorld.Progress * .45f; yield return null; } if (init.IsFaulted) { Debug.LogException(init.Exception); hud.loadingText = "HATA: Console penceresine bak"; yield break; }
             hud.loadingText = "Malzemeler..."; yield return null; NHModels.ClearCache(); NHMaterials.Create(); hud.loading = .4f; hud.loadingText = "Köprü, marina, kuleler..."; yield return null;
             BuildStatics(root, true); hud.loading = .46f; yield return null; streamer = Make<NHStreamer>("Sehir_Streaming"); streamer.nearRadius = NHSettings.Near; streamer.propDistance = NHSettings.Prop; hud.loadingText = "100 km² şehir silüeti..."; int n = NHWorld.Chunks * NHWorld.Chunks; NHChunkData[] far = new NHChunkData[n];
             Task ft = Task.Run(() => Parallel.For(0, n, i => far[i] = NHChunkData.BuildFar(i % NHWorld.Chunks, i / NHWorld.Chunks))); while (!ft.IsCompleted) { hud.loading = Mathf.MoveTowards(hud.loading, .7f, Time.unscaledDeltaTime * .06f); yield return null; } if (ft.IsFaulted) { Debug.LogException(ft.Exception); hud.loadingText = "HATA: Console penceresine bak"; yield break; }
@@ -44,7 +44,7 @@ namespace NeonHorizon
         /// <summary>Statik yapılar + deniz. Editör önizlemesi de bunu kullanır.</summary>
         public static void BuildStatics(Transform root, bool colliders)
         {
-            Transform t = new GameObject("Ozel_Yapilar").transform; t.SetParent(root, false); foreach (NHLandmarks.Part p in NHLandmarks.Build()) { if (p.m.Empty) continue; if (NHWorld.Seed == NHBlend.Seed) NHBlend.Apply(p.m, "Yapi_" + p.name); foreach (NHLandmarks.Parked q in p.cars) { p.m.Set(q.at); NHModels.Car(p.m, q.type, q.paint, false, true); p.m.Reset(); } GameObject g = p.m.ToObject(p.name, t, p.name != "Ufuk"); if (colliders) p.c.AddTo(g); }
+            Transform t = new GameObject("Ozel_Yapilar").transform; t.SetParent(root, false); foreach (NHLandmarks.Part p in NHLandmarks.Build()) { if (p.m.Empty) continue; foreach (NHLandmarks.Parked q in p.cars) { p.m.Set(q.at); NHModels.Car(p.m, q.type, q.paint, false, true); p.m.Reset(); } GameObject g = p.m.ToObject(p.name, t, p.name != "Ufuk"); if (colliders) p.c.AddTo(g); }
             const int Q = 96; const float S = 28000f; Vector3[] v = new Vector3[(Q + 1) * (Q + 1)]; int[] ix = new int[Q * Q * 6]; int k = 0; for (int z = 0; z <= Q; z++) for (int x = 0; x <= Q; x++) v[z * (Q + 1) + x] = new Vector3((x / (float)Q - .5f) * S, 0, (z / (float)Q - .5f) * S); for (int z = 0; z < Q; z++) for (int x = 0; x < Q; x++) { int a = z * (Q + 1) + x; ix[k++] = a; ix[k++] = a + Q + 1; ix[k++] = a + 1; ix[k++] = a + 1; ix[k++] = a + Q + 1; ix[k++] = a + Q + 2; }
             Mesh m = new Mesh { name = "Marmara" }; m.vertices = v; m.triangles = ix; m.RecalculateNormals(); m.RecalculateBounds(); GameObject w = new GameObject("Marmara_Denizi"); w.transform.SetParent(root, false); w.AddComponent<MeshFilter>().sharedMesh = m; MeshRenderer r = w.AddComponent<MeshRenderer>(); r.sharedMaterial = NHMaterials.Water; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
         }
@@ -52,11 +52,11 @@ namespace NeonHorizon
         /// <summary>İstenen noktaya en yakın, bina içinde/yolda olmayan kaldırım noktası.</summary>
         public static Vector3 SpawnPoint(Vector2 want, out float yaw)
         {
-            float best = 1e9f; Vector3 o = NHWorld.Ground(want.x, want.y, .3f); yaw = 0; int ci = Mathf.FloorToInt((want.x + NHWorld.Half) / NHWorld.CellSize), cj = Mathf.FloorToInt((want.y + NHWorld.Half) / NHWorld.CellSize);
-            for (int j = cj - 4; j <= cj + 4; j++) for (int i = ci - 4; i <= ci + 4; i++) for (int e = 0; e < 2; e++)
+            Vector3 o = NHWorld.Ground(want.x, want.y, .3f); yaw = 0; float best = 1e9f;
+            for (int ring = 0; ring < 4 && best > 1e8f; ring++) for (int k = 0; k < (ring == 0 ? 1 : 8); k++)
             {
-                if (i < 0 || j < 0 || i >= NHWorld.Cells || j >= NHWorld.Cells || !(e == 0 ? NHWorld.EdgeX[i, j] : NHWorld.EdgeZ[i, j])) continue; Vector2 a = NHWorld.Nodes[i, j], b = e == 0 ? NHWorld.Nodes[i + 1, j] : NHWorld.Nodes[i, j + 1], d = (b - a).normalized;
-                for (int s = 2; s < 9; s++) { Vector2 p = Vector2.Lerp(a, b, s / 10f) + new Vector2(d.y, -d.x) * (NHWorld.StreetHalf + 2.4f); if (NHWorld.Sample(NHWorld.MajorDist, p.x, p.y) < 2.5f) continue; float q = (p - want).sqrMagnitude; if (q < best) { best = q; o = NHWorld.Ground(p.x, p.y, .25f); yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; } }
+                float a = k * Mathf.PI / 4; NHWorld.Edge e = NHWorld.Nearest(want.x + Mathf.Cos(a) * ring * 45, want.y + Mathf.Sin(a) * ring * 45, 420, 0x1E, out _, out float s0); if (e == null || e.bridge) continue;
+                for (float t = Mathf.Max(e.ta + 2, s0 - 40); t < Mathf.Min(e.len - e.tb - 2, s0 + 40); t += 3) for (int sd = -1; sd <= 1; sd += 2) { Vector3 p = e.At(t, out Vector3 d); if (sd < 0 && e.one) continue; Vector3 r = new Vector3(d.z, 0, -d.x).normalized * sd; p += r * (e.w * .5f + Mathf.Max(1.1f, e.Walk * .6f)); if (NHWorld.Sample(NHWorld.MajorDist, p.x, p.z) < .2f || NHChunkData.InBld(p.x, p.z, .7f)) continue; float q = (new Vector2(p.x, p.z) - want).sqrMagnitude; if (q < best) { best = q; o = NHWorld.Ground(p.x, p.z, .25f); yaw = Mathf.Atan2(d.x * sd, d.z * sd) * Mathf.Rad2Deg; } }
             }
             return o;
         }

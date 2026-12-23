@@ -137,7 +137,7 @@ namespace NeonHorizon
                     {
                         Color grass = Color.Lerp(new Color(.13f, .20f, .075f), new Color(.21f, .26f, .11f), n), forest = Color.Lerp(new Color(.055f, .12f, .05f), new Color(.10f, .16f, .06f), n2);
                         c = Color.Lerp(forest, grass, Mathf.Clamp01(d * 3f + n * .5f)); c = Color.Lerp(c, new Color(.30f, .27f, .21f), Mathf.Clamp01((n2 - .62f) * 2.2f));
-                        c = Color.Lerp(c, new Color(.30f, .30f, .31f), Mathf.Clamp01((d - .2f) * 5f) * .82f); if (co < 16f) c = Color.Lerp(new Color(.46f, .41f, .31f), c, Mathf.Clamp01((co - 5f) / 11f));
+                        c = Color.Lerp(c, new Color(.30f, .30f, .31f), Mathf.Clamp01((d - .2f) * 5f) * .82f); int cv = NHWorld.CoverAt(wx, wz); if (cv <= 1) { float bahce = Mathf.Clamp01((n2 * .7f + n * .3f + (cv == 0 ? .09f : 0) - .55f) * 18f); c = Color.Lerp(new Color(.30f, .30f, .30f), grass, bahce); } else if (cv == 2) c = Color.Lerp(grass, new Color(.16f, .24f, .08f), .5f); else if (cv == 3 || cv == 5) c = forest; else if (cv == 4) c = new Color(.12f, .28f, .10f); else if (cv == 6) c = new Color(.46f, .41f, .31f); else if (cv == 8) c = new Color(.16f, .16f, .17f); else if (cv == 9) c = new Color(.27f, .26f, .25f); else if (cv == 10) c = new Color(.03f, .12f, .15f); if (co < 16f && cv != 1) c = Color.Lerp(new Color(.46f, .41f, .31f), c, Mathf.Clamp01((co - 5f) / 11f));
                         if (md < 0) c = new Color(.10f, .10f, .115f);
                     }
                     a[y * S + x] = c; Color g = Color.black;
@@ -147,10 +147,10 @@ namespace NeonHorizon
             });
             void Line(Vector2 p, Vector2 q)
             {
-                int k = Mathf.CeilToInt(Vector2.Distance(p, q) / mpp);
+                int k = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(p, q) / mpp));
                 for (int i = 0; i <= k; i++) { Vector2 r = Vector2.Lerp(p, q, i / (float)k); int x = (int)((r.x + NHWorld.Half) / mpp), y = (int)((r.y + NHWorld.Half) / mpp); for (int o = 0; o < 4; o++) { int X = Mathf.Clamp(x + o % 2, 0, S - 1), Y = Mathf.Clamp(y + o / 2, 0, S - 1); a[Y * S + X] = new Color32(34, 34, 38, 255); e[Y * S + X] = i % 6 < 2 ? new Color32(150, 96, 60, 255) : new Color32(52, 32, 30, 255); } }
             }
-            for (int j = 0; j <= NHWorld.Cells; j++) for (int i = 0; i <= NHWorld.Cells; i++) { if (NHWorld.EdgeX[i, j]) Line(NHWorld.Nodes[i, j], NHWorld.Nodes[i + 1, j]); if (NHWorld.EdgeZ[i, j]) Line(NHWorld.Nodes[i, j], NHWorld.Nodes[i, j + 1]); }
+            foreach (NHWorld.Edge q in NHWorld.Edges) if (q.cls < 6 && !(q.bridge && NHWorld.HeightAt(q.Mid.x, q.Mid.z) < 0)) for (int i = 0; i < q.p.Length - 1; i++) Line(new Vector2(q.p[i].x, q.p[i].z), new Vector2(q.p[i + 1].x, q.p[i + 1].z));
             World = Tex(S, a, "NH_World"); WorldE = Tex(S, e, "NH_WorldE");
         }
         private static Texture2D Tex(int s, Color32[] p, string n) { Texture2D t = new Texture2D(s, s, TextureFormat.RGBA32, true) { name = n, wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; t.SetPixels32(p); t.Apply(true); return t; }

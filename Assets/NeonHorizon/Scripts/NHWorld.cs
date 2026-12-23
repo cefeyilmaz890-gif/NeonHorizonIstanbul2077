@@ -37,424 +37,133 @@ namespace NeonHorizon
     /// Init() bir kez (arka planda) çalışır; sonrasında her şey salt okunurdur ve thread-safe'tir.
     /// Dünya koordinatı: metre, merkez (0,0), +Z kuzey, su seviyesi y = 0.
     /// </summary>
+    /// <summary>Gerçek harita: harita.bytes (BLENDER_ASSETS/harita/7_yaz.py) okunur; arazi, yol ağı, zemin katmanları, binalar. © OpenStreetMap katkıcıları (ODbL).</summary>
     public static class NHWorld
     {
-        public const float Size = 10000f, Half = 5000f;
-        public const float Step = 10f;
-        public const int N = 1001;
-        public const float ChunkSize = 250f;
-        public const int Chunks = 40;
-        public const int Cells = 80;             // sokak ızgarası (125 m)
-        public const float CellSize = 125f;
-        public const float StreetHalf = 5.5f;
-        public const float StreetY = 0.07f, PadY = 0.17f, MajorY = 0.24f;
+        public const float Size = 10000f, Half = 5000f, Step = 10f, ChunkSize = 250f;
+        public const int N = 1001, Chunks = 40;
+        public const float StreetY = 0.07f, PadY = 0.17f, MajorY = 0.07f;
+        public static int Seed = 2077; public static volatile float Progress; public static bool Ready;
+        /// <summary>harita.bytes içeriği; Init arka planda çalıştığı için ana iş parçacığında doldurulur.</summary>
+        public static byte[] Raw;
 
-        public static int Seed = 2077;
-        public static volatile float Progress;
-        public static bool Ready;
-
+        /// <summary>MajorDist: en yakın yol kenarına uzaklık (yolun içi eksi).</summary>
         public static float[] H, Coast, Density, MajorDist;
-        public static byte[] MajorCls;           // 0 yok, 1 otoyol, 2 cadde/sahil
+        /// <summary>Arazi örtüsü, 5 m kare, 2000x2000.</summary>
+        public static byte[] Cover; private static byte[] distr;
 
-        public class Road
+        // ------------------------------------------------------------------ YOL AĞI
+        /// <summary>İki kavşak arası yol. cls: 0 otoyol 1 ana cadde 2 cadde 3 ara cadde 4 sokak 5 servis 6 yaya.</summary>
+        public class Edge
         {
-            public string name; public char cls; public float width; public bool bridge;
-            public Vector3[] p; public Vector3[] dir; public float length; public float step;
-            public Vector3 Right(int i) => new Vector3(dir[i].z, 0, -dir[i].x).normalized;
-            public Vector3 At(float s, out Vector3 d)
+            public int id, a, b, cls, lanes; public string name; public bool one, bridge, link, round; public float w, ta, tb, len; public Vector3[] p; public float[] s;
+            public float Walk => link && cls < 2 ? 0 : cls == 1 ? 2.8f : cls == 2 ? 2.6f : cls == 3 ? 2.4f : cls == 4 ? 1.9f : 0;
+            public Vector3 At(float t, out Vector3 d)
             {
-                float f = Mathf.Clamp(s / step, 0, p.Length - 1.001f); int i = (int)f; f -= i;
-                d = Vector3.Slerp(dir[i], dir[i + 1], f);
-                return Vector3.Lerp(p[i], p[i + 1], f);
+                int lo = 0, hi = p.Length - 2; while (lo < hi) { int m = (lo + hi + 1) >> 1; if (s[m] <= t) lo = m; else hi = m - 1; }
+                float l = Mathf.Max(1e-4f, s[lo + 1] - s[lo]); d = (p[lo + 1] - p[lo]) / l; return Vector3.Lerp(p[lo], p[lo + 1], (t - s[lo]) / l);
             }
+            public Vector3 Mid => At(len * .5f, out _);
+            public int Other(int n) => n == a ? b : a;
         }
-        public static Road[] Roads;
-        public static List<int>[] ChunkRoadSegs; // chunk -> (yol << 16 | parça)
+        public static Edge[] Edges; public static Vector3[] Nodes; public static int[][] NodeEdges; public static byte[] Signal; public static List<int>[] ChunkEdges;
 
-        public struct Reserve { public string name; public Vector2 c, h; public float height; }
+        // ------------------------------------------------------------------ ZEMİN KATMANLARI, BİNALAR, NOKTALAR
+        /// <summary>0 asfalt, 1 kaldırım, 2 park, 3 havuz; chunk köşesine göre santimetre.</summary>
+        public class Layer { public int[] v0, i0; public ushort[] v, i; }
+        public static readonly Layer[] Layers = new Layer[4]; public static int[] Curb0; public static ushort[] Curbs;
+        public struct Bld { public Vector3 p; public float lo, h; public byte type, district; public int rings, r0, v0, f0, i0, ni, u0, nu; }
+        /// <summary>Bina türleri: 0 apartman 1 ofis 2 kule 3 sanayi 4 cami 5 müstakil 6 kamu 7 baraka.</summary>
+        public static Bld[] Blds; public static int[] Bld0; public static ushort[] BRing, BIdx; public static short[] BV, BUV; public static byte[] BWall;
+        public struct Mosque { public Vector2 c; public float r; public bool minaret; }
+        public static readonly Dictionary<int, Mosque> Mosques = new Dictionary<int, Mosque>();
+        public struct Poi { public string name; public int type; public Vector2 p, s; public float yaw, w; }
+        public static Poi[] Pois; public static List<int>[] ChunkPois;
+        public struct Dec { public int kind; public Vector2 c, h; public float yaw; }
+        public static Dec[] Decors; public static Vector2[] Trees; public static List<int>[] ChunkTrees;
+
+        public struct Reserve { public string name; public Vector2 c, h; public float height, yaw, y; public Vector2 Local(float x, float z) { float a = yaw * Mathf.Deg2Rad, s = Mathf.Sin(a), k = Mathf.Cos(a); x -= c.x; z -= c.y; return new Vector2(x * k - z * s, x * s + z * k); } public Matrix4x4 M => Matrix4x4.TRS(new Vector3(c.x, y, c.y), Quaternion.Euler(0, yaw, 0), Vector3.one); }
         public static readonly List<Reserve> Reserves = new List<Reserve>();
-
-        public static Vector2[,] Nodes;
-        public static bool[,] EdgeX, EdgeZ;      // (i,j)->(i+1,j)   /   (i,j)->(i,j+1)
-        public static byte[,] Block;             // 0 boş, 1 şehir, 2 park, 3 meydan, 4 mekan, 5 oto sanayi
-        public static int[,] BlockDistrict;
-        public static float[,] NodeStyle;
 
         public static Vector2 ToWorld(Vector2 km) => new Vector2((km.x - 5f) * 1000f, (km.y - 5f) * 1000f);
         public static Vector2 ToKm(Vector3 w) => new Vector2(w.x / 1000f + 5f, w.z / 1000f + 5f);
 
-        // ------------------------------------------------------------------ INIT
+        // ------------------------------------------------------------------ OKUMA
+        private static byte[] buf; private static int at;
+        private static T[] R<T>(int size) { int n = BitConverter.ToInt32(buf, at); at += 4; T[] a = new T[n / size]; Buffer.BlockCopy(buf, at, a, 0, n); at += n; return a; }
+        private static string[] S() { int n = BitConverter.ToInt32(buf, at); at += 4; string t = System.Text.Encoding.UTF8.GetString(buf, at, n); at += n; return t.Length == 0 ? new string[0] : t.Split('\n'); }
+        private static int[] Off(int[] n) { int[] o = new int[n.Length + 1]; for (int i = 0; i < n.Length; i++) o[i + 1] = o[i] + n[i]; return o; }
+
         public static void Init(int seed)
         {
             Ready = false; Seed = seed; Progress = 0f;
-            H = new float[N * N]; Coast = new float[N * N]; Density = new float[N * N];
-            MajorDist = new float[N * N]; MajorCls = new byte[N * N];
+            using (System.IO.MemoryStream ms = new System.IO.MemoryStream(Raw)) using (System.IO.Compression.GZipStream gz = new System.IO.Compression.GZipStream(ms, System.IO.Compression.CompressionMode.Decompress)) using (System.IO.MemoryStream o = new System.IO.MemoryStream(34000000)) { gz.CopyTo(o, 1 << 18); buf = o.ToArray(); }
+            Raw = null; at = 0; if (R<int>(4)[0] != 20770) throw new Exception("harita.bytes tanınmadı"); Progress = .3f;
+            H = Scale(R<short>(2), .01f); Coast = Scale(R<short>(2), .1f); byte[] d8 = R<byte>(1), md = R<byte>(1); Density = new float[N * N]; MajorDist = new float[N * N]; for (int k = 0; k < N * N; k++) { Density[k] = d8[k] / 255f; MajorDist[k] = md[k] - 20f; }
+            distr = R<byte>(1); Cover = R<byte>(1); ReadRoads(); Progress = .45f;
+            string[] an = S(); float[] af = R<float>(4); Reserves.Clear(); for (int i = 0; i < an.Length; i++) Reserves.Add(new Reserve { name = an[i], c = new Vector2(af[i * 6], af[i * 6 + 1]), h = new Vector2(af[i * 6 + 2], af[i * 6 + 3]), yaw = af[i * 6 + 4], y = af[i * 6 + 5], height = af[i * 6 + 5] });
+            float[] df = R<float>(4); Decors = new Dec[df.Length / 6]; for (int i = 0; i < Decors.Length; i++) Decors[i] = new Dec { kind = (int)df[i * 6], c = new Vector2(df[i * 6 + 1], df[i * 6 + 2]), h = new Vector2(df[i * 6 + 3], df[i * 6 + 4]), yaw = df[i * 6 + 5] };
+            float[] tf = R<float>(4); Trees = new Vector2[tf.Length / 2]; ChunkTrees = new List<int>[Chunks * Chunks]; for (int i = 0; i < Trees.Length; i++) { Trees[i] = new Vector2(tf[i * 2], tf[i * 2 + 1]); Bin(ChunkTrees, Trees[i].x, Trees[i].y, i); }
+            for (int l = 0; l < 4; l++) Layers[l] = new Layer { v0 = Off(R<int>(4)), i0 = Off(R<int>(4)), v = R<ushort>(2), i = R<ushort>(2) };
+            Curb0 = Off(R<int>(4)); Curbs = R<ushort>(2); Progress = .6f; ReadBuildings();
+            string[] pn = S(); byte[] pt = R<byte>(1); float[] pf = R<float>(4); Pois = new Poi[pn.Length]; ChunkPois = new List<int>[Chunks * Chunks];
+            for (int i = 0; i < pn.Length; i++) { int k = i * 6; Pois[i] = new Poi { name = pn[i], type = pt[i], p = new Vector2(pf[k], pf[k + 1]), s = new Vector2(pf[k + 2], pf[k + 3]), yaw = pf[k + 4], w = pf[k + 5] }; if (pf[k + 5] > 0) Bin(ChunkPois, pf[k + 2], pf[k + 3], i); }
+            buf = null; NHVenues.Resolve(Reserves); Progress = .7f; Ready = true;
+        }
+        private static float[] Scale(short[] a, float k) { float[] o = new float[a.Length]; for (int i = 0; i < o.Length; i++) o[i] = a[i] * k; return o; }
+        private static void Bin(List<int>[] g, float x, float z, int id) { int cx = ChunkOf(x), cz = ChunkOf(z); if (cx < 0 || cz < 0 || cx >= Chunks || cz >= Chunks) return; int c = cz * Chunks + cx; (g[c] ??= new List<int>()).Add(id); }
 
-            Vector2[] sea = new Vector2[NHMapData.Sea.Length];
-            for (int i = 0; i < sea.Length; i++)
+        private static void ReadRoads()
+        {
+            float[] nf = R<float>(4); Nodes = new Vector3[nf.Length / 3]; for (int i = 0; i < Nodes.Length; i++) Nodes[i] = new Vector3(nf[i * 3], nf[i * 3 + 1], nf[i * 3 + 2]);
+            Signal = R<byte>(1); int[] ab = R<int>(4); byte[] fl = R<byte>(1); float[] w = R<float>(4); int[] np = R<int>(4); float[] pf = R<float>(4); string[] names = S();
+            int n = np.Length; Edges = new Edge[n]; List<int>[] ne = new List<int>[Nodes.Length]; ChunkEdges = new List<int>[Chunks * Chunks];
+            for (int i = 0, q = 0; i < n; i++)
             {
-                sea[i] = ToWorld(NHMapData.Sea[i]);
-                // Harita kenarındaki köşeleri dışarı it: kenar boyunca sahte kıyı oluşmasın.
-                if (sea[i].x < -Half + 15) sea[i].x -= 900; if (sea[i].x > Half - 15) sea[i].x += 900;
-                if (sea[i].y < -Half + 15) sea[i].y -= 900; if (sea[i].y > Half - 15) sea[i].y += 900;
+                int f = fl[i * 4 + 2]; Edge e = new Edge { id = i, a = ab[i * 3], b = ab[i * 3 + 1], name = names[ab[i * 3 + 2]], cls = fl[i * 4], lanes = Mathf.Max(1, fl[i * 4 + 1]), one = (f & 1) != 0, bridge = (f & 2) != 0, link = (f & 4) != 0, round = (f & 8) != 0, w = w[i * 3], ta = w[i * 3 + 1], tb = w[i * 3 + 2], p = new Vector3[np[i]], s = new float[np[i]] };
+                float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f;
+                for (int k = 0; k < np[i]; k++, q += 3) { Vector3 v = new Vector3(pf[q], pf[q + 1], pf[q + 2]); e.p[k] = v; if (k > 0) e.s[k] = e.s[k - 1] + Mathf.Max(1e-4f, Vector3.Distance(e.p[k - 1], v)); x0 = Mathf.Min(x0, v.x); x1 = Mathf.Max(x1, v.x); z0 = Mathf.Min(z0, v.z); z1 = Mathf.Max(z1, v.z); }
+                e.len = e.s[np[i] - 1]; Edges[i] = e; (ne[e.a] ??= new List<int>()).Add(i); if (e.b != e.a) (ne[e.b] ??= new List<int>()).Add(i);
+                for (int cz = Mathf.Clamp(ChunkOf(z0), 0, 39); cz <= Mathf.Clamp(ChunkOf(z1), 0, 39); cz++) for (int cx = Mathf.Clamp(ChunkOf(x0), 0, 39); cx <= Mathf.Clamp(ChunkOf(x1), 0, 39); cx++) (ChunkEdges[cz * Chunks + cx] ??= new List<int>()).Add(i);
             }
-
-            Parallel.For(0, N, z =>
-            {
-                for (int x = 0; x < N; x++)
-                {
-                    int k = z * N + x; float wx = x * Step - Half, wz = z * Step - Half;
-                    MajorDist[k] = 999f;
-                    float sd = CoastDistance(wx, wz, sea);
-                    Coast[k] = sd;
-                    Density[k] = sd > 0 ? RawDensity(wx, wz) : 0f;
-                    H[k] = BaseHeight(wx, wz, sd, Density[k]);
-                }
-            });
-            Progress = 0.35f;
-
-            BuildReserves();
-            foreach (Reserve r in Reserves) Flatten(r);
-            Smooth(5);
-            BuildRoads();
-            Progress = 0.6f;
-            foreach (Reserve r in Reserves) Level(r);
-            Smooth(2); foreach (Reserve r in Reserves) Level(r);
-            BuildStreets();
-            Progress = 0.7f;
-            Ready = true;
+            NodeEdges = new int[Nodes.Length][]; for (int i = 0; i < Nodes.Length; i++) NodeEdges[i] = ne[i] == null ? new int[0] : ne[i].ToArray();
         }
 
-        private static float Fbm(float x, float z, float f) =>
-            NHNoise.Perlin(x * f + 531.7f, z * f + 217.3f) - 0.5f;
-
-        private static float SegDist(float px, float pz, Vector2 a, Vector2 b)
+        private static void ReadBuildings()
         {
-            float dx = b.x - a.x, dz = b.y - a.y;
-            float t = ((px - a.x) * dx + (pz - a.y) * dz) / Mathf.Max(1e-4f, dx * dx + dz * dz);
-            t = t < 0 ? 0 : t > 1 ? 1 : t;
-            float ex = a.x + dx * t - px, ez = a.y + dz * t - pz;
-            return Mathf.Sqrt(ex * ex + ez * ez);
-        }
-
-        /// <summary>Kıyıya işaretli mesafe: kara +, deniz -.</summary>
-        private static float CoastDistance(float x, float z, Vector2[] sea)
-        {
-            float best = 1e9f; bool inside = false;
-            for (int i = 0, j = sea.Length - 1; i < sea.Length; j = i++)
-            {
-                best = Mathf.Min(best, SegDist(x, z, sea[j], sea[i]));
-                if (sea[i].y > z != sea[j].y > z &&
-                    x < (sea[j].x - sea[i].x) * (z - sea[i].y) / (sea[j].y - sea[i].y) + sea[i].x) inside = !inside;
-            }
-            float sd = inside ? -best : best;
-            sd += Fbm(x, z, 0.0065f) * 34f + Fbm(x, z, 0.021f) * 12f;
-
-            foreach (NHMapData.Island isl in NHMapData.Islands)
-            {
-                Vector2 c = ToWorld(isl.c); float rx = isl.r.x * 1000f, rz = isl.r.y * 1000f;
-                float dx = x - c.x, dz = z - c.y, a = isl.rot * Mathf.Deg2Rad;
-                if (dx * dx + dz * dz > rx * rx * 6f + 90000f) continue;
-                float ux = dx * Mathf.Cos(a) - dz * Mathf.Sin(a), uz = dx * Mathf.Sin(a) + dz * Mathf.Cos(a);
-                float ang = Mathf.Atan2(uz / rz, ux / rx);
-                float wob = rx < 100 ? 1f : 1f + 0.07f * Mathf.Sin(ang * 5f + c.x) + 0.05f * Mathf.Sin(ang * 9f + c.y) + Fbm(x, z, 0.008f) * 0.16f;
-                float q = Mathf.Sqrt(ux * ux / (rx * rx) + uz * uz / (rz * rz));
-                float isd = (wob - q) * Mathf.Min(rx, rz);
-                if (isd > sd) sd = isd;
-            }
-            return sd;
-        }
-
-        private static float RectFall(float x, float z, Vector2 cKm, Vector2 hKm, float soft)
-        {
-            Vector2 c = ToWorld(cKm);
-            float dx = Mathf.Abs(x - c.x) - hKm.x * 1000f, dz = Mathf.Abs(z - c.y) - hKm.y * 1000f;
-            float d = Mathf.Max(dx, dz);
-            return Mathf.Clamp01(-d / soft + 0.5f);
-        }
-
-        private static float RawDensity(float x, float z)
-        {
-            float d = 0f; float wx = x + Fbm(x, z, 0.004f) * 160f, wz = z + Fbm(z, x, 0.004f) * 160f;
-            foreach (NHMapData.District t in NHMapData.Districts)
-                d = Mathf.Max(d, RectFall(wx, wz, t.c, t.h, 120f) * t.density);
-            foreach (NHMapData.Park p in NHMapData.Parks) d *= 1f - Mathf.Clamp01(RectFall(wx, wz, p.c, p.h, 60f) * 1.1f);
-            return d;
-        }
-
-        private static float Gauss(float x, float z, float kx, float kz, float rx, float rz)
-        {
-            Vector2 c = ToWorld(new Vector2(kx, kz));
-            float dx = (x - c.x) / rx, dz = (z - c.y) / rz; return Mathf.Exp(-(dx * dx + dz * dz));
-        }
-
-        private static float BaseHeight(float x, float z, float sd, float dens)
-        {
-            if (sd < 8f)
-            {
-                if (sd > -12f) return Mathf.Lerp(-4f, 2.3f, (sd + 12f) / 20f);
-                return -4f - 14f * (1f - Mathf.Exp((sd + 12f) / 220f));
-            }
-            foreach (NHMapData.Island isl in NHMapData.Islands)
-            {
-                Vector2 c = ToWorld(isl.c); float rx = isl.r.x * 1000f, rz = isl.r.y * 1000f;
-                float dx = (x - c.x) / rx, dz = (z - c.y) / rz; float q = dx * dx + dz * dz;
-                if (q > 1.7f) continue;
-                float rise = Mathf.SmoothStep(0, 1, Mathf.Clamp01((sd - 40f) / Mathf.Max(60f, rz * 0.8f)));
-                return 2.3f + rise * isl.hill * (0.85f + 0.6f * Fbm(x, z, 0.006f));
-            }
-            float inland = Mathf.SmoothStep(0, 1, Mathf.Clamp01((sd - 30f) / 1300f));
-            float north = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(700f, 5000f, z));
-            float h = 12f + north * 58f + Fbm(x, z, 0.00055f) * 42f + Fbm(x, z, 0.0014f) * 20f;
-            h += Gauss(x, z, 6.4f, 9.15f, 620f, 520f) * 150f;     // Çamlıca
-            h += Gauss(x, z, 8.7f, 9.6f, 1500f, 700f) * 85f;      // Beykoz
-            h += Gauss(x, z, 3.4f, 9.1f, 700f, 600f) * 45f;       // Üsküdar sırtları
-            h += Gauss(x, z, 9.6f, 5.2f, 700f, 700f) * 60f;       // doğu tepeleri
-            h += Gauss(x, z, 9.7f, 2.9f, 520f, 700f) * 70f;       // Dragos
-            float wild = 1f - Mathf.Clamp01(dens * 1.6f);
-            h += wild * (Mathf.Abs(Fbm(x, z, 0.0032f)) * 46f + Fbm(x, z, 0.011f) * 9f);
-            return 2.3f + Mathf.Max(0f, h) * inland;
-        }
-
-        private static void Smooth(int passes)
-        {
-            float[] t = new float[N * N];
-            for (int p = 0; p < passes; p++)
-            {
-                Parallel.For(0, N, z =>
-                {
-                    for (int x = 0; x < N; x++)
-                    {
-                        int k = z * N + x; t[k] = H[k];
-                        if (x == 0 || z == 0 || x == N - 1 || z == N - 1 || Coast[k] < 26f) continue;
-                        float w = Mathf.Clamp01(Mathf.Max(Density[k] * 2.2f, 1.4f - MajorDist[k] / 60f));
-                        if (w <= 0.01f) continue;
-                        float a = (H[k - 1] + H[k + 1] + H[k - N] + H[k + N]) * 0.17f +
-                                  (H[k - N - 1] + H[k - N + 1] + H[k + N - 1] + H[k + N + 1]) * 0.08f;
-                        t[k] = Mathf.Lerp(H[k], a, w);
-                    }
-                });
-                float[] s = H; H = t; t = s;
-            }
-        }
-
-        // ------------------------------------------------------------------ REZERVE ALANLAR (özel yapılar)
-        public static Vector2 NodeAt(int i, int j)
-        {
-            float x = i * CellSize - Half, z = j * CellSize - Half; return new Vector2(x + Fbm(x, z, 0.0011f) * 130f + Fbm(x, z, 0.004f) * 34f, z + Fbm(z + 900f, x, 0.0011f) * 130f + Fbm(z, x + 700f, 0.004f) * 34f);
-        }
-        private static void BuildReserves()
-        {
-            Reserves.Clear();
-            foreach (NHMapData.Campus c in NHMapData.Campuses)
-                Reserves.Add(new Reserve { name = c.name, c = ToWorld(c.c), h = c.h * 1000f - new Vector2(25, 25) });
-            void Add(string n, Vector2 km, float hx, float hz) => Reserves.Add(new Reserve { name = n, c = ToWorld(km), h = new Vector2(hx, hz) });
-            Add("CAMLICA_KULESI", NHMapData.LM_CAMLICA_KULESI, 75, 75);
-            Add("STADYUM", NHMapData.LM_STADYUM, 125, 105);
-            Add("HAYDARPASA_GAR", new Vector2(1.95f, 5.78f), 85, 45);
-            Add("POLONEZ_LAB", new Vector2(9.55f, 8.95f), 110, 90);
-            Add("CAMI_USKUDAR", new Vector2(2.95f, 8.12f), 55, 55);
-            Add("CAMI_KADIKOY", new Vector2(3.28f, 5.42f), 50, 50);
-            Add("CAMI_UMRANIYE", new Vector2(9.0f, 8.15f), 55, 55);
-            Add("MEYDAN_KADIKOY", new Vector2(3.68f, 5.62f), 85, 70);
-            NHVenues.Resolve(Reserves);
-        }
-
-        public static Reserve GetReserve(string n) { foreach (Reserve r in Reserves) if (r.name == n) return r; return default; }
-
-        private static void Flatten(Reserve r)
-        {
-            float sum = 0; int cnt = 0;
-            ForRect(r.c, r.h, (k, x, z) => { sum += H[k]; cnt++; });
-            float h = Mathf.Max(3f, sum / Mathf.Max(1, cnt));
-            ForRect(r.c, r.h + new Vector2(70, 70), (k, x, z) =>
-            {
-                float d = Mathf.Max(Mathf.Abs(x - r.c.x) - r.h.x, Mathf.Abs(z - r.c.y) - r.h.y);
-                H[k] = Mathf.Lerp(h, H[k], Mathf.SmoothStep(0, 1, Mathf.Clamp01((d - 12f) / 55f)));
-            });
-        }
-
-        /// <summary>Yollar açıldıktan sonra mekan zeminini yol kotuna oturtur.</summary>
-        private static void Level(Reserve r)
-        {
-            float sum = 0; int n = 0; ForRect(r.c, r.h, (k, x, z) => { if (MajorDist[k] > 1f) { sum += H[k]; n++; } }); if (n == 0) return; float h = Mathf.Max(2.6f, sum / n);
-            ForRect(r.c, r.h + new Vector2(45, 45), (k, x, z) => { float d = Mathf.Max(Mathf.Abs(x - r.c.x) - r.h.x, Mathf.Abs(z - r.c.y) - r.h.y), w = 1f - Mathf.SmoothStep(0, 1, Mathf.Clamp01((d - 11f) / 32f)); w *= Mathf.Clamp01((MajorDist[k] - 11f) / 16f); if (Coast[k] > 14f) H[k] = Mathf.Lerp(H[k], h, w); });
-        }
-        private static void ForRect(Vector2 c, Vector2 h, Action<int, float, float> f)
-        {
-            int x0 = Mathf.Max(0, Idx(c.x - h.x)), x1 = Mathf.Min(N - 1, Idx(c.x + h.x) + 1);
-            int z0 = Mathf.Max(0, Idx(c.y - h.y)), z1 = Mathf.Min(N - 1, Idx(c.y + h.y) + 1);
-            for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) f(z * N + x, x * Step - Half, z * Step - Half);
-        }
-        private static int Idx(float w) => Mathf.FloorToInt((w + Half) / Step);
-
-        public static bool InReserve(float x, float z, float margin)
-        {
-            foreach (Reserve r in Reserves)
-                if (Mathf.Abs(x - r.c.x) < r.h.x + margin && Mathf.Abs(z - r.c.y) < r.h.y + margin) return true;
-            return false;
-        }
-
-        // ------------------------------------------------------------------ ANA YOLLAR
-        private static void BuildRoads()
-        {
-            Roads = new Road[NHMapData.Roads.Length];
-            ChunkRoadSegs = new List<int>[Chunks * Chunks];
-            float[] wSum = new float[N * N], hSum = new float[N * N], wMax = new float[N * N];
-
-            for (int r = 0; r < Roads.Length; r++)
-            {
-                NHMapData.RoadDef def = NHMapData.Roads[r];
-                List<Vector2> pts = Resample(def.pts, 10f);
-                Road road = new Road { name = def.name, cls = def.cls, width = def.width, bridge = def.bridge, step = 10f };
-                int n = pts.Count; road.p = new Vector3[n]; road.dir = new Vector3[n];
-                float[] y = new float[n];
-                for (int i = 0; i < n; i++) y[i] = Mathf.Max(2.6f, HeightAt(pts[i].x, pts[i].y));
-                for (int pass = 0, np = def.cls == 'H' ? 420 : def.cls == 'A' ? 110 : 40; pass < np; pass++)
-                {
-                    float[] yy = (float[])y.Clone();
-                    for (int i = 1; i < n - 1; i++) yy[i] = (y[i - 1] + y[i] * 2f + y[i + 1]) * 0.25f;
-                    y = yy;
-                }
-                if (def.bridge)   // Asma köprü: karadan 34 m tabliye yüksekliğine çıkar.
-                    for (int i = 0; i < n; i++) y[i] = Mathf.Lerp(2.6f, 34f, Mathf.SmoothStep(0, 1, Mathf.Clamp01((n - 1 - i) / 48f)));
-                for (int i = 0; i < n; i++) road.p[i] = new Vector3(pts[i].x, y[i], pts[i].y);
-                for (int i = 0; i < n; i++) road.dir[i] = (road.p[Mathf.Min(n - 1, i + 1)] - road.p[Mathf.Max(0, i - 1)]).normalized;
-                road.length = (n - 1) * 10f; Roads[r] = road;
-                if (def.bridge) continue;
-
-                float hw = def.width * 0.5f;
-                for (int i = 0; i < n - 1; i++)
-                {
-                    Vector3 m = (road.p[i] + road.p[i + 1]) * 0.5f;
-                    int cx = ChunkOf(m.x), cz = ChunkOf(m.z);
-                    if (cx >= 0 && cz >= 0 && cx < Chunks && cz < Chunks)
-                    {
-                        int ci = cz * Chunks + cx;
-                        if (ChunkRoadSegs[ci] == null) ChunkRoadSegs[ci] = new List<int>();
-                        ChunkRoadSegs[ci].Add(r << 16 | i);
-                    }
-                }
-                // Koridor: her ızgara noktasının bu yola en yakın mesafesi + profil yüksekliği
-                Dictionary<int, Vector2> near = new Dictionary<int, Vector2>();
-                for (int i = 0; i < n; i++)
-                {
-                    Vector3 q = road.p[i];
-                    ForRect(new Vector2(q.x, q.z), Vector2.one * (hw + 70f), (k, x, z) =>
-                    {
-                        float d = (x - q.x) * (x - q.x) + (z - q.z) * (z - q.z);
-                        if (!near.TryGetValue(k, out Vector2 o) || d < o.x) near[k] = new Vector2(d, q.y);
-                    });
-                }
-                foreach (KeyValuePair<int, Vector2> kv in near)
-                {
-                    float d = Mathf.Sqrt(kv.Value.x) - hw;
-                    if (d < MajorDist[kv.Key]) { MajorDist[kv.Key] = d; MajorCls[kv.Key] = (byte)(def.cls == 'H' ? 1 : 2); }
-                    float w = 1f - Mathf.SmoothStep(0, 1, Mathf.Clamp01((d - 14f) / 50f));
-                    if (w <= 0) continue;
-                    float ww = w * w * w; wSum[kv.Key] += ww; hSum[kv.Key] += ww * kv.Value.y; wMax[kv.Key] = Mathf.Max(wMax[kv.Key], w);
-                }
-            }
-            for (int k = 0; k < N * N; k++)
-                if (wSum[k] > 1e-5f) H[k] = Mathf.Lerp(H[k], hSum[k] / wSum[k], wMax[k]);
-        }
-
-        private static List<Vector2> Resample(Vector2[] km, float step)
-        {
-            List<Vector2> dense = new List<Vector2>();
-            int n = km.Length;
-            for (int i = 0; i < n - 1; i++)
-            {
-                Vector2 a = ToWorld(km[Mathf.Max(0, i - 1)]), b = ToWorld(km[i]), c = ToWorld(km[i + 1]), d = ToWorld(km[Mathf.Min(n - 1, i + 2)]);
-                for (int s = 0; s < 40; s++)
-                {
-                    float t = s / 40f, t2 = t * t, t3 = t2 * t;
-                    dense.Add(0.5f * ((2f * b) + (c - a) * t + (2f * a - 5f * b + 4f * c - d) * t2 + (3f * b - a - 3f * c + d) * t3));
-                }
-            }
-            dense.Add(ToWorld(km[n - 1]));
-            List<Vector2> o = new List<Vector2> { dense[0] };
-            float acc = 0;
-            for (int i = 1; i < dense.Count; i++)
-            {
-                Vector2 a = dense[i - 1], b = dense[i]; float l = Vector2.Distance(a, b);
-                while (acc + l >= step)
-                {
-                    float t = (step - acc) / l; a = Vector2.Lerp(a, b, t); o.Add(a); l = Vector2.Distance(a, b); acc = 0;
-                }
-                acc += l;
-            }
-            return o;
-        }
-
-        // ------------------------------------------------------------------ SOKAKLAR
-        private static void BuildStreets()
-        {
-            int M = Cells + 1;
-            Nodes = new Vector2[M, M]; EdgeX = new bool[M, M]; EdgeZ = new bool[M, M];
-            Block = new byte[Cells, Cells]; BlockDistrict = new int[Cells, Cells];
-            for (int j = 0; j < M; j++) for (int i = 0; i < M; i++)
-            {
-                Nodes[i, j] = NodeAt(i, j);
-            }
-            for (int j = 0; j < M; j++) for (int i = 0; i < M; i++)
-            {
-                if (i < Cells) EdgeX[i, j] = EdgeOk(Nodes[i, j], Nodes[i + 1, j]);
-                if (j < Cells) EdgeZ[i, j] = EdgeOk(Nodes[i, j], Nodes[i, j + 1]);
-            }
-            for (int j = 0; j < Cells; j++) for (int i = 0; i < Cells; i++)
-            {
-                Vector2 c = (Nodes[i, j] + Nodes[i + 1, j] + Nodes[i, j + 1] + Nodes[i + 1, j + 1]) * 0.25f;
-                BlockDistrict[i, j] = DistrictAt(c.x, c.y);
-                float dens = Sample(Density, c.x, c.y);
-                int edges = (EdgeX[i, j] ? 1 : 0) + (EdgeX[i, j + 1] ? 1 : 0) + (EdgeZ[i, j] ? 1 : 0) + (EdgeZ[i + 1, j] ? 1 : 0);
-                if (NHVenues.IsBlock(i, j)) { Block[i, j] = 4; continue; }
-                if (Sample(Coast, c.x, c.y) < 45f || dens < .18f) continue;
-                if (edges < 2) { if (!InReserve(c.x, c.y, -20f)) Block[i, j] = (byte)(InReserve(c.x, c.y, 80f) ? 3 : 2); continue; }
-                NHRng r = NHRng.At(i, j, 11);
-                Block[i, j] = (byte)(NHVenues.Industrial(c) && Sample(Density, c.x, c.y) > .25f && Sample(MajorDist, c.x, c.y) > 40f ? 5 : r.Chance(0.11f) ? 2 : 1);
-            }
-        }
-
-        private static bool EdgeOk(Vector2 a, Vector2 b)
-        {
-            float dens = 0; int nearMajor = 0; Vector2 d = (b - a).normalized;
-            for (int s = 0; s <= 10; s++)
-            {
-                Vector2 p = Vector2.Lerp(a, b, s / 10f);
-                if (Mathf.Abs(p.x) > Half - 40 || Mathf.Abs(p.y) > Half - 40) return false;
-                if (Sample(Coast, p.x, p.y) < 24f) return false;
-                if (InReserve(p.x, p.y, 8f)) return false;
-                float md = Sample(MajorDist, p.x, p.y);
-                if (md < 6f) { if (ClsAt(p.x, p.y) == 1) return false; }
-                if (md < 9f) nearMajor++;
-                dens += Sample(Density, p.x, p.y);
-                Vector2 q = p + d * 10f;
-                if (Mathf.Abs(HeightAt(q.x, q.y) - HeightAt(p.x, p.y)) > 2.2f) return false;
-            }
-            return dens / 11f > 0.2f && nearMajor < 6;
-        }
-
-        public static int DistrictAt(float x, float z)
-        {
-            int best = -1; float score = 0f;
-            for (int i = 0; i < NHMapData.Districts.Length; i++)
-            {
-                NHMapData.District t = NHMapData.Districts[i];
-                float f = RectFall(x, z, t.c, t.h, 90f); if (f <= 0) continue;
-                float s = f / (0.25f + t.h.x * t.h.y); if (s > score) { score = s; best = i; }
-            }
-            return best;
+            Bld0 = Off(R<int>(4)); float[] f = R<float>(4); byte[] t = R<byte>(1); BRing = R<ushort>(2); BV = R<short>(2); BWall = R<byte>(1); ushort[] ni = R<ushort>(2); BIdx = R<ushort>(2); ushort[] nu = R<ushort>(2); BUV = R<short>(2);
+            int n = ni.Length; Blds = new Bld[n]; int r = 0, v = 0, i0 = 0, u = 0;
+            for (int i = 0; i < n; i++) { Blds[i] = new Bld { p = new Vector3(f[i * 5], f[i * 5 + 1], f[i * 5 + 2]), lo = f[i * 5 + 3], h = f[i * 5 + 4], type = t[i * 3], district = t[i * 3 + 1], rings = t[i * 3 + 2], r0 = r, v0 = v, f0 = v, i0 = i0, ni = ni[i], u0 = u, nu = nu[i] }; for (int k = 0; k < t[i * 3 + 2]; k++) v += BRing[r + k]; r += t[i * 3 + 2]; i0 += ni[i]; u += nu[i]; }
+            int[] mi = R<int>(4); float[] mf = R<float>(4); Mosques.Clear(); for (int i = 0; i < mi.Length; i++) Mosques[mi[i]] = new Mosque { c = new Vector2(mf[i * 4], mf[i * 4 + 1]), r = mf[i * 4 + 2], minaret = mf[i * 4 + 3] > .5f };
         }
 
         // ------------------------------------------------------------------ SORGULAR
+        public static Reserve GetReserve(string n) { foreach (Reserve r in Reserves) if (r.name == n) return r; return default; }
+        public static bool InReserve(float x, float z, float margin) { foreach (Reserve r in Reserves) { if (Mathf.Abs(x - r.c.x) + Mathf.Abs(z - r.c.y) > (r.h.x + r.h.y + margin) * 1.5f + 5) continue; Vector2 l = r.Local(x, z); if (Mathf.Abs(l.x) < r.h.x + margin && Mathf.Abs(l.y) < r.h.y + margin) return true; } return false; }
+        public static int DistrictAt(float x, float z) => distr[Mathf.Clamp((int)((z + Half) / 20f), 0, 499) * 500 + Mathf.Clamp((int)((x + Half) / 20f), 0, 499)];
+        public static int CoverAt(float x, float z) => Cover[Mathf.Clamp((int)((z + Half) / 5f), 0, 1999) * 2000 + Mathf.Clamp((int)((x + Half) / 5f), 0, 1999)];
         public static int ChunkOf(float w) => Mathf.FloorToInt((w + Half) / ChunkSize);
-        private static byte ClsAt(float x, float z) =>
-            MajorCls[Mathf.Clamp(Mathf.RoundToInt((z + Half) / Step), 0, N - 1) * N + Mathf.Clamp(Mathf.RoundToInt((x + Half) / Step), 0, N - 1)];
+        /// <summary>En yakın yol. mask: izin verilen sınıflar (bit). d: orta çizgiye uzaklık, s: yol üstündeki yer.</summary>
+        public static Edge Nearest(float x, float z, float max, int mask, out float d, out float s)
+        {
+            Edge best = null; float b = max * max; s = 0; int c0 = ChunkOf(x - max), c1 = ChunkOf(x + max), r0 = ChunkOf(z - max), r1 = ChunkOf(z + max);
+            for (int cz = Mathf.Max(0, r0); cz <= Mathf.Min(39, r1); cz++) for (int cx = Mathf.Max(0, c0); cx <= Mathf.Min(39, c1); cx++)
+            {
+                List<int> l = ChunkEdges[cz * Chunks + cx]; if (l == null) continue;
+                foreach (int id in l) { Edge e = Edges[id]; if ((mask >> e.cls & 1) == 0) continue; for (int k = 0; k < e.p.Length - 1; k++) { Vector3 p = e.p[k], q = e.p[k + 1]; float dx = q.x - p.x, dz = q.z - p.z, t = Mathf.Clamp01(((x - p.x) * dx + (z - p.z) * dz) / Mathf.Max(1e-4f, dx * dx + dz * dz)), ex = p.x + dx * t - x, ez = p.z + dz * t - z, v = ex * ex + ez * ez; if (v < b) { b = v; best = e; s = Mathf.Lerp(e.s[k], e.s[k + 1], t); } } }
+            }
+            d = Mathf.Sqrt(b); return best;
+        }
+
+        /// <summary>Kavşakta bu yol ana eksende mi (ışık A) yoksa çapraz mı (ışık B)?</summary>
+        public static bool SignalAxis(Edge e, int node)
+        {
+            Edge m = null; foreach (int i in NodeEdges[node]) if (m == null || Edges[i].cls < m.cls || Edges[i].cls == m.cls && Edges[i].w > m.w + .1f) m = Edges[i];
+            Vector3 D(Edge q) { float t = Mathf.Min(8f, q.len * .5f); Vector3 v = (q.a == node ? q.At(t, out _) : q.At(q.len - t, out _)) - Nodes[node]; v.y = 0; return v.normalized; } return e == m || Mathf.Abs(Vector3.Dot(D(e), D(m))) > .7f;
+        }
 
         /// <summary>Arazi üçgenleriyle birebir aynı enterpolasyon.</summary>
         public static float HeightAt(float x, float z) => Sample(H, x, z);
-
         public static float Sample(float[] g, float x, float z)
         {
             float fx = Mathf.Clamp((x + Half) / Step, 0, N - 1.001f), fz = Mathf.Clamp((z + Half) / Step, 0, N - 1.001f);
@@ -462,36 +171,21 @@ namespace NeonHorizon
             float a = g[k], b = g[k + 1], c = g[k + N], d = g[k + N + 1];
             return fx + fz < 1f ? a + (b - a) * fx + (c - a) * fz : d + (c - d) * (1f - fx) + (b - d) * (1f - fz);
         }
-
         public static Vector3 Ground(float x, float z, float up = 0f) => new Vector3(x, HeightAt(x, z) + up, z);
         /// <summary>Kaplamalar dahil yürünebilir yüzey (araçlar ve NPC'ler için).</summary>
-        public static float SurfaceY(float x, float z)
-        {
-            float md = Sample(MajorDist, x, z);
-            return HeightAt(x, z) + (md < 0 ? MajorY : Sample(Density, x, z) > 0.2f ? 0.12f : 0f);
-        }
+        public static float SurfaceY(float x, float z) { float md = Sample(MajorDist, x, z); return HeightAt(x, z) + (md < 0 ? StreetY : md < 3 || Sample(Density, x, z) > 0.2f ? PadY : 0f); }
         public static bool IsWater(float x, float z) => HeightAt(x, z) < -0.6f;
-
         /// <summary>Semtin gelir düzeyi: 0 emekçi, 1 orta, 2 varlıklı. Sokaktaki insanların giyimini belirler.</summary>
-        public static int Wealth(float x, float z)
-        {
-            int d = DistrictAt(x, z); if (d < 0) return 1; string n = NHMapData.Districts[d].name;
-            if (n == "UMRANIYE" || n == "FIKIRTEPE" || n == "TEKNO_SANAYI" || n == "KUCUKYALI" || n == "BEYKOZ_KOY") return 0; return n.StartsWith("KALAMIS") || n == "CADDEBOSTAN" || n == "FENERBAHCE" || n == "SUADIYE" || n == "BAGDAT_CADDESI" || n == "ERENKOY" || n.StartsWith("MODA") || n == "KOZYATAGI" ? 2 : 1;
-        }
+        public static int Wealth(float x, float z) => NHMapData.Wealth(DistrictAt(x, z)) + 1;
         public static string DistrictName(Vector3 p)
         {
             if (Sample(Coast, p.x, p.z) < 0) return p.x < -2600f && p.z > 700f ? "İSTANBUL BOĞAZI" : "MARMARA DENİZİ";
-            foreach (NHVenues.Venue v in NHVenues.All) if (Mathf.Abs(p.x - v.c.x) < v.half.x + 4 && Mathf.Abs(p.z - v.c.y) < v.half.y + 4) return v.name.ToUpper();
-            foreach (NHMapData.Campus c in NHMapData.Campuses)
-            {
-                Vector2 w = ToWorld(c.c);
-                if (Mathf.Abs(p.x - w.x) < c.h.x * 1000f && Mathf.Abs(p.z - w.y) < c.h.y * 1000f) return NHNames.Pretty(c.name);
-            }
-            if (NHVenues.Industrial(new Vector2(p.x, p.z))) return "BOSTANCI OTO SANAYİ";
-            int d = DistrictAt(p.x, p.z);
-            return d < 0 ? (p.x < -4500f && p.z > 700f ? "AVRUPA YAKASI" : p.z > 2500f ? "BEYKOZ ORMANLARI" : "YEŞİL KUŞAK") : NHNames.Pretty(NHMapData.Districts[d].name);
+            foreach (NHVenues.Venue v in NHVenues.All) if ((new Vector2(p.x, p.z) - v.c).sqrMagnitude < (v.half.magnitude + 4) * (v.half.magnitude + 4)) return v.name.ToUpper();
+            foreach (Reserve r in Reserves) { if (r.name.StartsWith("VENUE_") || r.name.StartsWith("PAZAR") || r.name.StartsWith("SANAYI")) continue; Vector2 l = r.Local(p.x, p.z); if (Mathf.Abs(l.x) < r.h.x && Mathf.Abs(l.y) < r.h.y) return NHNames.Pretty(r.name); }
+            return NHMapData.Districts[DistrictAt(p.x, p.z)].title;
         }
     }
+
 
     public static class NHNames
     {
@@ -505,6 +199,6 @@ namespace NeonHorizon
             {"ISL_KINALIADA","KINALIADA"},{"ISL_BURGAZADA","BURGAZADA"},{"ISL_HEYBELIADA","HEYBELİADA"},{"ISL_BUYUKADA","BÜYÜKADA"},
             {"ISL_SEDEF","SEDEF ADASI"},{"ISTLOGISTICS","KADIRGA"},{"CEYBIOTECH","ABIHAYAT"},{"ASEDEFENSE","YATAĞAN"},{"STARTECH","ULUĞBEY"}
         };
-        public static string Pretty(string k) => map.TryGetValue(k, out string v) ? v : k;
+        public static string Pretty(string k) { foreach (NHMapData.District d in NHMapData.Districts) if (d.name == k) return d.title; return map.TryGetValue(k, out string v) ? v : k; }
     }
 }

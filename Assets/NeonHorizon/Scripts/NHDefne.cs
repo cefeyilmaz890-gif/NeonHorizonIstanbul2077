@@ -38,7 +38,7 @@ namespace NeonHorizon
         {
             GameObject g = new GameObject("Defne_ve_Telefon"); g.transform.SetParent(kok, false); NHDefne d = g.AddComponent<NHDefne>(); ben = d; d.player = p; d.hud = h; d.atmo = a; d.map = m; d.social = s; bag = new Baglam();
             if (Application.isEditor) foreach (string e in Denetle()) Debug.LogWarning("[Diyalog] " + e);
-            d.yer = NeonHorizonGame.SpawnPoint(NHWorld.ToWorld(new Vector2(2.776f, 4.329f)), out d.yon); m.pois.Add(new NHMap.Poi { name = Dukkan, p = new Vector2(d.yer.x, d.yer.z), icon = 16, cat = 5 });
+            d.yer = NeonHorizonGame.SpawnPoint(NHWorld.ToWorld(new Vector2(2.55f, 2.95f)), out d.yon); m.pois.Add(new NHMap.Poi { name = Dukkan, p = new Vector2(d.yer.x, d.yer.z), icon = 16, cat = 5 });
             d.govde = NHRig.Make("Defne", g.transform); if (d.govde == null) d.govde = NHModels.MakeHuman(8, g.transform); d.govde.gameObject.SetActive(false);
             NHTelefon.Kur(g.transform, p, h, a, m, s); Yukle(KayitOku != null ? KayitOku() : PlayerPrefs.GetString("NH_diyalog", "")); return d;
         }

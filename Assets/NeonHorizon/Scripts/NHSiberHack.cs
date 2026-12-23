@@ -108,14 +108,9 @@ namespace NeonHorizon
             foreach (NHTraffic.Car c in s.traffic.pool) if (c.active) Dene(NHHedefTur.Arac, c, c.t.position + Vector3.up * .8f);
             foreach (NHVehicle v in NHVehicle.All) if (v != s.player.Vehicle) Dene(NHHedefTur.Arac, v, v.transform.position + Vector3.up * .8f);
             foreach (INHSiberHedef a in aygitlar) if (a.Hedeflenir) Dene(a.Tur, a, a.Konum);
-            int ci = Mathf.FloorToInt((ben.x + NHWorld.Half) / NHWorld.CellSize), cj = Mathf.FloorToInt((ben.z + NHWorld.Half) / NHWorld.CellSize);
-            for (int j = cj - 1; j <= cj + 2; j++) for (int i = ci - 1; i <= ci + 2; i++) if (Kavsak(i, j)) { Vector2 n = NHWorld.Nodes[i, j]; Dene(NHHedefTur.Isik, null, NHWorld.Ground(n.x, n.y, 4.6f), new Vector2Int(i, j)); }
+            int ci = NHWorld.ChunkOf(ben.x), cj = NHWorld.ChunkOf(ben.z); for (int j = Mathf.Max(0, cj - 1); j <= Mathf.Min(39, cj + 1); j++) for (int i = Mathf.Max(0, ci - 1); i <= Mathf.Min(39, ci + 1); i++) { List<int> l = NHWorld.ChunkEdges[j * NHWorld.Chunks + i]; if (l == null) continue; foreach (int q in l) { int n = NHWorld.Edges[q].a; if (NHWorld.Signal[n] == 0) n = NHWorld.Edges[q].b; if (NHWorld.Signal[n] != 0 && (NHWorld.Nodes[n] - ben).sqrMagnitude < menzil2) Dene(NHHedefTur.Isik, null, NHWorld.Nodes[n] + Vector3.up * 4.6f, new Vector2Int(n, 0)); } }
             if (aday.tur != NHHedefTur.Yok && Physics.Linecast(goz, aday.p, out RaycastHit r, ~(1 << 2), QueryTriggerInteraction.Ignore) && (r.point - aday.p).sqrMagnitude > 7) aday = default;
             bool ayni = aday.Ayni(hedef); hedef = aday; if (!ayni) Kart();
-        }
-        private static bool Kavsak(int i, int j)
-        {
-            int M = NHWorld.Cells; if (i < 1 || j < 1 || i >= M || j >= M) return false; int n = (NHWorld.EdgeX[i, j] ? 1 : 0) + (NHWorld.EdgeX[i - 1, j] ? 1 : 0) + (NHWorld.EdgeZ[i, j] ? 1 : 0) + (NHWorld.EdgeZ[i, j - 1] ? 1 : 0); return n >= 3;
         }
         private void Kart()
         {

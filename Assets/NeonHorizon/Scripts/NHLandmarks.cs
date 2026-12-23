@@ -24,11 +24,12 @@ namespace NeonHorizon
             foreach (string s in new[] { "CAMI_USKUDAR", "CAMI_KADIKOY", "CAMI_UMRANIYE" }) Mosque(P(s), NHWorld.GetReserve(s));
             foreach (NHMapData.Campus c in NHMapData.Campuses) Campus(P("Kampus_" + c.name), c);
             foreach (NHMapData.PierDef d in NHMapData.Piers) Pier(P(d.name), d); FishPier(P("Balikci_Iskelesi")); Home(); Promenade(P("Sahil_Banklari"));
-            Overpass(P("Ust_Gecit")); o.Add(NHTransit.BuildStatic());
+            NHWorld.Reserve cc = NHWorld.GetReserve("CAMLICA_CAMII"); NHCamlica.Build(P("Camlica_Camii"), new Vector3(cc.c.x, cc.y, cc.c.y), cc.yaw); o.Add(NHTransit.BuildStatic());
             Horizon(P("Ufuk"));
             return o;
         }
 
+        private static Matrix4x4 On(NHWorld.Reserve R, float sx, float sz) => Matrix4x4.TRS(new Vector3(R.c.x, NHWorld.HeightAt(R.c.x, R.c.y), R.c.y), Quaternion.Euler(0, R.yaw, 0), new Vector3(sx, 1, sz));
         private static void Solid(Part p, NHMat m, Vector3 c, Vector3 s, NHCol col, bool bottom = false) { p.m.Box(m, c, s, col, bottom); p.c.Box(p.m.M, c, s); }
         private static void Conc(Part p, Vector3 c, Vector3 s, float tile = 6f) { p.m.TexBox(NHMat.Concrete, c, s, tile, true); p.c.Box(p.m.M, c, s); }
         private static void Light(Vector3 p, Color c, float r, float i) => Lights.Add(new NHChunkData.L { p = p, c = c, r = r, i = i });
@@ -51,41 +52,17 @@ namespace NeonHorizon
             p.m.Box(NHMat.Solid, c, new Vector3(w + .8f, h + .8f, .4f), NHCol.Black, true); p.m.Quad(NHMat.Ad, c + new Vector3(-x, -h * .5f, z), c + new Vector3(-x, h * .5f, z), c + new Vector3(x, h * .5f, z), c + new Vector3(x, -h * .5f, z), a, b);
         }
 
+        /// <summary>Boğaz Köprüsü: tabliyeyi yol ağı çizer; kule, ana kablo ve askılar burada.</summary>
         private static void Bridge(Part p)
         {
-            NHWorld.Road R = null; foreach (NHWorld.Road r in NHWorld.Roads) if (r.bridge) R = r; if (R == null) return; int n = R.p.Length; float hw = R.width * .5f;
-            NHMeshBuilder.Sub s = p.m.Get(NHMat.Highway);
-            for (int i = 0; i < n - 1; i++)
-            {
-                Vector3 a = R.p[i], b = R.p[i + 1], ra = R.Right(i) * hw, rb = R.Right(i + 1) * hw, d = Vector3.up * 1.8f, t = Vector3.up * .3f;
-                p.m.Quad(NHMat.Highway, a - ra + t, b - rb + t, b + rb + t, a + ra + t, new Vector2(0, i * .5f), new Vector2(1, i * .5f + .5f)); p.c.Quad(a - ra + t, b - rb + t, b + rb + t, a + ra + t);
-                p.m.Quad(NHMat.Solid, a + ra - d, b + rb - d, b - rb - d, a - ra - d, NHCol.DarkGrey);
-                for (int q = -1; q <= 1; q += 2)
-                {
-                    Vector3 e = a + ra * q, f = b + rb * q, u = Vector3.up * 1.4f; if (q > 0) { p.m.Quad(NHMat.Solid, e - d, e + u, f + u, f - d, NHCol.Grey); p.m.Quad(NHMat.Solid, f, f + u, e + u, e, NHCol.Grey); p.c.Quad(f, f + u, e + u, e); }
-                    else { p.m.Quad(NHMat.Solid, f - d, f + u, e + u, e - d, NHCol.Grey); p.m.Quad(NHMat.Solid, e, e + u, f + u, f, NHCol.Grey); p.c.Quad(e, e + u, f + u, f); }
-                    p.m.Beam(NHMat.Neon, e + u, f + u, .28f, NHCol.Magenta); p.m.Beam(NHMat.Neon, e - d * .5f, f - d * .5f, .4f, NHCol.Violet);
-                }
-                if (i % 5 == 0) Light(a + Vector3.up * 8f, new Color(1f, .3f, .75f), 34f, 7f);
-            }
-            int t0 = n / 5, t1 = n * 3 / 5; float top = 165f;   // iki kule
-            foreach (int k in new[] { t0, t1 })
-            {
-                Vector3 c = R.p[k], r = R.Right(k); float yaw = Mathf.Atan2(R.dir[k].x, R.dir[k].z) * Mathf.Rad2Deg; p.m.Set(new Vector3(c.x, 0, c.z), yaw);
-                for (int q = -1; q <= 1; q += 2) { Conc(p, new Vector3(q * (hw + 4f), -6f, 0), new Vector3(16, 20, 18)); Solid(p, NHMat.Paint, new Vector3(q * (hw + 4f), top * .5f, 0), new Vector3(5f, top, 6.5f), NHCol.Lead); p.m.Box(NHMat.Neon, new Vector3(q * (hw + 4f), top * .5f + 6f, -3.4f), new Vector3(.8f, top - 14f, .3f), NHCol.Magenta); p.m.Box(NHMat.Neon, new Vector3(q * (hw + 4f), top * .5f + 6f, 3.4f), new Vector3(.8f, top - 14f, .3f), NHCol.Magenta); p.m.Box(NHMat.Neon, new Vector3(q * (hw + 4f), top + 1.5f, 0), new Vector3(2, 3, 2), NHCol.Red); }
-                foreach (float y in new[] { c.y - 5f, 88f, 128f, top - 6f }) p.m.Box(NHMat.Paint, new Vector3(0, y, 0), new Vector3(hw * 2 + 8f, 5f, 4.5f), NHCol.Lead, true); p.m.Reset();
-            }
-            float Cable(int i)
-            {
-                if (i < t0) return Mathf.Lerp(R.p[0].y + 40f, top, Mathf.Pow(i / (float)t0, 1.4f)); if (i > t1) return Mathf.Lerp(top, R.p[n - 1].y + 2f, 1f - Mathf.Pow(1f - (i - t1) / (float)(n - 1 - t1), 1.35f));
-                float u = (i - t0) / (float)(t1 - t0) * 2f - 1f; return Mathf.Lerp(R.p[(t0 + t1) / 2].y + 9f, top, u * u);
-            }
-            for (int i = 0; i < n - 1; i++) for (int q = -1; q <= 1; q += 2)
-            {
-                Vector3 a = R.p[i] + R.Right(i) * (q * (hw + 1f)), b = R.p[i + 1] + R.Right(i + 1) * (q * (hw + 1f)); Vector3 ca = new Vector3(a.x, Cable(i), a.z), cb = new Vector3(b.x, Cable(i + 1), b.z); p.m.Beam(NHMat.Paint, ca, cb, .7f, NHCol.Lead); p.m.Beam(NHMat.Neon, ca + Vector3.up * .5f, cb + Vector3.up * .5f, .3f, NHCol.Pink); if (i % 2 == 0) p.m.Beam(NHMat.Solid, a, ca, .16f, NHCol.LightGrey);
-            }
-            // Avrupa yakası kapısı (harita sınırı)
-            Vector3 g = R.p[0] + R.dir[0] * 25f; p.m.Set(g, Mathf.Atan2(R.dir[0].x, R.dir[0].z) * Mathf.Rad2Deg); for (int y = 0; y < 6; y++) p.m.Box(NHMat.Neon, new Vector3(0, 2f + y * 3f, 0), new Vector3(hw * 2f, .15f, .15f), NHCol.Magenta); p.c.Box(p.m.M, new Vector3(0, 9f, 0), new Vector3(hw * 2f, 18f, 1f)); p.m.Reset();
+            List<NHWorld.Edge> l = new List<NHWorld.Edge>(); Vector2 c = Vector2.zero; foreach (NHWorld.Edge e in NHWorld.Edges) if (e.bridge && e.cls == 0 && e.len > 250 && NHWorld.HeightAt(e.Mid.x, e.Mid.z) < -3f) l.Add(e); if (l.Count == 0) return;
+            Vector3 lo = Vector3.zero, hi = Vector3.zero; float sw = -1; foreach (NHWorld.Edge e in l) { Vector3 a = e.p[0], b = e.p[e.p.Length - 1]; if (a.z > b.z) { Vector3 t = a; a = b; b = t; } if ((b - a).magnitude > sw) { sw = (b - a).magnitude; lo = a; hi = b; } } Vector3 d = hi - lo; d.y = 0; d.Normalize(); Vector3 r = new Vector3(d.z, 0, -d.x); float mn = 0, mx = 0; foreach (NHWorld.Edge e in l) { float o = Vector3.Dot(e.Mid - lo, r); mn = Mathf.Min(mn, o - e.w * .5f); mx = Mathf.Max(mx, o + e.w * .5f); } float hw = (mx - mn) * .5f + 1.5f; Vector3 off = r * ((mx + mn) * .5f); float L = sw;
+            float t0 = 0; while (t0 < L * .7f && NHWorld.HeightAt(lo.x + d.x * t0 + off.x, lo.z + d.z * t0 + off.z) > 1f) t0 += 5; float Y(float t) { float b = 1e9f, y = 40; foreach (NHWorld.Edge e in l) for (int k = 0; k < e.p.Length; k++) { float q = Mathf.Abs(Vector3.Dot(e.p[k] - lo, d) - t); if (q < b) { b = q; y = e.p[k].y; } } return y; }
+            float top = Y(t0) + 105, span = 1074; Vector3 tw = lo + d * t0 + off; p.m.Set(new Vector3(tw.x, 0, tw.z), Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
+            for (int q = -1; q <= 1; q += 2) { Conc(p, new Vector3(q * (hw + 3f), -4f, 0), new Vector3(14, 16, 16)); Solid(p, NHMat.Paint, new Vector3(q * (hw + 3f), top * .5f, 0), new Vector3(5f, top, 6.5f), NHCol.Lead); foreach (int z in new[] { -1, 1 }) p.m.Box(NHMat.Neon, new Vector3(q * (hw + 3f), top * .5f + 6f, z * 3.4f), new Vector3(.6f, top - 14f, .2f), NHCol.Magenta); p.m.Box(NHMat.Neon, new Vector3(q * (hw + 3f), top + 1.5f, 0), new Vector3(2, 3, 2), NHCol.Red); }
+            foreach (float y in new[] { Y(t0) - 6f, Y(t0) + 48, top - 6f }) p.m.Box(NHMat.Paint, new Vector3(0, y, 0), new Vector3(hw * 2 + 6f, 5f, 4.5f), NHCol.Lead, true); p.m.Reset();
+            float Cable(float t) { if (t < t0) return Mathf.Lerp(Y(0) + 2, top, t / Mathf.Max(1, t0)); float u = (t - t0) / span * 2 - 1; return Mathf.Lerp(Y(t0) + 9, top, u * u); }
+            for (float t = t0 - Mathf.Min(t0, 220); t < L; t += 14) for (int q = -1; q <= 1; q += 2) { float t2 = Mathf.Min(L, t + 14); Vector3 a = lo + d * t + off + r * (q * (hw + .6f)), b = lo + d * t2 + off + r * (q * (hw + .6f)); a.y = Cable(t); b.y = Cable(t2); p.m.Beam(NHMat.Paint, a, b, .6f, NHCol.Lead); p.m.Beam(NHMat.Neon, a + Vector3.up * .45f, b + Vector3.up * .45f, .24f, NHCol.Pink); if (t > t0) p.m.Beam(NHMat.Solid, new Vector3(a.x, Y(t), a.z), a, .14f, NHCol.LightGrey); if (q > 0 && (int)(t / 14) % 4 == 0) Light(new Vector3(a.x, Y(t) + 6, a.z), new Color(1f, .3f, .75f), 34f, 7f); }
         }
 
         private static void Marina(Part p)
@@ -122,7 +99,7 @@ namespace NeonHorizon
 
         private static void Camlica(Part p)
         {
-            NHWorld.Reserve R = NHWorld.GetReserve("CAMLICA_KULESI"); float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(new Vector3(R.c.x, g, R.c.y), 0);
+            NHWorld.Reserve R = NHWorld.GetReserve("CAMLICA_KULESI"); float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(On(R, 1, 1)); Matrix4x4 W = p.m.M;
             p.m.Lathe(NHMat.Concrete, new Vector3(0, -2f, 0), new[] { new Vector2(44, 0), new Vector2(44, 3), new Vector2(43.9f, 3), new Vector2(.1f, 3) }, 32, NHCol.Concrete); p.c.Box(p.m.M, new Vector3(0, -.5f, 0), new Vector3(62, 3, 62));
             Vector2[] f = { new Vector2(17, 0), new Vector2(9, 22), new Vector2(7, 60), new Vector2(6.5f, 118), new Vector2(13, 130), new Vector2(17, 142), new Vector2(17.5f, 158), new Vector2(15, 172), new Vector2(8, 186), new Vector2(5, 196), new Vector2(2.6f, 214), new Vector2(1.4f, 240), new Vector2(.4f, 290) }; p.m.Lathe(NHMat.Paint, Vector3.up, f, 24, NHCol.Lead);
             foreach (float y in new[] { 131f, 143f, 151f, 159f, 173f }) { float rr = 0; for (int i = 0; i < f.Length - 1; i++) if (y >= f[i].y && y <= f[i + 1].y) rr = Mathf.Lerp(f[i].x, f[i + 1].x, Mathf.InverseLerp(f[i].y, f[i + 1].y, y)); p.m.Lathe(NHMat.Neon, new Vector3(0, y + 1, 0), new[] { new Vector2(rr + .15f, -.7f), new Vector2(rr + .5f, 0), new Vector2(rr + .15f, .7f) }, 24, y > 150 ? NHCol.Violet : NHCol.Magenta); }
@@ -141,7 +118,7 @@ namespace NeonHorizon
 
         private static void Mosque(Part p, NHWorld.Reserve R)
         {
-            float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(new Vector3(R.c.x, g, R.c.y), 28); Conc(p, new Vector3(0, -.6f, 0), new Vector3(64, 2.4f, 64)); float b = .6f;
+            float g = NHWorld.HeightAt(R.c.x, R.c.y); R.yaw = 151; p.m.Set(On(R, .92f, .92f)); Conc(p, new Vector3(0, -.6f, 0), new Vector3(64, 2.4f, 64)); float b = .6f;
             Solid(p, NHMat.Solid, new Vector3(0, b + 7, 6), new Vector3(30, 14, 30), NHCol.Stone); Solid(p, NHMat.Solid, new Vector3(0, b + 9.5f, 6), new Vector3(23, 15, 23), NHCol.Stone);
             Vector2[] Dome(float r, float h) { Vector2[] d = new Vector2[9]; for (int i = 0; i < 9; i++) { float a = i / 8f * Mathf.PI * .5f; d[i] = new Vector2(Mathf.Max(.02f, Mathf.Cos(a) * r), Mathf.Sin(a) * h); } return d; }
             p.m.Cylinder(NHMat.Solid, new Vector3(0, b + 17, 6), 10.6f, 10.4f, 3, 20, NHCol.Stone); p.m.Lathe(NHMat.Lamp, new Vector3(0, b + 18, 6), new[] { new Vector2(10.75f, 0), new Vector2(10.6f, 1.2f) }, 20, NHCol.WarmWhite); p.m.Lathe(NHMat.Solid, new Vector3(0, b + 20, 6), Dome(10.8f, 8.6f), 22, NHCol.Lead); p.m.Beam(NHMat.Paint, new Vector3(0, b + 28.4f, 6), new Vector3(0, b + 32, 6), .3f, NHCol.Yellow);
@@ -157,8 +134,8 @@ namespace NeonHorizon
 
         private static void Campus(Part p, NHMapData.Campus C)
         {
-            Vector2 c = NHWorld.ToWorld(C.c); float hx = C.h.x * 1000 - 45, hz = C.h.y * 1000 - 40, g = NHWorld.HeightAt(c.x, c.y); NHCol nc = C.neon == 0 ? NHCol.Cyan : NHCol.Magenta; if (C.name == "STARTECH") nc = NHCol.Violet; Color lc = NHCity.ToColor(nc); int ad = C.name == "CEYBIOTECH" ? 0 : C.name == "ASEDEFENSE" ? 1 : C.name == "STARTECH" ? 2 : 3; NHRng r = new NHRng(ad * 7 + 3);
-            p.m.Set(new Vector3(c.x, g, c.y), 0);
+            Vector2 c = NHWorld.ToWorld(C.c); bool tr = C.h.y > C.h.x; const float hx = 136, hz = 108; float sx0 = ((tr ? C.h.y : C.h.x) * 1000 - 4) / hx, sz0 = ((tr ? C.h.x : C.h.y) * 1000 - 4) / hz, g = NHWorld.HeightAt(c.x, c.y); NHCol nc = C.neon == 0 ? NHCol.Cyan : NHCol.Magenta; if (C.name == "STARTECH") nc = NHCol.Violet; Color lc = NHCity.ToColor(nc); int ad = C.name == "CEYBIOTECH" ? 0 : C.name == "ASEDEFENSE" ? 1 : C.name == "STARTECH" ? 2 : 3; NHRng r = new NHRng(ad * 7 + 3);
+            Matrix4x4 W = Matrix4x4.TRS(new Vector3(c.x, g, c.y), Quaternion.Euler(0, C.yaw + (tr ? 90 : 0), 0), new Vector3(sx0, 1, sz0)); p.m.Set(W);
             p.m.TexBox(NHMat.Pave, new Vector3(0, -1.85f, 0), new Vector3(hx * 2, 4.2f, hz * 2), 4f); p.c.Box(p.m.M, new Vector3(0, -1.85f, 0), new Vector3(hx * 2, 4.2f, hz * 2)); Rim(p, new Vector3(0, .32f, 0), hx * 2, hz * 2, .3f, nc); float b = .25f;
             // Merkez kule: kademeli
             float hh = ad == 1 ? 150 : ad == 3 ? 118 : 178; Tower(p, NHMat.FacadeGlass, new Vector3(0, b, 0), new Vector3(96, 16, 72)); Tower(p, NHMat.FacadeGlass, new Vector3(0, b + 16, 0), new Vector3(60, hh * .55f, 42), .125f); Tower(p, NHMat.FacadeGlass, new Vector3(0, b + 16 + hh * .55f, 0), new Vector3(42, hh * .45f, 30), .25f);
@@ -166,22 +143,22 @@ namespace NeonHorizon
             for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) { p.m.Box(NHMat.Neon, new Vector3(sx * 30, b + 16 + hh * .275f, sz * 21), new Vector3(.7f, hh * .55f, .7f), nc); p.m.Box(NHMat.Neon, new Vector3(sx * 21, b + 16 + hh * .775f, sz * 15), new Vector3(.6f, hh * .45f, .6f), nc); }
             AdBoard(p, ad, new Vector3(0, b + 16 + hh * .4f, -21.8f), 44); AdBoard(p, ad, new Vector3(0, b + 16 + hh * .4f, 21.8f), 44, true); p.m.Box(NHMat.Solid, new Vector3(0, b + 26 + hh, 0), new Vector3(.8f, 20, .8f), NHCol.Grey); p.m.Box(NHMat.Neon, new Vector3(0, b + 37 + hh, 0), new Vector3(1.4f, 1.4f, 1.4f), NHCol.Red);
             // Boş alan dolgusu: otopark, ağaç, bank
-            for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) { for (int k = 0; k < 11; k++) { Vector3 q = new Vector3(sx * (66 + k * 4.2f), b, sz * 12f); if (q.x * sx > hx - 20 || !r.Chance(.72f)) continue; p.m.Set(new Vector3(c.x, g, c.y) + q, sz > 0 ? 180 : 0); p.cars.Add(new Parked { at = p.m.M, type = r.Int(0, 4), paint = NHModels.RandomPaint(ref r) }); p.c.Box(p.m.M, Vector3.up * .7f, new Vector3(1.8f, 1.4f, 4.2f)); } p.m.Set(new Vector3(c.x, g, c.y), 0); for (int k = 0; k < 14; k++) { Vector3 q = new Vector3(sx * r.Range(56, hx - 8), b, sz * (hz - r.Range(5, 11))); p.m.Lathe(NHMat.Solid, q, new[] { new Vector2(.22f, 0), new Vector2(.14f, 3) }, 5, NHCol.Trunk); p.m.Ellipsoid(NHMat.Solid, q + Vector3.up * 4.2f, new Vector3(1.7f, 1.6f, 1.7f), 7, 4, NHCol.Leaf2); if (k % 4 == 0) p.m.Box(NHMat.Solid, q + new Vector3(2.5f, .45f, 0), new Vector3(2, .1f, .6f), NHCol.Wood, true); } }
+            for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) { for (int k = 0; k < 11; k++) { Vector3 q = new Vector3(sx * (66 + k * 4.2f), b, sz * 12f); if (q.x * sx > hx - 20 || !r.Chance(.72f)) continue; p.m.Set(Matrix4x4.TRS(W.MultiplyPoint3x4(q), Quaternion.Euler(0, C.yaw + (tr ? 90 : 0) + (sz > 0 ? 180 : 0), 0), Vector3.one)); p.cars.Add(new Parked { at = p.m.M, type = r.Int(0, 4), paint = NHModels.RandomPaint(ref r) }); p.c.Box(p.m.M, Vector3.up * .7f, new Vector3(1.8f, 1.4f, 4.2f)); } p.m.Set(W); for (int k = 0; k < 14; k++) { Vector3 q = new Vector3(sx * r.Range(56, hx - 8), b, sz * (hz - r.Range(5, 11))); p.m.Lathe(NHMat.Solid, q, new[] { new Vector2(.22f, 0), new Vector2(.14f, 3) }, 5, NHCol.Trunk); p.m.Ellipsoid(NHMat.Solid, q + Vector3.up * 4.2f, new Vector3(1.7f, 1.6f, 1.7f), 7, 4, NHCol.Leaf2); if (k % 4 == 0) p.m.Box(NHMat.Solid, q + new Vector3(2.5f, .45f, 0), new Vector3(2, .1f, .6f), NHCol.Wood, true); } }
             // Yan binalar
-            for (int sx = -1; sx <= 1; sx += 2) for (int k = 0; k < 4; k++)
+            for (int sx = -1; sx <= 1; sx += 2) for (int k = 0; k < 2; k++)
             {
-                float x = sx * Mathf.Lerp(95, hx - 45, (k / 2)), z = (k % 2 * 2 - 1) * hz * .52f; bool ind = ad == 3 || ad == 1 && k % 2 == 0; Vector3 s = ind ? new Vector3(72, r.Range(16, 26), 60) : new Vector3(6 * r.Int(7, 12), r.Range(26, 74), 6 * r.Int(6, 10)); Tower(p, ind ? NHMat.FacadeInd : r.Chance(.5f) ? NHMat.FacadeOffice : NHMat.FacadeGlass, new Vector3(x, b, z), s, k * .125f); Rim(p, new Vector3(x, b + s.y + .2f, z), s.x, s.z, .35f, nc);
-                Light(new Vector3(c.x + x, g + 7, c.y + z - s.z * .5f - 6), lc, 30, 7);
+                float x = sx * (hx - 38), z = (k % 2 * 2 - 1) * hz * .52f; bool ind = ad == 3 || ad == 1 && k % 2 == 0; Vector3 s = ind ? new Vector3(72, r.Range(16, 26), 60) : new Vector3(6 * r.Int(7, 12), r.Range(26, 74), 6 * r.Int(6, 10)); Tower(p, ind ? NHMat.FacadeInd : r.Chance(.5f) ? NHMat.FacadeOffice : NHMat.FacadeGlass, new Vector3(x, b, z), s, k * .125f); Rim(p, new Vector3(x, b + s.y + .2f, z), s.x, s.z, .35f, nc);
+                Light(W.MultiplyPoint3x4(new Vector3(x, 7, z - s.z * .5f - 6)), lc, 30, 7);
             }
-            if (ad == 0) for (int k = 0; k < 3; k++) { Vector3 q = new Vector3(-150 + k * 150, b, -hz + 34); p.m.Lathe(NHMat.Paint, q, new[] { new Vector2(13, 0), new Vector2(12, 5), new Vector2(8.6f, 9), new Vector2(.1f, 11.5f) }, 18, NHCol.Glass); p.m.Lathe(NHMat.Neon, q, new[] { new Vector2(13.1f, .1f), new Vector2(13.1f, .6f) }, 18, NHCol.Lime); }
+            if (ad == 0) for (int k = 1; k < 2; k++) { Vector3 q = new Vector3(-150 + k * 150, b, -hz + 34); p.m.Lathe(NHMat.Paint, q, new[] { new Vector2(13, 0), new Vector2(12, 5), new Vector2(8.6f, 9), new Vector2(.1f, 11.5f) }, 18, NHCol.Glass); p.m.Lathe(NHMat.Neon, q, new[] { new Vector2(13.1f, .1f), new Vector2(13.1f, .6f) }, 18, NHCol.Lime); }
             if (ad == 2) { Vector3 q = new Vector3(hx - 60, b, 0); p.m.Lathe(NHMat.Paint, q, new[] { new Vector2(5, 0), new Vector2(5, 34), new Vector2(4.2f, 42), new Vector2(2, 50), new Vector2(.05f, 55) }, 16, NHCol.White); p.m.Lathe(NHMat.Neon, q, new[] { new Vector2(5.1f, 30), new Vector2(5.1f, 32) }, 16, NHCol.Violet); p.c.Box(p.m.M, q + Vector3.up * 25, new Vector3(8, 50, 8)); }
-            if (ad == 3) for (int k = 0; k < 90; k++) { NHCol[] cc = { NHCol.Red, NHCol.Teal, NHCol.Navy, NHCol.Orange, NHCol.LightGrey }; int st = r.Int(1, 4); Vector3 q = new Vector3(-130 + (k % 30) * 9f, b, -hz + 14 + (k / 30) * 9f); for (int y = 0; y < st; y++) p.m.Box(NHMat.Solid, q + Vector3.up * (1.3f + y * 2.6f), new Vector3(6.1f, 2.55f, 2.44f), cc[r.Int(0, 5)]); p.c.Box(p.m.M, q + Vector3.up * st * 1.3f, new Vector3(6.1f, st * 2.6f, 2.44f)); }
-            p.m.Reset(); Light(new Vector3(c.x, g + 10, c.y - 46), lc, 60, 16); Light(new Vector3(c.x, g + 10, c.y + 46), lc, 60, 16); Holos.Add(new Vector4(c.x, g + 52 + hh, c.y, ad == 1 ? 13 : 16));
+            if (ad == 3) for (int k = 0; k < 30; k++) { NHCol[] cc = { NHCol.Red, NHCol.Teal, NHCol.Navy, NHCol.Orange, NHCol.LightGrey }; int st = r.Int(1, 4); Vector3 q = new Vector3(-130 + (k % 30) * 9f, b, -hz + 14 + (k / 30) * 9f); for (int y = 0; y < st; y++) p.m.Box(NHMat.Solid, q + Vector3.up * (1.3f + y * 2.6f), new Vector3(6.1f, 2.55f, 2.44f), cc[r.Int(0, 5)]); p.c.Box(p.m.M, q + Vector3.up * st * 1.3f, new Vector3(6.1f, st * 2.6f, 2.44f)); }
+            p.m.Reset(); Light(W.MultiplyPoint3x4(new Vector3(0, 10, -46)), lc, 60, 16); Light(W.MultiplyPoint3x4(new Vector3(0, 10, 46)), lc, 60, 16); Holos.Add(new Vector4(c.x, g + 52 + hh, c.y, ad == 1 ? 13 : 16));
         }
 
         private static void Stadium(Part p)
         {
-            NHWorld.Reserve R = NHWorld.GetReserve("STADYUM"); float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(new Vector3(R.c.x, g, R.c.y), 0); const int S = 40; Vector3 E(int k, float a, float b, float y) { float t = k * Mathf.PI * 2f / S; return new Vector3(Mathf.Cos(t) * a, y, Mathf.Sin(t) * b); }
+            NHWorld.Reserve R = NHWorld.GetReserve("STADYUM"); float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(On(R, R.h.x / 107f, R.h.y / 87f)); Matrix4x4 W = p.m.M; const int S = 40; Vector3 E(int k, float a, float b, float y) { float t = k * Mathf.PI * 2f / S; return new Vector3(Mathf.Cos(t) * a, y, Mathf.Sin(t) * b); }
             p.m.Box(NHMat.Solid, new Vector3(0, .2f, 0), new Vector3(105, .3f, 68), NHCol.Green); for (int k = -2; k <= 2; k++) p.m.Box(NHMat.Solid, new Vector3(k * 26f, .37f, 0), new Vector3(.3f, .02f, 66), NHCol.White);
             for (int k = 0; k < S; k++)
             {
@@ -190,37 +167,37 @@ namespace NeonHorizon
                 p.m.Quad(NHMat.FacadeOffice, E(k, 106, 86, 0), E(k, 106, 86, 26), E(k + 1, 106, 86, 26), E(k + 1, 106, 86, 0), new Vector2(k * .5f, 0), new Vector2(k * .5f + .5f, 1)); p.c.Quad(E(k, 106, 86, 0), E(k, 106, 86, 26), E(k + 1, 106, 86, 26), E(k + 1, 106, 86, 0));
                 p.m.Quad(NHMat.Solid, E(k, 107, 87, 28), E(k, 78, 58, 32), E(k + 1, 78, 58, 32), E(k + 1, 107, 87, 28), NHCol.White); p.m.Quad(NHMat.Solid, E(k + 1, 107, 87, 28), E(k + 1, 78, 58, 32), E(k, 78, 58, 32), E(k, 107, 87, 28), NHCol.Grey); p.m.Beam(NHMat.Neon, E(k, 107, 87, 28), E(k + 1, 107, 87, 28), .5f, NHCol.Cyan); p.m.Beam(NHMat.Lamp, E(k, 78, 58, 31.6f), E(k + 1, 78, 58, 31.6f), .6f, NHCol.ColdWhite);
             }
-            p.m.Reset(); for (int k = 0; k < 4; k++) Light(new Vector3(R.c.x + (k % 2 * 2 - 1) * 34, g + 26, R.c.y + (k / 2 * 2 - 1) * 24), new Color(.85f, .92f, 1f), 62, 22);
+            p.m.Reset(); for (int k = 0; k < 4; k++) Light(W.MultiplyPoint3x4(new Vector3((k % 2 * 2 - 1) * 34, 26, (k / 2 * 2 - 1) * 24)), new Color(.85f, .92f, 1f), 62, 22);
         }
 
         private static void Station(Part p)
         {
-            NHWorld.Reserve R = NHWorld.GetReserve("HAYDARPASA_GAR"); float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(new Vector3(R.c.x, g, R.c.y), 0); Conc(p, new Vector3(0, -.8f, 0), new Vector3(165, 2.2f, 86)); Tower(p, NHMat.FacadeApt, new Vector3(0, .3f, 12), new Vector3(96, 22.4f, 30), .125f); for (int s = -1; s <= 1; s += 2) { Tower(p, NHMat.FacadeApt, new Vector3(s * 48, .3f, 4), new Vector3(18, 28.8f, 24), .25f); p.m.Lathe(NHMat.Solid, new Vector3(s * 48, 29, 4), new[] { new Vector2(12.5f, 0), new Vector2(7, 5), new Vector2(3, 13), new Vector2(.05f, 21) }, 4, NHCol.Lead); }
+            NHWorld.Reserve R = NHWorld.GetReserve("HAYDARPASA_GAR"); float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(On(R, R.h.x / 83f, R.h.y / 43f)); Matrix4x4 W = p.m.M; Conc(p, new Vector3(0, -.8f, 0), new Vector3(165, 2.2f, 86)); Tower(p, NHMat.FacadeApt, new Vector3(0, .3f, 12), new Vector3(96, 22.4f, 30), .125f); for (int s = -1; s <= 1; s += 2) { Tower(p, NHMat.FacadeApt, new Vector3(s * 48, .3f, 4), new Vector3(18, 28.8f, 24), .25f); p.m.Lathe(NHMat.Solid, new Vector3(s * 48, 29, 4), new[] { new Vector2(12.5f, 0), new Vector2(7, 5), new Vector2(3, 13), new Vector2(.05f, 21) }, 4, NHCol.Lead); }
             p.m.Hull(NHMat.Solid, new[] { -4f, 12f, 28f }, new[] { 48.5f, 40f, 48.5f }, new[] { 49, 49, 49f }, new[] { 22.7f, 22.7f, 22.7f }, new[] { 22.9f, 31f, 22.9f }, NHCol.Lead); p.m.Lathe(NHMat.Lamp, new Vector3(0, 18, -3.4f), new[] { new Vector2(.01f, 0), new Vector2(.02f, .01f) }, 4, NHCol.WarmWhite); for (int k = 0; k < 4; k++) { p.m.Box(NHMat.Solid, new Vector3(0, .5f, -20 - k * 6), new Vector3(150, .15f, .2f), NHCol.Rust); p.m.Box(NHMat.Solid, new Vector3(0, .5f, -21.4f - k * 6), new Vector3(150, .15f, .2f), NHCol.Rust); }
-            Rim(p, new Vector3(0, 23, 12), 97, 31, .4f, NHCol.Amber); p.m.Reset(); Light(new Vector3(R.c.x, g + 9, R.c.y - 12), new Color(1f, .7f, .4f), 55, 14);
+            Rim(p, new Vector3(0, 23, 12), 97, 31, .4f, NHCol.Amber); p.m.Reset(); Light(W.MultiplyPoint3x4(new Vector3(0, 9, -12)), new Color(1f, .7f, .4f), 55, 14);
             // Konteyner limanı vinçleri: batı kıyısında
             for (int k = 0; k < 4; k++)
             {
-                float z = R.c.y - 30 - k * 85, x = R.c.x; while (x > -4900 && NHWorld.Sample(NHWorld.Coast, x, z) > 14f) x -= 6f; if (NHWorld.Sample(NHWorld.Coast, x + 20, z) < 14f) continue; p.m.Set(new Vector3(x + 12, NHWorld.HeightAt(x + 12, z), z), 0);
+                float z = R.c.y - 30 - k * 85, x = R.c.x; while (x > -4900 && NHWorld.Sample(NHWorld.Coast, x, z) > 14f) x -= 6f; if (NHWorld.Sample(NHWorld.Coast, x + 20, z) < 14f || NHChunkData.InBld(x + 12, z, 14) || NHWorld.Sample(NHWorld.MajorDist, x + 12, z) < 14) continue; p.m.Set(new Vector3(x + 12, NHWorld.HeightAt(x + 12, z), z), 0);
                 for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) p.m.Box(NHMat.Solid, new Vector3(a * 8, 17, b * 9), new Vector3(1.4f, 36, 1.4f), NHCol.Orange); p.m.Box(NHMat.Solid, new Vector3(-14, 35, 0), new Vector3(70, 2.4f, 4), NHCol.Orange, true); p.m.Beam(NHMat.Solid, new Vector3(4, 54, 0), new Vector3(-46, 36, 0), .5f, NHCol.Orange); p.m.Beam(NHMat.Solid, new Vector3(4, 54, 0), new Vector3(20, 36, 0), .5f, NHCol.Orange); p.m.Box(NHMat.Solid, new Vector3(4, 45, 0), new Vector3(1.4f, 18, 1.4f), NHCol.Orange); p.m.Box(NHMat.Neon, new Vector3(-14, 33.6f, 0), new Vector3(68, .3f, .3f), NHCol.Amber); p.m.Box(NHMat.Neon, new Vector3(4, 54.6f, 0), new Vector3(1, 1, 1), NHCol.Red); p.m.Reset();
             }
         }
 
         private static void Lab(Part p)
         {
-            NHWorld.Reserve R = NHWorld.GetReserve("POLONEZ_LAB"); float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(new Vector3(R.c.x, g, R.c.y), 0); Conc(p, new Vector3(0, -.8f, 0), new Vector3(190, 2, 150)); Tower(p, NHMat.FacadeInd, new Vector3(-40, .2f, 20), new Vector3(72, 16, 48)); Tower(p, NHMat.FacadeOffice, new Vector3(40, .2f, 34), new Vector3(48, 25.6f, 30), .125f);
+            NHWorld.Reserve R = NHWorld.GetReserve("POLONEZ_LAB"); float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(On(R, R.h.x / 95f, R.h.y / 75f)); Matrix4x4 W = p.m.M; Conc(p, new Vector3(0, -.8f, 0), new Vector3(190, 2, 150)); Tower(p, NHMat.FacadeInd, new Vector3(-40, .2f, 20), new Vector3(72, 16, 48)); Tower(p, NHMat.FacadeOffice, new Vector3(40, .2f, 34), new Vector3(48, 25.6f, 30), .125f);
             p.m.Lathe(NHMat.Paint, new Vector3(42, .2f, -26), new[] { new Vector2(26, 0), new Vector2(25, 8), new Vector2(20, 17), new Vector2(11, 23), new Vector2(.1f, 25.5f) }, 26, NHCol.Glass); p.c.Box(p.m.M, new Vector3(42, 8, -26), new Vector3(38, 18, 38)); foreach (float y in new[] { .6f, 8.2f, 17.2f }) p.m.Lathe(NHMat.Neon, new Vector3(42, y, -26), new[] { new Vector2(y < 1 ? 26.1f : y < 10 ? 25.1f : 20.1f, 0), new Vector2(y < 1 ? 26.1f : y < 10 ? 25f : 20f, .4f) }, 26, NHCol.Lime);
-            p.m.Reset(); Light(new Vector3(R.c.x + 42, g + 6, R.c.y - 58), new Color(.6f, 1f, .3f), 45, 12);
+            p.m.Reset(); Light(W.MultiplyPoint3x4(new Vector3(42, 6, -58)), new Color(.6f, 1f, .3f), 45, 12);
         }
 
         private static void Square(Part p)
         {
-            NHWorld.Reserve R = NHWorld.GetReserve("MEYDAN_KADIKOY"); float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(new Vector3(R.c.x, g, R.c.y), 0); p.m.TexBox(NHMat.Pave, new Vector3(0, -1.8f, 0), new Vector3(170, 4, 140), 4); p.c.Box(p.m.M, new Vector3(0, -1.8f, 0), new Vector3(170, 4, 140));
+            NHWorld.Reserve R = NHWorld.GetReserve("MEYDAN_KADIKOY"); float g = NHWorld.HeightAt(R.c.x, R.c.y); p.m.Set(On(R, 1, 1)); Matrix4x4 W = p.m.M; p.m.TexBox(NHMat.Pave, new Vector3(0, -1.8f, 0), new Vector3(R.h.x * 2, 4, R.h.y * 2), 4); p.c.Box(p.m.M, new Vector3(0, -1.8f, 0), new Vector3(R.h.x * 2, 4, R.h.y * 2));
             p.m.Lathe(NHMat.Concrete, new Vector3(0, .2f, 0), new[] { new Vector2(16, 0), new Vector2(16, .9f), new Vector2(14.8f, .9f), new Vector2(14.6f, .4f), new Vector2(.1f, .4f) }, 28, NHCol.Stone); p.m.Lathe(NHMat.Neon, new Vector3(0, .2f, 0), new[] { new Vector2(16.1f, .5f), new Vector2(16.1f, .8f) }, 28, NHCol.Cyan); p.m.Cylinder(NHMat.Paint, new Vector3(0, .4f, 0), 3, 1.6f, 4, 12, NHCol.Lead);
-            for (int k = 0; k < 4; k++) { float x = (k % 2 * 2 - 1) * 70f, z = (k / 2 * 2 - 1) * 55f; p.m.Box(NHMat.Solid, new Vector3(x, 9, z), new Vector3(1, 18, 1), NHCol.DarkGrey); AdBoard(p, 4 + k, new Vector3(x, 20, z), 18, k >= 2); p.c.Box(p.m.M, new Vector3(x, 9, z), new Vector3(1, 18, 1)); }
-            Bull(p, new Vector3(0, .2f, -42f)); for (int k = 0; k < 10; k++) { float a = k * .63f; Extra.Add(new Kid { a = new NHVenueBuild.Actor { p = new Vector3(R.c.x + Mathf.Cos(a) * 6.5f, g + .2f, R.c.y - 42 + Mathf.Sin(a) * 6.5f), yaw = -a * Mathf.Rad2Deg - 90, pose = 0, variant = k % 16 + 1, scale = 1 } }); }
-            NHRng r = new NHRng(9); for (int k = 0; k < 14; k++) { float a = k * Mathf.PI / 7f; Vector3 q = new Vector3(Mathf.Cos(a) * 34, .2f, Mathf.Sin(a) * 32); p.m.Box(NHMat.Solid, q + Vector3.up * .4f, new Vector3(2.2f, .14f, .6f), NHCol.Wood, true); p.m.Box(NHMat.Solid, q + Vector3.up * .15f, new Vector3(1.8f, .4f, .3f), NHCol.DarkGrey); }
-            p.m.Reset(); Holos.Add(new Vector4(R.c.x, g + 22, R.c.y, 9)); for (int k = 0; k < 4; k++) Light(new Vector3(R.c.x + (k % 2 * 2 - 1) * 45, g + 9, R.c.y + (k / 2 * 2 - 1) * 35), k % 2 == 0 ? new Color(1f, .15f, .65f) : new Color(.1f, .8f, 1f), 42, 12);
+            for (int k = 0; k < 4; k++) { float x = (k % 2 * 2 - 1) * (R.h.x - 5), z = (k / 2 * 2 - 1) * (R.h.y - 4); p.m.Box(NHMat.Solid, new Vector3(x, 9, z), new Vector3(1, 18, 1), NHCol.DarkGrey); AdBoard(p, 4 + k, new Vector3(x, 20, z), 18, k >= 2); p.c.Box(p.m.M, new Vector3(x, 9, z), new Vector3(1, 18, 1)); }
+            Bull(p, new Vector3(0, .2f, -29f)); for (int k = 0; k < 10; k++) { float a = k * .63f; Extra.Add(new Kid { a = new NHVenueBuild.Actor { p = W.MultiplyPoint3x4(new Vector3(Mathf.Cos(a) * 6.5f, .2f, -29 + Mathf.Sin(a) * 6.5f)), yaw = R.yaw - a * Mathf.Rad2Deg - 90, pose = 0, variant = k % 16 + 1, scale = 1 } }); }
+            NHRng r = new NHRng(9); for (int k = 0; k < 14; k++) { float a = k * Mathf.PI / 7f; Vector3 q = new Vector3(Mathf.Cos(a) * 26, .2f, Mathf.Sin(a) * 21); p.m.Box(NHMat.Solid, q + Vector3.up * .4f, new Vector3(2.2f, .14f, .6f), NHCol.Wood, true); p.m.Box(NHMat.Solid, q + Vector3.up * .15f, new Vector3(1.8f, .4f, .3f), NHCol.DarkGrey); }
+            p.m.Reset(); Holos.Add(new Vector4(R.c.x, g + 22, R.c.y, 9)); for (int k = 0; k < 4; k++) Light(W.MultiplyPoint3x4(new Vector3((k % 2 * 2 - 1) * 38, 9, (k / 2 * 2 - 1) * 28)), k % 2 == 0 ? new Color(1f, .15f, .65f) : new Color(.1f, .8f, 1f), 42, 12);
         }
 
         /// <summary>Kadıköy boğa heykeli (Isidore Bonheur'ün 1864 tarihli kamu malı eserinden esinle, sade form).</summary>
@@ -228,13 +205,6 @@ namespace NeonHorizon
         {
             Matrix4x4 k = p.m.M; p.m.Set(k * Matrix4x4.TRS(o, Quaternion.Euler(0, 90, 0), Vector3.one)); p.m.TexBox(NHMat.Concrete, new Vector3(0, .7f, 0), new Vector3(2.6f, 1.4f, 5), 3); p.c.Box(p.m.M, new Vector3(0, 1.8f, 0), new Vector3(2.4f, 3.6f, 4.8f)); p.m.Box(NHMat.Neon, new Vector3(0, .08f, 0), new Vector3(2.7f, .08f, 5.1f), NHCol.Amber); NHCol c = NHCol.P0; NHMat m = NHMat.Paint; void El(float x, float y, float z, float a, float b, float d) => p.m.Ellipsoid(m, new Vector3(x, 1.4f + y, z), new Vector3(a, b, d), 12, 8, c);
             El(0, 1.45f, -.2f, .52f, .58f, 1.25f); El(0, 1.62f, .75f, .56f, .68f, .72f); El(0, 1.5f, -1.15f, .47f, .52f, .5f); El(0, 1.45f, 1.45f, .34f, .42f, .55f); El(0, 1.1f, 1.95f, .25f, .29f, .42f); El(0, .92f, 2.25f, .17f, .16f, .2f); foreach (int s in new[] { -1, 1 }) { p.m.Beam(m, new Vector3(s * .18f, 2.75f, 1.8f), new Vector3(s * .55f, 2.85f, 1.9f), .13f, c); p.m.Beam(m, new Vector3(s * .55f, 2.85f, 1.9f), new Vector3(s * .62f, 3.15f, 2.15f), .08f, NHCol.Cream); El(s * .3f, 1.3f, 1.7f, .16f, .07f, .08f); void Leg(float z, float bend) { p.m.Beam(m, new Vector3(s * .3f, 2.55f, z), new Vector3(s * .32f, 1.95f, z + bend), .34f, c); p.m.Beam(m, new Vector3(s * .32f, 1.98f, z + bend), new Vector3(s * .32f, 1.42f, z + bend * .4f), .2f, c); p.m.Box(m, new Vector3(s * .32f, 1.46f, z + bend * .4f + .05f), new Vector3(.24f, .14f, .32f), c); } Leg(.85f, .12f * s); Leg(-1.15f, -.16f); } p.m.Beam(m, new Vector3(0, 3.1f, -1.6f), new Vector3(.1f, 2.2f, -1.85f), .08f, c); p.m.Beam(m, new Vector3(.1f, 2.2f, -1.85f), new Vector3(.1f, 1.9f, -1.8f), .16f, c); p.m.Set(k);
-        }
-
-        /// <summary>Optimum ile Hilton arasında D100 üst geçidi.</summary>
-        private static void Overpass(Part p)
-        {
-            Vector2 a = NHWorld.ToWorld(new Vector2(7.404f, 5.655f)), b = NHWorld.ToWorld(new Vector2(7.548f, 5.655f)); float top = 0; for (int i = 0; i <= 20; i++) { Vector2 q = Vector2.Lerp(a, b, i / 20f); top = Mathf.Max(top, NHWorld.HeightAt(q.x, q.y)); } top += 6.8f; float L = b.x - a.x, cx = (a.x + b.x) * .5f; p.m.Reset(); Conc(p, new Vector3(cx, top - .2f, a.y), new Vector3(L + 4, .4f, 4)); foreach (int s in new[] { -1, 1 }) { p.m.Box(NHMat.Paint, new Vector3(cx, top + .6f, a.y + s * 1.95f), new Vector3(s > 0 ? L - 4 : L + 4, 1.2f, .08f), NHCol.Glass, true); p.c.Box(Matrix4x4.identity, new Vector3(cx, top + .8f, a.y + s * 1.95f), new Vector3(s > 0 ? L - 4 : L + 4, 1.6f, .1f)); p.m.Box(NHMat.Neon, new Vector3(cx, top + 1.24f, a.y + s * 1.95f), new Vector3(L, .07f, .07f), s < 0 ? NHCol.Magenta : NHCol.Cyan, true); p.m.Box(NHMat.Neon, new Vector3(cx, top - .2f, a.y + s * 2.03f), new Vector3(L + 4, .16f, .05f), NHCol.Amber, true); } p.m.Box(NHMat.Solid, new Vector3(cx, top + 3, a.y), new Vector3(L + 4, .12f, 4.4f), NHCol.DarkGrey, true); for (float x = a.x; x <= b.x + .1f; x += L / 8f) { foreach (int s in new[] { -1, 1 }) p.m.Box(NHMat.Solid, new Vector3(x, top + 1.5f, a.y + s * 2), new Vector3(.12f, 3, .12f), NHCol.Grey); p.m.Box(NHMat.Lamp, new Vector3(x, top + 2.9f, a.y), new Vector3(1.4f, .06f, .2f), NHCol.ColdWhite, true); }
-            for (int e = 0; e < 2; e++) { Vector2 q = e == 0 ? a : b; float gy = NHWorld.HeightAt(q.x, q.y + 17) + .1f, h = top - gy; Conc(p, new Vector3(q.x, (top + gy) * .5f - 1, q.y - 1.2f), new Vector3(1.2f, h, 1.2f)); const int N = 22; Vector3 T = new Vector3(q.x, top, q.y + 1.9f), D = new Vector3(q.x, gy, q.y + 17); for (int k = 0; k < N; k++) { Vector3 w = Vector3.Lerp(D, T, (k + .5f) / N); p.m.Box(NHMat.Solid, w - Vector3.up * .15f, new Vector3(3.6f, .3f, 15.1f / N + .02f), k % 2 == 0 ? NHCol.Grey : NHCol.LightGrey, true); } foreach (int s in new[] { -1, 1 }) p.m.Beam(NHMat.Neon, T + new Vector3(s * 1.8f, 1, 0), D + new Vector3(s * 1.8f, 1, 0), .08f, NHCol.Cyan); Vector3 r = new Vector3(1.8f, 0, 0); p.c.Quad(D + r, T + r, T - r, D - r); p.c.Quad(D - r, T - r, T + r, D + r); Light(new Vector3(q.x, top + 2.4f, q.y), new Color(.6f, .85f, 1f), 18, 5); }
         }
 
         // Kadıköy balıkçı iskelesi ve Ceyhun'un teknesi: NHSocial etkileşim noktalarını buradan alır.
@@ -249,7 +219,7 @@ namespace NeonHorizon
         /// <summary>Caddebostan–Suadiye sahili: denize bakan banklar, fenerler, saksılar, bayrak.</summary>
         private static void Promenade(Part p)
         {
-            Shores.Clear(); foreach (Vector2 km in new[] { new Vector2(5.12f, 3.32f), new Vector2(4.9f, 3.32f), new Vector2(5.6f, 3.3f), new Vector2(6.1f, 3.2f) })
+            Shores.Clear(); foreach (Vector2 km in new[] { NHMapData.LM_SAHIL, new Vector2(4.9f, .95f), new Vector2(5.5f, .7f), new Vector2(5.85f, .5f) })
             {
                 Vector2 w = NHWorld.ToWorld(km); Vector3 c = Shore(w); Shores.Add(c);
                 for (int k = -3; k <= 3; k++)
@@ -280,7 +250,7 @@ namespace NeonHorizon
         /// <summary>Kadıköy sahilinde ahşap balıkçı iskelesi: oltacılar, tabureler, balık ekmek tezgâhı, çay ocağı, sandallar.</summary>
         private static void FishPier(Part p)
         {
-            FishRods.Clear(); const float Yw = 262f; Vector2 dir = new Vector2(Mathf.Sin(Yw * Mathf.Deg2Rad), Mathf.Cos(Yw * Mathf.Deg2Rad)), q = NHWorld.ToWorld(new Vector2(2.08f, 4.94f));
+            FishRods.Clear(); Vector2 b0 = NHWorld.ToWorld(NHMapData.LM_BALIKCI); float Gr(float dx, float dz) => NHWorld.Sample(NHWorld.Coast, b0.x - dx, b0.y - dz) - NHWorld.Sample(NHWorld.Coast, b0.x + dx, b0.y + dz); float Yw = Mathf.Atan2(Gr(30, 0), Gr(0, 30)) * Mathf.Rad2Deg; Vector2 dir = new Vector2(Mathf.Sin(Yw * Mathf.Deg2Rad), Mathf.Cos(Yw * Mathf.Deg2Rad)), q = b0;
             for (int k = 0; k < 80 && NHWorld.Sample(NHWorld.Coast, q.x, q.y) < 6f; k++) q -= dir * 4f; for (int k = 0; k < 200 && NHWorld.Sample(NHWorld.Coast, q.x, q.y) > 6f; k++) q += dir * 2f;
             p.m.Set(new Vector3(q.x, 0, q.y), Yw); Matrix4x4 M = p.m.M; Vector3 V(float x, float y, float z) => new Vector3(x, y, z); Vector3 Wd(float x, float y, float z) => M.MultiplyPoint3x4(new Vector3(x, y, z)); float g = Mathf.Clamp(NHWorld.HeightAt(q.x, q.y) + .1f, 1.1f, 2.4f); NHRng r = new NHRng(414);
             Decks.Add(new Vector4(q.x, q.y, q.x + dir.x * 52, q.y + dir.y * 52)); Solid(p, NHMat.Solid, V(0, g - .15f, 21), V(6, .3f, 62), NHCol.Wood, true); Solid(p, NHMat.Solid, V(0, g - .15f, 47), V(18, .3f, 10), NHCol.Wood, true); for (int k = 0; k < 62; k += 2) p.m.Box(NHMat.Solid, V(0, g + .005f, -9 + k), V(6, .012f, .07f), NHCol.WoodDark);
@@ -325,7 +295,7 @@ namespace NeonHorizon
                 for (int k = 0; k <= Seg; k++) for (int q = 0; q < ex.Length; q++)
                 {
                     float t = k / (float)Seg * 2f - 1f; Vector3 b = o * NHWorld.Half + a * (t * NHWorld.Half); float h = NHWorld.HeightAt(b.x, b.z); Vector3 w = b + o * ex[q] + a * (t * ex[q]);
-                    float n = NHNoise.Perlin(w.x * .0011f + 70, w.z * .0011f + 70); float y = h < 0 ? Mathf.Lerp(h, -20, q / 2f) : q == 0 ? h : q == ex.Length - 1 ? -20 : h * (1 + .3f * q * (n - .3f)) + q * 26f * n; p.m.Vert(s, new Vector3(w.x, y, w.z), Vector3.up, new Vector2(Mathf.Clamp(b.x / NHWorld.Size + .5f, .002f, .998f), Mathf.Clamp(b.z / NHWorld.Size + .5f, .002f, .998f)), Vector3.right, new Color32(255, 255, 255, 255));
+                    float n = NHNoise.Perlin(w.x * .0011f + 70, w.z * .0011f + 70); float y = h < 0 ? Mathf.Lerp(h, -20, q / 2f) : q == 0 ? h : q == ex.Length - 1 ? -20 : h * (1 + .3f * q * (n - .3f)) + q * 26f * n; p.m.Vert(s, new Vector3(w.x, y, w.z), Vector3.up, new Vector2(Mathf.Clamp((b.x - o.x * ex[q]) / NHWorld.Size + .5f, .002f, .998f), Mathf.Clamp((b.z - o.z * ex[q]) / NHWorld.Size + .5f, .002f, .998f)), Vector3.right, new Color32(255, 255, 255, 255));
                 }
                 for (int k = 0; k < Seg; k++) for (int q = 0; q < ex.Length - 1; q++) { int i = st + k * ex.Length + q, j = i + ex.Length; s.i.Add(i); s.i.Add(i + 1); s.i.Add(j + 1); s.i.Add(i); s.i.Add(j + 1); s.i.Add(j); }
             }
