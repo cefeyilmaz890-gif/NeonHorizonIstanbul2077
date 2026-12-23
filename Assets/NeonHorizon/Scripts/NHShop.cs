@@ -7,7 +7,7 @@ namespace NeonHorizon
     public class NHShop : MonoBehaviour
     {
         public class Item { public string n, sub = ""; public long price; public System.Func<bool> have; public System.Action buy; }
-        public NHPlayer player; public NHHud hud; public NHAtmosphere atmo; public NHLife life; public NeonHorizonGame game; public Camera cam; public bool Open => mode != 0 || NHTavla.Acik; private int mode; private string title = ""; private readonly List<Item> items = new List<Item>(); private float scroll; private NHVenueBuild place;
+        public NHPlayer player; public NHHud hud; public NHAtmosphere atmo; public NHLife life; public NeonHorizonGame game; public Camera cam; public bool Open => mode != 0 || NHTavla.Acik || NHOkey.Acik || NHBatak.Acik; public void Masa() { if (Open) Freeze(true); } private int mode; private string title = ""; private readonly List<Item> items = new List<Item>(); private float scroll; private NHVenueBuild place;
         private NHVehicle car; private NHCarSpec work; private int cat; private float ang = 215, pitch = 14, zoom = 6.6f; private Vector3 lot; private float lotYaw; private GameObject preview; private float danceT;
 
         // ------------------------------------------------------------ ETKİLEŞİM
@@ -17,11 +17,11 @@ namespace NeonHorizon
             {
                 case "menu": Menu(s.arg); break; case "guns": Guns(); break; case "furn": Furn(); break; case "dealer": Dealer(b); break; case "sell": Sell(); break; case "mod": Garage(b, s); break; case "talk": NHHud.Toast(s.arg); break; case "view": NHHud.Toast(NHAtmosphere.Night > .5f ? "Adaların ışıkları suya vuruyor..." : "Marmara ayaklarının altında."); break;
                 case "heal": if (NHSave.Pay(500)) NHHud.Toast("Doktor: Turp gibisin. Geçmiş olsun."); break; case "fuel": if (NHSave.Pay(1200)) NHHud.Toast("Depo dolduruldu. İyi yolculuklar!"); break; case "afk": atmo.hour = (atmo.hour + 1) % 24; NHHud.Toast("AFK... 1 saat geçti  (" + atmo.Clock + ")"); break; case "hotel": if (NHSave.Pay(6500)) { atmo.hour = 9; NHHud.Toast("Güzel bir uyku çektin. Günaydın!"); } break; case "sleep": atmo.hour = 8; NHHud.Toast("Kendi yatağın gibisi yok. Günaydın!"); break; case "dance": danceT = 12; NHHud.Toast("Pist senin!"); break;
-                case "home": player.Warp(NHVenueBuild.Apartment, NHVenueBuild.ApartmentYaw); NHHud.Toast("Evine hoş geldin"); break; case "down": foreach (NHVenueBuild.Spot q in b.spots) if (q.act == "homeexit") player.Warp(q.p, q.yaw); break; case "lobby": foreach (NHVenueBuild.Spot q in b.spots) if (q.act == "homeexit") player.Warp(q.p, q.yaw); break; case "lift": player.Warp(b.homePos, s.yaw); NHHud.Toast("Çatı terası. İnmek için asansöre gel"); break;
+                case "home": player.Warp(NHVenueBuild.Apartment, NHVenueBuild.ApartmentYaw); { string ks = Random.value < .6f ? NHMetin.Sec("komsu", new[] { "Selda Hanım", "Metin Bey", "Fatma Teyze", "Tarık Bey", "Nilgün Hanım", "Haluk Bey", "Derya Hanım", "Cemal Bey", "Aylin Hanım", "Bülent Bey", "Seda Hanım", "Kadir Bey", "Ebru Hanım", "Sinan Bey", "Pınar Hanım" }[Random.Range(0, 15)]) : null; NHHud.Toast(ks == null ? "Evine hoş geldin" : "Kapıda komşun: " + ks); } break; case "down": foreach (NHVenueBuild.Spot q in b.spots) if (q.act == "homeexit") player.Warp(q.p, q.yaw); break; case "lobby": foreach (NHVenueBuild.Spot q in b.spots) if (q.act == "homeexit") player.Warp(q.p, q.yaw); break; case "lift": player.Warp(b.homePos, s.yaw); NHHud.Toast("Çatı terası. İnmek için asansöre gel"); break;
             }
         }
         private void Show(string t) { title = t; mode = 1; scroll = 0; Freeze(true); } private void Freeze(bool on) { player.Frozen = on; NHInput.Lock(!on); }
-        public void Close() { NHTavla.Kapat(); if (mode == 2 && car != null) { car.SetSpec(car.Spec); } if (preview != null) Destroy(preview); mode = 0; Freeze(false); if (mode == 0) items.Clear(); }
+        public void Close() { NHTavla.Kapat(); NHOkey.Kapat(); NHBatak.Kapat(); if (mode == 2 && car != null) { car.SetSpec(car.Spec); } if (preview != null) Destroy(preview); mode = 0; Freeze(false); if (mode == 0) items.Clear(); }
         private void Food(string n, long p, string say) => items.Add(new Item { n = n, price = p, buy = () => NHHud.Toast(say) });
         private void Menu(string m)
         {

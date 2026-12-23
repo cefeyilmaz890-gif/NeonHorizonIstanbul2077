@@ -186,7 +186,7 @@ Shader "NeonHorizon/Insan"
                 if (tur == 0) { float sar = saturate((nl + .4) / 1.4) - saturate(nl); c.rgb += s.albedo * L.color * float3(.62, .20, .11) * sar * (.35 + .65 * L.shadowAttenuation) * .8; }   // deri altı saçılma
                 else if (tur == 2 || tur == 5) c.rgb += s.albedo * L.color * L.shadowAttenuation * pow(vl, 6.0) * .8;   // saç arasından geçen ışık
                 else if (tur == 1 || tur == 4) c.rgb += s.albedo * d.bakedGI * pow(1.0 - saturate(dot(d.normalWS, d.viewDirectionWS)), 4.0) * .35;   // kumaş tüyü
-                c.rgb = ClampExposed(d.preExposureMultiplier * BlendDistanceFog(c.rgb, input.positionCS)); c.a = 1; outColor = c;
+                c.rgb = ClampExposed(d.preExposureMultiplier * BlendDistanceFog(c.rgb, input.positionCS)); c.rgb = min(max(c.rgb, 0.0), 24.0); c.a = 1; outColor = c;   // geçersiz piksel parlama efektinde patlamasın
             #ifdef _WRITE_RENDERING_LAYERS
                 outRenderingLayers = EncodeMeshRenderingLayer();
             #endif

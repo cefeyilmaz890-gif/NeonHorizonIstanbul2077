@@ -28,6 +28,15 @@ namespace NeonHorizon
             polisT = 3; if (v != null && v.kind == NHVehicle.Kind.Car && !yaris && NHLootFight.Fighting == 0 && (radyoT -= dt) <= 0 && NHHud.Bos) { radyoT = Random.Range(50f, 90f); string s = Random.value < .3f ? Sec("reklam") : null; if (s != null) NHHud.Toast("Reklam  " + s); else if ((s = Sec("radyo")) != null) NHHud.Toast(s); }
             if (NHSave.Met && !yaris && (spamT -= dt) <= 0) { spamT = Random.Range(420f, 800f); string s = Sec("telefon"); if (s != null) NHTelefon.Mesaj("İstenmeyen", s); }
         }
+        private static float ceteT, yolT, sofT; private static bool vardi;
+        /// <summary>Çatışan çetenin, arabadaki görev yolcusunun ve toplu taşıma şoförünün sözleri.</summary>
+        public static void Soz(float dt, NHPlayer pl, NHGorev g)
+        {
+            if (dt <= 0) return; bool var = NHLootFight.Fighting > 0 && NHPolis.Yildiz == 0; ceteT -= dt; if (var && !vardi) { De("cete", "görünce", "Çete: "); ceteT = 6; } else if (var && ceteT <= 0) { De("cete", Random.value < .6f ? "siperde" : "vurulunca", "Çete: "); ceteT = Random.Range(6f, 11f); } else if (!var && vardi && ceteT < 5) De("cete", "kaçarken", "Çete: "); vardi = var;
+            bool yolcu = g != null && g.YolcuBindi && pl.Vehicle != null; if (yolcu) { yolT -= dt; float h = Mathf.Abs(pl.Vehicle.Speed); bool c = eskiHiz - h > 6; eskiHiz = h; if (c && carpT <= 0) { De("yolcu", "çarpınca", "Yolcu: "); carpT = 6; yolT = 9; } carpT -= dt; if (yolT <= 0 && NHHud.Bos) { De("yolcu", h > 25 ? "hızlı gidince" : "sakin", "Yolcu: "); yolT = Random.Range(12f, 20f); } } else { yolT = 6; eskiHiz = 0; }
+            if (pl.Ride != null) { if ((sofT -= dt) <= 0 && NHHud.Bos) { De("taksi", "Şoför", "Şoför: "); sofT = Random.Range(28f, 45f); } } else sofT = 5;
+        }
+        private static float eskiHiz, carpT; private static void De(string d, string t, string on) { string s = Sec(d, t); if (s != null) NHHud.Toast(on + s); }
         /// <summary>Otomatik test: üç sayacı da hemen doldurur.</summary>
         public static void Hizlandir() { radyoT = polisT = spamT = 0; }
     }

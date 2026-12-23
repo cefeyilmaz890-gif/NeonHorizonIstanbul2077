@@ -1,0 +1,25 @@
+Yabancı | Bu saatte açık tek yer fırın mı?
+Gececi | Sokak lambası titriyor, sanki morse kodu.
+Kurye | Dron şarjı bitti, yaya kaldım.
+Sarhoş | Şu martı bana niye dikleniyor?
+Bekçi | Dolaşma buralarda, evine git.
+Yolcu | Taksi yok, yürüyerek yarısı biter.
+Kedi | Gölgen bile senden hızlı gidiyor.
+Tamirci | Gece ikide arıza mı olurmuş?
+Öğrenci | Sabaha proje var, kahve bitti.
+Garson | Sandalyeleri topladık, çay kalmadı.
+Komşu | Camdan bakma, polis geçti.
+Yabancı | Harita dönmüyor, kuzey nerede?
+Gececi | Sis çöktü, farlar yetmiyor.
+Kurye | Son teslimat, sonra uyku.
+Sarhoş | Ay iki tane, hangisine bineyim?
+Bekçi | Kepenkler kapalı, dağılın.
+Yolcu | Vapur sabaha kadar yok, bekle.
+Kedi | Çöp kutusu bu gece çok bereketli.
+Tamirci | Anahtarım nerede, cebe bak.
+Öğrenci | Kütüphane kapandı, bankta devam.
+Garson | Fişi kesmedim, yarın gelirsin.
+Komşu | Sessiz ol, bebek uyuyor.
+Yabancı | İstanbul hiç uyumuyor mu?
+Gececi | Rüzgar kesildi, garip bir sessizlik.
+Kurye | Bahşiş yok ama selam var.

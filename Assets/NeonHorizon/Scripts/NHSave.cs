@@ -20,7 +20,7 @@ namespace NeonHorizon
     /// <summary>Cüzdan, garaj, silahlar, ev eşyaları. Para birimi: Türk Lirası.</summary>
     public static class NHSave
     {
-        [System.Serializable] private class Data { public long money = 250000; public List<NHCarSpec> cars = new List<NHCarSpec>(); public int guns, furn; public int[] ammo = new int[16]; public int lara = 30, kerem = 65; public bool love, met; public int[] rep = new int[64]; public float[] xp = new float[4]; public string last = "", loot = "", siber = "", diyalog = "", isaret = ""; public bool egitim; public List<string> gorev = new List<string>(); public int sac; }
+        [System.Serializable] private class Data { public long money = 250000; public List<NHCarSpec> cars = new List<NHCarSpec>(); public int guns, furn; public int[] ammo = new int[16]; public int lara = 30, kerem = 65; public bool love, met; public int[] rep = new int[64]; public float[] xp = new float[4]; public string last = "", loot = "", siber = "", diyalog = "", isaret = ""; public bool egitim; public List<string> gorev = new List<string>(); public int sac; public List<string> haber = new List<string>(); }
         private static Data d = new Data(); private static System.Globalization.NumberFormatInfo nf;
         public static readonly string[] CarNames = { "Martı Sedan", "Çakır Hatch", "Boğaz SUV", "Yıldırım GT", "Sarı Taksi", "Dolmuş" }; public static readonly long[] CarPrice = { 850000, 620000, 1450000, 3200000, 700000, 980000 };
         public static float[] Xp => d.xp; public static long Money => d.money; public static List<NHCarSpec> Cars => d.cars; public static int Guns => d.guns; public static int Furn => d.furn;
@@ -31,6 +31,8 @@ namespace NeonHorizon
         /// <summary>Yuva değiştirir. Şehir yeniden yüklenene kadar yazma kapalıdır.</summary>
         public static void YuvaSec(int i) { Write(); kilit = true; PlayerPrefs.SetInt("NH_yuva", i); PlayerPrefs.Save(); }
         public static bool GorevBitti(string ad) => d.gorev != null && d.gorev.Contains(ad); public static void GorevBit(string ad) { if (d.gorev == null) d.gorev = new List<string>(); if (!d.gorev.Contains(ad)) d.gorev.Add(ad); Write(); } public static int Sac { get => d.sac; set { d.sac = value; Write(); } }
+        /// <summary>Yarının bültenini bekleyen olaylar.</summary>
+        public static List<string> Haber => d.haber ??= new List<string>();
         public static bool Egitim { get => d.egitim; set { d.egitim = value; Write(); } } public static string Isaret { get => d.isaret ?? ""; set { d.isaret = value; Write(); } }
         /// <summary>Sıfırdan başlar. Eski kayıt aynı anahtarın _eski halinde durur. Şehir yeniden yüklenene kadar yazma kapalıdır; kapanan sistemler eski veriyi geri yazamaz.</summary>
         public static void YeniOyun() { string s = PlayerPrefs.GetString(Anahtar, ""); if (s.Length > 2) PlayerPrefs.SetString(Anahtar + "_eski", s); d = new Data(); PlayerPrefs.DeleteKey(Anahtar); PlayerPrefs.Save(); kilit = true; }

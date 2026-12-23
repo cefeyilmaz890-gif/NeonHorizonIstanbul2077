@@ -1,0 +1,39 @@
+görünce | Şurada, kesin bizimkileri arıyor!
+görünce | Gidin kesin önünü, kaçmasın!
+görünce | Kapıyı tutun, çıkış vermeyin!
+görünce | Işıkları kapatın, geliyor!
+görünce | Yine mi sen, uslanmadın mı?
+görünce | Siper alın, tetikte olun!
+görünce | Çatıya bakın, oradan sızıyor!
+görünce | Arabayı kapatın, yolunu kesin!
+vurulunca | Ah, omzum gitti, geri çekilin!
+vurulunca | Yeleğim tuttu ama nefesim kesildi!
+vurulunca | İsabet aldım, sağlık kiti atın!
+vurulunca | Bacağım tutmuyor, kapatın beni!
+vurulunca | Lanet olsun, tam sırası mıydı?!
+vurulunca | Siper değiştirin, burası delik!
+vurulunca | Kan değil, sensör arızası!
+vurulunca | Kahretsin, şarjım düşüyor!
+siperde | Kıpırdama, şarjör değiştiriyorum.
+siperde | Sağdan sızıyor, gözünüz açık olsun.
+siperde | Duman atın, görüşü kesin.
+siperde | Bekleyin, açı kolluyorum.
+siperde | Kafanı çıkarma, keskin nişancı var.
+siperde | İletişim kesildi, kendi başımıza.
+siperde | İki saniye nefes, sonra çıkıyoruz.
+siperde | Duvar dayanır, siz dayanmayın.
+kaçarken | Arka sokağa dalın, iz kaybettirin!
+kaçarken | Çantayı bırakma, koşun!
+kaçarken | Dronu salın, peşimizden gelmesin!
+kaçarken | Köşeyi dönünce dağılıyoruz!
+kaçarken | Motoru çalıştır, bas gaza!
+kaçarken | Şu iskeleden tekneye atlayın!
+kaçarken | Arkaya bakma, sadece koş!
+kaçarken | Yine mi yakalanacaktık, yürü!
+teslim olunca | Tamam, silah yerde, sıkma!
+teslim olunca | Eller yukarı, kavgaya gerek yok.
+teslim olunca | Pes ediyoruz, sadece kelepçeleme.
+teslim olunca | Anlaştık, ne istersen verelim.
+teslim olunca | Bitti, daha fazla zarar verme.
+teslim olunca | Tamam kaptan, sen kazandın.
+teslim olunca | Cepler boş, hepsi bu kadar.

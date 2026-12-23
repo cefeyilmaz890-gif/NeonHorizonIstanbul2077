@@ -32,6 +32,9 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 **Bilinen küçük kusurlar:** bazı binalarda balkon dikey tabelanın önüne geliyor; dar pencerede bildirim yazısı iş kutusunun üstüne biniyor.
 
 18. **Kıraathane** (kullanıcı isteği, 23 Aralık): bazı sokaklarda mahalle kıraathanesi, içinde yaşlı amcalar. Yarısı 2077, yarısı nostalji (soba, tüplü televizyon, demlik; yanında hologram ve neon). Ceyhun, Lara, Kerem, Defne dört kişi masaya oturup 101 okey ve iskambil (batak) oynayabilir. Tavla da burada.
+    **Yapıldı:** kapı önünde ve içeride müdavimler, soba, ocak, tüplü TV'de maç, servis robotu; 101 okey, batak, tavla.
+19. **Küçük panolar** (kullanıcı isteği, 23 Aralık): trafik lambalarında, gökdelenlerde ve dükkân üstlerinde 3:1 küçük reklamlar; oyundaki siber donanımların (Şahin Göz, Baykuş, Yatağan, Pehlivan, Çırak Çip, Poyraz, Çekirge, Tazı) reklamları.
+20. **Haberler** (kullanıcı isteği, 23 Aralık): oyuncunun karıştığı yarış, kovalamaca, çatışma ve görevler ertesi sabah 06.00'dan sonra Neon FM'de, kahvedeki TV'de ve telefonda haber olur.
 
 ## Wifi bekleyen büyük indirmeler
 (henüz yok)

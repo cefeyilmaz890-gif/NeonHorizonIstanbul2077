@@ -1,0 +1,40 @@
+sakin | Camı açma, rüzgar saçımı dağıtır.
+sakin | Sahilden gidelim, manzara iyi.
+sakin | Acelem yok, rahat sür.
+sakin | Radyoyu biraz kıs, kafa dinleyeyim.
+sakin | Şu köşede durursun, teşekkürler.
+sakin | Trafik akıyor, fena değil.
+sakin | Çay kokusu geldi, acıktım.
+sakin | Yol düzgün, uyku bastırdı.
+sakin | Sinyal vermeyi unutma, alışkanlık.
+sakin | Güzel araba, ses yapmıyor.
+hızlı gidince | Ayağını gazdan çek, uçmuyoruz!
+hızlı gidince | Kırmızı ışıkta duracaktın hani?!
+hızlı gidince | Kemerim kopacak, yavaşla biraz!
+hızlı gidince | Bu viraj öyle alınmaz, dikkat!
+hızlı gidince | Drone çarpmayalım, fren tut!
+hızlı gidince | Kalbim yerinden çıktı, sakin ol!
+hızlı gidince | Köprüye yetişeceğiz diye ölme!
+hızlı gidince | Makas atma, midem bulandı!
+hızlı gidince | Radar flaşı patladı, gördün mü?
+hızlı gidince | Sürücü belgen gerçek mi senin?
+çarpınca | Eyvah, tampon gitti, kaçalım!
+çarpınca | İyi misin? Kapı açılmıyor!
+çarpınca | Benim yüzümden değil, sen sürdün!
+çarpınca | Kamera çektiyse yandık!
+çarpınca | Çöp kutusu üstümüze geldi!
+çarpınca | Hemen gazla, arkaya bakma!
+çarpınca | Sigorta bunu karşılamaz!
+çarpınca | Kedi sağ mı, önce ona bak!
+çarpınca | Çarptığın yer duvardı, kör müsün?
+çarpınca | İnip özür dilemeyeceğim, bas!
+inerken | Üstü kalsın, uğraşma.
+inerken | Kapıyı yavaş kapat, bozulmasın.
+inerken | Sağ ol kaptan, iyi geceler.
+inerken | Fişe gerek yok, hayırlı işler.
+inerken | Şemsiyemi unutmadım, tamam.
+inerken | Dikkatli sür, yağmur kaygan.
+inerken | Bir daha denk gelirsek haber ver.
+inerken | Bozuk para tam, sayma.
+inerken | Yolun açık olsun, sağ kal.
+inerken | Eyvallah, görüşürüz.

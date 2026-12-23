@@ -139,7 +139,7 @@ namespace NeonHorizon
             u.hp = u.hpMax = (70 + 25 * s.level) * zHp[z]; u.ar = (s.side == NHTaraf.Polis ? 25 : s.side == NHTaraf.Sirket ? 45 : 0) + (s.level - 1) * 25; u.wpn = Pick(s.side, s.level); u.mag = W[u.wpn].mag; u.gun.gameObject.SetActive(true); Arm(u); u.foe = null; u.los = u.hasCover = false; u.low = u.vy = u.flinch = u.tilt = u.showHp = u.seen = u.coverT = u.probe = u.still = 0; u.burst = 0; u.cool = Random.Range(.2f, .9f); u.side = Random.value < .5f ? -1 : 1; u.think = Random.Range(0, .2f); u.vel = u.knock = Vector3.zero; if (u.rig != null) u.rig.low = 0; Go(u, s.alerted ? St.FarkEt : St.Bekle); u.react = zReact[z] * Random.Range(.6f, 1.6f);
         }
         private void Off(Unit u) { if (!u.on) return; u.on = false; u.foe = null; u.root.gameObject.SetActive(false); foreach (Unit x in units) if (x.foe == u) x.foe = null; if (!u.counted) { u.counted = true; u.sq.alive--; } }
-        private void Check(Squad s) { if (s.over || s.Active > 0) return; s.over = true; squads.Remove(s); s.done?.Invoke(s); }
+        private void Check(Squad s) { if (s.over || s.Active > 0) return; s.over = true; squads.Remove(s); if (s.hostile && s.side != NHTaraf.Polis && s.killed + s.fled + s.surrendered > 1) NHHaber.Olay("çatışma", player.WorldPos, (s.killed + s.fled + s.surrendered).ToString()); s.done?.Invoke(s); }
         private void Go(Unit u, St s) { u.st = s; u.t = 0; u.settle = 0; u.arrived = false; u.stuck = 0; u.steer = 0; }
 
         // ------------------------------------------------------------ VURULMA

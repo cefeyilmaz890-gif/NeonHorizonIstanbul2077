@@ -1,0 +1,20 @@
+Lara-başlarken | Bu masada çip değil, sinir harcanıyor.
+Lara-taş çekince | Şans bana yine yarım yamalak uğradı.
+Lara-el açınca | Taşları dizerken birazcık düşünün bari.
+Lara-ceza yiyince | Masaya vuran elin hesabını kim verecek?
+Lara-kazanınca | Gördünüz mü, kafa çalışınca taş da gelir.
+Lara-kaybedince | Bir el de size bırakayım, ayıp olmasın.
+Kerem-başlarken | Risk almayan okeyde çay da içmesin.
+Kerem-taş çekince | Hop, tam aradığım taş, sakın ağlama.
+Kerem-el açınca | Çifte gidiyorum, kemerleri bağlayın.
+Kerem-ceza yiyince | Yanlışlıkla attım, taşlar kaygan.
+Kerem-kazanınca | Mahallede racon bu, fazla uzatma.
+Kerem-kaybedince | Tamam, bir dahaki elde fişinizi keserim.
+Defne-başlarken | Önce taşları sayın, sonra artistlik yapın.
+Defne-taş çekince | Sabırla bekleyen taşını bulur.
+Defne-el açınca | Düzgün dizdim, kimsenin hakkı geçmedi.
+Defne-ceza yiyince | Tamam ceza bende, çayları tazeleyin.
+Defne-kazanınca | Acele etmeyince işler tıkırında.
+Defne-kaybedince | Sağlığınız olsun, tamirciye iş çıktı.
+Lara-taş çekince | Bu taşla ancak duvar örülür.
+Kerem-el açınca | Masayı karıştırdım, şimdiden özür.

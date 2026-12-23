@@ -1,0 +1,20 @@
+tabela | Sahil Kıraathanesi
+tabela | Lamba Altı Kahvesi
+tabela | Son Vapur Kıraathanesi
+tabela | Demlik Durağı
+tabela | Kaptan Köşesi
+tabela | Çınaraltı Okey Salonu
+tabela | İskele Kahvehanesi
+tabela | Poyraz Kıraathanesi
+tabela | Rıhtım Çay Evi
+tabela | Martı Köşesi
+tabela | Gece Vardiyası Kahvesi
+tabela | Bakır Dem Kıraathanesi
+tabela | Sıcak Bardak
+tabela | Köşe Başı Okey
+tabela | Fener Kıraathanesi
+tabela | Sisli Liman Kahvesi
+tabela | Tavla Ustası
+tabela | Eski Racon Kıraathanesi
+tabela | Yaka Kahvesi
+tabela | Usta Kıraathanesi

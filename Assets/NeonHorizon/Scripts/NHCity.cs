@@ -133,6 +133,11 @@ namespace NeonHorizon
                 int ad = r.Int(0, NHMeshBuilder.AdSay); NHMeshBuilder.AdUV(ad, out Vector2 ua, out Vector2 ub); float sw = Mathf.Min(14f, len - 3f), sh = sw * .5f, sy = r.Range(9.5f, Mathf.Max(10, b.h - sh - 2));
                 p.Box(NHMat.Solid, new Vector3(0, sy + sh * .5f, -1.3f), new Vector3(sw + .5f, sh + .5f, .3f), NHCol.Black, true); p.Quad(NHMat.Ad, new Vector3(-sw * .5f, sy, -1.48f), new Vector3(-sw * .5f, sy + sh, -1.48f), new Vector3(sw * .5f, sy + sh, -1.48f), new Vector3(sw * .5f, sy, -1.48f), ua, ub); lights.Add(new NHChunkData.L { p = p.M.MultiplyPoint3x4(new Vector3(0, sy, -6f)), c = ad % 2 == 0 ? new Color(1f, .2f, .7f) : new Color(.2f, .8f, 1f), r = 24f, i = 3.6f });
             }
+            else if (b.h > 9 && len > 7)
+            {   // küçük panolar: gökdelende köşede üst üste, apartmanda dükkân üstünde tek
+                NHRng hr = new NHRng(i * 7919 + 13); int kat = b.h > 34 ? 3 : b.h > 22 ? 2 : 1; if (!hr.Chance(D.neon * (kat > 1 ? .45f : .16f))) return; float w = kat > 1 ? Mathf.Min(6.6f, len * .5f) : 3.6f, h = w / 3, x = (hr.Chance(.5f) ? -1 : 1) * (len * .5f - w * .5f - .5f), y = kat > 1 ? 12 : ShopH + 1.1f; int k0 = hr.Int(0, NHMeshBuilder.SeritSay);
+                for (int k = 0; k < kat; k++) { Vector3 c = new Vector3(x, y + k * (h + 1.4f), -1.25f); if (c.y + h * .5f > b.h - .5f) break; p.Box(NHMat.Solid, c, new Vector3(w + .16f, h + .16f, .1f), NHCol.Black, true); p.Serit((k0 + k * 5) % NHMeshBuilder.SeritSay, c, w, false); }
+            }
         }
     }
 }

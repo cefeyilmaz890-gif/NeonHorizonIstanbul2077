@@ -69,7 +69,7 @@ namespace NeonHorizon
         private Vector3 hedefYolcu; private float arabaYaw;
         private void Bitir(bool yuzYuze)
         {
-            Kayit s = Su; long para = Para[(int)s.tur]; NHSave.Earn(para); NHSave.GorevBit(s.ad); NHSave.Rep(NHWorld.DistrictAt(verenYer.x, verenYer.z), 4); NHGelisim.Kazan(s.tur == Is.Cete ? NHDal.Kavga : s.tur == Is.Araba || s.tur == Is.Yolcu ? NHDal.Surus : NHDal.Muhabbet, 12);
+            Kayit s = Su; long para = Para[(int)s.tur]; NHSave.Earn(para); if (s.tur != Is.Cete) NHHaber.Olay(s.tur == Is.Paket ? "paket" : s.tur == Is.Kedi ? "kedi" : s.tur == Is.Araba ? "araba" : "yolcu", verenYer, s.ad); NHSave.GorevBit(s.ad); NHSave.Rep(NHWorld.DistrictAt(verenYer.x, verenYer.z), 4); NHGelisim.Kazan(s.tur == Is.Cete ? NHDal.Kavga : s.tur == Is.Araba || s.tur == Is.Yolcu ? NHDal.Surus : NHDal.Muhabbet, 12);
             if (s.tur == Is.Araba && Calinan != null) { NHVehicle v = Calinan; if (pl.Vehicle == v) pl.ForceExit(); Object.Destroy(v.gameObject, 12); Calinan = null; } NHHumanoid h = veren; veren = null; Temizle(); Su = null; if (h != null) Object.Destroy(h.gameObject, 25); NHHud.Toast(s.ad + " tamam: " + NHSave.TL(para)); if (yuzYuze) NHSocial.Sor(s.veren, s.soz, ("Eyvallah", null)); else NHTelefon.Mesaj(s.veren, s.soz);
         }
 

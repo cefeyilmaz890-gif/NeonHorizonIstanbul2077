@@ -1,0 +1,15 @@
+Lara-ihale | Yedi diyorum, boşuna kağıt saymayın.
+Lara-koz | Maça bende, nefesinizi tutun.
+Lara-el alınca | Bu elin faturası size kesildi.
+Lara-batınca | Kağıtlar suçlu, ben değilim.
+Lara-kazanınca | Hesabı deftere yazın, silinmez.
+Kerem-ihale | Dokuz derim, ya batarız ya efsane.
+Kerem-koz | Kupa açtım, şimdi kim kimi tutuyor?
+Kerem-el alınca | Hop, bir el daha cebe girdi.
+Kerem-batınca | İyi denemeydi, ama duvara çarptım.
+Kerem-kazanınca | Gördün mü, cesaret para ediyor.
+Defne-ihale | Altı yeter, sağlam oynayalım.
+Defne-koz | Sinek var, acele etmeyin.
+Defne-el alınca | Sakin oynayınca kağıt düşüyor.
+Defne-batınca | Tamam, bir dahaki tura toparlarız.
+Defne-kazanınca | İnce hesap, temiz galibiyet.

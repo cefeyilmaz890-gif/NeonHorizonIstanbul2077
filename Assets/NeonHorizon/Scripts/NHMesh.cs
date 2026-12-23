@@ -149,7 +149,10 @@ namespace NeonHorizon
 
         /// <summary>Tabela atlası: 0-19 yatay (2:1), 20-27 dikey (1:3).</summary>
         /// <summary>Reklam atlası: 0-15 küçük panolar (sol üstte 4x4), 16-27 sol yarıdaki, 28-43 sağ yarıdaki büyük panolar. AdSay dolu olanların sayısıdır.</summary>
-        public const int AdSay = 33;
+        public const int AdSay = 33, SeritSay = 18; /// <summary>3:1 küçük pano: 33. yuvadan başlayarak her yuvada altlı üstlü iki tane.</summary>
+        public static void SeritUV(int k, out Vector2 a, out Vector2 b) { AdUV(33 + k / 2, out a, out b); float o = Mathf.Lerp(a.y, b.y, .5f); if (k % 2 == 0) a.y = o + .0012f; else b.y = o - .0012f; }
+        /// <summary>Küçük pano: M uzayında, ön yüzü -z (arka: +z). c orta nokta, w genişlik.</summary>
+        public void Serit(int k, Vector3 c, float w, bool arka) { float h = w / 3, x = arka ? -w * .5f : w * .5f, z = arka ? .06f : -.06f; SeritUV(k, out Vector2 a, out Vector2 b); Quad(NHMat.Ad, c + new Vector3(-x, -h * .5f, z), c + new Vector3(-x, h * .5f, z), c + new Vector3(x, h * .5f, z), c + new Vector3(x, -h * .5f, z), a, b); }
         public static void AdUV(int id, out Vector2 a, out Vector2 b) { if (id < 16) { a = new Vector2(id % 4 * .125f + .0008f, (15 - id / 4) * .0625f + .0008f); b = a + new Vector2(.1234f, .0609f); } else { bool sag = id >= 28; int k = sag ? id - 28 : id - 12; a = new Vector2((sag ? .5f : 0) + k % 2 * .25f + .0008f, (7 - k / 2) * .125f + .0008f); b = a + new Vector2(.2484f, .1234f); } }
         public static void SignUV(int id, out Vector2 a, out Vector2 b)
         {

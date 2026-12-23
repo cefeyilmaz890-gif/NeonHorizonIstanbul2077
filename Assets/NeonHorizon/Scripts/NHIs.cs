@@ -14,7 +14,7 @@ namespace NeonHorizon
         public static NHIs Kur(Transform kok, NHPlayer p, NHHud h, NHMap m, NHTraffic t)
         {
             NHIs o = new GameObject("Isler").AddComponent<NHIs>(); o.transform.SetParent(kok, false); o.pl = p; o.hud = h; o.map = m; o.trafik = t; NHMeshBuilder b = new NHMeshBuilder(); b.Cylinder(NHMat.Neon, Vector3.zero, .5f, .12f, 26, 10, NHCol.Yellow); b.Cylinder(NHMat.Neon, new Vector3(0, .12f, 0), 2.4f, 2.4f, .08f, 28, NHCol.Yellow); o.isaret = o.Yap(b, "Is_Isareti");
-            b = new NHMeshBuilder(); foreach (int s in new[] { -1, 1 }) b.Box(NHMat.Neon, new Vector3(s * 6.5f, 3, 0), new Vector3(.3f, 6, .3f), NHCol.Magenta); b.Box(NHMat.Neon, new Vector3(0, 6, 0), new Vector3(13.3f, .3f, .3f), NHCol.Cyan); o.gecit = o.Yap(b, "Yaris_Kapisi"); o.gorev = NHGorev.Kur(p, m, o.transform, o.isaret); if (NHSave.Sac > 0) NHBerber.Uygula(p); return o;
+            b = new NHMeshBuilder(); foreach (int s in new[] { -1, 1 }) b.Box(NHMat.Neon, new Vector3(s * 6.5f, 3, 0), new Vector3(.3f, 6, .3f), NHCol.Magenta); b.Box(NHMat.Neon, new Vector3(0, 6, 0), new Vector3(13.3f, .3f, .3f), NHCol.Cyan); o.gecit = o.Yap(b, "Yaris_Kapisi"); o.gorev = NHGorev.Kur(p, m, o.transform, o.isaret); NHKiraat.Kur(o.transform, p, h); if (NHSave.Sac > 0) NHBerber.Uygula(p); return o;
         }
         private static string[] paketler; /// <summary>Koddaki paketler + Metin/paket.txt</summary>
         private static string PaketSec() { if (paketler == null) { List<string> l = new List<string>(Paket); TextAsset f = Resources.Load<TextAsset>("NeonHorizon/Metin/paket"); if (f != null) foreach (string s in f.text.Split('\n')) if (s.Trim().Length > 0) l.Add("\"" + s.Trim() + "\""); paketler = l.ToArray(); } return paketler[Random.Range(0, paketler.Length)]; }
@@ -62,7 +62,7 @@ namespace NeonHorizon
                     break;
                 case Tur.Yaris:
                     if (pl.Vehicle == null || pl.Vehicle != arac) { Birak("Araçtan indin, yarış bitti"); return; } if (geri > 0) { int a = Mathf.CeilToInt(geri); geri -= dt; if (Mathf.CeilToInt(geri) != a) NHAudio.Play(NHAudio.Sfx.Click, 1, geri <= 0 ? 1.6f : 1); return; } gecen += dt; if (gecen > Sure(boy, 2) * 1.5f) { Birak("Herkes çoktan bitirdi"); return; }
-                    if ((p - Hedef).sqrMagnitude < Kapi * Kapi) { NHAudio.Play(NHAudio.Sfx.Click, 1, 1.3f); if (++KapiNo < kapi.Count) KapiKoy(); else { SonSira = 1; foreach (NHRakip.Surucu x in rakip.hepsi) if (x.bitis >= 0) SonSira++; int m = SonSira - 1; string ks = rakip.KaybedenSoz(SonSira); long o = m == 0 ? 6000 : m == 1 ? 3000 : m == 2 ? 1200 : 0; if (o > 0) NHSave.Earn(o); NHGelisim.Kazan(NHDal.Surus, 20 - m * 5); Birak(SonSira + ". oldun. " + gecen.ToString("0.0") + " sn" + (o > 0 ? ", ödül " + NHSave.TL(o) : "") + (ks != "" ? "   " + ks : "")); } }
+                    if ((p - Hedef).sqrMagnitude < Kapi * Kapi) { NHAudio.Play(NHAudio.Sfx.Click, 1, 1.3f); if (++KapiNo < kapi.Count) KapiKoy(); else { SonSira = 1; foreach (NHRakip.Surucu x in rakip.hepsi) if (x.bitis >= 0) SonSira++; int m = SonSira - 1; string ks = rakip.KaybedenSoz(SonSira); long o = m == 0 ? 6000 : m == 1 ? 3000 : m == 2 ? 1200 : 0; if (o > 0) NHSave.Earn(o); NHGelisim.Kazan(NHDal.Surus, 20 - m * 5); NHHaber.Olay(m == 0 ? "yarış" : "yarış kaybı", pl.WorldPos, SonSira + "."); Birak(SonSira + ". oldun. " + gecen.ToString("0.0") + " sn" + (o > 0 ? ", ödül " + NHSave.TL(o) : "") + (ks != "" ? "   " + ks : "")); } }
                     break;
             }
         }
