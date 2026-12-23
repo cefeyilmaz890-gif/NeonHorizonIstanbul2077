@@ -53,7 +53,7 @@ namespace NeonHorizon
             if (d != 0 && rollT <= 0 && opts.Count > 1) { sel = (sel + d + opts.Count) % opts.Count; rollT = Mathf.Abs(w) > .01f ? .06f : .2f; NHAudio.Play(NHAudio.Sfx.Click, .25f, 1.5f); }
             rowY = Mathf.Lerp(rowY, sel, 1 - Mathf.Exp(-22 * dt)); if (openT < .25f) return; if (NHInput.Down(NHKey.F)) Pick(sel); else if (NHInput.Down(NHKey.Esc)) Close();
         }
-        private void Pick(int i) { if (i < 0 || i >= opts.Count) return; Action a = opts[i].a; NHAudio.Play(NHAudio.Sfx.Click); string t0 = text; if (a == null) { Close(); return; } a(); if (Open && ReferenceEquals(t0, text)) Close(); }
+        private float gelT; private void Pick(int i) { if (i < 0 || i >= opts.Count) return; Action a = opts[i].a; NHAudio.Play(NHAudio.Sfx.Click); string t0 = text; if (a == null) { Close(); return; } if (Time.time > gelT) { gelT = Time.time + 3; NHGelisim.Kazan(NHDal.Muhabbet, 1.5f); } a(); if (Open && ReferenceEquals(t0, text)) Close(); }
         private static string Heart(int v) => v >= 85 ? "çok yakın" : v >= 60 ? "yakın" : v >= 35 ? "iyi" : v >= 15 ? "mesafeli" : "soğuk";
         private void Bond(Friend f, int d) { NHSave.Bond(f == lara, d); if (d != 0) NHHud.Toast(f.name + (d > 0 ? " bunu sevdi" : " buna bozuldu")); }
         private int Bond(Friend f) => f == lara ? NHSave.Lara : NHSave.Kerem;

@@ -123,12 +123,13 @@ namespace NeonHorizon
         {
             if (hedef.tur == NHHedefTur.Yok || liste.Count == 0) return; Tanim t = Hepsi[(int)secili]; if (yukT >= 0) { Mesaj("Önce sıradaki yüklensin"); return; }
             if (!Acik(secili)) { Mesaj(NHSiber.Isletim == NHSiberId.CirakCip ? "Çırak Çip " + NHSiber.KademeAd[t.kademe] + " ister" : "Bu iş Çırak Çip ister"); NHAudio.Play(NHAudio.Sfx.Click, .5f, .6f); return; } if (Bekleme(secili) > 0) { Mesaj("Daha soğumadı"); return; } if (Bellek < t.bellek) { Mesaj("Bellek yetmiyor"); return; }
-            Bellek -= t.bellek; hazir[(int)secili] = Time.time + t.bekle * NHSiber.Get(NHStat.HackBekleme); yukHedef = hedef; yukHack = secili; yukT = 0; yukSure = t.yukle * NHSiber.Get(NHStat.HackYukleme) * (NHSiber.UstaAcik ? .5f : 1); NHAudio.Play(NHAudio.Sfx.Arrive, .3f, 1.8f);
+            Bellek -= t.bellek; hazir[(int)secili] = Time.time + t.bekle * NHGelisim.Hack * NHSiber.Get(NHStat.HackBekleme); yukHedef = hedef; yukHack = secili; yukT = 0; yukSure = t.yukle * NHGelisim.Hack * NHSiber.Get(NHStat.HackYukleme) * (NHSiber.UstaAcik ? .5f : 1); NHAudio.Play(NHAudio.Sfx.Arrive, .3f, 1.8f);
         }
 
         // ------------------------------------------------------------ ETKİLER
         private void Uygula(Hedef h, NHHack k)
         {
+            NHGelisim.Kazan(NHDal.Teknik, 7);
             Tanim t = Hepsi[(int)k]; float sure = t.sure * NHSiber.Get(NHStat.HackGuc); NHAudio.Play(NHAudio.Sfx.Arrive, .5f, t.zarar ? .7f : 1.4f); s.Halka(h.p, t.zarar);
             if (k == NHHack.Yoklama) { yoklaT = Time.time + sure; (h.o as INHSiberHedef)?.HackAl(k, sure); Haber(k, h, sure, true); return; }
             if (h.o is NHSiberKisi kisi) { Insan(kisi, k, sure); return; }

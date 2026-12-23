@@ -74,7 +74,7 @@ namespace NeonHorizon
         public static bool Hit(Vector3 o, Vector3 d, float max, int gun, float push, out Vector3 at)
         {
             at = o; if (me == null) return false; me.Noise(o, 65); Unit b = null; float bt = max; bool head = false; foreach (Unit u in me.units) if (u.on && Ray(u.pos, 1.78f - .6f * u.low, o, d, .2f, bt, out float t, out bool hd)) { b = u; bt = t; head = hd; } if (b == null) return false;
-            at = o + d * bt; float far = Mathf.Lerp(1.05f, .55f, bt / Mathf.Max(1, NHWeapons.All[Mathf.Clamp(gun, 0, NHWeapons.All.Length - 1)].range)); me.Hurt(b, NHLootSystem.Damage(gun) * far * (head ? 2.2f : 1), d, push, true); return true;
+            at = o + d * bt; float far = Mathf.Lerp(1.05f, .55f, bt / Mathf.Max(1, NHWeapons.All[Mathf.Clamp(gun, 0, NHWeapons.All.Length - 1)].range)); me.Hurt(b, NHLootSystem.Damage(gun) * NHGelisim.Hasar * far * (head ? 2.2f : 1), d, push, true); return true;
         }
         /// <summary>Patlama: silahlı kişiler ve oyuncu, uzaklığa göre hasar alır.</summary>
         public static void Blast(Vector3 p, float r)
@@ -83,7 +83,7 @@ namespace NeonHorizon
             float m = (me.player.WorldPos + Vector3.up - p).magnitude; if (m < r) me.HurtPlayer(95 * (1 - m / r), p);
         }
         /// <summary>Oyuncuya dışarıdan hasar (araba çarpması, yangın...).</summary>
-        public static void DamagePlayer(float dmg, Vector3 from) { if (me != null) me.HurtPlayer(NHSiber.HasarSuz(dmg), from); }
+        public static void DamagePlayer(float dmg, Vector3 from) { if (me != null) me.HurtPlayer(NHSiber.HasarSuz(dmg) * NHGelisim.Koruma, from); }
         /// <summary>Can ve zırh verir; slow: can yavaş yavaş gelir. Hiçbir işe yaramayacaksa false (eşya harcanmaz).</summary>
         public static bool Heal(float h, float armor, bool slow)
         {
@@ -159,7 +159,7 @@ namespace NeonHorizon
         private void Yield(Unit u) { Go(u, St.Teslim); u.gun.gameObject.SetActive(false); u.hasCover = false; Reward(u, u.pos + u.root.forward * .8f); if (!u.counted) { u.counted = true; u.sq.alive--; u.sq.surrendered++; } Check(u.sq); }
         private void Die(Unit u, Vector3 push)
         {
-            bool had = u.st == St.Teslim; Vector3 p = u.pos; Squad s = u.sq; if (!u.counted) { u.counted = true; s.alive--; s.killed++; } Off(u); NHRagdoll.Spawn(u.variant, p + Vector3.up * .04f, u.yaw, push, transform); if (!had) Reward(u, p); Check(s);
+            bool had = u.st == St.Teslim; Vector3 p = u.pos; Squad s = u.sq; if (!u.counted) { u.counted = true; s.alive--; s.killed++; } Off(u); NHRagdoll.Spawn(u.variant, p + Vector3.up * .04f, u.yaw, push, transform); if (!had) Reward(u, p); if (u.foe == null && (p - player.WorldPos).sqrMagnitude < 90 * 90) NHGelisim.Kazan(NHDal.Kavga, 8 + 3 * s.level); Check(s);
         }
         /// <summary>Yenilenin bıraktıkları: çoğu zaman para, bazen silahı, bazen tarafına uygun bir eşya.</summary>
         private static void Reward(Unit u, Vector3 p)

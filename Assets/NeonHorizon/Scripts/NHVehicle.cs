@@ -41,7 +41,7 @@ namespace NeonHorizon
         /// <summary>Kaportayı temas noktasından içeri göçertir. dv: arabanın yediği hız değişimi (dünya).</summary>
         public void Ezil(Vector3 temas, Vector3 dv)
         {
-            float g = dv.magnitude; if (kind != Kind.Car || body == null || g < 2.5f) return; Hasar = Mathf.Min(100, Hasar + (g - 2) * (Driven ? 1.5f : 2.4f)); if (Driven && g > 13) NHLootFight.DamagePlayer((g - 13) * 2.2f, temas); if (Time.time - sonEzik < .12f) return; sonEzik = Time.time;
+            float g = dv.magnitude; if (kind != Kind.Car || body == null || g < 2.5f) return; Hasar = Mathf.Min(100, Hasar + (g - 2) * (Driven && !polis ? 1.5f * NHGelisim.Kaporta : 2.4f)); if (Driven && this == NHPlayer.Surdugu && g > 13) NHLootFight.DamagePlayer((g - 13) * 2.2f, temas); if (Time.time - sonEzik < .12f) return; sonEzik = Time.time;
             Vector3 c = transform.InverseTransformPoint(temas), d = transform.InverseTransformDirection(dv) / g; c.y = 0; d.y = 0; if (d.sqrMagnitude < .01f) return; float k = Mathf.Min(half.x / Mathf.Max(.01f, Mathf.Abs(d.x)), (half.z + .15f) / Mathf.Max(.01f, Mathf.Abs(d.z))); Vector3 yuz = -d * k; if (Mathf.Abs(yuz.x) > half.x * .95f) yuz.z = Mathf.Clamp(c.z, -half.z, half.z); else yuz.x = Mathf.Clamp(c.x, -half.x, half.x); yuz.y = .62f;
             float R = Mathf.Min(1.3f, .45f + g * .055f), derin = Mathf.Min(.42f, (g - 2) * .024f);
             foreach (MeshFilter f in body.GetComponentsInChildren<MeshFilter>())

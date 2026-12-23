@@ -38,7 +38,7 @@ namespace NeonHorizon
             s = me.prompt; return true;
         }
         /// <summary>Near'ın son gösterdiği ganimeti alır.</summary>
-        public static void Take() { Drop d = me == null ? null : me.near; if (d == null || d.i == null) return; int left = NHLootSystem.Collect(d.i, d.fresh); if (left <= 0) me.Hide(d); else { d.i.n = left; d.fresh = false; } me.near = null; }
+        public static void Take() { Drop d = me == null ? null : me.near; if (d == null || d.i == null) return; int left = NHLootSystem.Collect(d.i, d.fresh); if (d.fresh) NHGelisim.Kazan(NHDal.Teknik, 2); if (left <= 0) me.Hide(d); else { d.i.n = left; d.fresh = false; } me.near = null; }
         public static void Clear() { if (me != null) foreach (Drop d in me.pool) me.Hide(d); }
 
         // ------------------------------------------------------------ HAVUZ
