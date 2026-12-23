@@ -123,6 +123,19 @@ namespace NeonHorizon.EditorTools
             int pn = 0, pin = 0, pr = 0; foreach (object o in (System.Collections.IEnumerable)typeof(NHTraffic).GetField("peds", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(t)) { Type y = o.GetType(); if (!(bool)y.GetField("active").GetValue(o)) continue; Vector3 p = (Vector3)y.GetField("pos").GetValue(o); pn++; if (NHChunkData.InBld(p.x, p.z, 0)) pin++; NHWorld.Edge e = NHWorld.Nearest(p.x, p.z, 20, 0x1F, out float d, out _); if (e != null && d < e.w * .5f - .4f) pr++; }
             return "  araç " + n + " duran " + stop + " yol dışı " + off + " iç içe " + over / 2 + (off > 0 ? bad.Substring(0, Mathf.Min(160, bad.Length)) : "") + " | yaya " + pn + " binada " + pin + " asfaltta " + pr;
         }
+        /// <summary>Kamerayı verilen noktaya en yakın dükkân cephesinin önüne koyar: uzaklık m, yan açı, eğim.</summary>
+        private static void Vitrin(Transform t, Vector2 w, float uz, float aci, float egim)
+        {
+            float best = 1e9f; int ci = Mathf.Clamp(NHWorld.ChunkOf(w.x), 1, 38), cj = Mathf.Clamp(NHWorld.ChunkOf(w.y), 1, 38);
+            for (int j = cj - 1; j <= cj + 1; j++) for (int i = ci - 1; i <= ci + 1; i++)
+            {
+                int c = j * 40 + i; for (int b = NHWorld.Bld0[c]; b < NHWorld.Bld0[c + 1]; b++)
+                {
+                    NHWorld.Bld q = NHWorld.Blds[b]; int n = NHWorld.BRing[q.r0]; if (q.type == 3 || q.type == 4 || q.type == 7) continue; Vector2 P(int k) => new Vector2(NHWorld.BV[k * 2] * .01f, NHWorld.BV[k * 2 + 1] * .01f);
+                    for (int k = 0; k < n; k++) { if ((NHWorld.BWall[q.v0 + k] & 2) == 0) continue; Vector2 a = P(q.v0 + k), z = P(q.v0 + (k + 1) % n), m = (a + z) * .5f + new Vector2(q.p.x, q.p.z); float L = (z - a).magnitude; if (L < 9 || (m - w).magnitude >= best) continue; best = (m - w).magnitude; Vector3 d = Quaternion.Euler(0, NHCity.Yaw((z - a) / L), 0) * Vector3.forward; d = Quaternion.Euler(0, aci, 0) * d; Vector3 h = new Vector3(m.x, q.p.y + 1.7f, m.y); t.SetPositionAndRotation(h - d * uz, Quaternion.LookRotation(d) * Quaternion.Euler(egim, 0, 0)); }
+                }
+            }
+        }
         private static string[][] gez; private static float F(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
         private static void Go(int s, double wait) { step = s; mark = EditorApplication.timeSinceStartup + wait; }
 
@@ -215,7 +228,7 @@ namespace NeonHorizon.EditorTools
                 case 501: if (!(bool)typeof(NeonHorizonGame).GetField("running", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(g)) break; Go(502, 4.5); break;
                 case 502:
                 {
-                    string[] q = gez[lum]; float up = F(q[3]); if (up < 0) { NHMap hm = Get<NHMap>(g, "map"); hm.center = NHWorld.ToWorld(new Vector2(F(q[1]), F(q[2]))); hm.mpp = -up; Keys(UnityEngine.InputSystem.Key.M); } if (up > 0) { Camera c = Camera.main; Vector2 w = NHWorld.ToWorld(new Vector2(F(q[1]), F(q[2]))); vit = new GameObject("GezKamera").AddComponent<Camera>(); vit.CopyFrom(c); vit.depth = 50; vit.fieldOfView = 62; vit.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true; vit.transform.SetPositionAndRotation(NHWorld.Ground(w.x, w.y, up), Quaternion.Euler(F(q[5]), F(q[4]), 0)); }
+                    string[] q = gez[lum]; float up = F(q[3]); if (up < 0) { NHMap hm = Get<NHMap>(g, "map"); hm.center = NHWorld.ToWorld(new Vector2(F(q[1]), F(q[2]))); hm.mpp = -up; Keys(UnityEngine.InputSystem.Key.M); } if (up > 0) { Camera c = Camera.main; Vector2 w = NHWorld.ToWorld(new Vector2(F(q[1]), F(q[2]))); vit = new GameObject("GezKamera").AddComponent<Camera>(); vit.CopyFrom(c); vit.depth = 50; vit.fieldOfView = 62; vit.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true; vit.transform.SetPositionAndRotation(NHWorld.Ground(w.x, w.y, up), Quaternion.Euler(F(q[5]), F(q[4]), 0)); if (q[0].StartsWith("vit")) Vitrin(vit.transform, w, up, F(q[4]), F(q[5])); }
                     frames = Time.frameCount; start = now; Go(503, 2); break;
                 }
                 case 503: { string[] q = gez[lum]; Log("gez " + q[0] + " FPS " + ((Time.frameCount - frames) / (now - start)).ToString("0") + " yer " + NHWorld.DistrictName(pl.WorldPos) + " / " + NHVenues.StreetAt(pl.WorldPos) + " y " + (pl.WorldPos.y - NHWorld.HeightAt(pl.WorldPos.x, pl.WorldPos.z)).ToString("0.00") + " uzak " + (new Vector2(pl.WorldPos.x, pl.WorldPos.z) - NHWorld.ToWorld(new Vector2(F(q[1]), F(q[2])))).magnitude.ToString("0")); Log(Denet(g)); Shot("gez_" + q[0]); lum++; Go(500, .5); break; }
