@@ -31,7 +31,7 @@ namespace NeonHorizon
         {
             "WASD", "Yürü / sür", "Sol çubuk", "Fare", "Etrafa bak", "Sağ çubuk", "Shift", "Koş / turbo", "Sol çubuğa bas", "Space", "Zıpla / el freni", "A", "X", "Eğil (koşarken: kay)", "B", "E", "Araca bin / in, araba al", "X",
             "V", "1. / 3. şahıs", "Sağ çubuğa bas", "M", "Harita", "Select", "Esc", "Duraklat", "Start", "1 - 9", "Silah seç", "", "Sol / sağ tık", "Ateş et / nişan al", "", "R", "Şarjör (silahsızken yağmur)", "",
-            "C", "Sohbet et", "", "P", "Telefon", "", "F", "Fener / far", "", "G", "Korna", "", "Q", "Sonraki şarkı", "", "N", "Sonraki saat dilimi", "", "T", "Zamanı hızlandır", "", "H", "Yardım kutusu", ""
+            "C", "Sohbet et", "", "P", "Telefon", "", "F", "Fener / far", "", "G", "Korna", "", "Q", "Sonraki şarkı", "", "N", "Sonraki saat dilimi", "", "T", "Zamanı hızlandır", "", "H", "Yardım kutusu", "", "K", "Gelişim", "", "O", "Fotoğraf modu", ""
         };
 
         public void Show(Page p)

@@ -162,7 +162,15 @@ namespace NeonHorizon
             if (id >= 0 && id == evPed) { evPed = -1; Events(evId); return; } if (rng.Chance(.65f) && NHDefne.Basla("sokak")) return;
             Topic t = null; for (int k = 0; k < 40; k++) { int i = rng.Int(0, Topics.Length); Topic q = Topics[i]; if (q.w != 0 && q.w != w || told.Contains(i) && k < 30) continue; t = q; told.Add(i); if (told.Count > 20) told.Clear(); break; } if (t == null) t = Topics[0];
             string nm = w < 0 ? "Mahalleli" : w > 0 ? "Semt sakini" : "Yoldan geçen"; if (rep >= 15) nm += "  (seni tanıyor)";
-            Say(nm, (rep >= 15 ? "Oo, hoş geldin! " : "") + t.n, new Opt(t.a, () => { if (t.a.Contains("(500 TL)") && !NHSave.Pay(500)) return; NHSave.Rep(d, t.da); Say(nm, t.ra); }), new Opt(t.b, () => { NHSave.Rep(d, t.db); Say(nm, t.rb); }), new Opt("Görüşürüz", null));
+            Say(nm, (rep >= 15 ? "Oo, hoş geldin! " : "") + t.n, new Opt(t.a, () => { if (t.a.Contains("(500 TL)") && !NHSave.Pay(500)) return; NHSave.Rep(d, t.da); Say(nm, t.ra); }), new Opt(t.b, () => { NHSave.Rep(d, t.db); Say(nm, t.rb); }), new Opt("Gel bir çay içelim  (40 TL)", () => CayIc(nm, w, d)), new Opt("Görüşürüz", null));
+        }
+        private static readonly string[] CayF = { "Çayı iki eliyle tutuyor. \"Bu ay ilk defa biri bana bir şey ısmarladı. Unutmam.\"", "\"Demi güzelmiş. Bizim sokakta üç kişi iş arıyor, sen bir şey duyarsan bize de haber et.\"", "\"Çöp bidonlarına bakmadan geçme. Zenginin attığı bizde üç ay çalışır.\"", "\"Gece arka sokaklardan geçme. Çeteler oralarda pusu kuruyor.\"" },
+            CayO = { "Bardağın buğusuna bakıyor. \"Eskiden vapurda içerdik. Yanında simit, karşıda Kız Kulesi.\"", "\"Açık olsun demeyi unuttum ama neyse. Ellerine sağlık.\"", "\"Oto Sanayi'de araban için iyi usta var. Kaporta işini orada hallet.\"", "\"Polis peşine düşerse düz yolda kaçma. Ara sokağa gir, gözden kaybol.\"" },
+            CayZ = { "\"Porselen değil mi bu? Yok, cam daha güzelmiş aslında.\" Bardağı ışığa tutuyor.", "\"Şekersiz lütfen. Neyse, bir şeker olsun. İki olsun hatta.\"", "\"Birinin bana karşılıksız bir şey ısmarladığını hatırlamıyorum. Garip hissettim.\"", "\"Şirketlerin deposunda ne varsa kilit altında. Ama kilidin de bir fiyatı var.\"" };
+        private void CayIc(string nm, int w, int d)
+        {
+            if (!NHSave.Pay(40)) { Say(nm, "\"Cebin boş galiba. Dert değil, bir dahakine ben ısmarlarım.\""); return; }
+            string[] l = w < 0 ? CayF : w > 0 ? CayZ : CayO; NHSave.Rep(d, 5); atmo.hour = (atmo.hour + .25f) % 24; NHSokak.Cay(player.WorldPos); Say(nm, l[rng.Int(0, l.Length)], new Opt("Afiyet olsun", null));
         }
         private const int EvCount = 7;
         private void Events(int e)
