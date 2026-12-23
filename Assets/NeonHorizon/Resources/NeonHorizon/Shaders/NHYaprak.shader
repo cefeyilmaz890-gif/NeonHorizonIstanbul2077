@@ -73,7 +73,7 @@ Shader "NeonHorizon/Yaprak"
             )
             {
                 Varyings input = i.v; UNITY_SETUP_INSTANCE_ID(input); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                float4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv); float3 gn = normalize(cross(ddx(input.positionWS), ddy(input.positionWS))); float yan = abs(dot(gn, normalize(GetWorldSpaceViewDir(input.positionWS)))); clip(t.a - _Cutoff); clip(yan - .16 - .12 * frac(52.9829 * frac(dot(input.positionCS.xy, float2(.06711, .00584)))));   // yandan görünen kart çizgiye dönmesin
+                float4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv); float3 gn = normalize(cross(ddx(input.positionWS), ddy(input.positionWS))); float yan = abs(dot(gn, normalize(GetWorldSpaceViewDir(input.positionWS)))); clip(t.a - _Cutoff); float gr = frac(52.9829 * frac(dot(input.positionCS.xy, float2(.06711, .00584)))); clip(yan - .16 - .12 * gr); clip(saturate((distance(input.positionWS, _WorldSpaceCameraPos) - 1.5) / 3.5) - gr * .97 - .02);   // yandan görünen kart çizgiye dönmesin
                 SurfaceData s = (SurfaceData)0; s.alpha = 1; s.normalTS = float3(0, 0, 1); float ic = saturate(max(i.c.r, max(i.c.g, i.c.b))); s.occlusion = lerp(.45, 1, ic);
                 s.albedo = t.rgb * i.c.rgb * _BaseColor.rgb * lerp(1.0, .78, _NH_Wet); s.smoothness = lerp(_Smoothness, .6, _NH_Wet * .7);
                 InputData d; InitializeInputData(input, s.normalTS, d); InitializeBakedGIData(input, d);

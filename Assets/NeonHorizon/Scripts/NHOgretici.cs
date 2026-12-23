@@ -6,8 +6,8 @@ namespace NeonHorizon
     public class NHOgretici : MonoBehaviour
     {
         private NHPlayer pl; private NHHud hud; private NHMap map; private int adim; private float t, yol, tamam; private Vector3 son; private GUIStyle st;
-        private static readonly string[] Bas = { "Biraz yürü", "Koş", "Eğil", "Biriyle konuş", "Bir araca bin", "Haritada hedef seç", "Telefonuna bak", "Gelişimine bak" };
-        private static readonly string[] Ne = { "W A S D ile yürü, fareyle etrafa bak", "Yürürken Shift basılı tut", "X tuşuna bas. Koşarken basarsan kayarsın", "Birinin yanına git, C tuşuna bas", "Motorun ya da arabanın yanında E tuşuna bas", "M ile haritayı aç, bir yere sağ tıkla", "P tuşuna bas", "K tuşuna bas. Yaptıkça gelişirsin" };
+        private static readonly string[] Bas = { "Biraz yürü", "Koş", "Eğil", "Biriyle konuş", "Bir araca bin", "Haritada hedef seç", "Telefonuna bak", "Gelişimine bak", "Bir iş al" };
+        private static readonly string[] Ne = { "W A S D ile yürü, fareyle etrafa bak", "Yürürken Shift basılı tut", "X tuşuna bas. Koşarken basarsan kayarsın", "Birinin yanına git, C tuşuna bas", "Motorun ya da arabanın yanında E tuşuna bas", "M ile haritayı aç, bir yere sağ tıkla", "P tuşuna bas", "K tuşuna bas. Yaptıkça gelişirsin", "J tuşuna bas. Yayayken kurye, arabada yarış" };
         public static int Adet => Bas.Length; public int Adim => adim;
         public static NHOgretici Kur(Transform kok, NHPlayer p, NHHud h, NHMap m) { NHOgretici o = new GameObject("Ogretici").AddComponent<NHOgretici>(); o.transform.SetParent(kok, false); o.pl = p; o.hud = h; o.map = m; o.son = p.WorldPos; return o; }
         private bool Oldu(float dt)
@@ -16,7 +16,7 @@ namespace NeonHorizon
             {
                 case 0: { Vector3 d = pl.WorldPos - son; d.y = 0; son = pl.WorldPos; if (d.magnitude < 3) yol += d.magnitude; return yol > 6; }
                 case 1: if (pl.Vehicle == null && NHInput.Held(NHKey.Shift) && pl.SpeedKmh > 12) yol += dt; return yol > 1.2f;
-                case 2: return NHInput.Down(NHKey.X); case 3: return pl.social != null && pl.social.Open; case 4: return pl.Vehicle != null; case 5: return map.HasTarget; case 6: return NHTelefon.Acik; default: return NHInput.Down(NHKey.K);
+                case 2: return NHInput.Down(NHKey.X); case 3: return pl.social != null && pl.social.Open; case 4: return pl.Vehicle != null; case 5: return map.HasTarget; case 6: return NHTelefon.Acik; case 7: return NHInput.Down(NHKey.K); default: return NHInput.Down(NHKey.J);
             }
         }
         /// <summary>Eğitim bittiyse false döner.</summary>

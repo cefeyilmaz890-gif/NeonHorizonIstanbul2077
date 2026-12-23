@@ -31,7 +31,7 @@ namespace NeonHorizon
         {
             "WASD", "Yürü / sür", "Sol çubuk", "Fare", "Etrafa bak", "Sağ çubuk", "Shift", "Koş / turbo", "Sol çubuğa bas", "Space", "Zıpla / el freni", "A", "X", "Eğil (koşarken: kay)", "B", "E", "Araca bin / in, araba al", "X",
             "V", "1. / 3. şahıs", "Sağ çubuğa bas", "M", "Harita", "Select", "Esc", "Duraklat", "Start", "1 - 9", "Silah seç", "", "Sol / sağ tık", "Ateş et / nişan al", "", "R", "Şarjör (silahsızken yağmur)", "",
-            "C", "Sohbet et", "", "P", "Telefon", "", "F", "Fener / far", "", "G", "Korna", "", "Q", "Sonraki şarkı", "", "N", "Sonraki saat dilimi", "", "T", "Zamanı hızlandır", "", "H", "Yardım kutusu", "", "K", "Gelişim", "", "O", "Fotoğraf modu", ""
+            "C", "Sohbet et", "", "P", "Telefon", "", "F", "Fener / far", "", "G", "Korna", "", "Q", "Sonraki şarkı", "", "N", "Sonraki saat dilimi", "", "T", "Zamanı hızlandır", "", "H", "Yardım kutusu", "", "K", "Gelişim", "", "O", "Fotoğraf modu", "", "J", "İş al (yaya kurye, araçta yarış)", ""
         };
 
         public void Show(Page p)
@@ -212,7 +212,7 @@ namespace NeonHorizon
         private void Controls()
         {
             Txt(82, 214, 500, 40, "Kontroller", sHead, NHHud.Cy); Txt(82, 258, 130, 26, "Klavye, fare", sSmall, Dim); Txt(230, 258, 200, 26, "Ne yapar", sSmall, Dim); Txt(570, 258, 180, 26, "Oyun kolu", sSmall, Dim); Box(80, 288, 660, 2, Cream, .35f); float y = 296;
-            if (paint) for (int i = 0; i < Keys.Length; i += 3) { Box(80, y + 2, 132, 26, Cream, .1f); Txt(80, y, 132, 30, Keys[i], sKey, NHHud.Ye); Txt(230, y, 330, 30, Keys[i + 1], sText, Cream); if (Keys[i + 2].Length > 0) Txt(570, y, 180, 30, Keys[i + 2], sText, NHHud.Cy); y += 31; }
+            if (paint) for (int i = 0; i < Keys.Length; i += 3) { Box(80, y + 2, 132, 26, Cream, .1f); Txt(80, y, 132, 30, Keys[i], sKey, NHHud.Ye); Txt(230, y, 330, 30, Keys[i + 1], sText, Cream); if (Keys[i + 2].Length > 0) Txt(570, y, 180, 30, Keys[i + 2], sText, NHHud.Cy); y += 30; }
             if (Btn(80, 926, 250, "Geri", 0)) Close();
         }
 
