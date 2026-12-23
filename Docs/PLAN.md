@@ -22,5 +22,14 @@ Kurallar: her bölümden sonra test, yerel commit, H'ye yedek (üstüne yazılı
 
 Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkabı, motorun kaldırım/ıslak yol denemesi, motor/tekne sesi.
 
+## Durum (23 Aralık 2026 sabahı)
+**Oyunda çalışıyor:** gerçek harita, çatışma, ganimet, siber donanım, telefon, polis ve yıldızlar, 9 rastgele olay, ağaçlar, derin vitrinler, gerçek dükkân tabelaları, araç hasarı ve tamir, NPC tepkileri, kediler, martılar, seyyar tezgâhlar, çim, gelişim (K), 3 kayıt yuvası, harita işaretleri, eğitim, fotoğraf modu (O), kurye ve sokak yarışı (J), çay ısmarlama, hologram nazar, zorluk ayarı.
+
+**Elle denenmedi:** seslerin kulağa nasıl geldiği, garaj tamiri, hacklerin tek tek hissi, yarış süreleri (altın 23 m/sn, gümüş 18, bronz 14) ve kurye süresi gerçek sürüşle dengeli mi, oyun kolu ile yeni tuşlar.
+
+**Sırada (16. madde):** yarışta rakip sürücüler, ev, mini oyunlar, ekip emirleri, bölge mücadelesi, berber, dinamik müzik, çoklu son, NPC günlük hayatı, erişilebilirlik.
+
+**Bilinen küçük kusurlar:** bazı binalarda balkon dikey tabelanın önüne geliyor; dar pencerede bildirim yazısı iş kutusunun üstüne biniyor.
+
 ## Wifi bekleyen büyük indirmeler
 (henüz yok)

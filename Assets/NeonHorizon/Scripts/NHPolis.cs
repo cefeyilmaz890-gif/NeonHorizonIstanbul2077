@@ -95,12 +95,12 @@ namespace NeonHorizon
         }
         private bool Yakin(float r) { foreach (Ekip e in ekip) if (e.v != null && e.goruyor && (e.v.transform.position - pl.WorldPos).sqrMagnitude < r * r) return true; return false; }
         /// <summary>Ekipler iz sürmeyi bırakır: yakındakiler gözden kaybolana kadar yoluna gider.</summary>
-        private void Kacti() { isi = 0; Yildiz = 0; Goruluyor = false; tut = 0; foreach (Ekip e in ekip) { if (e.sq != null) e.sq.Dismiss(); e.sq = null; if (e.ses != null) e.ses.Stop(); if (e.v == null || e.barikat) continue; e.indi = false; e.v.Driven = true; e.s.dur = false; e.s.dogrudan = null; e.s.hiz = 11; e.omur = 0; Vector3 q = e.v.transform.position, d = (q - pl.WorldPos).normalized * 260; e.s.Rota(new Vector2(q.x + d.x, q.z + d.z)); } NHHud.Toast("İzini kaybettirdin"); NHAudio.Play(NHAudio.Sfx.Arrive, .5f); }
+        private void Kacti() { isi = 0; Yildiz = 0; Goruluyor = false; tut = 0; foreach (Ekip e in ekip) { if (e.sq != null) e.sq.Dismiss(); e.sq = null; if (e.ses != null) e.ses.Stop(); if (e.v == null || e.barikat) continue; e.indi = false; e.v.Driven = true; e.s.dur = false; e.s.dogrudan = null; e.s.hiz = 11; e.omur = 0; Vector3 q = e.v.transform.position, d = (q - pl.WorldPos).normalized * 260; e.s.Rota(new Vector2(q.x + d.x, q.z + d.z)); } { string ms = NHMetin.Sec("polis", "kaybetti"); NHHud.Toast("İzini kaybettirdin" + (ms != null ? ".  Telsiz: " + ms : "")); }; NHAudio.Play(NHAudio.Sfx.Arrive, .5f); }
         private void Uzaklas(float dt) { for (int i = ekip.Count - 1; i >= 0; i--) { Ekip e = ekip[i]; if (e.v == null || e.v == pl.Vehicle) { ekip.RemoveAt(i); continue; } e.omur += dt; Vector3 q = e.v.transform.position; float u = (q - pl.WorldPos).magnitude; if ((u > 70 || e.omur > 20) && !Gorunur(q) || u > 300) { Birak(e, true); ekip.RemoveAt(i); continue; } if (e.barikat) e.tepe.Tick(dt); else e.s.Tick(dt, tr); } }
         private void Yakala()
         {
             long ceza = System.Math.Min(NHSave.Money, 1500 + (long)(isi * 80)); if (ceza > 0) NHSave.Pay(ceza); Vector3 p = pl.WorldPos, to = p; string ad = ""; float b = 1e12f; foreach (NHVenues.Venue v in NHVenues.All) if (v.type == NHVenueType.Police) { float q = (v.c - new Vector2(p.x, p.z)).sqrMagnitude; if (q < b) { b = q; to = new Vector3(v.c.x, 0, v.c.y); ad = v.name; } }
-            Temizle(false); NHTelefon.Olay("karakol"); if (b < 1e11f) hud.onTravel?.Invoke(to); NHHud.Toast((ad == "" ? "Karakol" : ad) + ": İfaden alındı. Ceza " + NHSave.TL(ceza));
+            Temizle(false); NHTelefon.Olay("karakol"); if (b < 1e11f) hud.onTravel?.Invoke(to); NHHud.Toast((ad == "" ? "Karakol" : ad) + ": " + (NHMetin.Sec("polis", "yakaladı") ?? "İfaden alındı.") + " Ceza " + NHSave.TL(ceza));
         }
 
         /// <summary>Mini harita için ekiplerin yeri.</summary>

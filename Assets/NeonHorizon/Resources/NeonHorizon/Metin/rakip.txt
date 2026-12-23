@@ -1,0 +1,12 @@
+Paslı | Modifiyeli eski sedan | Boyasına bakma, huyu serttir. | Motor değil, yol beni sattı.
+Kıvılcım | Alçak gövdeli elektrikli coupe | Sessiz gelirim, ses getiririm. | Şarjım değil, şansım bitti.
+Duman | Turbo hatchback | Aynada beni görürsen çok geçtir. | Aynayı kıracağım, moralim bozuldu.
+Martı | Hafif spor coupe | Bu sokaklarda kanatlarım var. | Rüzgâr ters esti, ne yapayım?
+Kobra | Siyah muscle car | Virajda dua etmeyi unutma. | Virajı fazla sevdim galiba.
+Çekiç | Ağır modifiyeli sedan | Önümden çekil, yol dar. | Tamam, bu seferlik yol senin.
+Hayalet | Mat gri süper otomobil | Beni görmeden geçemezsin. | Bir anlığına görünmez oldum herhâlde.
+Paspas | Eski model ralli arabası | Bu araba benden beter, inatçı. | Kaportası benden daha çok üzüldü.
+Fırtına | Mavi elektrikli spor araba | Şimşek çakmadan finişteyim. | Yağmur sensörü kafayı yedi.
+Çakal | Turuncu drift coupe | Düz gitmek bana göre değil. | Zaten düz yolda yarış mı olur?
+Kül | Karbon kaplı yarış sedanı | Bu gece iz bırakmayacağım. | İz bıraktım da yanlış yere oldu.
+Son Durak | Eski ama güçlü spor coupe | Benim için finiş çizgisi yok. | Bugünlük son durak burasıymış.

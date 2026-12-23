@@ -122,7 +122,7 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------ SOKAK SOHBETİ
-        private class Topic { public int w; public string n, a, b, ra, rb; public int da, db; public Topic(int w, string n, string a, string ra, int da, string b, string rb, int db) { this.w = w; this.n = n; this.a = a; this.ra = ra; this.da = da; this.b = b; this.rb = rb; this.db = db; } }
+        private class Topic { public string semt = ""; public int w; public string n, a, b, ra, rb; public int da, db; public Topic(int w, string n, string a, string ra, int da, string b, string rb, int db) { this.w = w; this.n = n; this.a = a; this.ra = ra; this.da = da; this.b = b; this.rb = rb; this.db = db; } }
         // w: -1 fakir semt, 0 her yer, 1 zengin semt
         private static readonly Topic[] Topics =
         {
@@ -155,12 +155,26 @@ namespace NeonHorizon
             new Topic(0, "Radyoda eski bir şarkı çaldı, annem mutfakta ağladı. Şarkı mı güzeldi, annem mi yoruldu bilemedim.", "İkisi de olabilir", "Eve erken gideyim ben bu akşam.", 3, "Sarıl annene", "Sarılacağım. Sağ ol.", 4),
             new Topic(0, "Bana mı baktın? Tanıdım sandım. Yüzün denizci yüzü.", "Kalamış'tanım, teknem var", "Belli! Rüzgârın hayırlı olsun.", 2, "Karıştırdın", "Olur öyle, şehir büyük.", 0),
         };
+        private static List<Topic> konu;
+        /// <summary>Koddaki sohbetler + Metin/sokak.txt. Satır: Semt(fakir|orta|zengin) | söz | cevap A | tepki | cevap B | tepki</summary>
+        private static List<Topic> Konular()
+        {
+            if (konu != null) return konu; konu = new List<Topic>(Topics); TextAsset f = Resources.Load<TextAsset>("NeonHorizon/Metin/sokak"); if (f != null) foreach (string s in f.text.Split('\n')) { string[] q = s.Split('|'); if (q.Length != 6) continue; for (int i = 0; i < 6; i++) q[i] = q[i].Trim(); int p = q[0].IndexOf('('); if (p < 1) continue; string sinif = q[0].Substring(p); konu.Add(new Topic(sinif.StartsWith("(fakir") ? -1 : sinif.StartsWith("(zengin") ? 1 : 0, q[1], q[2], q[3], 2, q[4], q[5], 1) { semt = Buyuk(q[0].Substring(0, p)) }); } return konu;
+        }
+        private static string Buyuk(string s) => s.ToUpper(new System.Globalization.CultureInfo("tr-TR"));
+        public static int KonuSay => Konular().Count;
+        /// <summary>Önce bu semtin anlatılmamış sözü, sonra aynı gelir grubundan biri. Havuzun yarısı anlatılmadan hiçbir söz tekrarlanmaz.</summary>
+        private Topic KonuSec(int w)
+        {
+            List<Topic> l = Konular(); if (told.Count > l.Count / 2) told.Clear(); string yer = Buyuk(NHWorld.DistrictName(player.WorldPos)); int en = -1, n = 0; if (rng.Chance(.7f)) for (int i = 0; i < l.Count; i++) if (l[i].semt != "" && yer.Contains(l[i].semt) && !told.Contains(i) && rng.Int(0, ++n) == 0) en = i;
+            if (en < 0) { n = 0; for (int i = 0; i < l.Count; i++) if ((l[i].w == 0 || l[i].w == w) && !told.Contains(i) && rng.Int(0, ++n) == 0) en = i; } if (en < 0) { told.Clear(); en = 0; } told.Add(en); return l[en];
+        }
         private static readonly string[] Hello = { "Selam", "İyi akşamlar", "Kolay gelsin", "Merhaba" };
         private void Street(int id)
         {
             ped = id; Vector3 me0 = player.WorldPos; if (id >= 0) traffic.HoldPed(id, 60); int d = District, w = NHMapData.Wealth(d), rep = NHSave.Rep(d); if (rep <= -8 && rng.Chance(.6f)) { Say("Mahalleli", "Seni tanıyorum ben. Geçen gün ortalığı birbirine katan sensin. Bizden uzak dur."); return; }
             if (id >= 0 && id == evPed) { evPed = -1; Events(evId); return; } if (rng.Chance(.65f) && NHDefne.Basla("sokak")) return;
-            Topic t = null; for (int k = 0; k < 40; k++) { int i = rng.Int(0, Topics.Length); Topic q = Topics[i]; if (q.w != 0 && q.w != w || told.Contains(i) && k < 30) continue; t = q; told.Add(i); if (told.Count > 20) told.Clear(); break; } if (t == null) t = Topics[0];
+            Topic t = KonuSec(w);
             string nm = w < 0 ? "Mahalleli" : w > 0 ? "Semt sakini" : "Yoldan geçen"; if (rep >= 15) nm += "  (seni tanıyor)";
             Say(nm, (rep >= 15 ? "Oo, hoş geldin! " : "") + t.n, new Opt(t.a, () => { if (t.a.Contains("(500 TL)") && !NHSave.Pay(500)) return; NHSave.Rep(d, t.da); Say(nm, t.ra); }), new Opt(t.b, () => { NHSave.Rep(d, t.db); Say(nm, t.rb); }), new Opt("Gel bir çay içelim  (40 TL)", () => CayIc(nm, w, d)), new Opt("Görüşürüz", null));
         }

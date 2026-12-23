@@ -1,0 +1,40 @@
+Kadıköy(fakir) | Şu kaldırım da benden çok yoruldu be abi. | Bir çay iç, kendine gel. | Çayla asfaltı mı tamir edeceğiz? | Belediyeye yaz. | Yazdım, mesajıma otomatik cevap bile gelmedi.
+Yeldeğirmeni(orta) | Dün gece yine gökyüzünde mavi ışıklar vardı. | Belki kuzey ışıklarıdır. | Kuzey değil oğlum, bizim trafo patlıyor. | Belki reklamdır. | Her şeyin reklamı olur mu be?
+Hasanpaşa(fakir) | Şu robot köpek bütün gün beni takip ediyor. | Mama ver, belki sever. | Elektrikle çalışıyor, mama ne alaka? | Tekmele gitsin. | Benim dizlerim ondan eski, uğraşamam.
+Moda(zengin) | Sahilde yürümek bile lüks oldu artık. | En azından deniz hâlâ güzel. | Denizin kokusu da değişti be. | Evde koşu bandı var. | Onda martı sesi yok ama.
+Rasimpaşa(orta) | Apartmanın asansörü yine kafayı yedi. | Merdiven çık, spor olur. | Yedi kat abi, spor değil vasiyet. | Teknik servisi ara. | Aradım, benden daha yorgun çıktı.
+Fikirtepe(fakir) | Şu binalar gökyüzünü bile kiraya verdi. | Manzara güzel ama. | Hangi manzara, karşı duvar mı? | Yukarı çık, hava al. | Hava da paralı artık.
+Caddebostan(zengin) | Yeni elektrikli arabamın sesi yok, tuhaf. | Sessizlik güzel işte. | Motor sesi olmadan araba mı olur? | Hoparlör taktır. | Sahte motor sesi mi dinleyeceğim?
+Kalamış(zengin) | Marina eskisi kadar huzurlu değil. | Yine de güzel yer. | Güzel de, insan eski günleri arıyor. | Başka yere taşın. | İnsan hatıralarını nereye taşısın?
+Acıbadem(orta) | Mahallede herkes birbirine yabancı oldu. | Selam ver, değişir. | Önce kafasını ekrandan kaldırsınlar. | Sen başlat muhabbeti. | Ben de unutmuşum nasıl başlanır.
+Koşuyolu(orta) | Gece şu sokaktan geçmeye korkuyorum. | Korkacak bir şey yok. | Geçen hafta çöp kutusu beni taradı. | Yanında biriyle yürü. | O da korkarsa ikimiz ne yapacağız?
+Üsküdar(orta) | Vapur sesini özledim be kardeşim. | Kayıtlarını aç dinle. | Kayıt başka, denizin içinden gelmesi başka. | Yeni ulaşım hattını kullan. | Onda martı yerine reklam duyuyorsun.
+Salacak(zengin) | Boğaz'ın ışıkları eskiden daha sıcaktı. | Hava kirliliği yüzündendir. | Belki de biz yaşlandık. | Gözlüklerini değiştir. | Gözlük değil, içim bulanık.
+Küçükbakkalköy(fakir) | Kargom üç gündür aynı sokakta dönüyor. | Kurye sistemine bak. | Sistem benden iyi geziyor maşallah. | Kendin gidip al. | Kargoyu değil, kuryeyi bulacağım artık.
+İçerenköy(orta) | Evdeki asistan sabah beni uyandırmadı. | Bozulmuştur. | Bozulsa daha iyi, bütün gece konuştu. | Sesini kapat. | Kapatıyorum, başka odadan cevap veriyor.
+Göztepe(orta) | Çocukken bu sokakta top oynardık. | Şimdi de oynarsın. | Şimdi topa park cezası kesiyorlar. | Sanal sahada oyna. | Dizim değil, ruhum çizildi.
+Erenköy(zengin) | Komşum evine yapay güneş taktırmış. | Güzel fikir. | Güneşin de sahtesi çıktı ya. | Sen de taktır. | Ben gerçek sabahı bekliyorum.
+Bostancı(orta) | Denize girecek yer kalmadı. | Biraz ileride vardır. | İleride de güvenlik duvarı var. | Havuz var, git oraya. | Deniz havuzdan büyük abi.
+Merdivenköy(fakir) | Elektrik yine gitti, şaşırdık mı? | Jeneratör çalıştır. | Benzini altından pahalı. | Mum yak. | Mum da nostalji vergisine girmiş.
+Acıbadem(orta) | Yeni komşu hiç konuşmuyor. | Belki utangaçtır. | İnsan değil, ev robotuymuş. | Robotla da konuşulur. | Ben selam verdim, kullanım kılavuzu istedi.
+Kuzguncuk(orta) | Buralar eskiden daha sakindi. | Her yer değişiyor. | Biz değişmesek keşke. | Geçmişe takılma. | Geçmiş de peşimden geliyor zaten.
+Çengelköy(fakir) | Balıklar bile artık sahile uğramıyor. | Belki derine inmişlerdir. | Bizim gibi, geçim derdinden. | Yapay akvaryum al. | İçinde deniz yoksa neye yarar?
+Altunizade(zengin) | Yeni implantım bazen eski anılarımı karıştırıyor. | Güncelleme yap. | İlk aşkımı komşunun yüzüyle hatırlıyorum. | Fabrika ayarlarına dön. | O zaman da çocukluğum silinir.
+Ümraniye(fakir) | Şu drone kafamın üstünde dönüp duruyor. | Seni çekiyordur. | Çeksin, bari güzel açıdan çeksin. | Taş at. | Kamera benden hızlı, yetişemem.
+Dudullu(fakir) | Fabrikadan yine garip sesler geliyor. | Makine çalışıyordur. | Makine değil, sanki iç çekiyor. | Kulaklığını tak. | Kulaklıkta da vardiya anonsu var.
+Ataşehir(zengin) | Binanın havalandırması bozulmuş. | Pencereyi aç. | Pencerede de hava filtresi var. | Servis çağır. | Servis gelene kadar oksijen biter.
+Kayışdağı(orta) | Mahalledeki kediler kayboldu. | Belki başka yere gitmişlerdir. | Hepsi aynı gece gitti, tuhaf. | Kamera kayıtlarına bak. | Kamerada sadece mama yiyen bir robot var.
+Maltepe(orta) | Sahil yolunda yürümek istiyorum. | Hadi çıkalım. | Dizlerim eski, yol benden hızlı. | Bisiklet kirala. | Bisikletin şarjı benden önce bitiyor.
+Kartal(fakir) | Apartmanın çatısı yine akıtıyor. | Ustaya haber ver. | Usta geçen ay geldi, hâlâ yukarıda olabilir. | Kendin tamir et. | Ben çivi çakamam, çiviyi ikna ederim.
+Pendik(orta) | Gece gökyüzünde yıldız göremedim. | Şehir ışıkları yüzündendir. | Çocukken daha çoktu sanki. | Teleskop al. | Yıldızları görmek için de abonelik mi?
+Tuzla(fakir) | Limandan gelen koku iyice arttı. | Rüzgâr ters esiyordur. | Rüzgârın da bahanesi hazır. | Maskeni tak. | Maskenin filtresi maaştan pahalı.
+Esenyalı(fakir) | Bugün yine işe geç kaldım. | Alarm kur. | Alarm çaldı, ben duymadım. | Erken yat. | Vardiya erken bitse keşke.
+Sancaktepe(orta) | Çocuğa eski oyuncak aldım. | Mutlu oldu mu? | Oyuncak bozuk ama çok sevdi. | Yenisi daha iyi olurdu. | Yenisi onunla konuşmuyor ki.
+Çekmeköy(zengin) | Bahçedeki ağaç kurudu. | Yenisi dikilir. | Aynı gölgeyi vermez ki. | Yapay ağaç al. | Yaprağına dokununca soğuk geliyor.
+Beykoz(zengin) | Orman sessizliğini özlemişim. | Burada da sessizlik var. | Buradaki sessizlik pahalıya satılıyor. | Şehirden uzaklaş. | Şehir insanın içine kurulmuş bir kere.
+Paşabahçe(orta) | Eski evimizin yerinde kule dikmişler. | Manzara değişmiştir. | Manzara değil, hayatımız değişti. | Yeni ev bak. | Eski evin kapısı hâlâ aklımda.
+Çamlıca(zengin) | Şehri tepeden izlemek güzel. | Her şey ayaklarının altında. | Keşke dertler de öyle olsa. | Aşağı in, insanlarla konuş. | İnsan bazen kalabalıkta daha yalnız.
+Eminönü(fakir) | Simitçi robot bugün bana selam vermedi. | Güncellemesi gelmiştir. | Eskiden adımı bilirdi. | Yeni model al. | Ben simit alıyorum, robot değil.
+Karaköy(orta) | Gece dükkânı kapatırken içim daralıyor. | Yarın yine açarsın. | Ya bir gün kimse gelmezse? | İşleri internete taşı. | İnsan sesi olmadan dükkânın tadı yok.
+Balat(fakir) | Duvarlar bile bizden daha renkli artık. | Boya yaptır sen de. | Boyaya param yetse önce evi boyarım. | Fotoğrafını çek. | Fotoğrafta kira görünmüyor neyse ki.
+Şişhane(orta) | Eski plakları toplamaya başladım. | Güzel hobi. | İçindeki cızırtı bana iyi geliyor. | Dijital müzik dinle. | Dijitalde o cızırtının hatırası yok.

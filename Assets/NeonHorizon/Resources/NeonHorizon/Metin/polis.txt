@@ -1,0 +1,30 @@
+uyarı | Hey teneke, sağa çek, yoksa tekerini kilitlerim.
+uyarı | Kırmızı ışık süs mü sanıyorsun, in aşağı!
+uyarı | Egzoz değil o, resmen mahalle uyandırma servisi.
+uyarı | Megafonu açtım, kulaklarını tıkasan da duyacaksın.
+uyarı | Hız sınırını aşmışsın, maaşınla vedalaşmaya başla.
+uyarı | Dronunu indir, yoksa bizim şahinle tanışır.
+uyarı | Kimlik taraması başarısız, bahane üretme, yanaş.
+uyarı | Bu sokakta drift yasak, git sahilde artistlik yap.
+uyarı | Farların gözümü aldı, birazdan ben senin gününü alacağım.
+uyarı | Son ihtar, bir daha gazlarsan yaya kalırsın.
+kovalama | Peşindeyiz, o hurda motorla kaçabileceğini mi sandın?
+kovalama | Ara sokağa girme, orada kamera da var, biz de varız.
+kovalama | Frenlerin tutmuyor galiba, duvara bizden önce çarpma.
+kovalama | Merkez, şüpheli simitçinin yanından tersten geçti!
+kovalama | Turboyu açtık, çayını bitirdiysen in aşağı.
+kovalama | Havadan dron kilitlendi, çatıya saklanamazsın.
+kovalama | Makas atma ustası, birazdan dikiş atacağız.
+kovalama | Çöp konteynerini devirdin, temizlikçi bize sövecek.
+kovalama | Yavaşla kardeşim, lastiklerin dumanı İstanbul'u kapladı.
+kovalama | Köprüye çıkarsan işin biter, tuzak kuruldu.
+kaybetti | Tüh, sis çöktü, görsel temas koptu merkez.
+kaybetti | Ara sokakta kayboldu, mahalleli de bize güldü.
+kaybetti | Sinyal kesildi, galiba jammer yedi bizim cihaz.
+kaybetti | Vapurun arkasından duman bıraktı, kaçtı gitti.
+kaybetti | Dron pili bitti, tam köşeyi dönerken düştü.
+kaybetti | Bu seferlik şansı yaver gitti, yarın görüşürüz.
+kaybetti | Radar kör noktasına girdi, izini sildi.
+kaybetti | Tutanak yazıyorum: "şüpheli, yer yarıldı içine girdi."
+yakaladı | Bitti bu iş, elleri gör, motoru sustur!
+yakaladı | Güzel kaçtın ama duvar senden daha sert çıktı.

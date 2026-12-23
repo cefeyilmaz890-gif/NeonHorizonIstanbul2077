@@ -1,0 +1,30 @@
+Posta-Kargo | Kargonuz boğaza düştü, teslimat için 199 kredi atın.
+Vergi-Bot | Yanlışlıkla çok iyi vatandaş oldunuz, ceza kesin.
+Banka-AI | Hesabınız çalındı, şifrenizi bana söyleyin kontrol edeyim.
+Savcı-Holo | Adınız siber baklava soruşturmasına karıştı, arayın.
+Sigorta | Uçan arabanızın ruhu çekilmiş, poliçe yenileyin.
+Elektrik | Faturanızı ödemezseniz komşunun prizini keseriz.
+Nüfus-X | Dijital kimliğiniz eskidi, yeni fotoğraf için gülümseyin.
+Kripto-Dayı | Bu coin yarın aya çıkacak, böbreğini hazırla.
+Polis-Sanal | Kırmızı ışıkta gülümsediniz, ifade vermeye gelin.
+Hastane | Biyonik diziniz garanti dışı, yürümeyi durdurun.
+Belediye | Sokakta fazla sesli nefes aldınız, çevre payı yatırın.
+İcra-Bot | Borcunuzdan dolayı kedinizin sesi haczedildi.
+Miras-AI | Uzak akrabanızdan 400 bin kredi kaldı, IBAN atın.
+GSM-Operatör | Dakikanız bitti, şimdi sadece fısıldayabilirsiniz.
+Gümrük | Yurt dışından gelen sahte çip takıldı, vergi verin.
+Kargo-Dron | Kapıdayım ama balkonda kedi var, bahşiş bırakın.
+Sağlık-Net | Uyku kaliteniz düşük, vergi iadesi iptal edildi.
+Mahkeme | E-tebligat okunmadı, telefonunuz küstü.
+Kredi-Kart | Limitiniz doldu, artık sadece hayal kurabilirsiniz.
+Simit-Bank | Susam teminatlı kredi onaylandı, imza atın.
+İhbar-Hattı | Komşunuz sessizce börek yiyor, ihbar ödülü kazanın.
+Taksi-Ağ | Şoför size kırıldı, 300 kredi özür ücreti yazıldı.
+Eğitim-Bot | Diplomayı unutmuşsunuz, ilkokula geri alındınız.
+Hava-Kurumu | Bulut kirlettiniz, şemsiye vergisi çıktı.
+Otopark | Arabanız 3 saniye fazla durdu, arsa sahibi oldu.
+Siber-Hoca | Cüzdanınızdaki nazar boncuğu güncellenmeli.
+Vize-AI | Kadıköy'e geçiş izniniz askıya alındı, belge yollayın.
+Medya-Bot | Hakkınızda kötü yorum çıktı, sildirmek için ödeyin.
+Diyet-Ağ | Gece midye yediniz, sağlık puanınız düştü.
+Şans-Topu | Büyük ikramiye çıktı, vergisini siz ödeyin yeter.

@@ -11,6 +11,7 @@ namespace NeonHorizon
         private class Marti { public Transform t, kl, kr; public float a, r, y, v, faz; }
         private static NHSokak me; private NHPlayer pl; private NHAtmosphere atmo; private readonly List<Kedi> kedi = new List<Kedi>(); private readonly List<Tezgah> tez = new List<Tezgah>(); private readonly List<Marti> marti = new List<Marti>(); private float tara, martiSes, martiVar; private Vector3 suYer; private Kedi yk; private Tezgah yt;
         private AudioClip miyav, mir, ciglik; private AudioSource[] ses; private int sesI; private static readonly string[] Ad = { "Simit al (60 TL)", "Midye dolma ye (150 TL)", "Kestane al (120 TL)", "Közde mısır al (90 TL)" }; private static readonly long[] Fiyat = { 60, 150, 120, 90 }; private static readonly float[] Can = { 12, 22, 16, 18 };
+        private static readonly string[] Satici = { "simitçi", "midyeci", "kestaneci", "mısırcı" };
         private static readonly string[][] Laf = {
             new[] { "Simitçi: Tazecik, fırından yarım saat önce çıktı.", "Simitçi: Susamı bol, derdi az. Afiyet olsun.", "Simitçi: 2077 oldu, simidin deliği hâlâ aynı abi." },
             new[] { "Midyeci: Limonu bol sıktım, dur deme bana.", "Midyeci: Saymıyorum, sen söyle kaç tane yedin. Güven işi.", "Midyeci: Bunlar gerçek Boğaz midyesi, sentetik değil ha!" },
@@ -79,7 +80,7 @@ namespace NeonHorizon
         }
         public static void Kullan()
         {
-            if (me == null) return; if (me.yt != null) { int t = me.yt.tur; if (!NHSave.Pay(Fiyat[t])) return; NHLootFight.Heal(Can[t], 0, true); NHSave.Rep(NHWorld.DistrictAt(me.yt.p.x, me.yt.p.z), 1); NHHud.Toast(Laf[t][Random.Range(0, Laf[t].Length)]); }
+            if (me == null) return; if (me.yt != null) { int t = me.yt.tur; if (!NHSave.Pay(Fiyat[t])) return; NHLootFight.Heal(Can[t], 0, true); NHSave.Rep(NHWorld.DistrictAt(me.yt.p.x, me.yt.p.z), 1); { string ms = Random.value < .75f ? NHMetin.Sec("tezgah", Satici[t]) : null; NHHud.Toast(ms != null ? char.ToUpper(Satici[t][0]) + Satici[t].Substring(1) + ": " + ms : Laf[t][Random.Range(0, Laf[t].Length)]); } }
             else if (me.yk != null) { Kedi k = me.yk; k.hal = 3; k.sure = 25; me.Cal(me.mir, k.p, .9f, 1); NHHud.Toast(KediLaf[Random.Range(0, KediLaf.Length)]); NHSave.Rep(NHWorld.DistrictAt(k.p.x, k.p.z), 1); }
         }
 

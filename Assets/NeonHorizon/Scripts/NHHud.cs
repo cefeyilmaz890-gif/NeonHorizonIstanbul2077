@@ -8,6 +8,7 @@ namespace NeonHorizon
         public NHPlayer player; public NHAtmosphere atmo; public NHMap map; public Camera cam; public float loading; public string loadingText = ""; public bool done, hidden; public bool MapOpen { get; private set; } public System.Action<Vector3> onTravel; public bool help = true;
         private Texture2D art; public GUIStyle Title, Big, Mid, Small, Center; private string zone = "", street = ""; private float stT; private float zoneT, helpT = 12f; private static string toast = ""; private static float toastT;
         public static readonly Color Cy = new Color(.1f, .9f, 1f), Mg = new Color(1f, .1f, .6f), Bg = new Color(.02f, .015f, .05f, .74f);
+        public static bool Bos => toastT <= 0;
         public static void Toast(string s) { toast = s; toastT = 3.5f; }
         private void Awake() { art = Resources.Load<Texture2D>("NeonHorizon/NH_Map"); toastT = 0; }
 
