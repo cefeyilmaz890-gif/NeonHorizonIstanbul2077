@@ -1,0 +1,108 @@
+yarış | {0} semtinde gece yarışını ilk sırada bitiren sürücü, martıların alkışları arasında izini kaybettirdi.
+yarış | {0} semtindeki yasadışı yarışta birincilik kupası yerine radar flaşı patladı; kazanan çoktan kayıplarda.
+yarış | {0} semtinde asfaltı ağlatan yarışta liderlik el değiştirdi, kahvehanede iddialar havada uçuştu.
+yarış | {0} semtinde sabaha karşı yapılan yarışta damalı bayrağı ilk gören araç, lastik kokusu bıraktı.
+yarış | {0} semtinde yokuş inişinde rekor kırıldı; sürücü bitiş çizgisini çaycıdan önce geçti.
+yarış | {0} semtinde iki dronun hakemlik yaptığı yarışta birinci çıkan sürücü geceye damga vurdu.
+yarış | {0} semtinde kornalar eşliğinde başlayan yarış, tek bir çizik bile almadan zirvede bitti.
+yarış | {0} semtinde sokak lambalarının şahit olduğu yarışta birincilik, soğukkanlı frenle geldi.
+yarış | {0} semtinde yağmur altında koşulan yarışta kazanan, sis perdesini ilk yaran isim oldu.
+yarış | {0} semtinde mahalleliyi uykudan uyandıran yarışta lider, son virajda herkesi şaşırttı.
+yarış | {0} semtinde trafiği altüst eden yarışın galibi, ödülünü almadan ara sokağa saptı.
+yarış | {0} semtinde gece yarısı yarışını kazanan sürücü, bu sabah da gündemin ilk sırasında.
+yarış kaybı | {0} semtindeki yarışta {1} sırayı alan sürücü, bahisçilerin moralini yerle bir etti.
+yarış kaybı | {0} semtinde nefes kesen yarış {1} sıra ile bitti; en azından tamponu sağlam kaldı.
+yarış kaybı | {0} semtinde iddialı başlayan yarış, {1} sıra tabelasıyla hayal kırıklığına döndü.
+yarış kaybı | {0} semtinde viraj hesabını tutturamayan sürücü yarışı {1} sırada tamamladı.
+yarış kaybı | {0} semtinde son düzlükte takılan araç, yarışı {1} sırada kapatıp çay molasına girdi.
+yarış kaybı | {0} semtinde {1} sırayı gören sürücü, "pilim düşüktü" savunmasıyla yetindi.
+yarış kaybı | {0} semtinde kalabalığın önünde başlayan yarış {1} sıra ile noktalandı.
+yarış kaybı | {0} semtinde martıların şaşkın bakışları arasında {1} sıra gelen isim belli oldu.
+yarış kaybı | {0} semtinde {1} sırada kalan sürücü, bir sonraki gece için rövanş sözü verdi.
+yarış kaybı | {0} semtinde fren ayarı azizliğine uğrayan yarışçı, {1} sıra ile yetindi.
+yarış kaybı | {0} semtinde {1} sıraya razı olan sürücü, tezgahlardan gelen esprilere hedef oldu.
+yarış kaybı | {0} semtinde gece yarışının {1} sıra sonucu, mahallede yeni geyik konusu açtı.
+kaçış | {0} semtinde {1} yıldız alarmı veren kovalamaca, şüphelinin sis içinde kaybolmasıyla bitti.
+kaçış | {0} semtinde {1} yıldız seviyesine çıkan takip, devriye dronlarının şarjı bitince sonlandı.
+kaçış | {0} semtinde {1} yıldızlı kaçış operasyonu, bir simit tezgahının yanından sıyrılarak tamamlandı.
+kaçış | {0} semtinde {1} yıldız aranan sürücü, ara sokak ezberi sayesinde izini sildi.
+kaçış | {0} semtinde {1} yıldızla başlayan panik, köprü altı kör noktasında buharlaştı.
+kaçış | {0} semtinde {1} yıldız alarmına rağmen yakalanamayan araç, sabaha karşı bulundu.
+kaçış | {0} semtinde {1} yıldız seviyesindeki kovalamaca, kamera kayıtlarında karaltıya dönüştü.
+kaçış | {0} semtinde {1} yıldızlık kaçış, iki devriye aracını birbirine düşürerek bitti.
+kaçış | {0} semtinde {1} yıldız aranan şüpheli, vapur iskelelerinden uzaklaşıp kayboldu.
+kaçış | {0} semtinde {1} yıldız uyarısıyla başlayan takip, radarın kilitlenmesiyle düştü.
+kaçış | {0} semtinde {1} yıldızlı firar, mahallelinin "görmedik" korosu eşliğinde kapandı.
+kaçış | {0} semtinde {1} yıldız seviyesine çıkan kaçış, bu sabah tutanaklara girdi.
+yakalandı | {0} semtinde uzun süren kovalamaca, şüphelinin barikat önünde durmasıyla bitti.
+yakalandı | {0} semtinde kaçış denemesi duvara takıldı; sürücü merkez ekiplerince alındı.
+yakalandı | {0} semtinde dron takibinden kurtulamayan şüpheli, köşe başında teslim oldu.
+yakalandı | {0} semtinde lastik patlatan araç, fazla uzağa gidemeden çevrildi.
+yakalandı | {0} semtinde kimlik taraması tutmayan sürücü, sahil yolunda durduruldu.
+yakalandı | {0} semtinde ara sokakta sıkışan şüpheli, bu sabah ifade vermeye götürüldü.
+yakalandı | {0} semtinde sis perdesi dağılınca saklandığı yer belli oldu; gözaltı tamam.
+yakalandı | {0} semtinde kırmızı ışık serisi pahalıya patladı, ekipler kelepçeyi taktı.
+yakalandı | {0} semtinde mahalleliyi ayağa kaldıran kaçış, bekçi kulübesi önünde bitti.
+yakalandı | {0} semtinde yakıtı biten araç, devriye çemberinden çıkamadı.
+yakalandı | {0} semtinde sahte plaka şansı tükendi; sürücü merkeze sevk edildi.
+yakalandı | {0} semtinde gece yarısı hareketliliği, sabah saatlerinde tutanakla kapandı.
+çatışma | {0} semtinde {1} kişilik çeteyle yaşanan gerginlik, kepenklerin inmesiyle duruldu.
+çatışma | {0} semtinde {1} kişilik grubun karıştığı olayda sokak lambaları hasar gördü.
+çatışma | {0} semtinde {1} kişilik çete, baskın sonrası ara sokaklara dağıldı.
+çatışma | {0} semtinde {1} kişilik ekiple yaşanan hesaplaşma, sirenlerle son buldu.
+çatışma | {0} semtinde {1} kişilik grubun gürültüsü, tüm apartmanı ayağa kaldırdı.
+çatışma | {0} semtinde {1} kişilik çeteye karşı yapılan müdahale, tutanaklara girdi.
+çatışma | {0} semtinde {1} kişilik kadroyla başlayan kavga, dronların gelmesiyle dağıldı.
+çatışma | {0} semtinde {1} kişilik çetenin planı, tek hamlede suya düştü.
+çatışma | {0} semtinde {1} kişilik grupla yaşanan çatışma, sabah çayına konu oldu.
+çatışma | {0} semtinde {1} kişilik çete üyeleri, siper değiştiremeden geri çekildi.
+çatışma | {0} semtinde {1} kişilik baskın ekibi, mahalle raconuna takıldı.
+çatışma | {0} semtinde {1} kişilik çete olayı, bölgede güvenlik alarmı verdirdi.
+paket | {0} semtinde {1} görevi tamamlandı; kargo soğumadan alıcısına ulaştı.
+paket | {0} semtinde {1} teslimatı, trafiğe rağmen rekor sürede yapıldı.
+paket | {0} semtinde {1} işi sorunsuz bitti, kurye bahşişini kapıp uzaklaştı.
+paket | {0} semtinde {1} kutusu tek parça teslim edildi, mühür bozulmadı.
+paket | {0} semtinde {1} görevi, rüzgara ve dronlara meydan okunarak kapatıldı.
+paket | {0} semtinde {1} sevkiyatı, mahallelinin meraklı bakışları altında bitti.
+paket | {0} semtinde {1} paketi tam vaktinde indi, şikayet hattı sustu.
+paket | {0} semtinde {1} görevi başarıyla sonuçlandı; fırın ustası rahatladı.
+paket | {0} semtinde {1} teslimatı, gece vardiyasının en temiz işi oldu.
+paket | {0} semtinde {1} kutusu sahibine ulaştı, tutanakta pürüz yok.
+paket | {0} semtinde {1} görevi tamamlandı; şifre bile gerekmedi.
+paket | {0} semtinde {1} kargosu, sabah kahvesinden önce yerini aldı.
+kedi | {0} semtinde çatıdan çatıya gezen kayıp kedi, süt kokusuyla bulundu.
+kedi | {0} semtinde mahalle alarmı verdiren kedi, saksıların arasında yakalandı.
+kedi | {0} semtinde kayıp kedi operasyonu mutlu bitti; tasması hâlâ parlıyor.
+kedi | {0} semtinde dronları şaşırtan kedi, sahibine sağ salim teslim edildi.
+kedi | {0} semtinde kayıp kedi vakası kapandı, tezgah önündeki yerini aldı.
+kedi | {0} semtinde gece boyu aranan kedi, sabah çaycının yanında çıktı.
+kedi | {0} semtinde kayıp kedinin bulunması, sokakta bayram havası estirdi.
+kedi | {0} semtinde sensörleri atlatan kedi, balkondan aşağı indirildi.
+kedi | {0} semtinde kayıp kedi ilanları kaldırıldı; fırın önü güvende.
+kedi | {0} semtinde kayıp kediyi bulan sürücü, mahalleden tam not aldı.
+kedi | {0} semtinde kayıp kedi mesaisi bitti, kuyruğu yine dik duruyor.
+kedi | {0} semtinde kayıp kedi bulundu; en azından bu sabah kimse ağlamadı.
+araba | {0} semtinde çalınan araç, çiziksiz halde eski sahibine döndü.
+araba | {0} semtinde kayıp otomobil bulundu; aküsü bitik ama ruhu sağlam.
+araba | {0} semtinde çalıntı araç operasyonu, plaka değişimine rağmen bitti.
+araba | {0} semtinde yürütülen araba, galeri önünde yeniden park edildi.
+araba | {0} semtinde çalınan araç geri getirildi; torpidoda unutulan çay duruyor.
+araba | {0} semtinde kayıp otomobil, ara sokakta motoru soğumuş halde bulundu.
+araba | {0} semtinde çalıntı araç iadesi, mahallede güven tazeledi.
+araba | {0} semtinde kaçırılan araba, tek bir cam kırılmadan teslim edildi.
+araba | {0} semtinde kayıp araç bulundu; şasi numarası yine sürpriz yapmadı.
+araba | {0} semtinde çalınan otomobil, sabah vardiyasına yetiştirildi.
+araba | {0} semtinde yürüyen araç geri alındı, tamirciye iş çıkmadı.
+araba | {0} semtinde çalıntı araç dosyası, çiziksiz dönüşle kapandı.
+yolcu | {0} semtinde acil yolcu, vapur kalkmadan iskeleye bırakıldı.
+yolcu | {0} semtinde gece müşterisi, tek bir şikayet etmeden hedefine vardı.
+yolcu | {0} semtinde kıymetli yolcu, fönü bozulmadan kapıda indirildi.
+yolcu | {0} semtinde aceleci yolcu, trafiğe rağmen vaktinde yetişti.
+yolcu | {0} semtinde gece yarısı transferi, bahşişle taçlandırıldı.
+yolcu | {0} semtinde yağmurda kalan yolcu, kuru şekilde evine bırakıldı.
+yolcu | {0} semtinde son dakika yolcusu, köşe başında teslim edildi.
+yolcu | {0} semtinde sakin geçen yolculuk, taksimetreye yansımadı.
+yolcu | {0} semtinde yolcu bırakma görevi, sis içinde bile aksamadı.
+yolcu | {0} semtinde geç kalan yolcu, sabah haberine konu olmadan indi.
+yolcu | {0} semtinde VIP yolcu transferi, korna çalmadan tamamlandı.
+yolcu | {0} semtinde yolcu teslimatı bitti, sürücü çay molasına geçti.
