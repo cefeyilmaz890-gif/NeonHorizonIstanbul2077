@@ -19,7 +19,7 @@ namespace NeonHorizon
                     int k = z * N + x; float wx = x * St - Hf, wz = z * St - Hf; if (NHWorld.MajorDist[k] < 5 || NHWorld.Coast[k] < 6) continue; Vector3 p = q * new Vector3(wx - v.c.x, 0, wz - v.c.y); float d = new Vector2(Mathf.Max(0, Mathf.Abs(p.x) - v.half.x), Mathf.Max(0, Mathf.Abs(p.z) - v.half.y)).magnitude;
                     if (d <= .01f) { H[k] = taban; continue; } if (NHChunkData.InBld(wx, wz, 6)) continue; NHWorld.Edge e = NHWorld.Nearest(wx, wz, 16, 31, out float u, out _); if (e != null && u < e.w * .5f + 6) continue; float sinir = .3f + d * .34f; H[k] = Mathf.Clamp(H[k], taban - sinir, taban + sinir);
                 }
-                if (NHVenues.Kucuk(v.type)) { l.Add(new NHWorld.Dec { kind = 11, c = v.c, h = v.half, yaw = v.yaw }); Ort(v.c, v.half.x, v.half.y, v.yaw, 2); bahce++; }
+                if (NHVenues.Kucuk(v.type)) { l.Add(new NHWorld.Dec { kind = 11, c = v.c, h = v.half, yaw = v.yaw, arka = NHVenues.ArkaZ(v) }); Ort(v.c, v.half.x, v.half.y, v.yaw, 2); bahce++; }
             }
             int[] say = new int[3]; foreach (NHBosluk.Alan a in NHBosluk.Oku())
             {
@@ -121,8 +121,8 @@ namespace NeonHorizon
             }
             else
             {   // Dükkân bahçesi: bina önde (z eksi), arkada yeşil alan, yanda araç yeri
-                Yol(0, -5.5f, 0, 24, 2.6f); Yol(-24, 12, 24, 12, 2.4f); Daire(0, 24, 5.5f); Yol(30, -36, 30, 20, 6, NHMat.Street); for (int k = 0; k < 7; k++) { float z = -18 + k * 2.9f; Yol(22, z, 27, z, 2.9f, NHMat.Street); if (r.Chance(.7f)) Araba(24.2f, z, 90); }
-                foreach (int s in new[] { -1, 1 }) { Cit(s * 34.6f, -30, s * 34.6f, 34); Cit(s * 3, 34.6f, s * 34, 34.6f); Tarh(s * 6.5f, 7.5f, 1.8f); Tarh(s * 6.5f, 17, 1.8f); Isik(s * 2.2f, -4); Isik(s * 2.2f, 15); Isik(s * 21, -33); for (int k = 0; k < 6; k++) Agac(s * r.Range(11, 31), r.Range(16, 32), r.Range(6, 10)); } for (int k = 0; k < 5; k++) Agac(-r.Range(23, 32), -28 + k * 8, r.Range(6, 9)); if (Uygun(0, 24)) Tree(G(0, 24, 0), 11, ref r);
+                Yol(0, d.arka + .5f, 0, 24, 2.6f); Yol(-24, 12, 24, 12, 2.4f); Daire(0, 24, 5.5f); Yol(30, -36, 30, 20, 6, NHMat.Street); for (int k = 0; k < 7; k++) { float z = -18 + k * 2.9f; Yol(22, z, 27, z, 2.9f, NHMat.Street); if (r.Chance(.7f)) Araba(24.2f, z, 90); }
+                foreach (int s in new[] { -1, 1 }) { Cit(s * 34.6f, -30, s * 34.6f, 34); Cit(s * 3, 34.6f, s * 34, 34.6f); if (d.arka < 1) Tarh(s * 6.5f, 7.5f, 1.8f); Tarh(s * 6.5f, 17, 1.8f); Isik(s * 2.2f, d.arka + 2); Isik(s * 2.2f, 15); Isik(s * 21, -33); for (int k = 0; k < 6; k++) Agac(s * r.Range(11, 31), r.Range(16, 32), r.Range(6, 10)); } for (int k = 0; k < 5; k++) Agac(-r.Range(23, 32), -28 + k * 8, r.Range(6, 9)); if (Uygun(0, 24)) Tree(G(0, 24, 0), 11, ref r);
             }
         }
     }

@@ -85,7 +85,7 @@ namespace NeonHorizon
             Vector2 h = ToWorld(new Vector2(2.55f, 2.95f)); int k = -1; float en = 500 * 500; for (int i = 0; i < Pois.Length; i++) { Poi o = Pois[i]; if (o.w < 4 || string.IsNullOrEmpty(o.name)) continue; string s = o.name.ToLowerInvariant(); if (s.Contains("kemal usta") || s.Contains("cafer") || s.Contains("kıraat") || s.Contains("berber") || s.Contains("kuaf")) continue; float d = (o.s - h).sqrMagnitude; if (d < en) { en = d; k = i; } }
             if (k >= 0) Pois[k].name = NHDefne.Dukkan;
         }
-        public struct Dec { public int kind; public Vector2 c, h; public float yaw; }
+        public struct Dec { public int kind; public Vector2 c, h; public float yaw, arka; }
         public static Dec[] Decors; public static Vector2[] Trees; public static List<int>[] ChunkTrees;
 
         public struct Reserve { public string name; public Vector2 c, h; public float height, yaw, y; public Vector2 Local(float x, float z) { float a = yaw * Mathf.Deg2Rad, s = Mathf.Sin(a), k = Mathf.Cos(a); x -= c.x; z -= c.y; return new Vector2(x * k - z * s, x * s + z * k); } public Matrix4x4 M => Matrix4x4.TRS(new Vector3(c.x, y, c.y), Quaternion.Euler(0, yaw, 0), Vector3.one); }

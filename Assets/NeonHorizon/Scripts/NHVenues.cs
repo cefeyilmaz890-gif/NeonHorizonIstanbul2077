@@ -9,8 +9,23 @@ namespace NeonHorizon
     public static class NHVenues
     {
         /// <summary>Tek binalı küçük dükkânlar: arsalarının arkası bahçedir.</summary>
+        /// <summary>Küçük dükkânın arsasında, öndeki yolun kaldırımının bittiği yerel z. Dükkân bunun önüne taşmaz.</summary>
+        public static float OnKenar(Venue v)
+        {
+            if (v.on < 0) return v.on; Quaternion q = Quaternion.Euler(0, v.yaw, 0);
+            for (float z = 0; z > -v.half.y; z -= .25f) for (int k = -1; k <= 1; k++)
+            {
+                Vector3 w = q * new Vector3(k * 10, 0, z); NHWorld.Edge e = NHWorld.Nearest(v.c.x + w.x, v.c.y + w.z, 40, 0x7F, out float d, out _);
+                if (e != null && d - e.w * .5f - e.Walk < .1f) return v.on = Mathf.Min(z + .25f, -.01f);
+            }
+            return v.on = -v.half.y;
+        }
+        /// <summary>Küçük dükkânın orta z'si: önündeki tente ve masalar kaldırımın gerisinde kalır.</summary>
+        public static float OrtaZ(Venue v) => v.type == NHVenueType.Doner ? -14.5f : OnKenar(v) + (v.type == NHVenueType.Kahve ? 12.1f : v.type == NHVenueType.Gun ? 9 : 13);
+        /// <summary>Küçük dükkânın arka duvarının z'si; bahçe buradan başlar.</summary>
+        public static float ArkaZ(Venue v) => OrtaZ(v) + (v.type == NHVenueType.Doner ? 8.5f : v.type == NHVenueType.Kahve ? 7.5f : v.type == NHVenueType.Gun ? 7 : 11);
         public static bool Kucuk(NHVenueType t) => t == NHVenueType.Gun || t == NHVenueType.Furniture || t == NHVenueType.Doner || t == NHVenueType.Kahve;
-        public class Venue { public string name, sign; public NHVenueType type; public Vector2 km, c, half; public float yaw; public int icon; public bool free; }
+        public class Venue { public string name, sign; public NHVenueType type; public Vector2 km, c, half; public float yaw, on; public int icon; public bool free; }
         /// <summary>face: ön cephe yönü 0 güney, 1 batı, 2 kuzey, 3 doğu. free: konum birebir (blok ızgarasına oturmaz).</summary>
         private static Venue D(string n, string sign, NHVenueType t, float x, float z, int face, int icon, float hx = 0, float hz = 0) =>
             new Venue { name = n, sign = sign, type = t, km = new Vector2(x, z), yaw = face * 90f, icon = icon, free = hx > 0, half = hx > 0 ? new Vector2(hx, hz) : new Vector2(36, 36) };

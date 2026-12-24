@@ -204,11 +204,11 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     Kaplama: gri terrazzo, siyah ahşap lambri, eski meşe masa, siyah pürüzlü sıva.
 - [x] **34. Ejutsu görselleri geldi (24 Aralık akşam, `H:\NeonHorizonDosyaları\GPT\ejutsu`), içi 5 katlı (kullanıcının tarifi):** 1 neon tünel giriş, merdiven, asansör; 2 kasa, atıştırmalık dolapları, araba simülasyonları; 3 oda oda 5'er kişilik PC odaları; 4 5v5 katı; 5 teras, yarısı açık yarısı kapalı, oturma alanları, duvarda AFK ZONE yazısı. Dış cephe: renkli LED şeritli dev ekran. Tabelalar EJUTSU yazacak; gerçek markalar (film, oyun, donanım) uydurmalarıyla değişecek.
 - [x] **Kızılkayalar** görsellere göre baştan yapıldı, caddeden geri alındı (24 Aralık).
-- [ ] **Yola taşan altı küçük dükkân** (ölçüldü): Bayramefendi, Silah Dünyası Kadıköy/Ümraniye/Bostancı, Mobilya Sarayı Göztepe/Ataşehir. Yol kenarı yerel z -16,6 (Mobilya -18,6) civarında, dükkânlar z -22'de duruyor; geri alınacak, bahçe düzeni ona göre kaydırılacak.
+- [x] **Yola taşan altı küçük dükkân** (ölçüldü): Bayramefendi, Silah Dünyası Kadıköy/Ümraniye/Bostancı, Mobilya Sarayı Göztepe/Ataşehir. Yol kenarı yerel z -16,6 (Mobilya -18,6) civarında, dükkânlar z -22'de duruyor; geri alınacak, bahçe düzeni ona göre kaydırılacak.
 - [ ] **Ejutsu oynanışı:** yarış koltuğu, PC ve 5v5 şimdilik yalnız kafe menüsünü açıyor; içlerine mini oyun yapılacak.
-- [ ] **15. Optimum ek:** gerçeği oval; içi şu an köşeli, orta boşluk ve galeriler ovalleştirilecek (City's düz, ince, uzun; ikisi birbirine benzemesin).
+- [x] **15. Optimum ek:** gerçeği oval; içi şu an köşeli, orta boşluk ve galeriler ovalleştirilecek (City's düz, ince, uzun; ikisi birbirine benzemesin).
 - [x] **14. City's görselleri geldi** (`H:\NeonHorizonDosyaları\GPT\citys`): cam beşik çatılı iç cadde, sarkan bitkiler, kuş heykelleri, CEYBIOTECH, ASEDEFENSE, STARTECH, köprü, meydan, pembe ağaçlar.
-- [ ] **Büyük işlerin sırası (kullanıcı, 24 Aralık akşam):** 16 Before Life, 11 Kadırga, 15 Optimum, 14 City's (fotoğrafları kullanıcı verecek), 34 Ejutsu (assetleri kullanıcı verecek).
+- [x] **Büyük işlerin sırası (kullanıcı, 24 Aralık akşam):** 16 Before Life, 11 Kadırga, 15 Optimum, 14 City's (fotoğrafları kullanıcı verecek), 34 Ejutsu (assetleri kullanıcı verecek).
 - [ ] **Yeni inen paketler (24 Aralık akşam tarandı; E:\ kökü, `E:\indirilenler`, `C:\Users\ceyhun`, H'deki `YeniModeller`):**
     Hemen alınacak: `nova_atm` (NOVA BANK kabin ve ATM, CC0, 3 LOD) ve `polis_bariyeri` (CC0, 3 LOD) sokağa; `secilen3` Galata Kulesi ve Kız Kulesi (CC0, mint.gg).
     Metinler (E:\ kökü, oyunda yok): `polis_s_zleri` (madde: telsiz ve kovalama), `sokak_konu_malar` (soyulan sürücü, yaralı), `pazarl_k_s_zleri` (30), `d_kk_n_r_nleri` (19, ürün ve fiyatlar).
