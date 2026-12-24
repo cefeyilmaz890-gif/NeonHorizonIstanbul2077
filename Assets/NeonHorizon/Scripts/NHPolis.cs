@@ -66,8 +66,9 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------ DÖNGÜ
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Tepe");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (sirenIs != null && sirenIs.IsCompleted) { if (!sirenIs.IsFaulted) { float[] d = sirenIs.Result; siren = AudioClip.Create("siren", d.Length, 1, NHSynth.SR, false); siren.SetData(d, 0); } sirenIs = null; }
             if (dt <= 0) return; if (ihbarT > 0 && (ihbarT -= dt) <= 0) { isi += ihbar; ihbar = 0; sonYer = pl.WorldPos; gizli = 0; }
             int y = 0; while (y < 5 && isi >= Esik[y]) y++; if (y > Yildiz) { NHHud.Toast(Yildiz == 0 ? "İhbar: " + ihbarNe : ihbarNe); if (Yildiz == 0) { yeni = 1.5f; NHTelefon.Olay("polis"); } Yildiz = y; gizli = 0; } if (Yildiz == 0) { isi = Mathf.Max(0, isi - dt * .25f); Uzaklas(dt); return; }

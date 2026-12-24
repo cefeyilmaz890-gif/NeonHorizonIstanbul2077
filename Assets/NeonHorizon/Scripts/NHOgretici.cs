@@ -20,8 +20,9 @@ namespace NeonHorizon
             }
         }
         /// <summary>Eğitim bittiyse false döner.</summary>
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHOgretici");
         public bool Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (adim >= Bas.Length) return false; if (tamam > 0) { if ((tamam -= dt) <= 0) Gec(); return true; } if (Time.timeScale > 0 && !(pl.social != null && pl.social.Open)) t += dt;
             if (Oldu(dt)) { tamam = 1.1f; NHAudio.Play(NHAudio.Sfx.Click); } else if (t > 45) Gec(); return true;
         }

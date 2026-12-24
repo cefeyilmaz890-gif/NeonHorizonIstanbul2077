@@ -30,8 +30,9 @@ namespace NeonHorizon
         private static void To(AudioSource s, float v, float dt) => s.volume = Mathf.MoveTowards(s.volume, v, dt * 1.6f);
 
         /// <summary>dt: ölçeksiz zaman (menüde de çalışır). Quiet: duraklatma, sadece müzik.</summary>
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHAudio");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (sj != null && sj.IsCompleted) { if (sj.IsFaulted) { Debug.LogException(sj.Exception); sj = null; } else Loops(); } for (int i = 0; i < 3; i++) if (mj[i] != null && mj[i].IsCompleted) { if (!mj[i].IsFaulted) music[i] = Clip(NHSynth.Titles[i], mj[i].Result, 2); else Debug.LogException(mj[i].Exception); mj[i] = null; }
             float M = NHSettings.Master, S = M * NHSettings.Sfx; if (music[track] != null) { if (!mus.isPlaying) { mus.clip = music[track]; mus.time = 0; mus.Play(); trackT = 0; } trackT += dt; float len = music[track].length; if (trackT > len - 4f) { Want((track + 1) % 3); if (music[(track + 1) % 3] != null && trackT > len - .3f) { track = (track + 1) % 3; mus.Stop(); } } To(mus, M * NHSettings.Music * (player != null && player.Vehicle == null && !Quiet ? Mathf.Lerp(.62f, 1.5f, NHLife.ClubNear) : .9f) * Mathf.Clamp01(Mathf.Min(trackT, len - trackT) * .5f + .02f), dt); }
             if (!ready) return; if (Quiet || player == null) { foreach (AudioSource a in new[] { city, sea, rain, eng, skid }) To(a, 0, dt * 2); foreach (AudioSource a in cars) To(a, 0, dt * 2); return; }

@@ -22,8 +22,9 @@ namespace NeonHorizon
         public static float Hasar => 1 + .04f * Seviye(NHDal.Kavga); public static float Koruma => 1 - .025f * Seviye(NHDal.Kavga); public static float Tutus => 1 + .012f * Seviye(NHDal.Surus); public static float Kaporta => 1 - .045f * Seviye(NHDal.Surus); public static float Hack => 1 - .045f * Seviye(NHDal.Teknik); public static float Itibar => 1 + .1f * Seviye(NHDal.Muhabbet);
         private static string Etki(NHDal d, int n) => d == NHDal.Kavga ? "silah hasarı +%" + n * 4 + ", alınan hasar -%" + (n * 2.5f).ToString("0.#") : d == NHDal.Surus ? "yol tutuş +%" + (n * 1.2f).ToString("0.#") + ", kaporta hasarı -%" + (n * 4.5f).ToString("0.#") : d == NHDal.Teknik ? "hack yükleme ve bekleme -%" + (n * 4.5f).ToString("0.#") : "itibar ve dostluk kazancı +%" + n * 10;
 
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHGelisim");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (NHInput.Down(NHKey.K)) acik = !acik; if (dt <= 0) return; NHVehicle v = pl.Vehicle; if (v != eskiArac) { if (eskiArac != null) eskiArac.Grip = eskiGrip; eskiArac = v; if (v != null) eskiGrip = v.Grip; } if (v != null) { v.Grip = eskiGrip * Tutus; if (v.kind != NHVehicle.Kind.Boat) { if (v.Speed > 15) drift += dt * .22f; if (v.Speed > 9 && v.Slip > 4.5f) drift += dt * .9f; if (drift > 1) { Kazan(NHDal.Surus, drift); drift = 0; } } }
             if (kirli && (yaz += dt) > 20) { yaz = 0; kirli = false; NHSave.Write(); }
         }

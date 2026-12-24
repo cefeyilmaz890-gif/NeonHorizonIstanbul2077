@@ -55,13 +55,13 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 5. **Cızırtı Plak ve Kahve:** içi yapılacak; oturup kahve içilecek, tatlı yenecek.
     **Yapıldı (24 Aralık):** Moda, Şevki Bey Sokağı; plak kasaları, pikap, tezgâh, kahve ve tatlı menüsü, masaya oturma. Defne tezgâhın arkasında.
 6. **Araba çalma: bitti (24 Aralık)** (NHCalma): kapıya yürür, kapıyı açar, sürücüyü koltuktan çekip yere atar (Mixamo "Pulled From Seat"), biner; sürücü söylenir, kalkar, kaçar.
-7. **Arabalar: dört yeni tür eklendi (24 Aralık)**: Şimşek HX, Lodos S, Poyraz V8, Simit Kombi (trafik, park, galeri, çalma). Kalan: minibüs, polis, ambulans, otobüs, kamyon modelleri; eski türlerin kaplaması. **(24.12: kod yazıldı, oyunda DENENMEDİ: altı yeni araç ve iki otobüs hattı.)**
+7. **Arabalar: dört yeni tür eklendi (24 Aralık)**: Şimşek HX, Lodos S, Poyraz V8, Simit Kombi (trafik, park, galeri, çalma). Kalan: minibüs, polis, ambulans, otobüs, kamyon modelleri; eski türlerin kaplaması. **(24.12: altı yeni araç ve iki otobüs hattı oyunda denendi, sürülüyor.)**
     **Emeği geçenler listesine yazılacak:** Şimşek HX = "CarConcept", Darmstadt Graphics Group / Eric Chadwick, Khronos glTF Sample Assets, CC-BY 4.0 (değiştirildi).
     **Hareketler (24 Aralık):** Rokoko ve Mixamo'dan 23 hareket bağlandı (NHHareket, `hareket` komutu, betik/hareket.py). Çevrilmiş ama henüz bağlanmamış: davul, gitar, piyano, saksafon, rap, komedyen, balıkçı, sigara, yaslanma, nakavt, yalvarma, döner tekme (H:/NeonHorizonDosyaları/Animasyon/ortak). Rokoko zipinde 390 kadar farklı hareket var.
 8. **Camiler:** Çamlıca dışında birkaç büyük caminin içi yapılacak, girilebilecek.
     **Yapıldı (24 Aralık):** Kadıköy, Üsküdar ve Ümraniye camileri; çini, halı, mihrap, minber, avize.
 9. **Ezan:** 5 vakit (sabah, öğle, ikindi, akşam, yatsı), bütün şehirde.
-10. **Silahçı (Silah Dünyası Kadıköy):** yokuş dükkânın içine girmiş, tezgâh ve insanlar gömülü; zemin düzeltilecek, içi dolacak. Düzen örneği GTA 5 silah dükkânı, modeller kendimizin. Diğer şubelere de bakılacak. **(24.12: kod yazıldı, oyunda DENENMEDİ: tabanca, SMG, pompalı, tüfek, keskin nişancı, makineli gerçek model; bomba ve roketatar eski.)**
+10. **Silahçı (Silah Dünyası Kadıköy):** yokuş dükkânın içine girmiş, tezgâh ve insanlar gömülü; zemin düzeltilecek, içi dolacak. Düzen örneği GTA 5 silah dükkânı, modeller kendimizin. Diğer şubelere de bakılacak. **(24.12: elde oyunda denendi: tabanca, SMG, pompalı, tüfek, keskin nişancı, makineli gerçek model; bomba ve roketatar eski.)**
     **Zemin yapıldı (24 Aralık):** 29 mekânın arsası düzlendi, hiçbirine toprak girmiyor. **İçi dolduruldu (24 Aralık):** silah duvarı, cam vitrinler, mermi rafları, kasa, küçük atış poligonu (yalnız görüntü), satıcı sözleri; bütün şubelerde aynı. **Kalan:** eldeki silahların köşeli modellerini gerçekleriyle değiştirmek.
 11. **Kadırga (24 Aralık akşamı yapıldı):** lojistik kampüsü. Önde kapı, havuz üstünde neon kadırga, park; arkada vinçli konteyner sahası; depolarda yükleme rampaları; çatıda kargo dronları.
 12. **Diğer büyük boşluklar** peyzajla doldurulacak.
@@ -73,7 +73,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 16. **Before Life:** içi baştan tasarlanacak, çok kütük duruyor.
 17. **Dans pisti:** ücretsiz dans animasyonları kurulup optimize edilecek.
 18. **Park hâlindeki araçlara** binilebilecek.
-    **Yapıldı (24 Aralık):** sokaktaki bütün park araçları alınabiliyor (hırsızlık sayılır). **Kalan:** kampüs ve mekân otoparkları. **(24.12: onlar da alınabilir oldu, galeri vitrinindekiler hariç; oyunda DENENMEDİ.)**
+    **Yapıldı (24 Aralık):** sokaktaki bütün park araçları alınabiliyor (hırsızlık sayılır). **Kalan:** kampüs ve mekân otoparkları. **(24.12: onlar da alınabilir oldu, galeri vitrinindekiler hariç; kampüslerde oyunda denendi, mekân otoparkları denenmedi.)**
 19. **Daha çok dükkân:** yemek, kafe, kıyafet, balık malzemecisi, elektronikçi vb.; her türden bir iki tane, alışverişli.
 20. **Sanayi:** açık dükkân içleri, tezgâhlar, liftler, arabayı kaldırıp çalışan ustalar.
 21. **Otoban:** refüj, bariyer, geniş şerit, emniyet şeridi, tabela, aydınlatma.
@@ -102,15 +102,15 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 40. **Şirketler:** lobi ve hikâyenin geçtiği katlara girilebilecek. (Hangileri olduğu varsayım: ASEDEFENSE, STARTECH, CEYBIOTECH, KENTHABITAT.)
 41. **Quickhack'ler:** beğenildi ama kaba; menü, animasyon, efekt, ses ve tepkiler elden geçecek.
 42. **Genel optimizasyon:** her yerde en az 60 FPS. Kullanıcı 30-40 görüyor; araba hızlanınca takılıyor. En kötü anlar da ölçülecek.
-    **İlk tur yapıldı (24 Aralık):** mahalle yükleme arka plana alındı, 115 km/s sürüşte 33 ms'yi aşan kare 32'den 1-2'ye indi. Ölçüm komutları: `fps`, `yerler`, `duzelt`. **Kalan:** Unity'siz oyunda ölçüm (68).
+    **İlk tur yapıldı (24 Aralık):** mahalle yükleme arka plana alındı, 115 km/s sürüşte 33 ms'yi aşan kare 32'den 1-2'ye indi. Ölçüm komutları: `fps`, `yerler`, `duzelt`. **İkinci tur (24 Aralık):** taksi sistemi her karede yeniden kuruluyordu, düzeltildi: gece duran 72 → 88-92 FPS, hızlı sürüş 66 → 75-77. **Kalan:** Unity'siz oyunda ölçüm (68).
 43. **Arabalar çok kayıyor:** yol tutuşu artırılacak.
     **Yapıldı (24 Aralık):** virajda sedan 0,94g yerine 1,20g, kayma 4° yerine 2°; el freniyle drift duruyor.
 44. **Polonez Araştırma Tesisi:** içi ve bodrum katları.
 45. **Çetelerin gizli depoları:** bodrumlu, gizli girişli, ganimetli.
 46. **Dolmuş** hatları.
 47. **Toplu taşıma:** otobüs, metro, Marmaray, vapur. Önce var olan NHTransit'in ne yaptığına bakılacak.
-48. **Hızlı seyahat noktaları.** **(24.12: kod yazıldı, oyunda DENENMEDİ: duraklardan biletle.)**
-49. **Taksi:** el etme, durak, telefon; taksimetre, sohbet, yolculuğu atlama. **(24.12: kod yazıldı, oyunda DENENMEDİ: haritadan şoförsüz taksi; el etme ve durak yok.)**
+48. **Hızlı seyahat noktaları.** **(24.12: oyunda denendi: duraklardan biletle.)**
+49. **Taksi:** el etme, durak, telefon; taksimetre, sohbet, yolculuğu atlama. **(24.12: oyunda denendi, 950 m yolu kendisi gitti: haritadan şoförsüz taksi; el etme ve durak yok.)**
 50. **Ana hikâye:** Lara, Kerem, Defne, şirketler; seçimler ve çoklu son.
 51. **Büyük soygunlar:** hazırlık, ekip, plan, uygulama, kaçış.
 52. **Ev ve garaj.**
@@ -132,7 +132,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 66. **Oynayarak deneme:** her büyük parçadan sonra kullanıcı 15-20 dakika oynar, notları işlenir.
 67. **Para dengesi:** fiyatlar ve kazançlar baştan ayarlanacak.
 68. **Unity'siz oyun:** çift tıkla açılan ayrı oyun dosyası; gerçek FPS orada da ölçülecek.
-69. **Kayıt güvenliği:** otomatik kayıt, yedek kayıtlar, güncellemede eski kaydın bozulmaması. **(24.12: kod yazıldı, oyunda DENENMEDİ: otomatik kayıt, son 5 yedek, bozuk kayıttan dönüş.)**
+69. **Kayıt güvenliği:** otomatik kayıt, yedek kayıtlar, güncellemede eski kaydın bozulmaması. **(24.12: yedek ve bozuk kayıttan dönüş oyunda denendi, otomatik kaydın başlama yeri denenmedi: otomatik kayıt, son 5 yedek, bozuk kayıttan dönüş.)**
 
 ### 24 Aralık akşamı eklenenler
 
@@ -205,7 +205,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 - [x] **34. Ejutsu görselleri geldi (24 Aralık akşam, `H:\NeonHorizonDosyaları\GPT\ejutsu`), içi 5 katlı (kullanıcının tarifi):** 1 neon tünel giriş, merdiven, asansör; 2 kasa, atıştırmalık dolapları, araba simülasyonları; 3 oda oda 5'er kişilik PC odaları; 4 5v5 katı; 5 teras, yarısı açık yarısı kapalı, oturma alanları, duvarda AFK ZONE yazısı. Dış cephe: renkli LED şeritli dev ekran. Tabelalar EJUTSU yazacak; gerçek markalar (film, oyun, donanım) uydurmalarıyla değişecek.
 - [x] **Kızılkayalar** görsellere göre baştan yapıldı, caddeden geri alındı (24 Aralık).
 - [x] **Yola taşan altı küçük dükkân** (ölçüldü): Bayramefendi, Silah Dünyası Kadıköy/Ümraniye/Bostancı, Mobilya Sarayı Göztepe/Ataşehir. Yol kenarı yerel z -16,6 (Mobilya -18,6) civarında, dükkânlar z -22'de duruyor; geri alınacak, bahçe düzeni ona göre kaydırılacak.
-- [ ] **Ejutsu oynanışı:** yarış koltuğu, PC ve 5v5 şimdilik yalnız kafe menüsünü açıyor; içlerine mini oyun yapılacak. **(24.12: üç mini oyun yazıldı: yarış, 5v5, gece dalgaları; denge benzetimle ölçüldü, oyunda DENENMEDİ.)**
+- [ ] **Ejutsu oynanışı:** yarış koltuğu, PC ve 5v5 şimdilik yalnız kafe menüsünü açıyor; içlerine mini oyun yapılacak. **(24.12: üç mini oyun yazıldı: yarış, 5v5, gece dalgaları; denge benzetimle ölçüldü; üçü de oyunda açılıp kapandı, baştan sona oynanmadı.)**
 - [x] **15. Optimum ek:** gerçeği oval; içi şu an köşeli, orta boşluk ve galeriler ovalleştirilecek (City's düz, ince, uzun; ikisi birbirine benzemesin).
 - [x] **14. City's görselleri geldi** (`H:\NeonHorizonDosyaları\GPT\citys`): cam beşik çatılı iç cadde, sarkan bitkiler, kuş heykelleri, CEYBIOTECH, ASEDEFENSE, STARTECH, köprü, meydan, pembe ağaçlar.
 - [x] **Büyük işlerin sırası (kullanıcı, 24 Aralık akşam):** 16 Before Life, 11 Kadırga, 15 Optimum, 14 City's (fotoğrafları kullanıcı verecek), 34 Ejutsu (assetleri kullanıcı verecek).

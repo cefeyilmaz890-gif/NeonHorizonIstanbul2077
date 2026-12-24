@@ -68,8 +68,9 @@ namespace NeonHorizon
 
         // ------------------------------------------------------------ DÖNGÜ
         /// <summary>izin: harita, dükkân ya da sohbet açık değil.</summary>
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Tanim");
         public void Tick(float dt, bool izin)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             Bellek = Mathf.Min(BellekEnCok, Bellek + NHSiber.Get(NHStat.HackDolum) * (NHSiber.UstaAcik ? 3 : 1) * dt); Etkiler();
             bool ac = izin && NHSiberTus.Tara && !s.player.Frozen; if (ac != Tarama) { Tarama = ac; secT = 0; NHAudio.Play(NHAudio.Sfx.Click, .35f, ac ? 1.7f : 1.2f); if (!ac) hedef = default; }
             if (yukT >= 0) { yukT += dt / yukSure; if (!Gecerli(ref yukHedef) || (yukHedef.p - s.player.WorldPos).sqrMagnitude > Kare(NHSiber.Get(NHStat.TaramaMenzil) * 1.25f)) { yukT = -1; Mesaj("Bağlantı koptu"); } else if (yukT >= 1) { yukT = -1; Uygula(yukHedef, yukHack); } }

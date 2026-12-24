@@ -106,8 +106,9 @@ namespace NeonHorizon
         private void YuvaSec(int y) { if (y == yuva) return; yuva = y; sec = 0; Yenile(); NHAudio.Play(NHAudio.Sfx.Click, .25f, 1.5f); }
 
         /// <summary>Klavye ve kol. dt ölçeksiz.</summary>
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Satir");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             acT += dt; if (kirli) Yenile(); if (NHInput.Down(NHKey.Esc)) { Kapat(); return; } if (acT < .2f) return; if ( NHInput.Down(NHKey.X)) { if (liste) { liste = false; return; } Kapat(); return; }
             tekrarT -= dt; Vector2 m = NHSiberTus.Menu; if (m.sqrMagnitude < .2f) tekrarT = 0;
             else if (tekrarT <= 0)

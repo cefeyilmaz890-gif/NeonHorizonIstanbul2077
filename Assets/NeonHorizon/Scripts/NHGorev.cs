@@ -73,8 +73,9 @@ namespace NeonHorizon
             if (s.tur == Is.Araba && Calinan != null) { NHVehicle v = Calinan; if (pl.Vehicle == v) pl.ForceExit(); Object.Destroy(v.gameObject, 12); Calinan = null; } NHHumanoid h = veren; veren = null; Temizle(); Su = null; if (h != null) Object.Destroy(h.gameObject, 25); NHHud.Toast(s.ad + " tamam: " + NHSave.TL(para)); if (yuzYuze) NHSocial.Sor(s.veren, s.soz, ("Eyvallah", null)); else NHTelefon.Mesaj(s.veren, s.soz);
         }
 
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Kayit");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (Durum == Asama.Yok || dt <= 0) return; if (NHInput.Down(NHKey.J)) { Birak("Görev bırakıldı"); return; } Vector3 p = pl.WorldPos; NHVehicle a = pl.Vehicle; bool yaya = a == null, yavas = pl.SpeedKmh < 6; float u = (Duz(p) - Duz(Hedef)).magnitude, uv = (Duz(p) - Duz(verenYer)).magnitude;
             if (!YolcuBindi) { if (uv < 90 && (veren == null || !veren.gameObject.activeSelf)) Veren(verenYer, verenYaw); else if (uv > 130 && veren != null) veren.gameObject.SetActive(false); }
             if (bekle > 0) { bekle -= dt; return; }

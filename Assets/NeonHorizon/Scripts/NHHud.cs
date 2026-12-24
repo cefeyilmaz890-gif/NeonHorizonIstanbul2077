@@ -12,8 +12,9 @@ namespace NeonHorizon
         public static void Toast(string s) { toast = s; toastT = 3.5f; }
         private void Awake() { art = Resources.Load<Texture2D>("NeonHorizon/NH_Map"); kapak = Resources.Load<Texture2D>("NeonHorizon/NH_Kapak"); ipucu = NHMetin.Sec("ipucu") ?? ""; toastT = 0; }
 
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHHud");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (NHInput.Down(NHKey.M)) { if (MapOpen) CloseMap(); else OpenMap(); } else if (MapOpen && NHInput.Down(NHKey.Esc)) CloseMap(); if (NHInput.Down(NHKey.H)) { help = !help; helpT = 1e9f; } if (help && helpT < 1e8f && (helpT -= dt) < 0) help = false; toastT -= dt; if ((stT -= dt) < 0) { stT = .4f; street = NHVenues.StreetAt(player.WorldPos); } zoneT -= dt; string z = NHWorld.DistrictName(player.WorldPos); if (z != zone) { zone = z; zoneT = 4.5f; }
         }
         public void OpenMap() { MapOpen = true; player.Frozen = true; Time.timeScale = 0; NHInput.Lock(false); map.Open(); NHAudio.Play(NHAudio.Sfx.Click); }

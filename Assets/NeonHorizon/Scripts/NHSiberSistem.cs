@@ -51,8 +51,9 @@ namespace NeonHorizon
 
         // ------------------------------------------------------------ DÖNGÜ
         /// <summary>mesgul: harita, başka dükkân ya da sohbet açık.</summary>
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Yer");
         public void Tick(float dt, bool mesgul)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             float ut = Mathf.Min(Time.unscaledDeltaTime, .1f); if (dukkan.Acik) { dukkan.Tick(ut); mesgul = true; } Vector3 ben = player.WorldPos;
             if (Time.timeScale > 0) NHSiber.Tick(ut); hack.Tick(dt, !mesgul); NHSiberKamera.TickHepsi(ben, dt); Halkalar(); Olta(ut); if (kolBekle > 0) kolBekle -= dt;
             if ((bakT -= ut) <= 0) { bakT = .4f; foreach (Yer y in yerler) { bool on = (y.p - ben).sqrMagnitude < 80 * 80; if (y.go.activeSelf != on) y.go.SetActive(on); if (on && y.h == null) Usta(y); } } foreach (Yer y in yerler) if (y.h != null && y.go.activeSelf && (y.p - ben).sqrMagnitude < 30 * 30) y.h.Pose(4, Time.time * 1.2f);

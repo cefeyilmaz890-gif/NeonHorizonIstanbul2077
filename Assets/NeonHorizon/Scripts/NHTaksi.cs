@@ -8,7 +8,7 @@ namespace NeonHorizon
         private const float Acilis = 90, Km = 45; private static NHTaksi me;
         private NHPlayer pl; private NHTraffic tr; private NHHud hud; private NHAtmosphere atmo; private NHVehicle v; private NHSurucu s; private Vector2 hedef; private string ad; private int hal; private float bekle, yol, laf; private Vector3 son;   // hal: 0 yok, 1 geliyor, 2 bekliyor, 3 yolda, 4 gidiyor
         private static readonly string[] Laf = { "Taksi: Emniyet kemerinizi takınız. Ben takamıyorum, kolum yok.", "Taksi: Sohbet modu açık. Hava güzel, trafik değil.", "Taksi: Köprüden mi gidelim, köprüden mi?", "Taksi: Bozuk param yok. Zaten hiç param yok.", "Taksi: Önceki yolcu simit unuttu. Yemedim." };
-        public static void Kur(Transform kok, NHPlayer p, NHTraffic t, NHHud h, NHAtmosphere a) { me = new GameObject("Taksi").AddComponent<NHTaksi>(); me.transform.SetParent(kok, false); me.pl = p; me.tr = t; me.hud = h; me.atmo = a; }
+        public static void Kur(Transform kok, NHPlayer p, NHTraffic t, NHHud h, NHAtmosphere a) { if (me != null) return; me = new GameObject("Taksi").AddComponent<NHTaksi>(); me.transform.SetParent(kok, false); me.pl = p; me.tr = t; me.hud = h; me.atmo = a; }
         private static Vector2 Duz(Vector3 p) => new Vector2(p.x, p.z);
         private static long Ucret(float m) => 5 * Mathf.RoundToInt((Acilis + Km * m / 1000f) / 5);
 

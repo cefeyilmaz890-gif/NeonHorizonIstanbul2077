@@ -17,8 +17,9 @@ namespace NeonHorizon
         }
         public void Kapat() { if (!Acik) return; Destroy(kam.gameObject); kam = null; ana.enabled = true; Time.timeScale = 1; pl.Frozen = false; hud.hidden = false; }
         /// <summary>Mod açıkken true: oyun kendi tuşlarını o karede işlemez.</summary>
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHFoto");
         public bool Tick(float dt, bool acilabilir)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (!Acik) { if (!acilabilir || Time.timeScale == 0 || !NHInput.Down(NHKey.O)) return false; Ac(); return true; } if (cek > 0) { cek--; return true; } haberT -= dt;
             if (NHInput.Down(NHKey.O) || NHInput.Down(NHKey.Esc)) { Kapat(); return true; } Vector2 l = NHInput.Look, m = NHInput.Move; yaw += l.x * .11f * NHSettings.Sens * fov / 62; pitch = Mathf.Clamp(pitch - l.y * .11f * NHSettings.Sens * fov / 62 * (NHSettings.InvertY ? -1 : 1), -88, 88); fov = Mathf.Clamp(fov - NHInput.Scroll * 4, 12, 95);
             if (NHInput.Held(NHKey.Q)) egik += 30 * dt; if (NHInput.Held(NHKey.E)) egik -= 30 * dt; egik = Mathf.Clamp(egik, -45, 45); if (NHInput.Down(NHKey.H)) gizle = !gizle; Quaternion q = Quaternion.Euler(pitch, yaw, egik); Vector3 p = kam.transform.position + Quaternion.Euler(pitch, yaw, 0) * new Vector3(m.x, 0, m.y) * (dt * (NHInput.Held(NHKey.Shift) ? 16 : 4.5f)), o = pl.WorldPos + Vector3.up * 1.5f; p = o + Vector3.ClampMagnitude(p - o, Menzil); p.y = Mathf.Max(p.y, NHWorld.SurfaceY(p.x, p.z) + .25f); kam.transform.SetPositionAndRotation(p, q); kam.fieldOfView = fov;

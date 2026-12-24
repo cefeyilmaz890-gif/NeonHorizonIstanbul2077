@@ -82,8 +82,9 @@ namespace NeonHorizon
         public void ToggleRain() { raining = !raining; autoWeather = false; }
         public void NextPreset() { float[] p = { 6.6f, 12f, 18.9f, 22f }; foreach (float h in p) if (h > hour + .2f) { hour = h; return; } hour = p[0]; }
 
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHAtmosphere");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             hour = (hour + dt * 24f / Mathf.Max(.5f, dayMinutes * 60f) * (Fast ? 60f : 1f)) % 24f; if (autoWeather && (weatherT -= dt) < 0) { raining = !raining; weatherT = raining ? 150f : 260f; } rain = Mathf.MoveTowards(rain, raining ? 1f : 0f, dt * .12f); wet = Mathf.MoveTowards(wet, raining ? 1f : 0f, dt * (raining ? .09f : .014f)); Apply(dt);
         }
 

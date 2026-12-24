@@ -46,8 +46,9 @@ namespace NeonHorizon
         private static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
         public void SetTarget(Vector2 p) { Target = p; HasTarget = true; reT = 0; job = null; route.Clear(); prog = 0; }
         public void ClearTarget() { HasTarget = false; route.Clear(); job = null; RouteLength = 0; }
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Tl");
         public void Tick(float dt, bool open)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (!isOku) IsaretOku(); int up = 2; while (up-- > 0 && done.TryDequeue(out KeyValuePair<int, Color32[]> d)) { pend.Remove(d.Key); if (tiles.ContainsKey(d.Key)) continue; Texture2D t = new Texture2D(TS, TS, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "MapTile" }; t.SetPixels32(d.Value); t.Apply(true, true); tiles[d.Key] = new Tl { t = t, used = Time.frameCount }; }
             if (tiles.Count > 110) { int old = -1, f = int.MaxValue; foreach (KeyValuePair<int, Tl> k in tiles) if (k.Value.used < f) { f = k.Value.used; old = k.Key; } if (f < Time.frameCount - 30) { Destroy(tiles[old].t); tiles.Remove(old); } }
             if (player == null) return; Vector2 me = Flat(player.WorldPos);

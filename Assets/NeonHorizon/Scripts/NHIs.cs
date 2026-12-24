@@ -48,8 +48,9 @@ namespace NeonHorizon
         private void KapiKoy() { Vector2 p = kapi[KapiNo], o = KapiNo > 0 ? kapi[KapiNo - 1] : son, d = (p - o).normalized; Hedef = p; gecit.gameObject.SetActive(true); gecit.SetPositionAndRotation(new Vector3(p.x, NHWorld.SurfaceY(p.x, p.y), p.y), Quaternion.Euler(0, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 0)); }
         public static float Sure(float boy, int m) => boy / (m == 0 ? 23f : m == 1 ? 18f : 14f) + 6;
 
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHIs");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (Time.timeScale == 0) return; if (gorev.Durum != NHGorev.Asama.Yok) { gorev.Tick(dt); return; } rakip.Tick(dt, gecen, geri <= 0, pl, trafik); Vector2 p = Duz(pl.WorldPos); if (Durum != Tur.Yok && (p - son).sqrMagnitude > 80 * 80) { Birak("Işınlandın, iş iptal"); son = p; kimden = ""; return; } if (Durum != Tur.Yaris || geri <= 0) son = p;
             if (NHInput.Down(NHKey.J)) { if (Durum == Tur.Yok) { kimden = ""; if (pl.Vehicle == null) gorev.Ilan(Basla); else Basla(); } else { Birak("İş bırakıldı"); kimden = ""; } return; }
             if (yol != null) { if (!yol.IsCompleted) return; List<Vector2> r = yol.IsFaulted ? new List<Vector2>() : yol.Result; yol = null; YolGeldi(r); return; }

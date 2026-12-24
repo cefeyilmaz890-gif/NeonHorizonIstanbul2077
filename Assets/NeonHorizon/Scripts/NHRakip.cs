@@ -33,8 +33,9 @@ namespace NeonHorizon
         private float Ilerle(Vector2 me, ref int p) { float en = 1e9f, u = uz[p]; int bi = p; for (int k = p; k < Mathf.Min(yol.Count - 1, p + 10); k++) { Vector2 d = yol[k + 1] - yol[k]; float t = Mathf.Clamp01(Vector2.Dot(me - yol[k], d) / Mathf.Max(.01f, d.sqrMagnitude)), q = (yol[k] + d * t - me).sqrMagnitude; if (q < en - .01f) { en = q; bi = k; u = uz[k] + d.magnitude * t; } } if (en < 45 * 45) p = bi; else u = uz[p]; return u; }
         public int Sira { get { int n = 1; foreach (Surucu s in hepsi) if (s.bitis >= 0 || s.ilerleme > Ben) n++; return n; } }
 
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Surucu");
         public void Tick(float dt, float gecen, bool basla, NHPlayer pl, NHTraffic tr)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             for (int i = eski.Count - 1; i >= 0; i--) { KeyValuePair<NHVehicle, float> e = eski[i]; if (e.Key == null || e.Key == pl.Vehicle) eski.RemoveAt(i); else if (e.Value < dt) { Object.Destroy(e.Key.gameObject); eski.RemoveAt(i); } else { e.Key.Drive(new Vector2(0, e.Key.vel.sqrMagnitude > 1 ? -1 : 0), false, false, dt); eski[i] = new KeyValuePair<NHVehicle, float>(e.Key, e.Value - dt); } }
             if (hepsi.Count == 0) return; Vector2 me = new Vector2(pl.WorldPos.x, pl.WorldPos.z); Ben = Ilerle(me, ref benParca);
             foreach (Surucu s in hepsi)

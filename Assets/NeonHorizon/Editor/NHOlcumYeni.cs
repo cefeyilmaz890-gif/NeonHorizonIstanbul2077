@@ -1,0 +1,99 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+namespace NeonHorizon
+{
+    /// <summary>24 Aralık'ta yazılanların denemesi: silahlar, durak, otopark, Ejutsu oyunları, kayıt (y24a); taksi (y24b).</summary>
+    public static partial class NHOlcum
+    {
+        private static T Oku<T>(object o, string n) => (T)o.GetType().GetField(n, All).GetValue(o);
+        private static void Kilit(bool k) => typeof(NHSave).GetField("kilit", All | System.Reflection.BindingFlags.Static).SetValue(null, k);
+        private static IEnumerator Resim(string ad) { yield return new WaitForEndOfFrame(); Texture2D t = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes("Library/NHAuto/y24_" + ad + ".png", t.EncodeToPNG()); Object.Destroy(t); }
+        private static IEnumerator Gor(string ad, Vector3 p, Vector3 b, float fov)
+        {
+            Camera c = new GameObject("y24kam").AddComponent<Camera>(); c.CopyFrom(Camera.main); c.depth = 60; c.nearClipPlane = .05f; c.fieldOfView = fov; UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(c).renderPostProcessing = true; c.transform.position = p; c.transform.LookAt(b); for (int i = 0; i < 12; i++) yield return null; yield return Resim(ad); Object.Destroy(c.gameObject);
+        }
+        private static IEnumerator Bas0(NeonHorizonGame g) { Kilit(true); NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 12; NHSave.Earn(5000000); yield return new WaitForSecondsRealtime(3); }
+
+        public static IEnumerator Yeni24a(NeonHorizonGame g)
+        {
+            yield return Bas0(g); NHPlayer pl = Al<NHPlayer>(g, "player"); NHHud hud = Al<NHHud>(g, "hud"); NHShop shop = Al<NHShop>(g, "shop"); NHStreamer st = Al<NHStreamer>(g, "streamer"); NHWeapons w = Al<NHWeapons>(g, "guns");
+            // --- silahlar
+            System.Reflection.MethodInfo eq = typeof(NHWeapons).GetMethod("Equip", All); System.Reflection.FieldInfo fps = typeof(NHPlayer).GetField("fps", All); float yw = pl.Yaw;
+            for (int i = 0; i < 7; i++)
+            {
+                NHWeapons.Buy(i); fps.SetValue(pl, false); eq.Invoke(w, new object[] { i }); yield return new WaitForSecondsRealtime(.7f); GameObject go = Oku<GameObject>(w, "go"); Renderer[] rr = go == null ? new Renderer[0] : go.GetComponentsInChildren<Renderer>(); Bounds b = rr.Length > 0 ? rr[0].bounds : default; foreach (Renderer r in rr) b.Encapsulate(r.bounds);
+                Yaz("silah " + i + " " + NHWeapons.All[i].n + ": parça " + rr.Length + " boy " + b.size.magnitude.ToString("0.00") + " ele uzaklık " + (b.center - pl.Hand.position).magnitude.ToString("0.00")); Vector3 o = pl.transform.position + Vector3.up * 1.15f, sag = Quaternion.Euler(0, pl.Yaw, 0) * Vector3.right, on = Quaternion.Euler(0, pl.Yaw, 0) * Vector3.forward; yield return Gor("s" + i, o + sag * 2.1f + on * .7f, o + on * .2f, 42);
+                fps.SetValue(pl, true); yield return new WaitForSecondsRealtime(.5f); yield return Resim("f" + i); eq.Invoke(w, new object[] { i });
+            }
+            fps.SetValue(pl, false);
+            // --- Ejutsu oyunları
+            for (int t = 0; t < 3; t++) { NHOyun.Ac(hud, t); shop.Masa(); if (t > 0) typeof(NHOyun).GetField("ates", All).SetValue(Object.FindAnyObjectByType<NHOyun>(), true); yield return new WaitForSecondsRealtime(8); yield return Resim("o" + t); Yaz("oyun " + t + " açık " + NHOyun.Acik + " donuk " + pl.Frozen); shop.Close(); yield return null; yield return null; Yaz("  kapanınca açık " + NHOyun.Acik + " donuk " + pl.Frozen); }
+            // --- otoparklar
+            int gs = 0; foreach (List<NHPark> l in NHPark.Disari()) { gs++; if (l.Count == 0 || gs > 12) continue; NHPark a = l[l.Count / 2]; Yaz("otopark " + gs + ": " + l.Count + " araba, örnek " + a.p.ToString("0")); }
+            int no = 0; foreach (List<NHPark> l in NHPark.Disari().OrderByDescending(x => x.Count).Take(2).ToList())
+            {
+                NHPark a = l[l.Count / 2]; yield return Git2(g, a.p + a.q * new Vector3(2.2f, 0, 0)); yield return new WaitForSecondsRealtime(2); Vector3 k = a.p + a.q * new Vector3(4.5f, 2.4f, 5); yield return Gor("p" + no + "a", k, a.p, 55); pl.Warp(a.p + a.q * new Vector3(1.6f, .3f, 0), 0); yield return new WaitForSecondsRealtime(.5f); NHPark y = st.YakinPark(pl.WorldPos, 1.6f);
+                Yaz("yakındaki " + (y != null) + " aynı " + (y == a) + " yazı " + pl.Prompt); if (y != null) { NHVehicle v = st.ParkAl(y, pl.transform.parent); yield return new WaitForSecondsRealtime(1); v.transform.position += Vector3.up * 3.2f; yield return Gor("p" + no + "b", k, a.p, 55); Object.Destroy(v.gameObject); } no++;
+            }
+            // --- durak
+            { Vector2 q = NHTransit.StopPos[0]; float en = 1e9f; foreach (Vector2 s in NHTransit.StopPos) { float d = (s - new Vector2(pl.WorldPos.x, pl.WorldPos.z)).sqrMagnitude; if (d < en) { en = d; q = s; } } yield return Git2(g, new Vector3(q.x, 0, q.y)); yield return new WaitForSecondsRealtime(1); pl.Warp(NHWorld.Ground(q.x, q.y, .3f), 0); yield return new WaitForSecondsRealtime(1); int bu = NHSeyahat.Yakin(pl.WorldPos); Yaz("durak " + bu + " yazı " + pl.Prompt); }
+            { int bu = NHSeyahat.Yakin(pl.WorldPos); if (bu >= 0) { foreach ((int durak, string hat, float km) y in NHSeyahat.Yerler(bu).Take(6)) Yaz("  " + NHSeyahat.Ad(y.durak) + " | " + y.hat + " | " + y.km.ToString("0.0") + " km " + NHSeyahat.Ucret(y.km) + " TL"); NHSeyahat.Ac(bu, shop, shop.atmo, hud.onTravel); yield return new WaitForSecondsRealtime(.6f); yield return Resim("d0"); List<NHShop.Item> it = Oku<List<NHShop.Item>>(shop, "items"); if (it.Count > 0) { (int durak, string hat, float km) h = NHSeyahat.Yerler(bu)[0]; float s0 = shop.atmo.hour; it[0].buy(); yield return new WaitForSecondsRealtime(4); float t0 = Time.realtimeSinceStartup; while (pl.Frozen && Time.realtimeSinceStartup - t0 < 30) yield return null; Vector2 v = NHTransit.StopPos[h.durak]; Yaz("vardı, durağa uzaklık " + (v - new Vector2(pl.WorldPos.x, pl.WorldPos.z)).magnitude.ToString("0") + " m, saat " + s0.ToString("0.00") + " -> " + shop.atmo.hour.ToString("0.00") + " donuk " + pl.Frozen); yield return Resim("d1"); } } }
+            // --- otobüs durağı ve otobüs
+            NHTransit tr = Object.FindAnyObjectByType<NHTransit>(); foreach (System.Object b in (IEnumerable)typeof(NHTransit).GetFields(All).First(f => f.FieldType == typeof(List<NHTransit.Bus>)).GetValue(tr)) { NHTransit.Bus x = (NHTransit.Bus)b; if (x.l.kind != 3) continue; Vector3 p = x.t.position; yield return Git2(g, p); yield return new WaitForSecondsRealtime(1.5f); p = x.t.position; Yaz("otobüs " + x.l.name + " hız " + x.v.ToString("0.0") + " yerden " + (p.y - NHWorld.SurfaceY(p.x, p.z)).ToString("0.00")); yield return Gor("b", p + x.t.rotation * new Vector3(6, 3, 10), p + Vector3.up * 1.3f, 60); break; }
+            // --- kayıt
+            string kl = Path.Combine(Application.persistentDataPath, "Kayit"); HashSet<string> once = new HashSet<string>(Directory.Exists(kl) ? Directory.GetFiles(kl) : new string[0]); string an = "NH_save", ilk = PlayerPrefs.GetString(an, ""), boz = PlayerPrefs.GetString(an + "_bozuk", "");
+            if (once.Count(f => f.Contains("yuva" + NHSave.Yuva + "_2")) < 4 && NHSave.Yuva == 0)
+            {
+                Kilit(false); NHSave.Write(); string iyi = PlayerPrefs.GetString(an, ""); long para = NHSave.Money; NHKayit.Yedekle(0, iyi); NHKayit.Yedekle(0, iyi); int n = Directory.GetFiles(kl).Count(f => !once.Contains(f)); PlayerPrefs.SetString(an, iyi.Substring(0, iyi.Length / 2)); NHSave.Load(); Kilit(true);
+                Yaz("kayıt: yeni yedek " + n + " (1 olmalı), yarım kayıttan dönen para " + NHSave.Money + " beklenen " + para + ", bozuk saklandı " + PlayerPrefs.HasKey(an + "_bozuk")); foreach (string f in Directory.GetFiles(kl)) if (!once.Contains(f)) File.Delete(f); PlayerPrefs.SetString(an, ilk); if (boz == "") PlayerPrefs.DeleteKey(an + "_bozuk"); else PlayerPrefs.SetString(an + "_bozuk", boz); PlayerPrefs.Save();
+            }
+            else Yaz("kayıt denemesi atlandı: " + once.Count + " yedek var"); Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
+
+        /// <summary>Biniş akıcılığı: dolu ve boş arabaya, iki taraftan; en uzun kare ve kare kare görüntü.</summary>
+        public static IEnumerator Yeni24d(NeonHorizonGame g)
+        {
+            yield return Bas0(g); NHPlayer pl = Al<NHPlayer>(g, "player"); Vector3 o = pl.transform.position; float yw = pl.Yaw; Quaternion q = Quaternion.Euler(0, yw, 0);
+            for (int k = 0; k < 4; k++)
+            {
+                bool dolu = k >= 2, sag = k % 2 == 1; Vector3 y = o + q * new Vector3(-3.4f, 0, 14); y.y = NHWorld.SurfaceY(y.x, y.z) + .3f; NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, NHModels.Sedan, NHCol.Teal, y, yw, pl.transform.parent); yield return new WaitForSecondsRealtime(1.2f); Vector3 b = v.transform.position + q * new Vector3(sag ? 2.4f : -2.4f, .2f, -1.5f); pl.Warp(b, yw); yield return new WaitForSecondsRealtime(.6f);
+                float t0 = Time.realtimeSinceStartup, en = 0, son = t0, donMax = 0, hizMin = 99; int kare = 0, f33 = 0; Vector3 p0 = pl.transform.position; float r0 = pl.transform.eulerAngles.y; NHCalma.Bin(pl, v, dolu, pl.cam);
+                while (NHCalma.Suruyor && Time.realtimeSinceStartup - t0 < 12) { yield return null; float n = Time.realtimeSinceStartup, d = n - son; son = n; en = Mathf.Max(en, d); if (d > .033f) f33++; kare++; donMax = Mathf.Max(donMax, Mathf.Abs(Mathf.DeltaAngle(r0, pl.transform.eulerAngles.y))); r0 = pl.transform.eulerAngles.y; if (kare % 24 == 1 && k == 3 && kare < 24 * 12) { yield return Resim("m" + (kare / 24).ToString("00")); son = Time.realtimeSinceStartup; } }
+                Yaz((dolu ? "dolu " : "boş ") + (sag ? "sağdan" : "soldan") + ": " + (Time.realtimeSinceStartup - t0).ToString("0.0") + " sn, en uzun kare " + (en * 1000).ToString("0") + " ms, 33 ms üstü " + f33 + "/" + kare + ", bir karede en çok dönüş " + donMax.ToString("0") + "°, bindi " + (pl.Vehicle == v)); pl.ForceExit(); yield return null; Object.Destroy(v.gameObject); yield return new WaitForSecondsRealtime(1);
+            }
+            Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
+
+        /// <summary>Altı aracı açık, düz bir yolda sürer; sürücü gözünden ve arkadan görüntü alır.</summary>
+        public static IEnumerator Yeni24c(NeonHorizonGame g)
+        {
+            yield return Bas0(g); NHPlayer pl = Al<NHPlayer>(g, "player"); Vector3 p = pl.WorldPos; NHWorld.Edge e = null; float en = 1e9f; foreach (NHWorld.Edge q in NHWorld.Edges) { if (q.len < 190 || q.bridge || q.w < 8) continue; Vector3 a = q.At(15, out Vector3 d0), b = q.At(185, out _); if ((b - a).magnitude < 166) continue; float u = (a - p).magnitude; if (u < en) { en = u; e = q; } }
+            if (e == null) { Yaz("HATA: düz yol yok"); yield break; } Vector3 o = e.At(15, out Vector3 yon); float yw = Mathf.Atan2(yon.x, yon.z) * Mathf.Rad2Deg; Vector3 sag = new Vector3(yon.z, 0, -yon.x); o += sag * e.w * .22f; Yaz("yol " + e.name + " genişlik " + e.w.ToString("0") + " boy " + e.len.ToString("0")); yield return Git2(g, o); yield return new WaitForSecondsRealtime(3); System.Reflection.FieldInfo fps = typeof(NHPlayer).GetField("fps", All); NHCol[] rk = { NHCol.P1, NHCol.White, NHCol.Red, NHCol.White, NHCol.Teal, NHCol.Orange };
+            for (int k = 0; k < 6; k++)
+            {
+                int t = NHModels.Minibus + k; fps.SetValue(pl, false); pl.Warp(NHWorld.Ground(o.x + sag.x * 5, o.z + sag.z * 5, .3f), yw); NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, t, rk[k], NHWorld.Ground(o.x, o.z, .4f), yw, pl.transform.parent); yield return new WaitForSecondsRealtime(1); NHCalma.Bin(pl, v, false, pl.cam); float t0 = Time.time; while (NHCalma.Suruyor && Time.time - t0 < 9) yield return null;
+                fps.SetValue(pl, true); yield return new WaitForSecondsRealtime(.6f); yield return Resim("i" + k); Vector2 kp = NHModels.Kapi(t); foreach (float z in new[] { .3f, .6f }) yield return Gor("j" + k + (z < .5f ? "a" : "b"), v.transform.TransformPoint(new Vector3(-.42f, kp.y, kp.x + .3f + z)), v.transform.TransformPoint(new Vector3(-.42f, kp.y - .1f, kp.x + 9)), 62); fps.SetValue(pl, false);
+                Vector3 a = v.transform.position; float en2 = 0; int kare = 0; t0 = Time.time; NHVehicle.Auto = new Vector3(0, 1, 0); while (Time.time - t0 < 4.5f) { en2 = Mathf.Max(en2, v.Speed); kare++; yield return null; } yield return Resim("k" + k); Vector3 son = v.transform.position; Yaz(NHSave.CarNames[t] + ": bindi " + (pl.Vehicle == v) + " yol " + (son - a).magnitude.ToString("0") + " m, en hızlı " + (en2 * 3.6f).ToString("0") + " km/s, yana kayma " + Vector3.Dot(son - a, sag).ToString("0.0") + ", eğim " + Vector3.Angle(v.transform.up, Vector3.up).ToString("0") + ", FPS " + (kare / 4.5f).ToString("0")); NHVehicle.Auto = new Vector3(0, 0, 0); pl.ForceExit(); yield return null; NHVehicle.Auto = null; Object.Destroy(v.gameObject); yield return new WaitForSecondsRealtime(.4f);
+            }
+            Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
+
+        public static IEnumerator Yeni24b(NeonHorizonGame g)
+        {
+            yield return Bas0(g); NHPlayer pl = Al<NHPlayer>(g, "player"); Vector3 p = pl.WorldPos; List<Vector2> r = null; Vector2 h = default; NHWorld.Edge e = NHWorld.Nearest(p.x + 500, p.z + 350, 300, 0x3F, out _, out float s); if (e != null) { Vector3 q = e.At(s, out _); h = new Vector2(q.x, q.z); r = NHNav.Route(new Vector2(p.x, p.z), h); }
+            float uz = 0; for (int i = 1; r != null && i < r.Count; i++) uz += (r[i] - r[i - 1]).magnitude; Yaz("taksi hedefi " + h.ToString("0") + " yol " + uz.ToString("0") + " m"); long para = NHSave.Money; NHTaksi.Cagir(h, "Deneme"); NHTaksi t = (NHTaksi)typeof(NHTaksi).GetField("me", All | System.Reflection.BindingFlags.Static).GetValue(null); Yaz("taksi nesnesi " + Object.FindObjectsByType<NHTaksi>(FindObjectsInactive.Include).Length + " hal " + Oku<int>(t, "hal")); float t0 = Time.time; int onc = -1; bool foto = false; float iz = 0;
+            while (Time.time - t0 < 200)
+            {
+                int hal = Oku<int>(t, "hal"); NHVehicle v = Oku<NHVehicle>(t, "v"); if (hal != onc) { Yaz((Time.time - t0).ToString("0") + " sn: hal " + onc + " -> " + hal + (v != null ? " uzaklık " + (v.transform.position - pl.WorldPos).magnitude.ToString("0") : "")); onc = hal; if (hal == 0 || hal == 4) break; }
+                if (hal == 2) { yield return Gor("t0", v.transform.position + v.transform.rotation * new Vector3(-4, 2, 6), v.transform.position + Vector3.up * .6f, 50); pl.Warp(v.transform.position + v.transform.right * 2 + Vector3.up * .3f, 0); yield return new WaitForSecondsRealtime(.4f); Yaz("yazı: " + pl.Prompt); NHTaksi.Bin(); }
+                if (hal == 3 && Time.time > iz) { iz = Time.time + 2; NHSurucu sr = Oku<NHSurucu>(t, "s"); string ya = ""; float ey = 9; foreach (Collider c in Physics.OverlapSphere(v.transform.position + v.transform.forward * 2.5f + Vector3.up, 2.2f)) if (!c.transform.IsChildOf(v.transform)) { float u = (c.ClosestPointOnBounds(v.transform.position) - v.transform.position).magnitude; if (u < ey) { ey = u; ya = c.name; } } Yaz("  yol " + Oku<float>(t, "yol").ToString("0") + " hız " + v.Speed.ToString("0.0") + " takılma " + sr.Takilma + " girdi " + sr.cikti.ToString("0.0") + " yakın " + ya); if (sr.Takilma == 2) yield return Gor("t3", v.transform.position + v.transform.rotation * new Vector3(-5, 4, -7), v.transform.position + v.transform.forward * 3, 60); }
+                if (hal == 3 && !foto && Oku<float>(t, "yol") > 150) { foto = true; Yaz("yolda: " + pl.Prompt); yield return Resim("t1"); } yield return new WaitForSecondsRealtime(.25f);
+            }
+            NHSurucu su = Oku<NHSurucu>(t, "s"); Yaz("bitti: hedefe uzaklık " + (new Vector2(pl.WorldPos.x, pl.WorldPos.z) - h).magnitude.ToString("0") + " m, ödenen " + (para - NHSave.Money) + " TL, takılma " + (su == null ? -1 : su.Takilma) + ", yolcu " + (pl.Ride != null)); yield return Resim("t2"); Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
+    }
+}

@@ -45,8 +45,9 @@ namespace NeonHorizon
         {
             private readonly List<BoxCollider> k = new List<BoxCollider>(); private float t; private readonly Transform kok;
             public Kutular(Transform ust) { kok = new GameObject("Park_Carpisma").transform; kok.SetParent(ust, false); }
+            private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Kutular");
             public void Tick(Vector3 p, IEnumerable<List<NHPark>> hepsi, bool simdi = false)
-            {
+            { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
                 if (!simdi && (t -= Time.deltaTime) > 0) return; t = .25f; int n = 0;
                 foreach (List<NHPark> l in hepsi) foreach (NHPark a in l)
                 {

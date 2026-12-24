@@ -112,7 +112,7 @@ namespace NeonHorizon
             float[] tf = R<float>(4); Trees = new Vector2[tf.Length / 2]; ChunkTrees = new List<int>[Chunks * Chunks]; for (int i = 0; i < Trees.Length; i++) { Trees[i] = new Vector2(tf[i * 2], tf[i * 2 + 1]); Bin(ChunkTrees, Trees[i].x, Trees[i].y, i); }
             for (int l = 0; l < 4; l++) Layers[l] = new Layer { v0 = Off(R<int>(4)), i0 = Off(R<int>(4)), v = R<ushort>(2), i = R<ushort>(2) };
             Curb0 = Off(R<int>(4)); Curbs = R<ushort>(2); Progress = .6f; ReadBuildings();
-            string[] pn = S(); byte[] pt = R<byte>(1); float[] pf = R<float>(4); Pois = new Poi[pn.Length]; ChunkPois = new List<int>[Chunks * Chunks];
+            string[] pn = S(); NHMarka.Hepsi(pn); byte[] pt = R<byte>(1); float[] pf = R<float>(4); Pois = new Poi[pn.Length]; ChunkPois = new List<int>[Chunks * Chunks];
             for (int i = 0; i < pn.Length; i++) { int k = i * 6; Pois[i] = new Poi { name = pn[i], type = pt[i], p = new Vector2(pf[k], pf[k + 1]), s = new Vector2(pf[k + 2], pf[k + 3]), yaw = pf[k + 4], w = pf[k + 5] }; if (pf[k + 5] > 0) Bin(ChunkPois, pf[k + 2], pf[k + 3], i); }
             buf = null; NHVenues.Resolve(Reserves); Cizirti(); ArsaDuzle(); YoldakiEsya(); NHYol.Kur(); NHPeyzaj.Kur(); Progress = .7f; Ready = true;
         }

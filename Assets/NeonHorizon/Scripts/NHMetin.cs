@@ -23,8 +23,9 @@ namespace NeonHorizon
 
         /// <summary>Sırayla değil, kimliğe göre sabit satır: aynı duvarda hep aynı yazı.</summary>
         public static string Sabit(string dosya, int i) { Oku(dosya); return hepsi.TryGetValue(dosya, out List<string> l) && l.Count > 0 ? l[(i & 0x7fffffff) % l.Count] : null; }
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHMetin");
         public static void Tick(float dt, NHPlayer pl, bool yaris)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (dt <= 0) return; NHVehicle v = pl.Vehicle; bool arac = v != null && v.kind != NHVehicle.Kind.Boat;
             if (NHPolis.Yildiz > 0) { Kovalama(dt, pl, v, arac); return; } polisY = 0;
             polisT = 3; if (v != null && v.kind == NHVehicle.Kind.Car && !yaris && NHLootFight.Fighting == 0 && (radyoT -= dt) <= 0 && NHHud.Bos) { radyoT = Random.Range(50f, 90f); string s = Random.value < .3f ? Sec("reklam") : null; if (s != null) NHHud.Toast("Reklam  " + s); else if ((s = Sec("radyo")) != null) NHHud.Toast(s); }

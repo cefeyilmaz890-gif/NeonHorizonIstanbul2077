@@ -71,8 +71,9 @@ namespace NeonHorizon
             NHMaterials.SetSignals(ph == 0 ? g : ph == 1 ? y : r, ph == 2 ? g : ph == 3 ? y : r);
         }
 
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Av");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             clock += dt; scare -= dt; Signals(); if (focus == null) return; Vector3 f = focus.position;
             int spawn = warm ? 60 : 3;
             foreach (Car c in pool)

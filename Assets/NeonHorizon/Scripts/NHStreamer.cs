@@ -49,8 +49,9 @@ namespace NeonHorizon
             a.gitti = true; NHPark.Isaretle(a.key); kutu?.Tick(a.p, Parklar(), true); return NHVehicle.Create(NHVehicle.Kind.Car, a.type, a.paint, a.p + Vector3.up * .1f, a.q.eulerAngles.y, ust);
         }
 
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Near");
         public void Tick(Vector3 p, int uploads)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (kutu == null) kutu = new NHPark.Kutular(transform); kutu.Tick(p, Parklar());
             int px = NHWorld.ChunkOf(p.x), pz = NHWorld.ChunkOf(p.z), best = -1; float bd = 1e9f;
             for (int k = 0; k < 2; k++)

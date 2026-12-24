@@ -171,6 +171,7 @@ namespace NeonHorizon
             List<Topic> l = Konular(); if (told.Count > l.Count / 2) told.Clear(); string yer = Buyuk(NHWorld.DistrictName(player.WorldPos)); int en = -1, n = 0; if (rng.Chance(.7f)) for (int i = 0; i < l.Count; i++) if (l[i].semt != "" && yer.Contains(l[i].semt) && !told.Contains(i) && rng.Int(0, ++n) == 0) en = i;
             if (en < 0) { n = 0; for (int i = 0; i < l.Count; i++) if ((l[i].w == 0 || l[i].w == w) && !told.Contains(i) && rng.Int(0, ++n) == 0) en = i; } if (en < 0) { told.Clear(); en = 0; } told.Add(en); return l[en];
         }
+        private static string Selam(int n) { string s = Hello[n % Hello.Length]; return n % Hello.Length != 1 ? s : NHAtmosphere.Night > .5f ? s : "İyi günler"; }
         private static readonly string[] Hello = { "Selam", "İyi akşamlar", "Kolay gelsin", "Merhaba" };
         private void Street(int id)
         {
@@ -208,8 +209,9 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------ DÖNGÜ
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Topic");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             hint = ""; openT += dt; Vector3 p = player.WorldPos; bool foot = player.Vehicle == null && player.Ride == null;
             if (foot && player.Grounded && trail.Count > 0 && (trail[trail.Count - 1] - player.transform.position).sqrMagnitude > 144) { trail.Clear(); foreach (Friend q in new[] { kerem, lara }) if (q.state == 1) Beside(q); }   // ışınlanma ya da araçtan iniş
             if (foot && player.Grounded && (trail.Count == 0 || (trail[trail.Count - 1] - p).sqrMagnitude > .3f)) { trail.Add(player.transform.position); if (trail.Count > 260) trail.RemoveRange(0, 60); }
@@ -225,7 +227,7 @@ namespace NeonHorizon
                 bool can = at != null && Time.time - f.last > 45; hint = "[C] " + f.name + (can ? " ile vakit geçir" : " ile konuş"); if (NHInput.Down(NHKey.C)) { if (f.h is NHRig r) r.LookAt(player.transform.position + Vector3.up * 1.6f); f.yaw = Yaw(p - f.pos); if (can) Hang(f, at.kind); else Chat(f); } return;
             }
             if ((evT -= dt) < 0) { evT = rng.Range(80, 170); if (traffic.NearPed(p, 26, out _, out int id)) { evPed = id; evId = OlaySec(id); traffic.HoldPed(id, 45); } }
-            if (!NHCalma.Suruyor && traffic.NearPed(p, 2.6f, out _, out int n)) { hint = n == evPed ? "[C] Yardım ister gibi bakıyor" : "[C] " + Hello[n % Hello.Length] + " de"; if (NHInput.Down(NHKey.C)) Street(n); }
+            if (!NHCalma.Suruyor && traffic.NearPed(p, 2.6f, out _, out int n)) { hint = n == evPed ? "[C] Yardım ister gibi bakıyor" : "[C] " + Selam(n) + " de"; if (NHInput.Down(NHKey.C)) Street(n); }
         }
         private static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
         private void Move(Friend f, int back, float dt, bool foot)

@@ -104,8 +104,9 @@ namespace NeonHorizon
             if (o == null) return; foreach (GameObject g in o.esya) if (g != null) Destroy(g); foreach (Kisi k in o.kisi) if (k.h != null) Destroy(k.h.gameObject); foreach (NHVehicle v in o.arac) if (v != null && v != pl.Vehicle) Destroy(v.gameObject); foreach (NHLootFight.Squad q in o.grup) if (!q.over) q.Dismiss(); o = null;
         }
         private bool Gorunur(Vector3 p) { Vector3 v = hud.cam.WorldToViewportPoint(p + Vector3.up); return v.z > 0 && v.z < 120 && v.x > -.1f && v.x < 1.1f && v.y > -.2f && v.y < 1.2f; }
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Olay");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (dt <= 0) return; float hk = o != null && o.tur == NHOlayTur.Kesinti && o.t < o.sure ? (o.t < 1.2f && Random.value < .4f ? .2f : 1) : 0; if (hk != kesinti) { kesinti = hk; NHMaterials.Kesinti = hk; }
             if (o == null) { if (NHPolis.Yildiz > 0 || NHLootFight.Fighting > 0) { bekle = Mathf.Max(bekle, 25); return; } if ((bekle -= dt) > 0) return; bekle = 6; List<int> aday = new List<int>(); for (int i = 0; i < (int)NHOlayTur.Say; i++) { if (i == son || i == (int)NHOlayTur.Kesinti && NHAtmosphere.Night < .5f || pl.Vehicle != null && (i == (int)NHOlayTur.Arizali || i == (int)NHOlayTur.Kapkac)) continue; aday.Add(i); } if (Ac((NHOlayTur)aday[Random.Range(0, aday.Count)])) bekle = Random.Range(100f, 190f); return; }
             o.t += dt; o.adim?.Invoke(dt); if (o == null) return; foreach (NHPolis.Tepe t in o.tepe) if (t.a != null) t.Tick(dt); foreach (NHSurucu s in o.surucu) if (s.v != null && s.v != pl.Vehicle) s.Tick(dt, tr); foreach (Kisi k in o.kisi) Yuru(k, dt);

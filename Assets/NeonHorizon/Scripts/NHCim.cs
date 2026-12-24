@@ -14,8 +14,9 @@ namespace NeonHorizon
             Shader s = Resources.Load<Shader>("NeonHorizon/Shaders/NHCim"); if (s == null || !s.isSupported || NHMaterials.World == null) return null; NHCim q = new GameObject("Cim").AddComponent<NHCim>(); q.transform.SetParent(kok, false); q.cam = kam.transform; q.mat = new Material(s) { name = "NH_Cim" }; q.mat.SetFloat("_Smoothness", .22f); return q;
         }
         private void OnDestroy() { foreach (Karo k in karo) Destroy(k.m); if (mat != null) Destroy(mat); }
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Karo");
         public void Tick()
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             Vector3 p = cam.position; int cx = Mathf.FloorToInt(p.x / K), cz = Mathf.FloorToInt(p.z / K); Karo bos = null; foreach (Karo k in karo) if (Mathf.Abs(k.x - cx) > R + 1 || Mathf.Abs(k.z - cz) > R + 1 || k.l > 0 && (k.x - cx) * (k.x - cx) + (k.z - cz) * (k.z - cz) > 13) { if (k.g.activeSelf) k.g.SetActive(false); bos = k; }
             int ex = 0, ez = 0, el = 0, en = int.MaxValue; for (int l = 0; l < 4; l++) for (int j = -R; j <= R; j++) for (int i = -R; i <= R; i++) { int d = i * i + j * j; if (d > R * R + 4 || l > 0 && d > 6 || (d += l * 5) >= en) continue; bool var = false; foreach (Karo k in karo) if (k.x == cx + i && k.z == cz + j && k.l == l) { var = true; break; } if (!var) { en = d; ex = cx + i; ez = cz + j; el = l; } }
             if (en == int.MaxValue) return; if (bos == null) { bos = new Karo { g = new GameObject("Karo"), m = new Mesh { name = "Cim_Karo" } }; bos.g.transform.SetParent(transform, false); bos.m.MarkDynamic(); bos.g.AddComponent<MeshFilter>().sharedMesh = bos.m; MeshRenderer r = bos.g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; karo.Add(bos); } bos.l = el; Doldur(bos, ex, ez);

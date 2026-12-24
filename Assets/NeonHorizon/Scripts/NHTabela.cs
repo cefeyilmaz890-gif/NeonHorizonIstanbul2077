@@ -16,8 +16,9 @@ namespace NeonHorizon
         }
         private void OnDestroy() { Font.textureRebuilt -= Yenilendi; if (mesh != null) Destroy(mesh); if (mat != null) Destroy(mat); }
         private void Yenilendi(Font f) { if (f == font) son.x = 1e9f; }
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHTabela");
         public void Tick(Vector3 p, float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (!enabled || mesh == null || (bekle -= dt) > 0) return; bekle = .5f; Vector2 w = new Vector2(p.x, p.z); if ((w - son).sqrMagnitude < 900) return; son = w; font.RequestCharactersInTexture(Harf, Boy, FontStyle.Bold); mat.mainTexture = font.material.mainTexture; v.Clear(); u.Clear(); c.Clear(); ix.Clear(); Sayi = YonCizilen = 0;
             int ci = NHWorld.ChunkOf(p.x), cj = NHWorld.ChunkOf(p.z); for (int j = Mathf.Max(0, cj - 1); j <= Mathf.Min(39, cj + 1); j++) for (int i = Mathf.Max(0, ci - 1); i <= Mathf.Min(39, ci + 1); i++) { List<int> l = NHWorld.ChunkPois[j * 40 + i]; if (l != null) foreach (int k in l) if ((NHWorld.Pois[k].s - w).sqrMagnitude < 170 * 170) Ekle(NHWorld.Pois[k], k); }
             for (int j = cj - 2; j <= cj + 2; j++) for (int i = ci - 2; i <= ci + 2; i++) if (yonIzgara.TryGetValue(j * 40 + i, out List<Yon> yl)) foreach (Yon y in yl) if ((y.p - p).sqrMagnitude < 240 * 240) YonCiz(y);

@@ -23,8 +23,9 @@ namespace NeonHorizon
         }
         private static string Baslik(string s) => new System.Globalization.CultureInfo("tr-TR").TextInfo.ToTitleCase(s.ToLower(new System.Globalization.CultureInfo("tr-TR")));
         public static void Yakalandi() => yakalandi = true;
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHHaber");
         public static void Tick(float dt, float saat, NHPlayer pl)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (dt <= 0) return; int y = NHPolis.Yildiz; if (y > 0) enYildiz = Mathf.Max(enYildiz, y); else { if (enYildiz > 0) Olay(yakalandi ? "yakalandı" : "kaçış", pl.WorldPos, enYildiz.ToString()); enYildiz = 0; yakalandi = false; }
             if (sonSaat >= 0 && saat != sonSaat) { float ge = (saat - sonSaat + 24) % 24, al = (6 - sonSaat + 24) % 24; if (al > 0 && al <= ge && ge < 23.5f) Sabah(); } sonSaat = saat;
             if (okunan >= bulten.Count || (sira -= dt) > 0 || y > 0 || NHLootFight.Fighting > 0 || !NHHud.Bos) return; bool arac = pl.Vehicle != null && pl.Vehicle.kind == NHVehicle.Kind.Car; if (!arac && !NHKiraat.Icerde) return; NHHud.Toast((arac ? "Neon FM Haber: " : "TV Haber: ") + bulten[okunan++]); sira = 9;

@@ -78,8 +78,9 @@ namespace NeonHorizon
             if (v) { hitT = .18f; player.Kick(t ? 1.2f : .5f); NHAudio.Play(NHAudio.Sfx.Crash, t ? .35f : .2f, t ? 1.3f : 1.9f); }
         }
 
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Fx");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             Effects(dt); Shells(dt); cool -= dt; hitT -= dt; bloomS = Mathf.MoveTowards(bloomS, 0, dt * 5f); bool can = !Blocked && !NHOda.Icerde && player.Vehicle == null && player.Ride == null && !player.Swimming; if (go != null) go.SetActive(can); Aim = can && cur >= 0 && NHInput.Aim; player.AimFov = Aim ? All[cur].zoom : 0; player.Aiming = can && cur >= 0; if (Aim) traffic.Dogrult(cam.transform.position + cam.transform.forward * 1.5f, cam.transform.forward); if (!can) return;
             int k = NHInput.Digit; if (k >= 1 && k <= All.Length) { if (NHSave.HasGun(k - 1)) Equip(k - 1); else NHHud.Toast(All[k - 1].n + " sende yok: Silah Dünyası'na uğra"); } if (cur >= 0 && !NHSave.HasGun(cur)) Equip(cur); if (cur < 0) { Yumruk(dt); return; } Gun g = All[cur];
             if (reload > 0) { reload -= dt; if (reload <= 0) { int need = Mathf.Min(g.mag - mag[cur], NHSave.Ammo(cur)); mag[cur] += need; NHSave.AddAmmo(cur, -need); } return; } if (NHInput.Down(NHKey.R)) { StartReload(); return; }

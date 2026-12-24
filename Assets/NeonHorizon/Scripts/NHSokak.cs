@@ -102,8 +102,9 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------ HAREKET
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Marti");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (pl == null || dt <= 0) return; if ((tara -= dt) <= 0) { tara = .45f; Tara(); } Vector3 c = pl.WorldPos; float gece = NHAtmosphere.Night, T = Time.time;
             foreach (Tezgah t in tez) { t.t += dt; t.s.Pose(4, t.t); t.l.intensity = 2.6f * gece; }
             foreach (Kedi k in kedi)

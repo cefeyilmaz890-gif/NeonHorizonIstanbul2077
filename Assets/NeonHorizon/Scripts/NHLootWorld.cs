@@ -49,8 +49,9 @@ namespace NeonHorizon
             if (pool.Count < Max) { GameObject g = new GameObject("Ganimet") { layer = 2 }; g.transform.SetParent(transform, false); Drop d = new Drop { g = g, f = g.AddComponent<MeshFilter>(), r = g.AddComponent<MeshRenderer>() }; d.r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; pool.Add(d); return d; }
             Drop w = pool[0]; foreach (Drop d in pool) if (d.i.tier < w.i.tier || d.i.tier == w.i.tier && d.t < w.t) w = d; if (near == w) near = null; return w;   // havuz dolu: en değersiz ve en eski
         }
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Drop");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (dt <= 0 || pool.Count == 0) return; spin = (spin + dt * 40) % 360; Quaternion q = Quaternion.Euler(0, spin, 0); Vector3 c = player.WorldPos; float s2 = See * See;
             for (int k = 0; k < pool.Count; k++) { Drop d = pool[k]; if (d.i == null) continue; if (d.g.activeSelf) d.g.transform.localRotation = q; if ((k + scan) % 16 != 0) continue; d.t -= dt * 16; float l = (d.p - c).sqrMagnitude; if (d.t <= 0 || l > 260 * 260) { Hide(d); continue; } bool on = l < s2; if (on != d.g.activeSelf) d.g.SetActive(on); }
             scan = (scan + 1) & 15;

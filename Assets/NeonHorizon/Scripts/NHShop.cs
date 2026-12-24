@@ -63,8 +63,9 @@ namespace NeonHorizon
         }
         private long Cost() { long c = 0; for (int k = 0; k < NHGarage.Parts.Length; k++) if (work.Get(k) != car.Spec.Get(k)) c += Mathf.Max(1500, NHGarage.Parts[k].Cost(work.Get(k))); return c; }
 
+        private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH Item");
         public void Tick(float dt)
-        {
+        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (Open && NHInput.Down(NHKey.Esc)) { NHAudio.Play(NHAudio.Sfx.Click); Close(); return; }
             if (mode == 2 && car != null) { Vector3 t = car.transform.position + Vector3.up * .75f; Quaternion q = Quaternion.Euler(pitch, ang, 0); ang += dt * 5; cam.transform.position = t + q * new Vector3(-1.4f, 0, -zoom); cam.transform.rotation = q; cam.fieldOfView = 48; return; }
             if (danceT > 0) { danceT -= dt; player.Dancing = danceT > 0 && NHInput.Move.sqrMagnitude < .1f; if (NHInput.Move.sqrMagnitude > .1f) danceT = 0; } else player.Dancing = false;
