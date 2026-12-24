@@ -8,7 +8,7 @@ namespace NeonHorizon
     {
         public enum Kind { Car, Bike, Boat }
         public static readonly List<NHVehicle> All = new List<NHVehicle>();
-        public Kind kind; public int type; public NHCarSpec Spec; public NHCol basePaint; public bool Driven, polis; public Vector3 vel; public float Speed => vel.magnitude; public float Slip { get; private set; } public float Impact;
+        private float otur; public Kind kind; public int type; public NHCarSpec Spec; public NHCol basePaint; public bool Driven, polis; public Vector3 vel; public float Speed => vel.magnitude; public float Slip { get; private set; } public float Impact;
         private readonly List<Transform> wheels = new List<Transform>(); private Transform body; private Light head; private float steer, vy, lean, spin, yaw; private Vector3 up = Vector3.up, safe; private Vector3 half; private float unstick;
         /// <summary>Yalnızca test aracı kullanır: x direksiyon, y gaz, z el freni (2: turbo).</summary>
         public static Vector3? Auto;
@@ -22,7 +22,7 @@ namespace NeonHorizon
             v.body = (k == Kind.Car ? NHModels.MakeCar(type, paint, false, false, g.transform) : k == Kind.Bike ? NHModels.MakeBikePart(0, paint, g.transform) : NHModels.MakeBoat(type, g.transform)).transform; v.body.gameObject.layer = 2;
             if (k == Kind.Car) for (int i = 0; i < 4; i++) { Transform w = NHModels.MakeWheel(type, g.transform).transform; w.localPosition = NHModels.WheelPos(type, i); if (type >= NHModels.Hiper && i % 2 == 1) w.localScale = new Vector3(-1, 1, 1); w.gameObject.layer = 2; v.wheels.Add(w); }
             if (k == Kind.Bike) { v.fork = NHModels.MakeBikePart(1, paint, g.transform).transform; v.fork.gameObject.layer = 2; for (int i = 0; i < 2; i++) { Transform w = NHModels.MakeBikePart(2 + i, NHCol.Black, g.transform).transform; w.localPosition = new Vector3(0, .33f, i == 0 ? WF : WR); w.gameObject.layer = 2; v.wheels.Add(w); } }
-            v.half = k == Kind.Car ? new Vector3(.9f, .35f, type == NHModels.Dolmus ? 2.5f : 2.1f) : k == Kind.Bike ? new Vector3(.3f, .35f, .95f) : HullHalf[type]; BoxCollider bc = g.AddComponent<BoxCollider>(); bc.size = new Vector3(v.half.x * 2, 1.3f, v.half.z * 2); bc.center = new Vector3(0, .75f, 0);
+            v.half = k == Kind.Car ? new Vector3(.9f, .35f, type == NHModels.Dolmus ? 2.5f : type == NHModels.Getz ? 1.92f : 2.1f) : k == Kind.Bike ? new Vector3(.3f, .35f, .95f) : HullHalf[type]; BoxCollider bc = g.AddComponent<BoxCollider>(); bc.size = new Vector3(v.half.x * 2, 1.3f, v.half.z * 2); bc.center = new Vector3(0, .75f, 0);
             GameObject l = new GameObject("Farlar"); l.transform.SetParent(g.transform, false); l.transform.localPosition = new Vector3(0, .9f, v.half.z + .1f); l.transform.localRotation = Quaternion.Euler(6, 0, 0); v.head = l.AddComponent<Light>(); v.head.type = LightType.Spot; v.head.range = 75; v.head.spotAngle = 68; v.head.innerSpotAngle = 30; v.head.color = new Color(.86f, .93f, 1f); v.head.intensity = 420; v.head.enabled = false; return v;
         }
         public static NHVehicle CreateSpec(NHCarSpec s, Vector3 p, float yaw, Transform parent) { NHVehicle v = Create(Kind.Car, s.type, NHCarSpec.Paints[s.paint], p, yaw, parent); v.SetSpec(s); return v; }
@@ -79,7 +79,7 @@ namespace NeonHorizon
 
         private void DriveCar(Vector2 input, bool hand, bool boost, float dt)
         {
-            dt = Mathf.Min(dt, .1f); bool sport = NHModels.Hizli(type), bus = type == NHModels.Dolmus; float top = (type == NHModels.Hiper ? 78f : sport ? 66f : bus ? 36f : 49f) * (boost ? 1.12f : 1f), pow = (type == NHModels.Hiper ? 12f : sport ? 9.6f : bus ? 4.2f : 6.2f) * (boost ? 1.4f : 1f), mu = Grip * 1.24f * (sport ? 1.12f : bus ? .86f : 1f), brk = sport ? 11.5f : 10f, cg = bus ? .85f : sport ? .42f : .55f;
+            dt = Mathf.Min(dt, .1f); bool sport = NHModels.Hizli(type), bus = type == NHModels.Dolmus; float top = (type == NHModels.Hiper ? 78f : sport ? 66f : bus ? 36f : type == NHModels.Getz ? 79f : 49f) * (boost ? 1.12f : 1f), pow = (type == NHModels.Hiper ? 12f : sport ? 9.6f : bus ? 4.2f : type == NHModels.Getz ? 5.15f : 6.2f) * (boost ? 1.4f : 1f), mu = Grip * 1.24f * (sport ? 1.12f : bus ? .86f : 1f), brk = sport ? 11.5f : 10f, cg = bus ? .85f : sport ? .42f : .55f;
             if (perf != null) { top *= 1 + .07f * perf.engine + .035f * perf.turbo + (boost ? .06f * perf.nitro : 0); pow *= 1 + .16f * perf.engine + .13f * perf.turbo + (boost ? .28f * perf.nitro : 0); mu *= 1 + perf.tires * .07f; brk += perf.brakes * 1.2f; }
             if (Hasar > 50) { float a = Mathf.InverseLerp(50, 100, Hasar); pow *= 1 - .6f * a; top *= 1 - .55f * a; }
             mu *= 1f - .14f * Shader.GetGlobalFloat("_NH_Wet"); brk = Mathf.Min(brk, mu * 9.81f);
@@ -91,7 +91,8 @@ namespace NeonHorizon
             steer = Mathf.MoveTowards(steer, input.x, dt * (Mathf.Abs(input.x) > .1f ? Mathf.Lerp(4.2f, 2.4f, av / 45f) : 5.5f)); DriftAngle = av > 3f ? Mathf.Atan2(Vector3.Dot(vel, r), av) : 0;
             float max = Mathf.Lerp(.60f, .115f, Mathf.Clamp01(av / 42f)), delta = Mathf.Clamp(steer * max + (v0 > 0 ? DriftAngle * .55f : 0), -.68f, .68f), spinSlip = 0, latR = 0;
             for (Gear = 1; Gear < 6 && av > Gears[Gear - 1];) Gear++;
-            float pull = Mathf.Lerp(1.22f, .62f, (Gear - 1) / 5f), thr = 0, br = 0; if (Mathf.Abs(input.y) > .05f) { if (v0 * input.y < -.6f) br = Mathf.Abs(input.y); else thr = input.y; }
+            float pull = Mathf.Lerp(1.22f, .62f, (Gear - 1) / 5f), thr = 0, br = 0; if (type == NHModels.Getz) pull *= av < 12 ? Mathf.Lerp(.62f, 1.32f, Mathf.InverseLerp(2.5f, 7f, av)) : Mathf.Lerp(1.32f, 1f, Mathf.InverseLerp(12f, 26f, av));   // dizel turbo: önce boşluk, sonra tekme
+            if (Mathf.Abs(input.y) > .05f) { if (v0 * input.y < -.6f) br = Mathf.Abs(input.y); else thr = input.y; }
             int N = Mathf.Clamp(Mathf.CeilToInt(dt / .006f), 1, 16); float h = dt / N; float axs = 0, ays = 0;
             for (int s = 0; s < N && !air; s++)
             {
@@ -248,7 +249,8 @@ namespace NeonHorizon
 
         private void Update()
         {
-            if (Driven || !NHWorld.Ready) return; if (kind == Kind.Boat || vel.sqrMagnitude > .05f || Devrik && lean < .93f || transform.position.y > NHWorld.SurfaceY(transform.position.x, transform.position.z) + .3f && !Physics.Raycast(transform.position + Vector3.up * .4f, Vector3.down, .7f, Mask, QueryTriggerInteraction.Ignore)) Drive(Vector2.zero, true, false, Time.deltaTime);
+            if (Driven || !NHWorld.Ready) return; if (kind == Kind.Car && otur < 1.2f) { otur += Time.deltaTime; Drive(Vector2.zero, true, false, Time.deltaTime); return; }   // yeni konan araba havada kalmasın, yere otursun
+            if (kind == Kind.Boat || vel.sqrMagnitude > .05f || Devrik && lean < .93f || transform.position.y > NHWorld.SurfaceY(transform.position.x, transform.position.z) + .3f && !Physics.Raycast(transform.position + Vector3.up * .4f, Vector3.down, .7f, Mask, QueryTriggerInteraction.Ignore)) Drive(Vector2.zero, true, false, Time.deltaTime);
         }
     }
 }
