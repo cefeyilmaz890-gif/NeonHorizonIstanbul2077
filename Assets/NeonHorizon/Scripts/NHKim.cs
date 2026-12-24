@@ -13,6 +13,13 @@ namespace NeonHorizon
             ["Gece bekçisi"] = new[] { 3, 5, 39 }, ["Şirket güvenliği"] = new[] { 5, 9, 29 }, ["Apartman görevlisi"] = new[] { 3, 13, 38, 39 }, ["Sanayi ustası"] = Usta, ["Tamirci"] = Usta, ["Tekstil işçisi"] = new[] { 1, 4, 12, 13, 14, 16, 38 }, ["Damat adayı"] = new[] { 1, 9, 11, 29, 31 }, ["Beyaz yaka"] = Ofis, ["Plaza çalışanı"] = Ofis, ["Butik sahibi"] = new[] { 6, 10, 24, 26 }, ["Yat sahibi"] = new[] { 24, 25, 27, 29, 30 },
             ["Sahil koşucusu"] = new[] { 8, 28 }, ["Çocuk bakıcısı"] = new[] { 2, 4, 12, 14, 26 }, ["Çay bahçesi garsonu"] = new[] { 1, 11, 14, 31, 33 }, ["Ressam"] = new[] { 2, 5, 11, 14, 26, 37 }, ["Kayıkçı"] = Deniz, ["Balıkçı"] = Deniz, ["Kaybolmuş turist"] = new[] { 8, 15, 26, 28, 31 }
         };
+        // ---- Sokakta anlık bağırmalar: çocuk, genç, yaşlı ve yetişkin ayrı konuşur.
+        private static bool In(int[] l, int m) => System.Array.IndexOf(l, m) >= 0;
+        private static string Sec(int m, string[] cocuk, string[] genc, string[] yasli, string[] orta) { string[] l = In(Cocuk, m) ? cocuk : In(Teyze, m) || m == 7 || m == 27 || m == 36 ? yasli : In(Genc, m) ? genc : orta; return l[UnityEngine.Random.Range(0, l.Length)]; }
+        public static string Bagir(int m) => Sec(m, new[] { "Anneee!", "Ben eve gidiyorum!", "Koş, koş, koş!" }, new[] { "Kaçın, silah var!", "Koş oğlum, koş!", "Yere yatın, yere!" }, new[] { "Allah'ım sen koru!", "Bu yaşta bunu da gördük!", "Polis! Polis yok mu burada?" }, new[] { "Allah'ım sen koru!", "Kaçın, silah var!", "Polis! Polis yok mu burada?", "Yere yatın, yere!" });
+        public static string Yalvar(int m) => Sec(m, new[] { "Ben bir şey yapmadım!" }, new[] { "Tamam, tamam, sakin ol!", "Ben hiçbir şey görmedim, vallahi görmedim!" }, new[] { "Evladım, indir şunu, günahtır!", "Bende para ne gezer evladım!" }, new[] { "Yapma, çocuğum var!", "Ben hiçbir şey görmedim, vallahi görmedim!" });
+        public static string Carp(int m) => Sec(m, new[] { "Aaa, bastın ayağıma!", "Pardon!" }, new[] { "Yavaş ya, yangın mı var?", "Kanka önüne bak!" }, new[] { "Evladım önüne baksana!", "Dizim zaten ağrıyor, yavaş!" }, new[] { "Önüne baksana birader!", "Yavaş ya, yangın mı var?", "Hop hop, kaldırım babanın mı?", "Çayımı döktün, helal et bari." });
+        public static string Ceken(int m) => Sec(m, new[] { "Vay be, film gibi!" }, new[] { "Çekiyorum abi, bu yayınlanır!", "Canlı yayındayız, bakın olaya!" }, new[] { "Torun, bu alet nasıl çekiyordu?" }, new[] { "Çekiyorum, bu yayınlanır!", "Canlı yayındayız, bakın olaya!" });
         /// <summary>Şu an konuşulan yayanın modeli; -1 bilinmiyor (herkes uygun).</summary>
         public static int Su = -1;
         public static IEnumerable<string> Adlar => kim.Keys;

@@ -34,10 +34,10 @@ namespace NeonHorizon
             BuildStatics(root, true); NHKiraat.OnleriHazirla(); hud.loading = .46f; yield return null; streamer = Make<NHStreamer>("Sehir_Streaming"); streamer.nearRadius = NHSettings.Near; streamer.propDistance = NHSettings.Prop; hud.loadingText = "100 km² şehir silüeti..."; int n = NHWorld.Chunks * NHWorld.Chunks; NHChunkData[] far = new NHChunkData[n];
             Task ft = Task.Run(() => Parallel.For(0, n, i => far[i] = NHChunkData.BuildFar(i % NHWorld.Chunks, i / NHWorld.Chunks))); while (!ft.IsCompleted) { hud.loading = Mathf.MoveTowards(hud.loading, .7f, Time.unscaledDeltaTime * .06f); yield return null; } if (ft.IsFaulted) { Debug.LogException(ft.Exception); hud.loadingText = "HATA: Console penceresine bak"; yield break; }
             for (int i = 0; i < n; i++) { streamer.AddFar(far[i]); far[i] = null; if (i % 40 == 39) { hud.loading = Mathf.Lerp(.7f, .85f, i / (float)n); yield return null; } }
-            atmo = Make<NHAtmosphere>("Atmosfer"); atmo.hour = startHour; atmo.dayMinutes = NHSettings.Day; atmo.raining = startWithRain; atmo.autoWeather = dynamicWeather; atmo.lightCount = NHSettings.Lights; atmo.reflections = NHSettings.Reflections; atmo.streamer = streamer; atmo.Setup(cam);
+            atmo = Make<NHAtmosphere>("Atmosfer"); atmo.hour = Test || NHSave.Saat < 0 ? startHour : NHSave.Saat % 24; atmo.dayMinutes = NHSettings.Day; atmo.raining = startWithRain; atmo.autoWeather = dynamicWeather; atmo.lightCount = NHSettings.Lights; atmo.reflections = NHSettings.Reflections; atmo.streamer = streamer; atmo.Setup(cam);
             hud.loadingText = "Trafik, NPC'ler, vapurlar..."; yield return null; traffic = Make<NHTraffic>("Canli_Dunya"); traffic.cars = NHSettings.Cars; traffic.people = NHSettings.Peds; traffic.Setup(); transit = Make<NHTransit>("Toplu_Tasima_Araclari"); transit.traffic = traffic; transit.Setup(); traffic.transit = transit; life = Make<NHLife>("Mekanlar"); NHPeyzajEsya.Kur(root); life.Setup(); yield return null;
             hud.loadingText = "Şehir haritası çiziliyor..."; map = Make<NHMap>("Harita"); Task<Color32[]> mt = Task.Run(() => NHMap.RenderBase()); while (!mt.IsCompleted) yield return null; if (mt.IsFaulted) { Debug.LogException(mt.Exception); hud.loadingText = "HATA: Console penceresine bak"; yield break; } map.Setup(mt.Result); yield return null;
-            Vector3 sp = SpawnPoint(NHWorld.ToWorld(NHMapData.LM_SPAWN), out float yaw); hud.loadingText = "Başlangıç bölgesi yükleniyor..."; float tm = 0; while ((!streamer.ReadyAt(sp) || streamer.Loaded < 9) && tm < 40f) { streamer.Tick(sp, 2); tm += Time.unscaledDeltaTime; hud.loading = Mathf.Lerp(.86f, .99f, streamer.Loaded / 9f); yield return null; }
+            Vector3 sp = SpawnPoint(NHWorld.ToWorld(NHMapData.LM_SPAWN), out float yaw); if (!Test && NHSave.KonumVar(out Vector2 son)) { Vector3 s2 = SpawnPoint(son, out float y2); if ((new Vector2(s2.x, s2.z) - son).sqrMagnitude < 260f * 260f) { sp = s2; yaw = y2; } } hud.loadingText = "Başlangıç bölgesi yükleniyor..."; float tm = 0; while ((!streamer.ReadyAt(sp) || streamer.Loaded < 9) && tm < 40f) { streamer.Tick(sp, 2); tm += Time.unscaledDeltaTime; hud.loading = Mathf.Lerp(.86f, .99f, streamer.Loaded / 9f); yield return null; }
             player = NHPlayer.Create(sp + Vector3.up * .4f, yaw, cam, traffic, root); traffic.player = player; player.streamer = streamer; traffic.focus = player.transform; atmo.focus = cam.transform; atmo.Talking = () => social != null && social.Open; hud.player = player; hud.atmo = atmo; hud.onTravel = Travel; Vehicles(sp, yaw); shop = Make<NHShop>("Alisveris"); shop.player = player; shop.hud = hud; shop.atmo = atmo; shop.life = life; shop.game = this; shop.cam = cam; guns = Make<NHWeapons>("Silahlar"); guns.player = player; guns.hud = hud; guns.traffic = traffic; guns.life = life; guns.cam = cam; NHSiber.Bagla(() => NHSave.Siber, s => NHSave.Siber = s); NHLootSystem.Create(player, hud, traffic, guns, cam, root, NHSave.Loot, s => NHSave.Loot = s); NHLootFight.Panic = traffic.Panic; guns.Setup(); social = Make<NHSocial>("Sosyal_Hayat"); social.player = player; social.hud = hud; social.traffic = traffic; social.atmo = atmo; social.life = life; social.map = map; social.streamer = streamer; social.Setup(); siber = NHSiberSistem.Kur(root, player, hud, traffic, cam); NHDefne.KayitOku = () => NHSave.Diyalog; NHDefne.KayitYaz = s => NHSave.Diyalog = s; NHDefne.Kur(root, player, hud, atmo, map, social); polis = NHPolis.Kur(root, player, hud, traffic, atmo); olaylar = NHOlaylar.Kur(root, player, hud, traffic, atmo); player.social = social; player.life = life; player.shop = shop; player.transit = transit; life.player = player; transit.player = player; shop.SpawnOwned(NHWorld.Ground(sp.x, sp.z, .3f) + Quaternion.Euler(0, yaw, 0) * new Vector3(-4.1f, .2f, -9f), yaw); map.player = player; hud.map = map; sound.player = player; sound.traffic = traffic; sound.atmo = atmo; menu = Make<NHMenu>("Menu"); menu.hud = hud; menu.game = this; ApplySettings(); hud.done = true; running = true; ToMenu(NHMenu.Page.Main); if (hemen) { hemen = false; Resume(); }
         }
 
@@ -100,10 +100,17 @@ namespace NeonHorizon
         }
         private void OnDestroy() => Time.timeScale = 1;
 
+        /// <summary>Otomatik testte oyun hep aynı yerden ve saatten başlar.</summary>
+#if UNITY_EDITOR
+        private static bool Test => UnityEditor.SessionState.GetBool("NHAuto_on", false);
+#else
+        private const bool Test = false;
+#endif
+        private void OnApplicationQuit() { if (running && !Test && player != null) NHSave.Oto(player.transform.position, atmo.hour, 0, true); }
         private void Update()
         {
             if (sound != null) { sound.Quiet = !running || menu != null && menu.page != NHMenu.Page.None || hud.MapOpen; sound.Tick(Time.unscaledDeltaTime); } if (!running) return; float dt = Mathf.Min(Time.deltaTime, .1f), ut = Mathf.Min(Time.unscaledDeltaTime, .1f);
-            NHHile.Bak();
+            if (!Test) NHSave.Oto(player.transform.position, atmo.hour, ut); NHHile.Bak();
             if (menu.page != NHMenu.Page.None)
             {
                 if (menu.page == NHMenu.Page.Main) Time.timeScale = 1; else if (menu.page == NHMenu.Page.Pause && !menu.ClosedThisFrame && NHInput.Down(NHKey.Esc)) { Resume(); return; }

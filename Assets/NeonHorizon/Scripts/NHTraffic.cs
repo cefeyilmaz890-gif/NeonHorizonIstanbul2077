@@ -220,17 +220,16 @@ namespace NeonHorizon
         public int PedModel(int id) => id >= 0 && id < peds.Count ? peds[id].v : -1;
         public void HoldPed(int id, float sec) { if (id >= 0 && id < peds.Count) peds[id].hold = sec; }
         public bool PedPos(int id, out Vector3 p) { p = Vector3.zero; if (id < 0 || id >= peds.Count || !peds[id].active) return false; p = peds[id].pos; return true; }
-        private static readonly string[] Bagir = { "Allah'ım sen koru!", "Kaçın, silah var!", "Abi yapma, çocuğum var!", "Polis! Polis yok mu burada?", "Yere yatın, yere!", "Ben hiçbir şey görmedim, vallahi görmedim!" }, Carp = { "Önüne baksana birader!", "Yavaş ya, yangın mı var?", "Hop hop, kaldırım babanın mı?", "Çayımı döktün, helal et bari." }, Ceken = { "Çekiyorum abi, bu yayınlanır!", "Canlı yayındayız, bakın olaya!" };
         private float sozT; private void Soz(string s) { if (Time.time < sozT) return; sozT = Time.time + 9; NHHud.Toast(s); }
         /// <summary>Silah sesi ya da kavga: kimi kaçar, kimi çömelir, kimi ellerini kaldırır, uzaktakiler polisi arar ya da videoya çeker.</summary>
         private void Tepki(Vector3 q, bool suclu)
         {
-            foreach (Ped p in peds) if (p.active && p.tepT <= 0) { p.suclu = suclu; float u = (p.pos - q).magnitude, z = Random.value; if (u > 45) continue; p.tep = u < 8 ? (z < .4f ? 6 : z < .6f ? 7 : 0) : u < 18 ? (z < .25f ? 7 : 0) : z < .16f ? 8 : z < .32f ? 9 : z < .42f ? 7 : 0; p.tepT = p.tep == 0 ? 7 : Random.Range(6f, 11f); if (u < 26 && p.tep != 8 && z > .2f) Soz(p.tep == 9 ? Ceken[Random.Range(0, Ceken.Length)] : Bagir[Random.Range(0, Bagir.Length)]); }
+            foreach (Ped p in peds) if (p.active && p.tepT <= 0) { p.suclu = suclu; float u = (p.pos - q).magnitude, z = Random.value; if (u > 45) continue; p.tep = u < 8 ? (z < .4f ? 6 : z < .6f ? 7 : 0) : u < 18 ? (z < .25f ? 7 : 0) : z < .16f ? 8 : z < .32f ? 9 : z < .42f ? 7 : 0; p.tepT = p.tep == 0 ? 7 : Random.Range(6f, 11f); if (u < 26 && p.tep != 8 && z > .2f) Soz(p.tep == 9 ? NHKim.Ceken(p.v) : NHKim.Bagir(p.v)); }
         }
         /// <summary>Test: her tepkiden kaç yaya var (kaçan, eller yukarı, çömelen, arayan, çeken).</summary>
         public string TepkiSay() { int[] n = new int[10]; foreach (Ped p in peds) if (p.active && p.tepT > 0) n[p.tep]++; return "kaçan " + n[0] + " eller " + n[6] + " çömelen " + n[7] + " arayan " + n[8] + " çeken " + n[9]; }
         /// <summary>Nişan alınan yakın yaya ellerini kaldırır.</summary>
-        public void Dogrult(Vector3 o, Vector3 d) { foreach (Ped p in peds) { if (!p.active) continue; Vector3 e = p.pos + Vector3.up - o; float l = e.magnitude; if (l < 9 && Vector3.Dot(e / Mathf.Max(l, .01f), d) > .985f) { if (p.tepT <= 0 || p.tep == 0) { NHPolis.Suc(p.pos, 5, "Silahla tehdit"); Soz(Bagir[2 + Random.Range(0, 2) * 3]); } p.tep = 6; p.tepT = 4; scareP = o; } } }
+        public void Dogrult(Vector3 o, Vector3 d) { foreach (Ped p in peds) { if (!p.active) continue; Vector3 e = p.pos + Vector3.up - o; float l = e.magnitude; if (l < 9 && Vector3.Dot(e / Mathf.Max(l, .01f), d) > .985f) { if (p.tepT <= 0 || p.tep == 0) { NHPolis.Suc(p.pos, 5, "Silahla tehdit"); Soz(NHKim.Yalvar(p.v)); } p.tep = 6; p.tepT = 4; scareP = o; } } }
         private void StepPed(Ped p, float dt, Vector3 f)
         {
             if (NHSiberKisi.Kilitli(p.h)) { int z = NHSiberKisi.Poz(p.h, -1); if (z >= 0) p.h.Pose(z, Time.time); else p.h.Animate(0, true, dt); return; } if (p.hold > 0 && scare <= 0) { p.hold -= dt; Vector3 h = f - p.pos; if (h.sqrMagnitude < 36) p.yaw = Mathf.MoveTowardsAngle(p.yaw, Mathf.Atan2(h.x, h.z) * Mathf.Rad2Deg, 300f * dt); p.h.transform.rotation = Quaternion.Euler(0, p.yaw, 0); p.h.Animate(0, true, dt); return; }
@@ -246,7 +245,7 @@ namespace NeonHorizon
             if (player != null && player.Vehicle != null && player.Vehicle.Speed > 7f) { Vector3 q = p.pos - player.Vehicle.transform.position; Transform vt = player.Vehicle.transform; if (Mathf.Abs(q.y) < 2 && Mathf.Abs(Vector3.Dot(q, vt.right)) < 1.15f && Mathf.Abs(Vector3.Dot(q, vt.forward)) < 2.6f) { Down(p, player.Vehicle.vel * .55f + Vector3.up * 2.2f); NHAudio.Play(NHAudio.Sfx.Door, .8f, .7f); return; } }
             Vector2 away = new Vector2(p.pos.x - f.x, p.pos.z - f.z); float dist = away.magnitude; bool car = player != null && player.Vehicle != null; float R = car ? 4.5f : 1f; if (dist < R && dist > .01f) p.push += away / dist * ((R - dist) * dt * (car ? 9f : 4f)); p.push = Vector2.ClampMagnitude(Vector2.Lerp(p.push, Vector2.zero, dt * .7f), 3.5f); w += p.push;
             float y = NHWorld.HeightAt(w.x, w.y) + (p.plaza ? .2f : NHWorld.PadY); p.pos = new Vector3(w.x, y, w.y); if (don) { Vector3 g = scareP - p.pos; p.yaw = Mathf.MoveTowardsAngle(p.yaw, Mathf.Atan2(g.x, g.z) * Mathf.Rad2Deg + (p.tep == 7 ? 180 : 0), 420 * dt); } else if (!p.idle || run) p.yaw = Mathf.MoveTowardsAngle(p.yaw, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 260f * dt);
-            p.h.transform.position = p.pos; p.h.transform.rotation = Quaternion.Euler(0, p.yaw, 0); if (dist < 90f) { if (don) p.h.Pose(p.tep, clock + p.v); else p.h.Animate(v, true, dt); } if (!car && dist < .75f && !don && !run && NHInput.Move.sqrMagnitude > .3f && Time.time > sozT) Soz(Carp[Random.Range(0, Carp.Length)]);
+            p.h.transform.position = p.pos; p.h.transform.rotation = Quaternion.Euler(0, p.yaw, 0); if (dist < 90f) { if (don) p.h.Pose(p.tep, clock + p.v); else p.h.Animate(v, true, dt); } if (!car && dist < .75f && !don && !run && NHInput.Move.sqrMagnitude > .3f && Time.time > sozT) Soz(NHKim.Carp(p.v));
         }
 
         // ------------------------------------------------------------ DENİZ / HAVA / TRAMVAY

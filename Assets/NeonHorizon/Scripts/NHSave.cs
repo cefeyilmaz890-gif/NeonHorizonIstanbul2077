@@ -20,14 +20,14 @@ namespace NeonHorizon
     /// <summary>Cüzdan, garaj, silahlar, ev eşyaları. Para birimi: Türk Lirası.</summary>
     public static class NHSave
     {
-        [System.Serializable] private class Data { public long money = 250000; public List<NHCarSpec> cars = new List<NHCarSpec>(); public int guns, furn; public int[] ammo = new int[16]; public int lara = 30, kerem = 65; public bool love, met; public int[] rep = new int[64]; public float[] xp = new float[4]; public string otel = "", last = "", loot = "", siber = "", diyalog = "", isaret = ""; public bool egitim, getz; public List<string> gorev = new List<string>(); public int sac; public List<string> haber = new List<string>(); }
+        [System.Serializable] private class Data { public long money = 250000; public List<NHCarSpec> cars = new List<NHCarSpec>(); public int guns, furn; public int[] ammo = new int[16]; public int lara = 30, kerem = 65; public bool love, met; public int[] rep = new int[64]; public float[] xp = new float[4]; public string otel = "", last = "", loot = "", siber = "", diyalog = "", isaret = ""; public bool egitim, getz; public List<string> gorev = new List<string>(); public int sac; public List<string> haber = new List<string>(); public int surum; public float saat = -1, kx, kz; public bool konum; }
         private static Data d = new Data(); private static System.Globalization.NumberFormatInfo nf;
         public static readonly string[] CarNames = { "Martı Sedan", "Çakır Hatch", "Boğaz SUV", "Yıldırım GT", "Sarı Taksi", "Dolmuş", "Şimşek HX", "Lodos S", "Poyraz V8", "Simit Kombi", "Polis Devriye", "Gezgin 1.5 VGT", "Yayla Minibüs", "Hamal Panelvan", "Toros Kamyonet", "Ambulans", "Belediye Otobüsü", "Beton Mikseri" }; public static readonly long[] CarPrice = { 850000, 620000, 1450000, 3200000, 700000, 980000, 9500000, 4100000, 2300000, 540000, 1900000, 390000, 890000, 1250000, 1350000, 2400000, 5200000, 3800000 };
         public static float[] Xp => d.xp; public static long Money => d.money; public static List<NHCarSpec> Cars => d.cars; public static int Guns => d.guns; public static int Furn => d.furn;
         private static bool kilit; public const int YuvaSayisi = 3;
         /// <summary>Etkin kayıt yuvası (0-2). İlk yuva eski sürümlerin kaydıdır.</summary>
         public static int Yuva => Mathf.Clamp(PlayerPrefs.GetInt("NH_yuva", 0), 0, YuvaSayisi - 1); private static string Ad(int i) => i == 0 ? "NH_save" : "NH_save_" + i; private static string Anahtar => Ad(Yuva); public static bool Var => PlayerPrefs.HasKey(Anahtar);
-        public static string Ozet(int i) { string s = PlayerPrefs.GetString(Ad(i), ""); if (s.Length < 3) return "Boş. Yeni bir hayat başlar"; Data q = JsonUtility.FromJson<Data>(s); return q == null ? "Okunamadı" : TL(q.money) + ", " + (q.cars == null ? 0 : q.cars.Count) + " araç"; }
+        public static string Ozet(int i) { string s = PlayerPrefs.GetString(Ad(i), ""); if (s.Length < 3) return "Boş. Yeni bir hayat başlar"; Data q = Coz(s); return q == null ? "Okunamadı" : TL(q.money) + ", " + (q.cars == null ? 0 : q.cars.Count) + " araç"; }
         /// <summary>Yuva değiştirir. Şehir yeniden yüklenene kadar yazma kapalıdır.</summary>
         public static void YuvaSec(int i) { Write(); kilit = true; PlayerPrefs.SetInt("NH_yuva", i); PlayerPrefs.Save(); }
         public static bool GorevBitti(string ad) => d.gorev != null && d.gorev.Contains(ad); public static void GorevBit(string ad) { if (d.gorev == null) d.gorev = new List<string>(); if (!d.gorev.Contains(ad)) d.gorev.Add(ad); Write(); } public static int Sac { get => d.sac; set { d.sac = value; Write(); } }
@@ -36,7 +36,7 @@ namespace NeonHorizon
         public static bool Egitim { get => d.egitim; set { d.egitim = value; Write(); } } public static string Otel { get => d.otel ?? ""; set { d.otel = value; Write(); } } public static string Isaret { get => d.isaret ?? ""; set { d.isaret = value; Write(); } }
         /// <summary>Sıfırdan başlar. Eski kayıt aynı anahtarın _eski halinde durur. Şehir yeniden yüklenene kadar yazma kapalıdır; kapanan sistemler eski veriyi geri yazamaz.</summary>
         public static void YeniOyun() { string s = PlayerPrefs.GetString(Anahtar, ""); if (s.Length > 2) PlayerPrefs.SetString(Anahtar + "_eski", s); d = new Data(); PlayerPrefs.DeleteKey(Anahtar); PlayerPrefs.Save(); kilit = true; }
-        public static void Load() { kilit = false; string s = PlayerPrefs.GetString(Anahtar, ""); d = null; if (s.Length > 2) d = JsonUtility.FromJson<Data>(s); if (d == null) d = new Data(); if (d.cars == null) d.cars = new List<NHCarSpec>(); if (!d.getz) { d.getz = true; if (!d.cars.Exists(c => c.type == NHModels.Getz)) d.cars.Insert(0, new NHCarSpec { type = NHModels.Getz, paint = 2, neon = 1, id = "CGETZ", owned = true }); }   // başlangıç arabası
+        public static void Load() { kilit = false; string s = PlayerPrefs.GetString(Anahtar, ""); d = s.Length > 0 ? Coz(s) : null; if (d == null && s.Length > 0) Kurtar(s); if (d == null) d = new Data(); else if (d.surum != Surum) NHKayit.Yedekle(Yuva, s, "surum" + d.surum); else NHKayit.Yedekle(Yuva, s); oto = yedek = 0; if (d.cars == null) d.cars = new List<NHCarSpec>(); if (!d.getz) { d.getz = true; if (!d.cars.Exists(c => c.type == NHModels.Getz)) d.cars.Insert(0, new NHCarSpec { type = NHModels.Getz, paint = 2, neon = 1, id = "CGETZ", owned = true }); }   // başlangıç arabası
             if (d.rep == null || d.rep.Length < 64) d.rep = new int[64]; if (d.xp == null || d.xp.Length < 4) d.xp = new float[4]; if (d.ammo == null || d.ammo.Length < 16) d.ammo = new int[16]; }
         public static string Siber { get => d.siber ?? ""; set { d.siber = value; Write(); } } public static string Diyalog { get => d.diyalog ?? ""; set { d.diyalog = value; Write(); } } public static string Loot { get => d.loot ?? ""; set { d.loot = value; Write(); } } public static int Lara => d.lara; public static int Kerem => d.kerem; public static void Bond(bool l, int v) { if (l) d.lara = Mathf.Clamp(d.lara + v, 0, 100); else d.kerem = Mathf.Clamp(d.kerem + v, 0, 100); Write(); }
         public static bool Love { get => d.love; set { d.love = value; Write(); } } public static bool Met { get => d.met; set { d.met = value; Write(); } }
@@ -45,7 +45,24 @@ namespace NeonHorizon
         /// <summary>Deneme paketinden önceki kaydı bir kez saklar.</summary>
         public static void DenemeYedek() { if (kilit || PlayerPrefs.HasKey(Anahtar + "_denemeoncesi")) return; Write(); PlayerPrefs.SetString(Anahtar + "_denemeoncesi", PlayerPrefs.GetString(Anahtar, "")); PlayerPrefs.Save(); }
         public static bool DenemeGeri() { string a = Anahtar + "_denemeoncesi", s = PlayerPrefs.GetString(a, ""); if (s.Length < 3) return false; kilit = true; PlayerPrefs.SetString(Anahtar, s); PlayerPrefs.DeleteKey(a); PlayerPrefs.Save(); return true; }
-        public static void Write() { if (kilit) return; PlayerPrefs.SetString(Anahtar, JsonUtility.ToJson(d)); PlayerPrefs.Save(); }
+        /// <summary>Kayıt biçiminin sürümü. Biçim değişince artırılır; eski kaydın kopyası "surumN" adıyla kalıcı saklanır.</summary>
+        public const int Surum = 1; private static float oto, yedek; private static string uyari;
+        private static Data Coz(string s) { if (string.IsNullOrEmpty(s) || s.Length < 3) return null; try { return JsonUtility.FromJson<Data>(s); } catch (System.Exception) { return null; } }
+        /// <summary>Ana kayıt okunamadı: bozuk metni sakla, en yeni sağlam yedeğe dön.</summary>
+        private static void Kurtar(string s)
+        {
+            PlayerPrefs.SetString(Anahtar + "_bozuk", s); PlayerPrefs.Save(); foreach (string y in NHKayit.Yedekler(Yuva)) if ((d = Coz(y)) != null) break;
+            uyari = d != null ? "Kaydın bozulmuştu, son yedekten açıldı" : "Kaydın okunamadı ve yedek yok; bozuk kayıt saklandı";
+        }
+        public static bool KonumVar(out Vector2 p) { p = new Vector2(d.kx, d.kz); return d.konum; } public static float Saat => d.saat;
+        /// <summary>Otomatik kayıt: dakikada bir yer ve saat, on dakikada bir dosya yedeği.</summary>
+        public static void Oto(Vector3 p, float saat, float dt, bool hemen = false)
+        {
+            if (uyari != null) { NHHud.Toast(uyari); uyari = null; } if (kilit) return; oto += dt; yedek += dt; if (oto < 60 && !hemen) return; oto = 0; d.saat = saat;
+            if (p.y > -5 && p.y < 300 && !NHWorld.IsWater(p.x, p.z)) { d.konum = true; d.kx = p.x; d.kz = p.z; }   // iç mekân katları ve deniz başlangıç yeri olmaz
+            Write(); if (yedek >= 600 || hemen) { yedek = 0; NHKayit.Yedekle(Yuva, PlayerPrefs.GetString(Anahtar, "")); }
+        }
+        public static void Write() { if (kilit) return; d.surum = Surum; PlayerPrefs.SetString(Anahtar, JsonUtility.ToJson(d)); PlayerPrefs.Save(); }
         public static string TL(long v) { if (nf == null) nf = new System.Globalization.NumberFormatInfo { NumberGroupSeparator = "." }; return v.ToString("#,0", nf) + " TL"; }
         public static bool Pay(long v) { if (d.money < v) { NHHud.Toast("Paran yetmiyor: " + TL(v) + " gerekli"); return false; } d.money -= v; Write(); NHSes.Cal("cash_register", .35f); NHAudio.Play(NHAudio.Sfx.Arrive, .5f, 1.3f); return true; }
         public static void Earn(long v) { d.money += v; Write(); NHAudio.Play(NHAudio.Sfx.Arrive, .7f); }
