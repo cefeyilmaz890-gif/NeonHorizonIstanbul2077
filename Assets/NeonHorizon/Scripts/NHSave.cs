@@ -41,6 +41,9 @@ namespace NeonHorizon
         public static bool Love { get => d.love; set { d.love = value; Write(); } } public static bool Met { get => d.met; set { d.met = value; Write(); } }
         /// <summary>Mahalle hafızası: iyi davranış artırır, olay çıkarmak düşürür.</summary>
         public static int Rep(int i) => i < 0 || i >= 64 ? 0 : d.rep[i]; public static void Rep(int i, int v) { if (i < 0 || i >= 64 || v == 0) return; if (v > 0) { float t = v * NHGelisim.Itibar; v = (int)t + (Random.value < t - (int)t ? 1 : 0); NHGelisim.Kazan(NHDal.Muhabbet, 1.5f); } d.rep[i] = Mathf.Clamp(d.rep[i] + v, -50, 100); Write(); }
+        /// <summary>Deneme paketinden önceki kaydı bir kez saklar.</summary>
+        public static void DenemeYedek() { if (kilit || PlayerPrefs.HasKey(Anahtar + "_denemeoncesi")) return; Write(); PlayerPrefs.SetString(Anahtar + "_denemeoncesi", PlayerPrefs.GetString(Anahtar, "")); PlayerPrefs.Save(); }
+        public static bool DenemeGeri() { string a = Anahtar + "_denemeoncesi", s = PlayerPrefs.GetString(a, ""); if (s.Length < 3) return false; kilit = true; PlayerPrefs.SetString(Anahtar, s); PlayerPrefs.DeleteKey(a); PlayerPrefs.Save(); return true; }
         public static void Write() { if (kilit) return; PlayerPrefs.SetString(Anahtar, JsonUtility.ToJson(d)); PlayerPrefs.Save(); }
         public static string TL(long v) { if (nf == null) nf = new System.Globalization.NumberFormatInfo { NumberGroupSeparator = "." }; return v.ToString("#,0", nf) + " TL"; }
         public static bool Pay(long v) { if (d.money < v) { NHHud.Toast("Paran yetmiyor: " + TL(v) + " gerekli"); return false; } d.money -= v; Write(); NHSes.Cal("cash_register", .35f); NHAudio.Play(NHAudio.Sfx.Arrive, .5f, 1.3f); return true; }

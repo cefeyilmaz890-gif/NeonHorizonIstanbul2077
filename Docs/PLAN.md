@@ -188,3 +188,5 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 - [ ] **Jenerik:** CC-BY silahların yapımcıları yazılacak: drollShark, White-Horse, Cpt_Panic, Hafeez Ahmed, HippoStance; Hitansh 3D (tabanca), Pixel Life (mermi kutusu).
 - **Kullanılmayacak:** m40a3_sniper_rifle (içindeki malzeme adları bir ticari oyuna işaret ediyor), metal_gun_rack (aynı şüphe).
 - **Araç:** tevy kaplamaları BLENDER_ASSETS/betik/ktx.cjs ile açılıyor; eşya dönüştürme silah.py, tabela ekleme tabela3.py.
+- [ ] **SIRADAKİ İŞ: orta refüjlü yollar (kullanıcı isteği, 24 Aralık):** Çamlıca'daki geniş yol ve benzerlerinde iki yönü ayıran gri, kaldırım gibi yükseltilmiş refüj; üstünde düzenli aralıkla ağaçlar ve estetik çift kollu lambalar. Şu an ağaç ve lambalar yolun ortasında, asfaltın içinde duruyor. Kavşaklarda ve yaya geçitlerinde refüj kesilecek, trafik ve yol tarifi bozulmayacak.
+- [ ] **FPS:** kullanıcının Çamlıca ekranında editörde 53 FPS, 9,3 milyon üçgen görüldü; hedef en az 60. Üçgenlerin kaynağı bulunacak (yeni insanlar, ağaçlar, araçlar).

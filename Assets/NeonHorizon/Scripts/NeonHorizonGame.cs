@@ -31,7 +31,7 @@ namespace NeonHorizon
             cam.nearClipPlane = .12f; cam.farClipPlane = 9000f; cam.transform.SetParent(null); Time.timeScale = 1; LoadSettings(); sound = Make<NHAudio>("Ses"); sound.Setup(); hud = Make<NHHud>("HUD"); hud.cam = cam; hud.loadingText = "Topoğrafya ve kıyı şeridi hesaplanıyor..."; yield return null; int sd = seed;
             NHBlend.Preload(); NHWorld.Raw = Resources.Load<TextAsset>("NeonHorizon/harita").bytes; TextAsset bo = Resources.Load<TextAsset>("NeonHorizon/bosluk"); NHBosluk.Ham = bo != null ? bo.bytes : null; Task init = Task.Run(() => { NHWorld.Init(sd); NHNav.Build(); NHTransit.Plan(); }); NHSave.Load(); while (!init.IsCompleted) { hud.loading = NHWorld.Progress * .45f; yield return null; } if (init.IsFaulted) { Debug.LogException(init.Exception); hud.loadingText = "HATA: Console penceresine bak"; yield break; }
             hud.loadingText = "Malzemeler..."; yield return null; NHModels.ClearCache(); NHMaterials.Create(); hud.loading = .4f; hud.loadingText = "Köprü, marina, kuleler..."; yield return null;
-            BuildStatics(root, true); hud.loading = .46f; yield return null; streamer = Make<NHStreamer>("Sehir_Streaming"); streamer.nearRadius = NHSettings.Near; streamer.propDistance = NHSettings.Prop; hud.loadingText = "100 km² şehir silüeti..."; int n = NHWorld.Chunks * NHWorld.Chunks; NHChunkData[] far = new NHChunkData[n];
+            BuildStatics(root, true); NHKiraat.OnleriHazirla(); hud.loading = .46f; yield return null; streamer = Make<NHStreamer>("Sehir_Streaming"); streamer.nearRadius = NHSettings.Near; streamer.propDistance = NHSettings.Prop; hud.loadingText = "100 km² şehir silüeti..."; int n = NHWorld.Chunks * NHWorld.Chunks; NHChunkData[] far = new NHChunkData[n];
             Task ft = Task.Run(() => Parallel.For(0, n, i => far[i] = NHChunkData.BuildFar(i % NHWorld.Chunks, i / NHWorld.Chunks))); while (!ft.IsCompleted) { hud.loading = Mathf.MoveTowards(hud.loading, .7f, Time.unscaledDeltaTime * .06f); yield return null; } if (ft.IsFaulted) { Debug.LogException(ft.Exception); hud.loadingText = "HATA: Console penceresine bak"; yield break; }
             for (int i = 0; i < n; i++) { streamer.AddFar(far[i]); far[i] = null; if (i % 40 == 39) { hud.loading = Mathf.Lerp(.7f, .85f, i / (float)n); yield return null; } }
             atmo = Make<NHAtmosphere>("Atmosfer"); atmo.hour = startHour; atmo.dayMinutes = NHSettings.Day; atmo.raining = startWithRain; atmo.autoWeather = dynamicWeather; atmo.lightCount = NHSettings.Lights; atmo.reflections = NHSettings.Reflections; atmo.streamer = streamer; atmo.Setup(cam);
@@ -103,6 +103,7 @@ namespace NeonHorizon
         private void Update()
         {
             if (sound != null) { sound.Quiet = !running || menu != null && menu.page != NHMenu.Page.None || hud.MapOpen; sound.Tick(Time.unscaledDeltaTime); } if (!running) return; float dt = Mathf.Min(Time.deltaTime, .1f), ut = Mathf.Min(Time.unscaledDeltaTime, .1f);
+            NHHile.Bak();
             if (menu.page != NHMenu.Page.None)
             {
                 if (menu.page == NHMenu.Page.Main) Time.timeScale = 1; else if (menu.page == NHMenu.Page.Pause && !menu.ClosedThisFrame && NHInput.Down(NHKey.Esc)) { Resume(); return; }

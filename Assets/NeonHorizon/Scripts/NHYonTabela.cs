@@ -27,7 +27,7 @@ namespace NeonHorizon
             }
         }
         /// <summary>Tabela duvarın dibine göre asılır: eğimli sokakta arazi ile binanın tabanı aynı değildir.</summary>
-        private static float Taban(Vector2 s)
+        public static float Taban(Vector2 s)
         {
             float en = 1.5f * 1.5f, y = NHWorld.HeightAt(s.x, s.y); int cx = NHWorld.ChunkOf(s.x), cz = NHWorld.ChunkOf(s.y); for (int j = Mathf.Max(0, cz - 1); j <= Mathf.Min(39, cz + 1); j++) for (int i = Mathf.Max(0, cx - 1); i <= Mathf.Min(39, cx + 1); i++) for (int b = NHWorld.Bld0[j * 40 + i]; b < NHWorld.Bld0[j * 40 + i + 1]; b++)
             {

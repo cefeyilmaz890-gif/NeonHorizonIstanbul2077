@@ -138,6 +138,25 @@ namespace NeonHorizon
             yield return Cek("i_fps_tabanca", 0, true, false, yok, false); yield return Cek("j_fps_tufek_kos", 3, true, false, new[] { W, SH }, false); yield return Cek("k_fps_bos_kos", -1, true, false, new[] { W, SH }, false); at.hour = 12; yield return new WaitForSeconds(1.7f); yield return Cek("l_tufek_indir", 3, false, false, yok, true); yield return new WaitForSeconds(.6f); yield return Cek("m_tufek_indir2", 3, false, false, new[] { S, SH }, true);
             Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
         }
+        /// <summary>Birinci şahısta koşu elleri (8 kare silahsız, 3 tabanca, 3 tüfek) ve deneme paketi. Kayda yazmaz.</summary>
+        public static IEnumerator FpsKos(NeonHorizonGame g)
+        {
+            System.Reflection.BindingFlags hep = All | System.Reflection.BindingFlags.Static; typeof(NHSave).GetField("kilit", hep).SetValue(null, true); NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 12; NHPlayer pl = Al<NHPlayer>(g, "player"); NHWeapons w = Object.FindFirstObjectByType<NHWeapons>(); yield return new WaitForSecondsRealtime(3);
+            NHVenues.Venue sv = NHVenues.All.First(x => x.name.StartsWith("Silah Dünyası Kadıköy")); Vector3 c = new Vector3(sv.c.x, 0, sv.c.y) + Vector3.forward * 32; c.y = NHWorld.SurfaceY(c.x, c.z) + .2f; pl.Warp(c, 0); yield return new WaitForSecondsRealtime(2); Vector3 bas = pl.transform.position; NHHile.Doldur(); int sil = 0, tak = 0; for (int i = 0; i < NHWeapons.All.Length; i++) if (NHSave.HasGun(i) && NHSave.Ammo(i) >= 999) sil++; foreach (NHSiberId id in System.Enum.GetValues(typeof(NHSiberId))) if ((int)id < NHSiber.Hepsi.Length && NHSiber.Takili(id)) tak++;
+            Yaz("paket: para " + NHSave.Money + " yetenek " + string.Join("/", Enumerable.Range(0, NHSave.Xp.Length).Select(i => NHGelisim.Seviye((NHDal)i))) + " silah " + sil + "/" + NHWeapons.All.Length + " araba " + NHSave.Cars.Count + " implant takılı " + tak + " yük " + NHSiber.Kullanilan + "/" + NHSiber.Kapasite + " can " + NHLootFight.Health + " zırh " + NHLootFight.Armor);
+            System.Reflection.MethodInfo eq = typeof(NHWeapons).GetMethod("Equip", All); System.Reflection.FieldInfo cur = typeof(NHWeapons).GetField("cur", All); typeof(NHPlayer).GetField("fps", All).SetValue(pl, true); Al<NHHud>(g, "hud").enabled = false;
+            foreach (int s in new[] { -1, 0, 3 })
+            {
+                pl.Warp(bas, 0); int k = (int)cur.GetValue(w); if (k != s) eq.Invoke(w, new object[] { s < 0 ? k : s }); EditorTools.NHAuto.Keys(new[] { UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.LeftShift }); float t0 = Time.time; while (Time.time - t0 < 1.3f) yield return null;
+                for (int i = 0; i < (s < 0 ? 8 : 3); i++) { if (s < 0 && float.TryParse(System.IO.File.Exists("Library/NHAuto/yumruk.txt") ? System.IO.File.ReadAllText("Library/NHAuto/yumruk.txt").Split(' ')[i / 2] : "", System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float yk)) NHRig.Yumruk = yk; t0 = Time.time; while (Time.time - t0 < .085f) yield return null; yield return new WaitForEndOfFrame(); Texture2D tx = ScreenCapture.CaptureScreenshotAsTexture(); System.IO.File.WriteAllBytes("Library/NHAuto/fpk_" + (s + 1) + "_" + i + ".png", tx.EncodeToPNG()); Object.Destroy(tx); } EditorTools.NHAuto.Keys(); yield return new WaitForSeconds(.4f);
+            }
+            List<int> ky = NHKiraat.Yerler(); int bd = Mathf.Max(0, ky.FindIndex(q => NHWorld.Pois[q].name.StartsWith("Bakır Dem"))); foreach (int n in new[] { bd, (bd + 2) % ky.Count, (bd + 5) % ky.Count })
+            {
+                NHWorld.Poi o = NHWorld.Pois[ky[n]]; Vector3 dis = Quaternion.Euler(0, o.yaw + 180, 0) * Vector3.forward, sag = new Vector3(dis.z, 0, -dis.x), m = new Vector3(o.s.x, 0, o.s.y); m.y = NHWorld.SurfaceY(m.x + dis.x * 2, m.z + dis.z * 2); at.hour = n == bd ? 20.5f : 13; pl.Warp(m + dis * 16 + sag * 5 + Vector3.up * .5f, 0); yield return new WaitForSecondsRealtime(3.5f); Yaz(o.name + " genişlik " + o.w.ToString("0.0"));
+                yield return Foto2("kon_" + n + "a", m + dis * 7.5f + sag * 2.5f + Vector3.up * 1.9f, m + Vector3.up * 1.7f, 62); yield return Foto2("kon_" + n + "b", m + dis * 3.6f - sag * 3.8f + Vector3.up * 1.7f, m + Vector3.up * 1.3f + sag * .6f, 66);
+            }
+            Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
         /// <summary>Vurulan kişilerin yaralanıp ölmesi, araçtaki sürücünün vurulması. Kayda yazmaz.</summary>
         public static IEnumerator Yara(NeonHorizonGame g)
         {

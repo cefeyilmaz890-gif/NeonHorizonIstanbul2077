@@ -106,9 +106,41 @@ namespace NeonHorizon
         private static void Protez(NHHumanoid h) { Transform f = null, e = null; foreach (Transform t in h.GetComponentsInChildren<Transform>(true)) { if (t.name.EndsWith("RightForeArm")) f = t; else if (t.name.EndsWith("RightHand")) e = t; } if (f == null || e == null) return; NHMeshBuilder b = new NHMeshBuilder(); float u = (e.position - f.position).magnitude; b.Cylinder(NHMat.Solid, new Vector3(0, u * .1f, 0), .052f, .042f, u * .85f, 12, NHCol.Lead); for (int k = 0; k < 3; k++) b.Cylinder(NHMat.Neon, new Vector3(0, u * (.25f + k * .24f), 0), .053f - k * .003f, .053f - k * .003f, .008f, 12, NHCol.Cyan); Transform g = b.ToObject("Protez", f, false).transform; g.position = f.position; g.rotation = Quaternion.FromToRotation(Vector3.up, e.position - f.position); Vector3 s = f.lossyScale; g.localScale = new Vector3(1 / s.x, 1 / s.y, 1 / s.z); }
 
         // ------------------------------------------------------------ KAPI ÖNÜ
+        /// <summary>Kıraathane önü boş kalsın: masalar ve kapı burada, araba park etmez. Şehir üretimi başka iş parçacığından sorar.</summary>
+        private static volatile NHWorld.Poi[] onler;
+        public static void OnleriHazirla() { List<int> l = Yerler(); NHWorld.Poi[] a = new NHWorld.Poi[l.Count]; for (int i = 0; i < a.Length; i++) a[i] = NHWorld.Pois[l[i]]; onler = a; }
+        public static bool Onunde(Vector3 p)
+        {
+            NHWorld.Poi[] l = onler; if (l == null) return false; foreach (NHWorld.Poi o in l) { float x = p.x - o.s.x, z = p.z - o.s.y; if (x * x + z * z > 64) continue; Vector3 e = Quaternion.Euler(0, -o.yaw, 0) * new Vector3(x, 0, z); if (Mathf.Abs(e.x) < 6 && e.z < 1 && e.z > -4.6f) return true; } return false;
+        }
+        public static bool KiraatMi(int id) { List<int> l = yer; return l != null && l.Contains(id); }
+        /// <summary>Çayhane cephesi: ahşap camekân, orta kapı, dantel perde, çizgili tente, ampuller. Yerel -Z sokak, y 0 duvar dibi.</summary>
+        private static void Cephe(NHMeshBuilder b, float w)
+        {
+            float h = w * .5f, k = .62f; Vector3 V(float x, float y, float z) => new Vector3(x, y, z); void A(NHMat m, float x, float y, float z, float bx, float by, float bz) => b.TexBox(m, V(x, y, z), V(bx, by, bz), 1.1f, true);
+            void Cam(float x0, float x1, float y0, float y1, Color32 c) { b.GlowQuad(V(x0, y0, -.125f), V(x0, y1, -.125f), V(x1, y1, -.125f), V(x1, y0, -.125f), 2, c); }
+            A(NHMat.IcMese, 0, 1.2f, -.06f, w, 3.6f, .1f); A(NHMat.IcGul, 0, 2.98f, -.16f, w + .1f, .16f, .2f); A(NHMat.IcGul, 0, 2.4f, -.15f, w, .08f, .12f); foreach (float x in new[] { -h + .06f, -k - .06f, k + .06f, h - .06f }) A(NHMat.IcGul, x, 1.2f, -.16f, .12f, 3.5f, .16f);
+            Cam(-h + .12f, h - .12f, 2.45f, 2.9f, new Color32(190, 110, 40, 255)); for (float x = -h + .7f; x < h - .3f; x += .58f) A(NHMat.IcGul, x, 2.67f, -.15f, .035f, .46f, .06f);
+            foreach (int s in new[] { -1, 1 })
+            {
+                float a = k + .12f, c = h - .12f, m = (a + c) * .5f, g = c - a; if (g < .4f) continue; A(NHMat.IcGul, s * m, .12f, -.15f, g, 1.4f, .1f); int pn = Mathf.Max(1, Mathf.RoundToInt(g / .8f)); for (int i = 0; i < pn; i++) A(NHMat.IcMese, s * (a + (i + .5f) * g / pn), .46f, -.205f, g / pn - .14f, .5f, .03f);
+                Cam(s > 0 ? a : -c, s > 0 ? c : -a, .86f, 2.36f, new Color32(150, 84, 34, 255)); A(NHMat.IcGul, s * m, 1.6f, -.15f, .05f, 1.55f, .06f); b.Box(NHMat.Solid, V(s * m, 1.52f, -.135f), V(g, .03f, .02f), NHCol.Yellow, true); int kat = Mathf.RoundToInt(g / .11f); for (int i = 0; i < kat; i++) b.Box(NHMat.Solid, V(s * (a + (i + .5f) * g / kat), 1.19f, -.133f - (i % 2) * .008f), V(g / kat, .64f, .012f), i % 2 == 0 ? NHCol.Cream : NHCol.White, true);
+                b.TexBox(NHMat.IcCam, V(s * m, 1.6f, -.17f), V(g, 1.5f, .01f), 2, true); A(NHMat.IcMese, s * m, .84f, -.3f, g + .1f, .05f, .3f); Bardak(b, V(s * (m - .25f), .87f, -.32f)); Bardak(b, V(s * (m - .1f), .87f, -.36f));
+                foreach (float q in new[] { m + g * .22f, m + g * .4f }) { b.Cylinder(NHMat.Solid, V(s * q, .865f, -.33f), .06f, .08f, .13f, 12, NHCol.Rust); for (int i = 0; i < 7; i++) { float t = i * .9f; b.Ellipsoid(NHMat.Solid, V(s * q + Mathf.Cos(t) * .05f, 1.03f + (i % 3) * .035f, -.33f + Mathf.Sin(t) * .05f), V(.045f, .05f, .045f), 7, 5, i % 3 == 2 ? NHCol.Red : NHCol.Leaf1); } }
+            }
+            // kapı
+            A(NHMat.IcGul, 0, .42f, -.15f, k * 2, .9f, .07f); A(NHMat.IcMese, 0, .44f, -.19f, k * 2 - .3f, .5f, .02f); Cam(-k, k, .87f, 2.36f, new Color32(235, 150, 66, 255)); foreach (int s in new[] { -1, 1 }) A(NHMat.IcGul, s * (k - .05f), 1.6f, -.16f, .1f, 1.55f, .08f); A(NHMat.IcGul, 0, 1.6f, -.155f, .04f, 1.5f, .05f); b.TexBox(NHMat.IcCam, V(0, 1.6f, -.17f), V(k * 2, 1.5f, .01f), 2, true); b.Cylinder(NHMat.PaintChrome, V(k - .12f, .98f, -.24f), .013f, .013f, .3f, 10, NHCol.Yellow); b.Box(NHMat.Concrete, V(0, -.18f, -.38f), V(1.7f, .4f, .62f), NHCol.LightGrey, true); b.Box(NHMat.Solid, V(0, .025f, -.4f), V(1f, .015f, .5f), NHCol.WoodDark, true);
+            // tente
+            int n = Mathf.Max(6, Mathf.RoundToInt(w / .42f)); for (int i = 0; i < n; i++)
+            {
+                float x0 = -h + w * i / n, x1 = x0 + w / n; NHCol c = i % 2 == 0 ? NHCol.Leaf1 : NHCol.Cream; Vector3 a0 = V(x0, 2.62f, -1.4f), a1 = V(x0, 3.06f, -.2f), a2 = V(x1, 3.06f, -.2f), a3 = V(x1, 2.62f, -1.4f), u = V(0, -.2f, 0); b.Quad(NHMat.Solid, a0, a1, a2, a3, c); b.Quad(NHMat.Solid, a3, a2, a1, a0, c); b.Quad(NHMat.Solid, a0 + u, a0, a3, a3 + u, c); b.Quad(NHMat.Solid, a3 + u, a3, a0, a0 + u, c);
+            }
+            foreach (int s in new[] { -1, 1 }) b.Beam(NHMat.PaintMatte, V(s * (h - .08f), 2.3f, -.2f), V(s * (h - .08f), 2.6f, -1.38f), .03f, NHCol.Black); b.Beam(NHMat.PaintMatte, V(-h, 2.62f, -1.39f), V(h, 2.62f, -1.39f), .03f, NHCol.Black);
+            for (float x = -h + .35f; x < h; x += .62f) { b.Cylinder(NHMat.Solid, V(x, 2.36f, -1.3f), .02f, .02f, .06f, 8, NHCol.Black); b.Ellipsoid(NHMat.Lamp, V(x, 2.33f, -1.3f), V(.035f, .045f, .035f), 10, 7, NHCol.WarmWhite); }
+        }
         private void Onu(int i)
         {
-            onNo = i; if (on != null) Destroy(on); on = null; dis.Clear(); if (i < 0) return; NHWorld.Poi p = NHWorld.Pois[i]; Vector3 d = Disari(p), y = new Vector3(d.z, 0, -d.x), o = new Vector3(p.s.x, 0, p.s.y); on = new GameObject("Kiraathane_Onu"); on.transform.SetParent(transform, false); int no = 0; foreach (int s in new[] { -1, 1 })
+            onNo = i; if (on != null) Destroy(on); on = null; dis.Clear(); if (i < 0) return; NHWorld.Poi p = NHWorld.Pois[i]; Vector3 d = Disari(p), y = new Vector3(d.z, 0, -d.x), o = new Vector3(p.s.x, 0, p.s.y); on = new GameObject("Kiraathane_Onu"); on.transform.SetParent(transform, false); NHMeshBuilder ce = new NHMeshBuilder(); Cephe(ce, Mathf.Clamp(p.w - .3f, 3.6f, 6.4f)); GameObject co = ce.ToObject("Cephe", on.transform); co.transform.SetPositionAndRotation(new Vector3(o.x, NHTabela.Taban(p.s), o.z), Quaternion.Euler(0, p.yaw, 0)); Light li = new GameObject("Isik").AddComponent<Light>(); li.transform.SetParent(co.transform, false); li.transform.localPosition = new Vector3(0, 2.2f, -1.7f); li.type = LightType.Point; li.color = new Color(1f, .74f, .45f); li.range = 7; li.intensity = 2.4f; li.shadows = LightShadows.None; int no = 0; foreach (int s in new[] { -1, 1 })
             {
                 Vector3 m = o + d * 1.35f + y * s * 2.7f; m.y = NHWorld.SurfaceY(m.x, m.z); NHMeshBuilder b = new NHMeshBuilder(); Masa(b, 0, 0, NHCol.Leaf1, s < 0 ? 2 : 1); foreach (int k in new[] { 1, 3 }) { Vector3 q = Quaternion.Euler(0, k * 90, 0) * new Vector3(0, 0, -.98f); Sandalye(b, q.x, q.z, k * 90); } GameObject g = b.ToObject("Masa", on.transform); g.transform.SetPositionAndRotation(m, Quaternion.Euler(0, p.yaw, 0)); BoxCollider c = g.AddComponent<BoxCollider>(); c.center = new Vector3(0, .4f, 0); c.size = new Vector3(.9f, .8f, .9f);
                 foreach (int k in new[] { 1, 3 }) { NHHumanoid h = NHModels.MakeHuman(Yasli[(i + no) % 7], g.transform); if (no > 0) Kirlastir(h, no); h.transform.localPosition = Quaternion.Euler(0, k * 90, 0) * new Vector3(0, 0, -.98f) + Vector3.down * .46f; h.transform.localRotation = Quaternion.Euler(0, k * 90, 0); h.gameObject.SetActive(true); dis.Add(new Kisi { h = h, ad = Isim[(i + no) % 10], faz = no * 2.3f, poz = 1 }); no++; }

@@ -123,7 +123,7 @@ namespace NeonHorizon
 
         private void Cam(float dt)
         {
-            if (fps && body is NHRig kr) { bool yaya = Vehicle == null; float on = yaya && !Aiming ? Vector3.Dot(kr.Bas - transform.position, Quaternion.Euler(0, yaw, 0) * Vector3.forward) : 0; onP = Mathf.Lerp(onP, Mathf.Clamp(on + .15f, .13f, .42f), 1 - Mathf.Exp(-9 * dt)); kr.kosKol = Mathf.MoveTowards(kr.kosKol, yaya && !Aiming && slide <= 0 && !Swimming && planar.magnitude > 3.6f && Vector3.Dot(planar, transform.forward) > 1 ? 1 : 0, dt * 4); } else if (body is NHRig kt) kt.kosKol = 0;
+            if (fps && body is NHRig kr) { bool yaya = Vehicle == null; float on = yaya && !Aiming ? Vector3.Dot(kr.Bas - transform.position, Quaternion.Euler(0, yaw, 0) * Vector3.forward) : 0; onP = Mathf.Lerp(onP, Mathf.Clamp(on + .15f, .13f, .42f), 1 - Mathf.Exp(-9 * dt)); kr.kosGoz = new Vector3(0, 1.68f - .62f * low, onP); kr.kosKol = Mathf.MoveTowards(kr.kosKol, yaya && !Aiming && slide <= 0 && !Swimming && planar.magnitude > 3.6f && Vector3.Dot(planar, transform.forward) > 1 ? 1 : 0, dt * 4); } else if (body is NHRig kt) kt.kosKol = 0;
             bool drv = Vehicle != null; if (drv && idleLook < 0 && Vehicle.Speed > 3f) { yaw = Mathf.LerpAngle(yaw, Vehicle.transform.eulerAngles.y, 1f - Mathf.Exp(-3f * dt)); pitch = Mathf.Lerp(pitch, 9f, 1f - Mathf.Exp(-2f * dt)); }
             kick = Mathf.MoveTowards(kick, 0, dt * .7f); Quaternion q = Quaternion.Euler(pitch, yaw, 0); float fov = NHSettings.Fov; Vector3 pos;
             if (fps)

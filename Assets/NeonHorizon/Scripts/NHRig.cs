@@ -20,7 +20,7 @@ namespace NeonHorizon
             foreach (Transform t in GetComponentsInChildren<Transform>(true))
             {
                 int i = t.name.LastIndexOf(':'); if (i < 0) continue;
-                string kn = t.name.Substring(i + 1); for (int e = 0; e < 2; e++) for (int p = 0; p < 5; p++) if (kn.StartsWith(ElAd[e] + Parmak[p]) && kn.Length == ElAd[e].Length + Parmak[p].Length + 1 && kn[kn.Length - 1] is char no && no >= '1' && no <= '3') parmak[e, p, no - '1'] = t;
+                string kn = t.name.Substring(i + 1); for (int e = 0; e < 2; e++) for (int p = 0; p < 5; p++) if (kn.StartsWith(ElAd[e] + Parmak[p]) && kn.Length == ElAd[e].Length + Parmak[p].Length + 1 && kn[kn.Length - 1] is char no && no >= '1' && no <= '3') { parmak[e, p, no - '1'] = t; parmak0[e, p, no - '1'] = t.localRotation; }
                 switch (kn)
                 {
                     case "Hips": hips = t; break; case "Spine1": spine = t; break; case "Head": hd = t; break;
@@ -123,7 +123,9 @@ namespace NeonHorizon
         }
         public void Hiz(float k) { if (anim != null) anim.speed = k; }
         public void YonBirak() { if (yonAd == null) return; if (Hareket == yonAd) Birak(); yonAd = null; }
-        private static readonly string[] ElAd = { "LeftHand", "RightHand" }, Parmak = { "Thumb", "Index", "Middle", "Ring", "Pinky" }; private readonly Transform[,,] parmak = new Transform[2, 5, 3];
+        private static readonly string[] ElAd = { "LeftHand", "RightHand" }, Parmak = { "Thumb", "Index", "Middle", "Ring", "Pinky" }; private readonly Transform[,,] parmak = new Transform[2, 5, 3]; private readonly Quaternion[,,] parmak0 = new Quaternion[2, 5, 3];
+        /// <summary>Koşu hareketi parmaklara dokunmaz; sıfırlanmazsa bükme her karede üst üste biner.</summary>
+        private void ParmakSifirla() { for (int e = 0; e < 2; e++) for (int q = 0; q < 5; q++) for (int k = 0; k < 3; k++) { Transform t = parmak[e, q, k]; if (t != null) t.localRotation = parmak0[e, q, k]; } }
         /// <summary>Eli verilen yöne ve avuç yönüne çevirir, parmakları kapatır (0 açık, 1 sıkı).</summary>
         private void El(int e, Vector3 yon, Vector3 avuc, float sik)
         {
@@ -132,7 +134,7 @@ namespace NeonHorizon
             for (int p = 1; p < 5; p++) for (int k = 0; k < 3; k++) if (parmak[e, p, k] != null) parmak[e, p, k].rotation = Quaternion.AngleAxis((k == 0 ? 52 : k == 1 ? 72 : 42) * sik, eks) * parmak[e, p, k].rotation; Vector3 ust = Vector3.ProjectOnPlane(a.position - b.position, yon).normalized, y1 = yon.normalized; for (int k = 0; k < 2; k++) if (parmak[e, 0, k] != null && parmak[e, 0, k + 1] != null) { Vector3 bd = parmak[e, 0, k + 1].position - parmak[e, 0, k].position, hd2 = k == 0 ? y1 * .75f + av * .6f + ust * .1f : y1 * .45f + av * .55f - ust * .7f; parmak[e, 0, k].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(bd, hd2), .85f * Mathf.Clamp01(sik)) * parmak[e, 0, k].rotation; }
         }
         /// <summary>Birinci şahısta koşarken kollar görüş alanına kalkar (0-1).</summary>
-        [System.NonSerialized] public float kosKol; public Vector3 Bas => hd != null ? hd.position : transform.position + Vector3.up * 1.6f;
+        [System.NonSerialized] public float kosKol; [System.NonSerialized] public Vector3 kosGoz; private float kosSal; public static float Yumruk = .5f; public Vector3 Bas => hd != null ? hd.position : transform.position + Vector3.up * 1.6f;
         private void LateUpdate()
         {
             if (hd != null && !npc) { Vector3 olc = basGizli ? Vector3.one * .001f : Vector3.one; if (hd.localScale != olc) hd.localScale = olc; }
@@ -160,8 +162,11 @@ namespace NeonHorizon
             }
             else if (kosKol > .01f && Hareket == null)
             {
-                float z = Mathf.Repeat(anim.GetCurrentAnimatorStateInfo(0).normalizedTime, 1) * Mathf.PI * 2, sl = Mathf.Sin(z); Vector3 om = (upL.position + upR.position) * .5f; Vector3 pr = om + r * .15f + f * (.36f + .1f * sl) + u * (-.02f + .09f * sl), pl = om - r * .15f + f * (.36f - .1f * sl) + u * (-.02f - .09f * sl);
-                Leg(upR, foR, haR, Vector3.Lerp(haR.position, pr, kosKol), -u + r * .5f); Leg(upL, foL, haL, Vector3.Lerp(haL.position, pl, kosKol), -u - r * .5f); if (kosKol > .5f) { Vector3 kr = (haR.position - foR.position).normalized, kl = (haL.position - foL.position).normalized; El(1, kr, -r - u * .35f, 1.2f); El(0, kl, r - u * .35f, 1.2f); }
+                // yumruklar kameraya göre yerleşir, salınımı hareketin kendi kollarından alır: adımla uyumlu, sıçramasız
+                float H = transform.lossyScale.y, sl = Mathf.Clamp(Vector3.Dot(haR.position - haL.position, f) / (.42f * H), -1, 1); kosSal = Mathf.Lerp(kosSal, sl, 1 - Mathf.Exp(-22 * Time.deltaTime)); Vector3 goz = transform.position + u * kosGoz.y + f * kosGoz.z;
+                Vector3 Yer(float yan, float t) => goz + r * (yan * Mathf.Lerp(.25f, .19f, t)) + f * Mathf.Lerp(.16f, .43f, t) + u * Mathf.Lerp(-.6f, -.27f, t); float w = Mathf.SmoothStep(0, 1, kosKol);
+                Leg(upR, foR, haR, Vector3.Lerp(haR.position, Yer(1, .5f + kosSal * .5f), w), -u + r * .45f); Leg(upL, foL, haL, Vector3.Lerp(haL.position, Yer(-1, .5f - kosSal * .5f), w), -u - r * .45f); Vector3 kr = (haR.position - foR.position).normalized, kl = (haL.position - foL.position).normalized;
+                ParmakSifirla(); Quaternion eR = haR.rotation, eL = haL.rotation; El(1, kr, -r - u * .25f, Yumruk * w); El(0, kl, r - u * .25f, Yumruk * w); if (w < 1) { haR.rotation = Quaternion.Slerp(eR, haR.rotation, w); haL.rotation = Quaternion.Slerp(eL, haL.rotation, w); }
             }
             else { Vector3 d = (haR.position - upR.position).normalized; armR.position = haR.position - d * .6f; Vector3 k = Vector3.Cross(r, d); if (k.sqrMagnitude > .001f) armR.rotation = Quaternion.LookRotation(-k, -d); }
             if (lookW > 0 && hd != null)
