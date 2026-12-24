@@ -178,3 +178,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Alınabilir:** swat_police_van, ford_police_car (952 bin üçgen, düşürülecek), man_tgx, porsche_911, Cheetah polis, paslı kamyonet, GSX-R, sokak eşyası paketleri (3), noodle büfesi, tevy.dev iş makineleri ve çöp kamyonu (CC0, KTX2 doku çevrilecek), Hong Kong binaları.
     **Alınmaz:** BMW M5 x3 (dosyada CC-BY-NC-SA: ticari kullanım yasak), futuristic_buildings, neon_sign_board_food, kapal (dokusuz, 1,5 milyon), laptopun ekran resmi.
     **Bakılacak:** Lamborghini Sesto, Suzuki Cultus, üç insan modelinin yüzü. CC-BY olanların yapımcıları oyunun jeneriğine yazılacak.
+- [ ] **Başlangıç arabası (kullanıcı isteği, 24 Aralık):** 2011 kasa Hyundai Getz 1.5 VGT. Uydurma marka ve logo; düşük devirde turbo itişi; modifiyeyle cyberpunk'a dönecek. Modeli kullanıcı arıyor ya da E:/Blender_Ceyhun içinde yapacak.
+- [ ] **tevy.dev paketi (24 Aralık):** 161 model, hepsi CC0, H:/NeonHorizonDosyaları/YeniModeller/tevy. Araçlar BLENDER_ASSETS/betik/tevyaraba.py ile oyuna çevriliyor. **Polis Devriye oyunda** (NHModels.Polis). **Sırada:** taksi, hatchback, sedan, SUV, ambulans, minibüs, otobüs, SWAT; silah dükkânı vitrinleri.
+    Getz için seçilen: Sketchfab "2005 Hyundai Getz (Rally Configure)", Cobalt Design, CC-BY (jenerikte adı yazılacak). Kırmızı 2006 modeli alınmaz: plakasında HUMSTER3D (ücretli site) yazıyor.
+    Ford polis arabası kullanılmayacak: 952 bin üçgen, kaplamasında NYPD logoları.

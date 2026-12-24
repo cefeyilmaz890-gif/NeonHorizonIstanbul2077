@@ -181,6 +181,19 @@ namespace NeonHorizon
             Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
         }
         /// <summary>Yeni arabalar: dizili gündüz ve gece, park hâli, içeriden, sürüş, modifiyeli. Kayda yazmaz.</summary>
+        /// <summary>Polis devriyesi: gündüz, gece, tepe lambası; sonra yıldız verip gelen ekiplere bakar.</summary>
+        public static IEnumerator PolisArac(NeonHorizonGame g)
+        {
+            typeof(NHSave).GetField("kilit", All | System.Reflection.BindingFlags.Static).SetValue(null, true); NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 11; NHPlayer pl = Al<NHPlayer>(g, "player"); yield return new WaitForSecondsRealtime(3); Vector3 o = pl.transform.position; float yw = pl.transform.eulerAngles.y; Quaternion q = Quaternion.Euler(0, yw, 0);
+            Vector3 Y(float x, float z) { Vector3 p = o + q * new Vector3(x, 0, z); p.y = NHWorld.SurfaceY(p.x, p.z) + .1f; return p; }
+            NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, NHModels.Polis, NHCol.White, Y(0, 7), yw + 205, pl.transform.parent); NHPolis.Donat(v); pl.Frozen = true; pl.Beden.gameObject.SetActive(false); yield return new WaitForSecondsRealtime(1.5f);
+            GameObject kg = new GameObject("tcam"); Camera c = kg.AddComponent<Camera>(); c.CopyFrom(pl.cam); c.depth = 50; UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(c).renderPostProcessing = true;
+            IEnumerator Cek(string ad, Vector3 y) { Vector3 b = v.transform.position + Vector3.up * .7f; c.transform.position = b + v.transform.rotation * y; c.transform.LookAt(b); c.fieldOfView = 48; for (int i = 0; i < 14; i++) yield return null; yield return new WaitForEndOfFrame(); Foto("pol_" + ad); }
+            yield return Cek("a_on", new Vector3(-2.8f, 1f, 4.4f)); yield return Cek("b_yan", new Vector3(-5f, .5f, 0)); yield return Cek("c_arka", new Vector3(2.4f, 1.2f, -4.6f)); at.hour = 21.5f; yield return new WaitForSecondsRealtime(1.5f); yield return Cek("d_gece", new Vector3(3f, .8f, 4.3f));
+            Object.Destroy(kg); at.hour = 11; pl.Beden.gameObject.SetActive(true); pl.Frozen = false; Object.Destroy(v.gameObject); yield return null; for (int i = 0; i < 5; i++) { NHPolis.Suc(pl.WorldPos, 60, "test"); yield return new WaitForSecondsRealtime(2.5f); }
+            float enY = 999; int n = 0; for (float t = 0; t < 22; t += .5f) { n = 0; foreach (NHVehicle a in NHVehicle.All) if (a.polis) { n++; if (a.type == NHModels.Polis) enY = Mathf.Min(enY, (a.transform.position - pl.transform.position).magnitude); } if (enY < 16) break; yield return new WaitForSecondsRealtime(.5f); }
+            Yaz("polis yildiz " + NHPolis.Yildiz + " arac " + n + " en yakin devriye " + enY.ToString("0") + " m"); yield return new WaitForEndOfFrame(); Foto("pol_e_takip"); Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
         public static IEnumerator Arabalar(NeonHorizonGame g)
         {
             typeof(NHSave).GetField("kilit", All | System.Reflection.BindingFlags.Static).SetValue(null, true); NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 11; NHPlayer pl = Al<NHPlayer>(g, "player"); yield return new WaitForSecondsRealtime(3); Vector3 o = pl.transform.position; float yw = pl.transform.eulerAngles.y; Quaternion q = Quaternion.Euler(0, yw, 0); List<NHVehicle> l = new List<NHVehicle>(); NHCol[] pc = { NHCol.P1, NHCol.Teal, NHCol.Yellow, NHCol.White };
