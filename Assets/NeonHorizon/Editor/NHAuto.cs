@@ -55,6 +55,8 @@ namespace NeonHorizon.EditorTools
             {
                 if (cmd == "refresh") { Log("refresh"); AssetDatabase.Refresh(); }
                 else if (cmd == "probe") { File.WriteAllText(Path.Combine(Dir, "probe.txt"), NHKarakter.Build()); Log("PROBE"); }
+                else if (cmd == "gemiaktar") { Log(NHIcAktar.Gemi() + "\nGEMI HAZIR"); }
+                else if (cmd == "icaktar") { Log(NHIcAktar.Run() + "\nICAKTAR HAZIR"); }
                 else if (cmd == "doku") { Log(NHBlenderAktar.Import() + "\nDOKU HAZIR"); }
                 else if (cmd == "blender") { Log(NHBlenderAktar.Run() + "AKTARILDI"); }
                 else if (cmd == "gercek") { Log(NHBlenderAktar.Real() + "\nGERCEK HAZIR"); }
@@ -63,10 +65,10 @@ namespace NeonHorizon.EditorTools
                 else if (cmd == "kalabalik") { Crowd(); Log("KALABALIK"); }
                 else if (cmd == "portre") { Portrait(); Log("PORTRE"); }
                 else if (cmd == "setup") { KeepOpenScene(); NHSetup.BuildScene(); Log("SAHNE KURULDU: " + SceneManager.GetActiveScene().path); }
-                else if (cmd == "fps" || cmd == "yerler" || cmd == "duzelt" || cmd == "yon" || cmd == "ic" || cmd == "test" || cmd == "isik" || cmd == "surus" || cmd == "sokak" || cmd == "tus" || cmd == "egil" || cmd == "yeni" || cmd == "gez" || cmd == "polis" || cmd == "olay")
+                else if (cmd == "fps" || cmd == "yerler" || cmd == "duzelt" || cmd == "yon" || cmd == "ic" || cmd == "gemi" || cmd == "test" || cmd == "isik" || cmd == "surus" || cmd == "sokak" || cmd == "tus" || cmd == "egil" || cmd == "yeni" || cmd == "gez" || cmd == "polis" || cmd == "olay")
                 {
                     KeepOpenScene(); SessionState.SetInt("NHAuto_yuva", PlayerPrefs.GetInt("NH_yuva", 0)); PlayerPrefs.SetInt("NH_yuva", 0); SessionState.SetBool(Had, PlayerPrefs.HasKey("NH_save")); SessionState.SetString(Save, PlayerPrefs.GetString("NH_save", "")); SessionState.SetString("NHAuto_eski", PlayerPrefs.GetString("NH_save_eski", ""));
-                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_fps", cmd == "fps" || cmd == "yerler" || cmd == "duzelt" || cmd == "yon" || cmd == "ic"); SessionState.SetString("NHAuto_kos", cmd); SessionState.SetBool("NHAuto_duzelt", cmd == "duzelt"); SessionState.SetBool("NHAuto_yerler", cmd == "yerler"); SessionState.SetBool("NHAuto_isik", cmd == "isik"); SessionState.SetBool("NHAuto_sokak", cmd == "sokak"); SessionState.SetBool("NHAuto_tus", cmd == "tus"); SessionState.SetBool("NHAuto_egil", cmd == "egil"); SessionState.SetBool("NHAuto_yeni", cmd == "yeni"); SessionState.SetBool("NHAuto_gez", cmd == "gez"); SessionState.SetBool("NHAuto_polis", cmd == "polis"); SessionState.SetBool("NHAuto_olay", cmd == "olay"); if (cmd == "tus") NHVehicle.Auto = Vector3.zero; SessionState.SetBool("NHAuto_surus", cmd == "surus"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
+                    SessionState.SetFloat(T0, (float)EditorApplication.timeSinceStartup); SessionState.SetBool(On, true); SessionState.SetBool("NHAuto_fps", cmd == "fps" || cmd == "yerler" || cmd == "duzelt" || cmd == "yon" || cmd == "ic" || cmd == "gemi"); SessionState.SetString("NHAuto_kos", cmd); SessionState.SetBool("NHAuto_duzelt", cmd == "duzelt"); SessionState.SetBool("NHAuto_yerler", cmd == "yerler"); SessionState.SetBool("NHAuto_isik", cmd == "isik"); SessionState.SetBool("NHAuto_sokak", cmd == "sokak"); SessionState.SetBool("NHAuto_tus", cmd == "tus"); SessionState.SetBool("NHAuto_egil", cmd == "egil"); SessionState.SetBool("NHAuto_yeni", cmd == "yeni"); SessionState.SetBool("NHAuto_gez", cmd == "gez"); SessionState.SetBool("NHAuto_polis", cmd == "polis"); SessionState.SetBool("NHAuto_olay", cmd == "olay"); if (cmd == "tus") NHVehicle.Auto = Vector3.zero; SessionState.SetBool("NHAuto_surus", cmd == "surus"); step = lum = spot = 0; mark = 0; seen.Clear(); Log("TEST BASLADI"); EditorApplication.isPlaying = true;
                 }
             }
             catch (Exception e) { Log("HATA " + e); }
@@ -227,7 +229,7 @@ namespace NeonHorizon.EditorTools
             if (now < mark) return; NHPlayer pl = Get<NHPlayer>(g, "player");
             switch (step)
             {
-                case 1 when SessionState.GetBool("NHAuto_fps", false): NHSave.Met = true; g.Resume(); Go(700, 0); g.StartCoroutine(SessionState.GetString("NHAuto_kos", "") == "yon" ? NHOlcum.Yon(g) : SessionState.GetString("NHAuto_kos", "") == "ic" ? NHOlcum.Ic(g) : SessionState.GetBool("NHAuto_duzelt", false) ? NHOlcum.Duzelt(g) : SessionState.GetBool("NHAuto_yerler", false) ? NHOlcum.Yerler(g) : NHOlcum.Kos(g)); break;
+                case 1 when SessionState.GetBool("NHAuto_fps", false): NHSave.Met = true; g.Resume(); Go(700, 0); g.StartCoroutine(SessionState.GetString("NHAuto_kos", "") == "yon" ? NHOlcum.Yon(g) : SessionState.GetString("NHAuto_kos", "") == "gemi" ? NHOlcum.Gemi(g) : SessionState.GetString("NHAuto_kos", "") == "ic" ? NHOlcum.Ic(g) : SessionState.GetBool("NHAuto_duzelt", false) ? NHOlcum.Duzelt(g) : SessionState.GetBool("NHAuto_yerler", false) ? NHOlcum.Yerler(g) : NHOlcum.Kos(g)); break;
                 case 1 when SessionState.GetBool("NHAuto_surus", false): NHSave.Met = true; g.Resume(); Track(g); Go(110, 1); break;
                 case 110: road = pl.WorldPos + Vector3.up - pl.transform.right * 7.5f; roadYaw = pl.Yaw; car = NHVehicle.Create(NHVehicle.Kind.Car, NHModels.Sport, NHCol.Red, pl.WorldPos + Vector3.up - pl.transform.right * 7.5f, pl.Yaw, g.transform); { NHAtmosphere la = Get<NHAtmosphere>(g, "atmo"); Day(g, true); la.hour = 17.2f; } typeof(NHPlayer).GetMethod("Enter", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(pl, new object[] { car }); Go(111, 1.5); break;
                 case 111: Shot("surus0"); Log("bindi " + (pl.Vehicle == car) + " y " + car.transform.position.y.ToString("0.00")); drv = new Vector3(0, 1, 0); Go(112, 2.6); break;

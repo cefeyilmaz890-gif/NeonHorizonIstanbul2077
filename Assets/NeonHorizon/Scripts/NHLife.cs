@@ -6,7 +6,9 @@ namespace NeonHorizon
     /// <summary>Mekanların iç mekanını yakınken açar; barista, müşteri, dansçı, çocuk gibi NPC'leri havuzdan yerleştirir; etkileşim noktalarını bulur.</summary>
     public class NHLife : MonoBehaviour
     {
-        private class Place { public NHVenueBuild b; public GameObject inn; } private class Slot { public NHHumanoid h; public int variant, key = -1; public NHVenueBuild.Actor a; public float t; public Transform root; }
+        /// <summary>Oyuncu döşenmiş bir iç mekânda: parlama ve pozlama kısılır.</summary>
+        public static bool IcMekan { get; private set; }
+        private class Place { public NHVenueBuild b; public GameObject inn; public bool dosendi; } private class Slot { public NHHumanoid h; public int variant, key = -1; public NHVenueBuild.Actor a; public float t; public Transform root; }
         public static readonly List<NHVenueBuild> Venues = new List<NHVenueBuild>(); private readonly List<Place> places = new List<Place>(); private readonly List<Slot> slots = new List<Slot>(); public NHPlayer player; private float scan; private readonly List<NHVenueBuild.Actor> want = new List<NHVenueBuild.Actor>(); private readonly List<Light> fx = new List<Light>(); private Transform lasers; public static float ClubNear { get; private set; }
         private static readonly Dictionary<int, List<NHVenueBuild.Actor>> blockCache = new Dictionary<int, List<NHVenueBuild.Actor>>(); private GameObject furn; private int furnMask = -1;
 
@@ -19,7 +21,7 @@ namespace NeonHorizon
         {
             NHModels.LoadPeople();
             List<KeyValuePair<NHVenueBuild, GameObject>> l = new List<KeyValuePair<NHVenueBuild, GameObject>>(); Preview(transform, true, l); foreach (KeyValuePair<NHVenueBuild, GameObject> k in l) { k.Value.SetActive(false); places.Add(new Place { b = k.Key, inn = k.Value }); }
-            for (int i = 0; i < 6; i++) { Light x = new GameObject("KulupIsik" + i).AddComponent<Light>(); x.transform.SetParent(transform, false); x.type = LightType.Spot; x.range = 16; x.spotAngle = 60; x.intensity = 320; x.enabled = false; fx.Add(x); }
+            for (int i = 0; i < 6; i++) { Light x = new GameObject("KulupIsik" + i).AddComponent<Light>(); x.transform.SetParent(transform, false); x.type = LightType.Spot; x.range = 16; x.spotAngle = 60; x.intensity = 150; x.enabled = false; fx.Add(x); }
             NHMeshBuilder b = new NHMeshBuilder(); for (int k = 0; k < 14; k++) { float a = k * Mathf.PI * 2 / 14; Vector3 d = new Vector3(Mathf.Cos(a), -.42f, Mathf.Sin(a)) * 13f, s = new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a)) * .05f; Color32 c = k % 2 == 0 ? new Color32(255, 20, 150, 255) : new Color32(20, 110, 255, 255); b.GlowQuad(-s, d - s, d + s, s, 2, c); b.GlowQuad(s, d + s, d - s, -s, 2, c); } lasers = b.ToObject("Lazer", transform, false).transform; lasers.gameObject.SetActive(false);
         }
 
@@ -49,7 +51,7 @@ namespace NeonHorizon
         }
         private void Scan(Vector3 me)
         {
-            want.Clear(); foreach (Place p in places) { Vector2 h = p.b.v.half; float d = Mathf.Max(Mathf.Abs(p.b.v.c.x - me.x) - h.x, Mathf.Abs(p.b.v.c.y - me.z) - h.y); bool on = d < 110; if (p.inn.activeSelf != on) p.inn.SetActive(on); if (d < 45) want.AddRange(p.b.actors); }
+            want.Clear(); IcMekan = false; foreach (Place p in places) { Vector2 h = p.b.v.half; float d = Mathf.Max(Mathf.Abs(p.b.v.c.x - me.x) - h.x, Mathf.Abs(p.b.v.c.y - me.z) - h.y); bool on = d < 110; if (p.inn.activeSelf != on) p.inn.SetActive(on); if (on && !p.dosendi) { p.dosendi = true; if (p.b.mobs.Count > 0) StartCoroutine(NHMob.Dose(p.b.mobs, p.inn.transform, p.b.yansi)); } if (d < 45) want.AddRange(p.b.actors); if (d < 1) foreach ((Vector3 p, Quaternion q, Vector3 b) y in p.b.yansi) { Vector3 e = Quaternion.Inverse(y.q) * (me - y.p); if (Mathf.Abs(e.x) < y.b.x * .5f && Mathf.Abs(e.z) < y.b.z * .5f && Mathf.Abs(e.y) < y.b.y) IcMekan = true; } }
             for (int i = 0; i < NHWorld.Decors.Length; i++) if ((NHWorld.Decors[i].c - new Vector2(me.x, me.z)).sqrMagnitude < 150 * 150) want.AddRange(Block(i)); foreach (NHLandmarks.Kid k in NHLandmarks.Extra) if ((k.a.p - me).sqrMagnitude < 90 * 90) want.Add(k.a);
             want.Sort((x, y) => (x.p - me).sqrMagnitude.CompareTo((y.p - me).sqrMagnitude)); if (want.Count > 54) want.RemoveRange(54, want.Count - 54); HashSet<int> keys = new HashSet<int>(); foreach (NHVenueBuild.Actor a in want) keys.Add(Key(a)); foreach (Slot s in slots) if (s.key >= 0 && !keys.Contains(s.key)) { s.key = -1; s.root.gameObject.SetActive(false); }
             int yeni = 0; foreach (NHVenueBuild.Actor a in want) { int k = Key(a); bool has = false; Slot free = null; foreach (Slot s in slots) { if (s.key == k) { has = true; break; } if (s.key < 0 && s.variant == a.variant) free = s; } if (has) continue; if (free == null) { if (slots.Count > 150) continue; if (yeni++ > 0) { scan = .02f; continue; } free = new Slot { h = NHModels.MakeHuman(a.variant, transform), variant = a.variant }; free.root = free.h.transform; slots.Add(free); } free.key = k; free.a = a; free.t = (k & 255) * .13f; free.root.gameObject.SetActive(true); free.root.position = a.p - (a.pose == 1 ? Vector3.up * .42f * a.scale : Vector3.zero); free.root.rotation = Quaternion.Euler(0, a.yaw, 0); free.root.localScale = Vector3.one * a.scale; free.h.Pose(a.pose == 3 ? 0 : a.pose, free.t); }

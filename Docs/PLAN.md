@@ -121,6 +121,16 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 68. **Unity'siz oyun:** çift tıkla açılan ayrı oyun dosyası; gerçek FPS orada da ölçülecek.
 69. **Kayıt güvenliği:** otomatik kayıt, yedek kayıtlar, güncellemede eski kaydın bozulmaması.
 
+### 24 Aralık akşamı eklenenler
+
+70. **Girişler ve tabelalar:** mekân girişleri caddeye dönecek, yön tabelaları binadan kalkıp kavşaklara gelecek, polis kovalarken duruma göre konuşacak.
+    **Yapıldı (24 Aralık).** Polis metinleri için Gemini istemi `Docs/ISTEKLER.md` içinde.
+71. **Kedi evleri ve daha çok kedi.** **Yapıldı (24 Aralık).**
+72. **İç mekânlar en az GTA 5 seviyesi:** Westport ve hastaneler yapıldı (24 Aralık). **Kalan:** camiler, Before Life, Hilton, diğer mekânlar.
+73. **Kadıköy'e yeni mekânlar:** Kemal Usta Waffles, Şekerci Cafer Erol, Tarih Edebiyat Sanat Kütüphanesi, Haldun Taner Sahnesi, Tombili heykeli; Beylerbeyi tarafına Kuleli Askeri Lisesi.
+74. **Gemi trafiği:** kullanıcının verdiği modeller (`H:\NeonHorizonDosyaları\Gemiler`). **Yapıldı (24 Aralık);** kaynak ve lisans linki kullanıcıdan bekleniyor. **Kalan:** yelkenli marinaya.
+75. **Hazır paketler:** Downtown City MegaKit (`ASSET_LIBRARY`, CC0) eski Kadıköy ve Moda cephelerine; `H:\NeonHorizonDosyaları\Repolar` içindeki CC0 modeller iç mekânlara; foleykit sesleri; Ara 3D Gen ile daha gerçekçi insanlar (Defne, Lara, Kerem dahil).
+
 İkinci büyük güncellemeye kalanlar: şöhret sistemi, baş düşmanlar, özel günler, şehir sırları.
 
 ## Wifi bekleyen büyük indirmeler

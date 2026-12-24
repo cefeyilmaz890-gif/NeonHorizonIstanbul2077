@@ -9,7 +9,7 @@ namespace NeonHorizon
     public static partial class NHOlcum
     {
         private static IEnumerator Git2(NeonHorizonGame g, Vector3 w) { NHStreamer st = Al<NHStreamer>(g, "streamer"); typeof(NeonHorizonGame).GetMethod("Travel", All).Invoke(g, new object[] { w }); float t = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(.4f); while (Time.realtimeSinceStartup - t < 6 && !st.ReadyAt(w)) yield return null; yield return new WaitForSecondsRealtime(1.1f); }
-        private static IEnumerator Foto2(string ad, Vector3 nere, Vector3 bak, float fov = 65) { Camera k = new GameObject("k").AddComponent<Camera>(); k.CopyFrom(Camera.main); k.depth = 60; k.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true; k.fieldOfView = fov; k.transform.SetPositionAndRotation(nere, Quaternion.LookRotation(bak - nere)); yield return new WaitForSecondsRealtime(.4f); Cek(ad); yield return new WaitForSecondsRealtime(.3f); Object.Destroy(k.gameObject); }
+        private static IEnumerator Foto2(string ad, Vector3 nere, Vector3 bak, float fov = 65) { Camera k = new GameObject("k").AddComponent<Camera>(); k.CopyFrom(Camera.main); k.depth = 60; k.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true; k.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().stopNaN = true; k.fieldOfView = fov; k.transform.SetPositionAndRotation(nere, Quaternion.LookRotation(bak - nere)); yield return new WaitForSecondsRealtime(.4f); Cek(ad); yield return new WaitForSecondsRealtime(.3f); Object.Destroy(k.gameObject); }
         /// <summary>Verilen yönde en yakın yol kenarına uzaklık (m); yoksa 99.</summary>
         private static float YolaUzak(Vector2 p, float yaw, float bas) { Vector3 d = Quaternion.Euler(0, yaw, 0) * Vector3.forward; for (float t = bas; t < bas + 40; t += 1) { NHWorld.Edge e = NHWorld.Nearest(p.x + d.x * t, p.y + d.z * t, 20, 0x7F, out float u, out _); if (e != null && u < e.w * .5f) return t - bas; } return 99; }
 
@@ -34,6 +34,24 @@ namespace NeonHorizon
             Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
         }
 
-        public static IEnumerator Ic(NeonHorizonGame g) { Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false; yield break; }
+        /// <summary>İç mekân fotoğrafları: Library/NHAuto/ic_liste.txt satırları "mekân|ad|x y z|bakış x y z" (mekânın yerel ekseninde).</summary>
+        public static IEnumerator Ic(NeonHorizonGame g)
+        {
+            NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 21; string son = ""; float F(string q) => float.Parse(q, System.Globalization.CultureInfo.InvariantCulture); Vector3 Vv(string q) { string[] k = q.Trim().Split(' '); return new Vector3(F(k[0]), F(k[1]), F(k[2])); }
+            foreach (string s in System.IO.File.ReadAllLines("Library/NHAuto/ic_liste.txt")) { string[] q = s.Split('|'); if (q.Length < 4) continue; NHVenueBuild b = NHLife.Venues.FirstOrDefault(x => x.v.name == q[0] || x.v.sign == q[0]); if (b == null) { Yaz("mekân yok " + q[0] + ": " + string.Join(", ", NHLife.Venues.Select(x => x.v.name))); continue; } Vector3 a = b.ext.M.MultiplyPoint3x4(Vv(q[2])), c = b.ext.M.MultiplyPoint3x4(Vv(q[3])); if (son != q[0]) { son = q[0]; yield return Git2(g, a + Vector3.down); yield return new WaitForSecondsRealtime(2.5f); float t0 = Time.realtimeSinceStartup; int k0 = Time.frameCount; yield return new WaitForSecondsRealtime(2); Yaz(q[0] + " fps " + ((Time.frameCount - k0) / (Time.realtimeSinceStartup - t0)).ToString("0") + " mobilya " + b.mobs.Count + " oyuncu yerel " + b.ext.M.inverse.MultiplyPoint3x4(Al<NHPlayer>(g, "player").WorldPos).ToString("0.0")); } Al<NHPlayer>(g, "player").Warp(a - (c - a).normalized * .6f + Vector3.down * 1.2f, 0); yield return new WaitForSecondsRealtime(1.6f); yield return Foto2("ic_" + q[1], a, c, 70); if (q.Length > 4) foreach (Light l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.enabled && l.type != LightType.Directional && Vector3.Distance(l.transform.position, a) < 14) Yaz("   ışık " + l.name + " " + l.type + " güç " + l.intensity.ToString("0.0") + " menzil " + l.range + " yerel " + b.ext.M.inverse.MultiplyPoint3x4(l.transform.position).ToString("0.0")); }
+            Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
+        /// <summary>Gemi trafiği: rota, kıyıya mesafe ve fotoğraflar.</summary>
+        public static IEnumerator Gemi(NeonHorizonGame g)
+        {
+            NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 17; Yaz("gemi " + NHGemi.Say + ", rota " + NHGemi.RotaBoyu.ToString("0") + " m");
+            for (int i = 0; i < NHGemi.Say; i++)
+            {
+                Vector3 p = NHGemi.Yer(i), f = NHGemi.Ileri(i), s = Vector3.Cross(Vector3.up, f); float kara = 999; for (int a = 0; a < 24; a++) for (float r = 10; r < 400; r += 10) { Vector3 q = p + Quaternion.Euler(0, a * 15, 0) * Vector3.forward * r; if (NHWorld.HeightAt(q.x, q.z) > -.5f) { kara = Mathf.Min(kara, r); break; } }
+                float boy = NHGemi.Ad(i).StartsWith("river") || NHGemi.Ad(i).StartsWith("passenger") ? 75 : 170; bool icte = Mathf.Abs(p.x) < 5000 && Mathf.Abs(p.z) < 5000; Yaz("   " + NHGemi.Ad(i) + " " + p.ToString("0") + " harita içinde " + icte + ", karaya " + kara.ToString("0") + " m"); if (!icte) continue; if (i < 2) yield return Git2(g, p); p = NHGemi.Yer(i); yield return Foto2("gemi_" + i, p + f * boy * .75f + s * boy * .75f + Vector3.up * boy * .16f, p + Vector3.up * boy * .05f, 55);
+            }
+            // Üsküdar sahilinden insan gözüyle
+            Vector2 u = NHWorld.ToWorld(NHMapData.LM_KIZ_KULESI); int en = 0; for (int i = 0; i < NHGemi.Say; i++) if ((new Vector2(NHGemi.Yer(i).x, NHGemi.Yer(i).z) - u).sqrMagnitude < (new Vector2(NHGemi.Yer(en).x, NHGemi.Yer(en).z) - u).sqrMagnitude) en = i; yield return Git2(g, new Vector3(u.x + 260, 0, u.y)); Vector3 e = Al<NHPlayer>(g, "player").WorldPos + Vector3.up * 1.8f; Yaz("sahil bakışı " + NHGemi.Ad(en) + " uzaklık " + (NHGemi.Yer(en) - e).magnitude.ToString("0")); yield return Foto2("gemi_sahil", e, NHGemi.Yer(en), 45); float t0 = Time.realtimeSinceStartup; int k0 = Time.frameCount; yield return new WaitForSecondsRealtime(3); Yaz("fps " + ((Time.frameCount - k0) / (Time.realtimeSinceStartup - t0)).ToString("0")); Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
     }
 }

@@ -1,0 +1,13 @@
+cargo-container-ship|Material_0|cargo-container-ship_A.jpg|cargo-container-ship_N.jpg|cargo-container-ship_M.png|0.8,0.8,0.8
+cargo-freighter-ship|Material_0|cargo-freighter-ship_A.jpg|cargo-freighter-ship_N.jpg|cargo-freighter-ship_M.png|0.8,0.8,0.8
+oil-tanker-ship|Material_0|oil-tanker-ship_A.jpg|oil-tanker-ship_N.jpg|oil-tanker-ship_M.png|0.8,0.8,0.8
+passenger-car-ferry|Material_0|passenger-car-ferry_A.jpg|passenger-car-ferry_N.jpg|passenger-car-ferry_M.png|0.8,0.8,0.8
+river-cruise-ship|Material_0|river-cruise-ship_A.jpg|river-cruise-ship_N.jpg|river-cruise-ship_M.png|0.8,0.8,0.8
+vintage-ocean-liner|Material_0|vintage-ocean-liner_A.jpg|vintage-ocean-liner_N.jpg|vintage-ocean-liner_M.png|0.8,0.8,0.8
+sailboat|sailboat_antifouling_x|-|-|-|0.687,0.175,0.144
+sailboat|sailboat_body_pbr|sailboat_A.jpg|sailboat_N.jpg|sailboat_M.png|0.8,0.8,0.8
+sailboat|sailboat_fitting_chrome_x|-|-|-|0.571,0.604,0.658
+sailboat|sailboat_sail_cloth_x|-|-|-|0.965,0.922,0.855
+sailboat|sailboat_sail_tape_cream_x|-|-|-|0.922,0.847,0.738
+sailboat|sailboat_spar_alu_x|-|-|-|0.584,0.617,0.672
+sailboat|sailboat_window_navy_x|-|-|-|0.047,0.102,0.216

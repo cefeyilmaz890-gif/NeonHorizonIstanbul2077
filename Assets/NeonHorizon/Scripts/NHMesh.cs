@@ -7,7 +7,9 @@ namespace NeonHorizon
     public enum NHMat
     {
         Terrain, TerrainFar, Pave, Street, Avenue, Highway, FacadeApt, FacadeOffice, FacadeGlass, FacadeInd,
-        Shop, Concrete, Solid, Paint, PaintMatte, PaintChrome, Neon, Lamp, Sign, Sign2, Ad, SignalA, SignalB, Glow, Yaprak, Count
+        Shop, Concrete, Solid, Paint, PaintMatte, PaintChrome, Neon, Lamp, Sign, Sign2, Ad, SignalA, SignalB, Glow, Yaprak,
+        // İç mekân kaplamaları (Resources/NeonHorizon/Ic/Mat)
+        IcMermerBeyaz, IcMermerSiyah, IcMermerKrem, IcMermerGri, IcOniks, IcTraverten, IcTerrazzo, IcDama, IcFayans, IcLinolyum, IcTavan, IcParke, IcMese, IcGul, IcLambri, IcHaliLacivert, IcHaliBej, IcKadife, IcDeri, IcSiva, IcJakar, IcCini, IcCamiHali, IcKalemIsi, IcCam, IcTabela, Count
     }
 
     /// <summary>16x16 palet: Solid / Paint / Neon / Lamp malzemeleri tek texture paylaşır (az draw call).</summary>
