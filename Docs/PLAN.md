@@ -174,3 +174,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 - [x] **Tekneyi hep ayakta sürüyor:** koltuğu olan teknelerde oturarak sürecek; ayakta sürülenlerde ayakta kalacak. **YAPILDI (24 Aralık):** sürat teknesi ve yatta oturuyor, yelkenlide ayakta dümende.
 - [x] **Haritada bütün girilebilir mekânların simgesi olsun:** çay evleri, camiler, oteller, hastaneler, Kadıköy mekânları... Çay evi haritada bulunamadı. **YAPILDI (24 Aralık):** 72 mekân, 28 çay evi haritada her yakınlıkta görünüyor.
 - [ ] **GPT resimleri (24 Aralık):** Defne sayfaları ve plaklar tam boy geldi. 01-19 kolajdan kesik (200-540 piksel); büyük halleri bekleniyor. Klasör: H:/NeonHorizonDosyaları/GPT, metinler de oraya.
+- [ ] **Yeni modeller (24 Aralık, E:/ kökünde):** 7. maddenin kalanı için.
+    **Alınabilir:** swat_police_van, ford_police_car (952 bin üçgen, düşürülecek), man_tgx, porsche_911, Cheetah polis, paslı kamyonet, GSX-R, sokak eşyası paketleri (3), noodle büfesi, tevy.dev iş makineleri ve çöp kamyonu (CC0, KTX2 doku çevrilecek), Hong Kong binaları.
+    **Alınmaz:** BMW M5 x3 (dosyada CC-BY-NC-SA: ticari kullanım yasak), futuristic_buildings, neon_sign_board_food, kapal (dokusuz, 1,5 milyon), laptopun ekran resmi.
+    **Bakılacak:** Lamborghini Sesto, Suzuki Cultus, üç insan modelinin yüzü. CC-BY olanların yapımcıları oyunun jeneriğine yazılacak.
