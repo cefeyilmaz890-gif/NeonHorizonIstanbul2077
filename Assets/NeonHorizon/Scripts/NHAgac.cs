@@ -69,6 +69,18 @@ namespace NeonHorizon
         }
 
         /// <summary>Ağacı mesh kurucuya ekler. Yeri belirleyici tohumdur: aynı noktada hep aynı ağaç çıkar.</summary>
+        /// <summary>Çalı, çit ve fide: ağaç tacından seyreltilmiş yaprak kartları, gövdesiz. p zemin, en yarıçap, boy yükseklik.</summary>
+        public static void Cali(NHMeshBuilder b, Vector3 p, float en, float boy, int kart = 18, int tur = 1)
+        {
+            if (hepsi == null) { b.Ellipsoid(NHMat.Solid, p + Vector3.up * boy * .5f, new Vector3(en, boy * .5f, en), 9, 6, NHCol.Leaf1); return; }
+            int tohum = (int)Mathf.Abs(p.x * 53.7f + p.z * 91.3f); Damga d = hepsi[tohum % 3 * 8 + tur]; Vector3 lo = Vector3.one * 9, hi = -lo; foreach (Vector3 v in d.yv) { lo = Vector3.Min(lo, v); hi = Vector3.Max(hi, v); } Vector3 m = (lo + hi) * .5f, y2 = (hi - lo) * .5f; Quaternion q = Quaternion.Euler(0, tohum % 360, 0); NHMeshBuilder.Sub y = b.Get(NHMat.Yaprak); int n = d.yv.Length / 4, ad = Mathf.Max(1, n / kart); float ton = .82f + tohum % 23 * .012f;
+            for (int c = tohum % ad; c < n; c += ad)
+            {
+                Vector3 orta = (d.yv[c * 4] + d.yv[c * 4 + 2]) * .5f, w = orta - m; w = new Vector3(w.x / y2.x, w.y / y2.y, w.z / y2.z); float kk = 1.9f * en / Mathf.Max(.01f, y2.x) * .75f; int o = y.v.Count;
+                for (int k = 0; k < 4; k++) { Vector3 yer = new Vector3(w.x * en * .8f, boy * (.5f + w.y * .38f), w.z * en * .8f) + Vector3.Scale(d.yv[c * 4 + k] - orta, new Vector3(kk, Mathf.Min(kk, boy / Mathf.Max(.01f, y2.y) * .7f), kk)); Color32 r = d.yc[c * 4 + k]; r.r = (byte)Mathf.Min(255, r.r * ton); r.g = (byte)Mathf.Min(255, r.g * ton); r.b = (byte)Mathf.Min(255, r.b * ton); b.Vert(y, p + q * yer, q * d.yn[c * 4 + k], d.yu[c * 4 + k], Vector3.right, r); }
+                y.i.Add(o); y.i.Add(o + 1); y.i.Add(o + 2); y.i.Add(o); y.i.Add(o + 2); y.i.Add(o + 3);
+            }
+        }
         public static void Bas(NHMeshBuilder b, Vector3 p, float h, int tur)
         {
             int tohum = (int)Mathf.Abs(p.x * 53.7f + p.z * 91.3f); Damga d = hepsi[tohum / 7 % 3 * 8 + tur]; Quaternion q = Quaternion.Euler(0, tohum % 360, 0); float en = h * (.92f + tohum % 17 * .01f); Vector3 olcu = new Vector3(en, h, en); Vector2 pal = NHMeshBuilder.Pal(NHCol.Trunk); float ton = .88f + tohum % 23 * .011f, sari = tohum % 11 * .012f;

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace NeonHorizon
 {
     /// <summary>Bir 250x250 m chunk'ın tüm geometrisi. Build() arka plan thread'inde çalışır.</summary>
-    public class NHChunkData
+    public partial class NHChunkData
     {
         public struct L { public Vector3 p; public Color c; public float r, i; }
         public int cx, cz;
@@ -49,7 +49,7 @@ namespace NeonHorizon
             d.Drape(0, NHMat.Street, NHWorld.StreetY, true); d.Drape(1, NHMat.Pave, NHWorld.PadY, true); d.Drape(2, NHMat.Street, NHWorld.StreetY - .02f, true); d.Drape(3, NHMat.Paint, .1f, false); d.CurbLines();
             foreach (NHWorld.Edge e in d.Roads()) { if (e.bridge) d.Bridge(d.main, e, true); d.Paint(e); d.Furniture(e); }
             d.Signals(); for (int b = NHWorld.Bld0[d.C]; b < NHWorld.Bld0[d.C + 1]; b++) NHCity.Near(d.main, d.props, d.col, d.lights, b);
-            for (int i = 0; i < NHWorld.Decors.Length; i++) { NHWorld.Dec q = NHWorld.Decors[i]; if (!d.Mine(q.c.x, q.c.y)) continue; if (q.kind == 5) d.Industry(q, i); else if (q.kind >= 6) d.Pitch(q); else d.Decor(q, i); }
+            for (int i = 0; i < NHWorld.Decors.Length; i++) { NHWorld.Dec q = NHWorld.Decors[i]; if (!d.Mine(q.c.x, q.c.y)) continue; if (q.kind == 5) d.Industry(q, i); else if (q.kind >= 8) d.Peyzaj(q, i); else if (q.kind >= 6) d.Pitch(q); else d.Decor(q, i); }
             d.Green(); d.CoastProps(); return d;
         }
 
@@ -61,7 +61,7 @@ namespace NeonHorizon
             Color32 wh = new Color32(255, 255, 255, 255); Vector2 pal = NHMeshBuilder.Pal(NHCol.Cyan);
             void Emit(Vector2[] p, int n)
             {
-                if (n < 3) return; float ar = 0; for (int k = 1; k < n - 1; k++) ar += Mathf.Abs((p[k].x - p[0].x) * (p[k + 1].y - p[0].y) - (p[k].y - p[0].y) * (p[k + 1].x - p[0].x)); if (ar < .004f) return;
+                if (n < 3) return; if (layer == 1 && NHPeyzaj.Bahcede(X0 + (p[0].x + p[1].x + p[2].x) / 3, Z0 + (p[0].y + p[1].y + p[2].y) / 3)) return; float ar = 0; for (int k = 1; k < n - 1; k++) ar += Mathf.Abs((p[k].x - p[0].x) * (p[k + 1].y - p[0].y) - (p[k].y - p[0].y) * (p[k + 1].x - p[0].x)); if (ar < .004f) return;
                 int st = s.v.Count, cs = col.v.Count; for (int k = 0; k < n; k++) { float x = X0 + p[k].x, z = Z0 + p[k].y; Vector3 g = NHWorld.Ground(x, z, up); main.Vert(s, g, Up(x, z), mat == NHMat.Pave ? new Vector2(x, z) / 4f : mat == NHMat.Paint ? pal : new Vector2(.36f, .3f), Vector3.right, wh); if (collide) col.v.Add(g); }
                 for (int k = 1; k < n - 1; k++) { s.i.Add(st); s.i.Add(st + k); s.i.Add(st + k + 1); if (collide) { col.i.Add(cs); col.i.Add(cs + k); col.i.Add(cs + k + 1); } }
             }

@@ -156,7 +156,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 
 ## Oynama notları (24 Aralık akşamı, kullanıcı oynarken yazdı)
 
-- [ ] **Silah Dünyası Kadıköy çevresi (10, 12):** dükkânın önü dev, bomboş taş döşeme; arkası çıplak tepe. Böyle çok boş alan var, hepsi aranıp doldurulacak.
+- [x] **Silah Dünyası Kadıköy çevresi (10, 12):** dükkânın önü dev, bomboş taş döşeme; arkası çıplak tepe. Böyle çok boş alan var, hepsi aranıp doldurulacak. **YAPILDI (24 Aralık):** arsa yeşil bahçe ve otopark oldu; haritada 1.020 boş alana mahalle parkı, bostan, otopark kondu (NHPeyzaj, bosluk.bytes). Dükkânın içi (10) sırada.
 - [ ] **Arabaya binme (6):** hâlâ "kütük gibi". Kapı açılıyor ama sürücüyü çekip çıkarma hareketi kullanıcıda görünmedi (**araba trafikteydi**, yani içinde sürücü olmalıydı; testte görünüyordu; farkın sebebi bulunacak: araba türü, taraf, hız, kamera).
 - [ ] **Motora binme:** direkt üstüne oturuyor; bacak atma hareketi yok.
 - [ ] **Motordaki sürücü:** çalınca havaya uçuyor; çekilip düşmesi gerek.
@@ -172,4 +172,5 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 - [ ] **Defne bulunamadı (61):** kullanıcı ikinci kez bulamadı; yolu çok daha belirgin olacak (haritada kalıcı simge, telefonda "yerini göster", Kerem'in yönlendirmesi).
 - [ ] **Arabaya kayarak biniyor:** önce sağ ayağını içeri atacak, kalçası koltuğa inecek, sol ayağını çekecek, kapıyı kapatacak. İnişte tersi.
 - [ ] **Tekneyi hep ayakta sürüyor:** koltuğu olan teknelerde oturarak sürecek; ayakta sürülenlerde ayakta kalacak.
-- [ ] **Haritada bütün girilebilir mekânların simgesi olsun:** çay evleri, camiler, oteller, hastaneler, Kadıköy mekânları... Çay evi haritada bulunamadı.
+- [x] **Haritada bütün girilebilir mekânların simgesi olsun:** çay evleri, camiler, oteller, hastaneler, Kadıköy mekânları... Çay evi haritada bulunamadı. **YAPILDI (24 Aralık):** 72 mekân, 28 çay evi haritada her yakınlıkta görünüyor.
+- [ ] **GPT resimleri (24 Aralık):** Defne sayfaları ve plaklar tam boy geldi. 01-19 kolajdan kesik (200-540 piksel); büyük halleri bekleniyor. Klasör: H:/NeonHorizonDosyaları/GPT, metinler de oraya.

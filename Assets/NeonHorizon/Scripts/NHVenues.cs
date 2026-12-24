@@ -8,6 +8,8 @@ namespace NeonHorizon
     /// <summary>İçine girilebilen mekanların listesi ve yer seçimi. Yeni mekan eklemek için Defs'e satır ekle.</summary>
     public static class NHVenues
     {
+        /// <summary>Tek binalı küçük dükkânlar: arsalarının arkası bahçedir.</summary>
+        public static bool Kucuk(NHVenueType t) => t == NHVenueType.Gun || t == NHVenueType.Furniture || t == NHVenueType.Doner || t == NHVenueType.Kahve;
         public class Venue { public string name, sign; public NHVenueType type; public Vector2 km, c, half; public float yaw; public int icon; public bool free; }
         /// <summary>face: ön cephe yönü 0 güney, 1 batı, 2 kuzey, 3 doğu. free: konum birebir (blok ızgarasına oturmaz).</summary>
         private static Venue D(string n, string sign, NHVenueType t, float x, float z, int face, int icon, float hx = 0, float hz = 0) =>
