@@ -214,3 +214,7 @@ vitrin_boy|vitrin_boy_1|-|-|-|sil_isik
 vitrin_boy|vitrin_boy_2|-|-|-|sil_cam
 vitrin_masa|vitrin_masa_0|vitrin_masa_0_A.jpg|vitrin_masa_0_N.jpg|vitrin_masa_0_M.png|sil_normal
 vitrin_masa|vitrin_masa_1|-|-|-|sil_cam
+kafe_raf_01|kafe_raf_ceviz|kafe_raf_01_0_A.jpg|kafe_raf_01_0_N.jpg|kafe_raf_01_0_M.png|normal
+kafe_raf_01|kafe_raf_vazo|kafe_raf_01_1_A.jpg|-|-|normal
+kafe_raf_01|kafe_raf_yesil|-|-|-|renk_cam:.03,.34,.12,.66,1.2
+kafe_raf_01|kafe_raf_kehribar|-|-|-|renk_cam:.95,.26,.02,.66,2.2

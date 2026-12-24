@@ -73,6 +73,8 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------ CIZIRTI PLAK VE KAHVE (Defne)
+        /// <summary>Ceviz raflı bölme; cam lambanın ampulü ışıklı malzemeyle ayrıca çizilir.</summary>
+        private void CevizRaf(float x, float z, float s) { Mob("kafe_raf_01", x, 0, z, 90, s); foreach (float y in new[] { 1.92f, 2.03f }) b.Ellipsoid(NHMat.Lamp, V(x, y * s, z + .375f * s), V(.034f, .046f, .034f) * s, 12, 8, NHCol.WarmWhite); }
         private void Plak()
         {
             Kutu(10, 9, 3.5f, NHMat.IcMese, 1.6f, NHMat.IcSiva, 2.4f, NHMat.IcTavan, 1.2f); GirisKapisi(-4.5f, 1.7f, 2.4f, NHMat.IcGul); K(NHMat.IcHaliLacivert, 0, .012f, -.6f, 4.6f, .02f, 3.6f, 2); NHCol[] kap = { NHCol.Red, NHCol.Teal, NHCol.Amber, NHCol.Navy, NHCol.Pink, NHCol.Cream, NHCol.Green, NHCol.Orange, NHCol.Purple, NHCol.Black, NHCol.Cyan, NHCol.Brick };
@@ -88,6 +90,8 @@ namespace NeonHorizon
                 Yazi(new[] { "ANADOLU ROCK", "CAZ", "ARABESK" }[k], 3.83f, .55f, z, .9f, 90);
             }
             for (int r = 0; r < 3; r++) for (int i = 0; i < 13; i++) Kapak(4.93f, 1.62f + r * .46f, -3.4f + i * .46f, .38f, 90, r * 13 + i * 3 + 1);
+            // Kahve köşesini ayıran ceviz raflı bölme: kullanıcının gittiği kafeden
+            CevizRaf(-2.02f, -1.62f, 1.06f);
             // Sol: kahve köşesi, masalar
             foreach (float z in new[] { -2.7f, -.5f }) { Mob("round_wooden_table_02", -3.7f, 0, z, 0, 1); Mob("armchair_01", -4.1f, 0, z + 1, 160, .9f); Mob("dining_chair_02", -2.8f, 0, z - .1f, -90, 1); Sil(NHMat.Paint, -3.6f, .755f, z, .035f, .042f, .08f, 14, NHCol.Cream); Sil(NHMat.Solid, -3.6f, .82f, z, .034f, .034f, .006f, 12, NHCol.WoodDark); } Kim(9, -2.86f, 0, -2.8f, -90, 1); Mob("potted_plant_01", -4.4f, 0, 1.9f, 0, 1.2f); Mob("ukulele_01", -4.86f, 1.6f, -1.6f, 90, 1.3f, false); Mob("hanging_picture_frame_01", -4.9f, 1.5f, -.4f, 90, 1, false); Mob("hanging_picture_frame_03", -4.9f, 1.7f, -2.7f, 90, 1.3f, false);
             // Tezgâh: ortada kasa ve pikap, solda dinleme, sağda kahve
@@ -121,6 +125,7 @@ namespace NeonHorizon
             Mob("electric_stove", 2.4f, 0, 3.55f, 180); Mob("vintage_microwave", .7f, 1.07f, 3.5f, 180, 1, false); Mob("strawberry_chocolate_cake", 1.05f, 1.07f, 1.7f, 0, 1, false); Mob("carrot_cake", 1.55f, 1.07f, 1.75f, 30, 1, false); Mob("cashregister_01", 2.3f, 1.07f, 1.7f, 180, 1, false); Mob("bananas", .1f, 1.07f, 3.4f, 40, 1, false); Mob("lemon", -.3f, 1.07f, 3.4f, 0, 1, false);
             for (int r = 0; r < 2; r++) { K(NHMat.IcMese, 1.6f, 1.75f + r * .5f, 3.75f, 3.4f, .05f, .32f, 1); for (int i = 0; i < 12; i++) { float x = .1f + i * .27f; Sil(NHMat.Paint, x, 1.78f + r * .5f, 3.72f, .08f, .08f, .22f, 12, mey[(i + r * 3) % 10]); Sil(NHMat.PaintChrome, x, 2 + r * .5f, 3.72f, .085f, .085f, .04f, 12, NHCol.Chrome); } }
             Yazi("KEMAL USTA WAFFLES", -2.1f, 2.55f, 3.84f, 3.4f); Yazi("WAFFLE - MEYVE - ÇİKOLATA", -2.1f, 1.95f, 3.84f, 3); Yazi("SİPARİŞ", 2.9f, 2.3f, 1.4f, 1.2f);
+            CevizRaf(-2.45f, -1.4f, 1);   // ceviz raflı bölme: kullanıcının gittiği kafeden
             // Tavandan sarkan çilekler ve lambalar
             for (int i = 0; i < 9; i++) for (int k = 0; k < 6; k++) { float x = -4 + i + (k % 2) * .4f, z = -3.6f + k * .82f, y = 2.62f + (i * 7 + k * 5) % 5 * .1f; b.Beam(NHMat.Solid, V(x, y, z), V(x, 3.3f, z), .008f, NHCol.Leaf1); b.Lathe(NHMat.Paint, V(x, y - .13f, z), new[] { new Vector2(.004f, 0), new Vector2(.045f, .05f), new Vector2(.062f, .1f), new Vector2(.045f, .135f), new Vector2(.004f, .145f) }, 9, NHCol.Red); b.Lathe(NHMat.Solid, V(x, y + .01f, z), new[] { new Vector2(.055f, -.012f), new Vector2(.004f, .02f) }, 6, NHCol.Green); }
             for (int i = 0; i < 4; i++) { float x = -3 + i * 1.6f; b.Beam(NHMat.Solid, V(x, 2.5f, 1.5f), V(x, 3.3f, 1.5f), .015f, NHCol.Black); Sil(NHMat.Paint, x, 2.3f, 1.5f, .2f, .04f, .2f, 14, NHCol.Red); Top(NHMat.Lamp, x, 2.3f, 1.5f, .07f, NHCol.WarmWhite); }
