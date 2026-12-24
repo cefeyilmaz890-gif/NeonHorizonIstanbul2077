@@ -43,7 +43,7 @@ namespace NeonHorizon
         public static int Rep(int i) => i < 0 || i >= 64 ? 0 : d.rep[i]; public static void Rep(int i, int v) { if (i < 0 || i >= 64 || v == 0) return; if (v > 0) { float t = v * NHGelisim.Itibar; v = (int)t + (Random.value < t - (int)t ? 1 : 0); NHGelisim.Kazan(NHDal.Muhabbet, 1.5f); } d.rep[i] = Mathf.Clamp(d.rep[i] + v, -50, 100); Write(); }
         public static void Write() { if (kilit) return; PlayerPrefs.SetString(Anahtar, JsonUtility.ToJson(d)); PlayerPrefs.Save(); }
         public static string TL(long v) { if (nf == null) nf = new System.Globalization.NumberFormatInfo { NumberGroupSeparator = "." }; return v.ToString("#,0", nf) + " TL"; }
-        public static bool Pay(long v) { if (d.money < v) { NHHud.Toast("Paran yetmiyor: " + TL(v) + " gerekli"); return false; } d.money -= v; Write(); NHAudio.Play(NHAudio.Sfx.Arrive, .5f, 1.3f); return true; }
+        public static bool Pay(long v) { if (d.money < v) { NHHud.Toast("Paran yetmiyor: " + TL(v) + " gerekli"); return false; } d.money -= v; Write(); NHSes.Cal("cash_register", .35f); NHAudio.Play(NHAudio.Sfx.Arrive, .5f, 1.3f); return true; }
         public static void Earn(long v) { d.money += v; Write(); NHAudio.Play(NHAudio.Sfx.Arrive, .7f); }
         public static void AddCar(NHCarSpec s) { s.owned = true; s.id = "C" + d.cars.Count + "_" + (d.money % 100000); d.cars.Add(s); Write(); }
         public static void RemoveCar(NHCarSpec s) { d.cars.RemoveAll(c => c.id == s.id); Write(); }

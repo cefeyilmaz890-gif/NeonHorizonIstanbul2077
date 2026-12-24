@@ -55,7 +55,7 @@ namespace NeonHorizon
 
         public static void Far(NHMeshBuilder m, int id)
         {
-            NHWorld.Bld b = NHWorld.Blds[id]; if (b.type == 7) return; m.Set(new Vector3(b.p.x, b.p.y, b.p.z), 0); NHMat f = Facade(b, id); Color32 kd = m.Kind; NHRng r = new NHRng(id); Vector2 o = new Vector2(r.Int(0, 8) / 8f, r.Int(0, 8) / 8f); float lo = b.lo - b.p.y - 2f, per = o.x;
+            NHWorld.Bld b = NHWorld.Blds[id]; if (b.type == 7 || NHYapi.Gizli(b.p.x, b.p.z)) return; m.Set(new Vector3(b.p.x, b.p.y, b.p.z), 0); NHMat f = Facade(b, id); Color32 kd = m.Kind; NHRng r = new NHRng(id); Vector2 o = new Vector2(r.Int(0, 8) / 8f, r.Int(0, 8) / 8f); float lo = b.lo - b.p.y - 2f, per = o.x;
             for (int k = 0; k < b.nu; k++)
             {
                 int i = b.u0 + k, j = b.u0 + (k + 1) % b.nu; Vector2 p = new Vector2(NHWorld.BUV[i * 2] * .01f, NHWorld.BUV[i * 2 + 1] * .01f), q = new Vector2(NHWorld.BUV[j * 2] * .01f, NHWorld.BUV[j * 2 + 1] * .01f); float w = Mathf.Max(1, Mathf.Round((q - p).magnitude / 3f)) / 8f;
@@ -66,7 +66,7 @@ namespace NeonHorizon
 
         public static void Near(NHMeshBuilder m, NHMeshBuilder props, NHCollision col, List<NHChunkData.L> lights, int id)
         {
-            NHWorld.Bld b = NHWorld.Blds[id]; NHMapData.District D = NHMapData.Districts[b.district]; m.Set(b.p, 0); Color32 kd = m.Kind; NHRng r = new NHRng(id); Vector2 uvo = new Vector2(r.Int(0, 8) / 8f, r.Int(0, 8) / 8f); NHMat f = Facade(b, id); int wealth = D.wealth; bool hip = Hip(b, id), flat = !hip && b.type != 4 && b.type != 7, apt = f == NHMat.FacadeApt && b.h < 60 && b.type != 6; float lo = b.lo - b.p.y - 1.5f, per = uvo.x, v1 = uvo.y + (b.h - ShopH) / (8 * Floor); int vi = b.v0, best = -1; float bl = 0; bool low = b.h < ShopH + 1f;
+            NHWorld.Bld b = NHWorld.Blds[id]; if (NHYapi.Gizli(b.p.x, b.p.z)) return; NHMapData.District D = NHMapData.Districts[b.district]; m.Set(b.p, 0); Color32 kd = m.Kind; NHRng r = new NHRng(id); Vector2 uvo = new Vector2(r.Int(0, 8) / 8f, r.Int(0, 8) / 8f); NHMat f = Facade(b, id); int wealth = D.wealth; bool hip = Hip(b, id), flat = !hip && b.type != 4 && b.type != 7, apt = f == NHMat.FacadeApt && b.h < 60 && b.type != 6; float lo = b.lo - b.p.y - 1.5f, per = uvo.x, v1 = uvo.y + (b.h - ShopH) / (8 * Floor); int vi = b.v0, best = -1; float bl = 0; bool low = b.h < ShopH + 1f;
             for (int ring = 0; ring < b.rings; ring++)
             {
                 int n = NHWorld.BRing[b.r0 + ring];

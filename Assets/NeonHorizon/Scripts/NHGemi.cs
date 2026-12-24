@@ -53,7 +53,7 @@ namespace NeonHorizon
                 // Baş ve kıç ayrı ayrı rotada: gemi dönüşte doğal kavis çizer
                 Vector2 bas = Nokta(g.yol + g.yon * g.boy * .4f, out Vector2 y1), kic = Nokta(g.yol - g.yon * g.boy * .4f, out _), y = (bas - kic).normalized; if (y.sqrMagnitude < .5f) y = y1 * g.yon; Vector2 p = (bas + kic) * .5f + new Vector2(y.y, -y.x) * g.yan; float k = 60 / g.boy;
                 g.t.SetPositionAndRotation(new Vector3(p.x, Mathf.Sin(t * .5f + g.faz) * .22f * k, p.y), Quaternion.Euler(Mathf.Sin(t * .43f + g.faz) * .7f * k, Mathf.Atan2(y.x, y.y) * Mathf.Rad2Deg, Mathf.Sin(t * .61f + g.faz) * 1.1f * k));
-                if ((g.duduk -= dt) <= 0) { g.duduk = Random.Range(120f, 260f); if (!ses.isPlaying && (g.t.position - o).sqrMagnitude < 1400 * 1400) { ses.transform.position = g.t.position; ses.pitch = Mathf.Lerp(1.05f, .72f, g.boy / 230); ses.PlayOneShot(dudukSesi, .55f); } }
+                if ((g.duduk -= dt) <= 0) { g.duduk = Random.Range(120f, 260f); if (!ses.isPlaying && (g.t.position - o).sqrMagnitude < 1400 * 1400) { ses.transform.position = g.t.position; ses.pitch = Mathf.Lerp(1.05f, .72f, g.boy / 230); ses.PlayOneShot(NHSes.Al("ship_horn") ?? dudukSesi, .55f); } }
             }
         }
     }

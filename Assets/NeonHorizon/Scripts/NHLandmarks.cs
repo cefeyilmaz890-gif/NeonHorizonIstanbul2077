@@ -25,7 +25,7 @@ namespace NeonHorizon
             foreach (NHMapData.Campus c in NHMapData.Campuses) Campus(P("Kampus_" + c.name), c);
             foreach (NHMapData.PierDef d in NHMapData.Piers) Pier(P(d.name), d); FishPier(P("Balikci_Iskelesi")); Home(); Promenade(P("Sahil_Banklari"));
             NHWorld.Reserve cc = NHWorld.GetReserve("CAMLICA_CAMII"); NHCamlica.Build(P("Camlica_Camii"), new Vector3(cc.c.x, cc.y, cc.c.y), cc.yaw); o.Add(NHTransit.BuildStatic());
-            Horizon(P("Ufuk"));
+            NHYapi.Kur(P); Horizon(P("Ufuk"));
             return o;
         }
 

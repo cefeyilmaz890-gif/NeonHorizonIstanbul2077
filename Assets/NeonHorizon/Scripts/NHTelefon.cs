@@ -109,7 +109,7 @@ namespace NeonHorizon
         }
         private void Yayinla(Hvz h) { if (!v.yayin.Contains(h.id)) v.yayin.Add(h.id); HaberEkle(h.kaynak, h.baslik, h.metin); }
         private void HaberEkle(string kaynak, string baslik, string metin) { v.haber.Insert(0, new Hbr { kaynak = kaynak, baslik = baslik, metin = metin, saat = atmo.Clock }); if (v.haber.Count > 25) v.haber.RemoveAt(25); v.yeniHaber++; Kirli = true; kirliEkran = true; Bildirim(kaynak, baslik, "#haber"); }
-        private void Bildirim(string b, string m, string kisi) { if (bildirim.Count == 0) { bilT = 5; if (!social.Open) NHAudio.Play(NHAudio.Sfx.Click, .35f, 1.7f); } else if (bildirim.Count > 3) bildirim.RemoveAt(1); bildirim.Add(new Bld { b = new GUIContent(b), m = new GUIContent(m.Length > 58 ? m.Substring(0, 56).TrimEnd() + "..." : m), kisi = kisi }); }
+        private void Bildirim(string b, string m, string kisi) { if (bildirim.Count == 0) { bilT = 5; if (!social.Open) { if (!NHSes.Cal("phone_vibrate", .35f)) NHAudio.Play(NHAudio.Sfx.Click, .35f, 1.7f); } } else if (bildirim.Count > 3) bildirim.RemoveAt(1); bildirim.Add(new Bld { b = new GUIContent(b), m = new GUIContent(m.Length > 58 ? m.Substring(0, 56).TrimEnd() + "..." : m), kisi = kisi }); }
 
         // ------------------------------------------------------------ AÇ / KAPAT / GEZİN
         private enum Ekran { Ana, Mesajlar, Sohbet, Rehber, Kisi, Haberler, Haber, Banka }

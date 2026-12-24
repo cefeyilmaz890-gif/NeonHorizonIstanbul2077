@@ -18,7 +18,7 @@ namespace NeonHorizon
         private NHMeshBuilder b; private NHCollision c; private float O = 1; private Vector3 giris; private System.Action<float> canli;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Sifirla() { me = null; kapilar = null; }
-        public static NHOda Kur(Transform k, NHPlayer p) { me = new GameObject("Odalar").AddComponent<NHOda>(); me.transform.SetParent(k, false); me.pl = p; Kapilar(); return me; }
+        public static NHOda Kur(Transform k, NHPlayer p) { me = new GameObject("Odalar").AddComponent<NHOda>(); me.transform.SetParent(k, false); me.pl = p; Kapilar(); NHYapi.Heykel(me.transform); return me; }
         private void OnDestroy() { if (me == this) me = null; }
 
         /// <summary>Kapıların yeri: haritadaki gerçek dükkânlar ve elle kurulan yapılar. yaw: dışarı bakan yön.</summary>
@@ -39,9 +39,9 @@ namespace NeonHorizon
             {
                 Vector3 q = p - me.kok; if ((new Vector2(q.x - me.giris.x, q.z - me.giris.z)).magnitude < 1.5f) { me.secili = -2; s = "[E] Dışarı çık"; return true; } float en = 99; for (int i = 0; i < me.noktalar.Count; i++) { Nokta n = me.noktalar[i]; float d = (n.p - q).magnitude; if (d < n.r && d < en) { en = d; me.secili = i; s = n.yazi; } } return true;
             }
-            if (p.y > 400) return false; Vector2 w = new Vector2(p.x, p.z); foreach (Kapi k in kapilar) { float r = k.tur == Tur.Cami ? 5f * k.olcek : 3.4f; if ((k.p - w).sqrMagnitude < r * r) { me.yakin = k; s = "[E] " + k.ad + ": içeri gir"; return true; } } return false;
+            if (p.y > 400) return false; Vector2 w = new Vector2(p.x, p.z); foreach (Kapi k in kapilar) { float r = k.tur == Tur.Cami ? 5f * k.olcek : 3.4f; if ((k.p - w).sqrMagnitude < r * r) { me.yakin = k; s = "[E] " + k.ad + ": içeri gir"; return true; } } if ((p - NHYapi.TombiliP).sqrMagnitude < 5) { me.secili = -3; s = "[E] Tombili'yi sev"; return true; } return false;
         }
-        public static void Kullan() { if (me == null) return; if (me.yakin != null) me.Gir(me.yakin); else if (me.secili == -2) me.Cik(true); else if (me.secili >= 0) me.noktalar[me.secili].is_(); }
+        public static void Kullan() { if (me == null) return; if (me.yakin != null) me.Gir(me.yakin); else if (me.secili == -2) me.Cik(true); else if (me.secili == -3) NHHud.Toast("Tombili: Ziverbey'in en rahat kedisi. Bir an sen de onun gibi yaslanıp dünyayı boş vermek istedin."); else if (me.secili >= 0) me.noktalar[me.secili].is_(); }
         /// <summary>Test ve hızlı seyahat için: ada göre gir.</summary>
         public static bool Git(string ad) { foreach (Kapi k in Kapilar()) if (k.ad == ad) { me.Gir(k); return true; } return false; }
         public static Vector3 Kok => me == null ? Vector3.zero : me.kok;
@@ -51,11 +51,12 @@ namespace NeonHorizon
             Cik(false); Vector3 d = Quaternion.Euler(0, k.yaw, 0) * Vector3.forward; cikis = new Vector3(k.p.x, 0, k.p.y) + d * (k.tur == Tur.Cami ? 2.5f : 1.6f); cikis.y = Zemin(cikis); if (Physics.Raycast(cikis + Vector3.up * 6, Vector3.down, out RaycastHit h, 9, ~(1 << 2), QueryTriggerInteraction.Ignore)) cikis.y = Mathf.Max(cikis.y, h.point.y); cikis.y += .1f; cikisYaw = k.yaw;
             kok = new Vector3(k.p.x, 450, k.p.y); b = new NHMeshBuilder(); c = new NHCollision(); O = k.olcek; canli = null; oda = new GameObject("Oda_" + k.ad); oda.transform.SetParent(transform, false); oda.transform.position = kok;
             switch (k.tur) { case Tur.Cami: Cami(); break; case Tur.Waffle: Waffle(); break; case Tur.Seker: Seker(); break; case Tur.Kutuphane: Kutuphane(); break; default: Tiyatro(); break; }
-            GameObject g = b.ToObject("Ic", oda.transform, false); g.transform.localPosition = Vector3.zero; c.AddTo(g); StartCoroutine(NHMob.Dose(new List<NHMob>(mobs), oda.transform, new List<(Vector3, Quaternion, Vector3)>(yansi), 12)); NHLife.OdaIc = true;
+            GameObject g = b.ToObject("Ic", oda.transform, false); g.transform.localPosition = Vector3.zero; c.AddTo(g); StartCoroutine(NHMob.Dose(new List<NHMob>(mobs), oda.transform, new List<(Vector3, Quaternion, Vector3)>(yansi), 12)); NHLife.OdaIc = true; NHSes.Cal("door_open", .6f);
+            void S(string a, float x, float y, float z, float v, float r) => NHSes.Yer(a, kok + new Vector3(x, y, z), v, r, oda.transform); if (k.tur == Tur.Waffle) { S("fridge_hum", -3, 1, 3, .22f, 9); S("coffee_maker", 2, 1.2f, 3, .3f, 8); S("range_hood", 0, 2.4f, 3, .16f, 10); } else if (k.tur == Tur.Seker) S("fridge_hum", 0, 1, 3, .16f, 9); else if (k.tur == Tur.Kutuphane) S("clockwork", 3, 2, 6, .3f, 11);
             pl.Warp(kok + giris + new Vector3(0, .1f, 1.7f), 0); NHHud.Toast(k.ad);
         }
         private static float Zemin(Vector3 p) => NHWorld.SurfaceY(p.x, p.z);
-        private void Cik(bool tasi) { if (oda != null) Destroy(oda); oda = null; b = null; c = null; canli = null; noktalar.Clear(); kisiler.Clear(); mobs.Clear(); yansi.Clear(); NHLife.OdaIc = false; if (tasi) { pl.Warp(cikis, cikisYaw); pl.Sitting = false; } }
+        private void Cik(bool tasi) { if (oda != null) Destroy(oda); oda = null; b = null; c = null; canli = null; noktalar.Clear(); kisiler.Clear(); mobs.Clear(); yansi.Clear(); NHLife.OdaIc = false; if (tasi) { NHSes.Cal("door_close", .6f); pl.Warp(cikis, cikisYaw); pl.Sitting = false; } }
 
         private void Update()
         {
