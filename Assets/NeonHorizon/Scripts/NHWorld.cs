@@ -79,6 +79,12 @@ namespace NeonHorizon
         public static readonly Dictionary<int, Mosque> Mosques = new Dictionary<int, Mosque>();
         public struct Poi { public string name; public int type; public Vector2 p, s; public float yaw, w; }
         public static Poi[] Pois; public static List<int>[] ChunkPois;
+        /// <summary>Defne'nin dükkânı: Moda'da seçilen noktaya en yakın sıradan dükkân onun adını alır.</summary>
+        private static void Cizirti()
+        {
+            Vector2 h = ToWorld(new Vector2(2.55f, 2.95f)); int k = -1; float en = 500 * 500; for (int i = 0; i < Pois.Length; i++) { Poi o = Pois[i]; if (o.w < 4 || string.IsNullOrEmpty(o.name)) continue; string s = o.name.ToLowerInvariant(); if (s.Contains("kemal usta") || s.Contains("cafer") || s.Contains("kıraat") || s.Contains("berber") || s.Contains("kuaf")) continue; float d = (o.s - h).sqrMagnitude; if (d < en) { en = d; k = i; } }
+            if (k >= 0) Pois[k].name = NHDefne.Dukkan;
+        }
         public struct Dec { public int kind; public Vector2 c, h; public float yaw; }
         public static Dec[] Decors; public static Vector2[] Trees; public static List<int>[] ChunkTrees;
 
@@ -108,7 +114,7 @@ namespace NeonHorizon
             Curb0 = Off(R<int>(4)); Curbs = R<ushort>(2); Progress = .6f; ReadBuildings();
             string[] pn = S(); byte[] pt = R<byte>(1); float[] pf = R<float>(4); Pois = new Poi[pn.Length]; ChunkPois = new List<int>[Chunks * Chunks];
             for (int i = 0; i < pn.Length; i++) { int k = i * 6; Pois[i] = new Poi { name = pn[i], type = pt[i], p = new Vector2(pf[k], pf[k + 1]), s = new Vector2(pf[k + 2], pf[k + 3]), yaw = pf[k + 4], w = pf[k + 5] }; if (pf[k + 5] > 0) Bin(ChunkPois, pf[k + 2], pf[k + 3], i); }
-            buf = null; NHVenues.Resolve(Reserves); ArsaDuzle(); YoldakiEsya(); Progress = .7f; Ready = true;
+            buf = null; NHVenues.Resolve(Reserves); Cizirti(); ArsaDuzle(); YoldakiEsya(); Progress = .7f; Ready = true;
         }
         private static float[] Scale(short[] a, float k) { float[] o = new float[a.Length]; for (int i = 0; i < o.Length; i++) o[i] = a[i] * k; return o; }
         private static void Bin(List<int>[] g, float x, float z, int id) { int cx = ChunkOf(x), cz = ChunkOf(z); if (cx < 0 || cz < 0 || cx >= Chunks || cz >= Chunks) return; int c = cz * Chunks + cx; (g[c] ??= new List<int>()).Add(id); }

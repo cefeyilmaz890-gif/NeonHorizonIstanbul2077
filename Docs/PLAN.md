@@ -49,15 +49,18 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Yapıldı (24 Aralık):** üçte birine indirildi; kulakla denenecek.
 4. **Çay evi:** girilebilecek, çay içilebilecek.
 5. **Cızırtı Plak ve Kahve:** içi yapılacak; oturup kahve içilecek, tatlı yenecek.
+    **Yapıldı (24 Aralık):** Moda, Şevki Bey Sokağı; plak kasaları, pikap, tezgâh, kahve ve tatlı menüsü, masaya oturma. Defne tezgâhın arkasında.
 6. **Araba çalma:** kapıyı açıp sürücüyü tutup dışarı atma, sonra binme animasyonu.
 7. **Arabalar:** kaplama, daha gerçekçi görünüm.
 8. **Camiler:** Çamlıca dışında birkaç büyük caminin içi yapılacak, girilebilecek.
+    **Yapıldı (24 Aralık):** Kadıköy, Üsküdar ve Ümraniye camileri; çini, halı, mihrap, minber, avize.
 9. **Ezan:** 5 vakit (sabah, öğle, ikindi, akşam, yatsı), bütün şehirde.
 10. **Silahçı (Silah Dünyası Kadıköy):** yokuş dükkânın içine girmiş, tezgâh ve insanlar gömülü; zemin düzeltilecek, içi dolacak. Düzen örneği GTA 5 silah dükkânı, modeller kendimizin. Diğer şubelere de bakılacak.
     **Zemin yapıldı (24 Aralık):** 29 mekânın arsası düzlendi, hiçbirine toprak girmiyor. **Kalan:** içini doldurmak.
 11. **Kadırga:** neon çerçeveli boş alan; ne olduğu bulunacak, eksikse tamamlanacak, peyzaj yapılacak.
 12. **Diğer büyük boşluklar** peyzajla doldurulacak.
 13. **Göztepe Hastanesi:** içi yapılacak, girilebilecek.
+    **Yapıldı (24 Aralık).**
 14. **City's Yaşam Merkezi:** içi yapılacak (internetten bakılacak), girilebilecek.
 15. **Optimum AVM:** aynı şekilde, içinde dükkânlar olacak.
 16. **Before Life:** içi baştan tasarlanacak, çok kütük duruyor.
@@ -78,10 +81,12 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 29. **Pazar sokağı** trafiğe kapalı, sadece yaya.
 30. **Pazarda etkileşim:** konuşma, alışveriş, pazarlık.
 31. **Acıbadem Hastanesi:** içi yapılacak, girilebilecek.
+    **Yapıldı (24 Aralık):** mermer ve ahşaplı özel hastane düzeni.
 32. **Harita sonu:** nasıl gizleneceği araştırılıp çözülecek (silüet ve sis, şehir duvarı, kapalı yol ve tünel, denizde sis).
 33. **Bayramefendi Kahvecisi:** alt kat açık bahçe + kapalı salon, üst kat kapalı; içi yapılacak.
 34. **Ejutsu:** 5 katın hepsi; girişte merdiven ve asansör; 2. kat hesap açma ve ödeme; 5. kat AFK Zone, kapalı ve açık alan, sigara içme yeri. 3. ve 4. kat bilinmiyor, bakılacak.
 35. **Çamlıca Camii:** içine girilebilecek.
+    **Yapıldı (24 Aralık):** 1,7 kat büyük iç mekân, 115 FPS.
 36. **Çamlıca Kulesi:** yukarı çıkılabilecek.
 37. **Kadıköy kiliseleri:** gerçekteki 3-4 kilise, içleriyle.
 38. **Kız Kulesi:** çok kaba, güzelleştirilecek.
@@ -112,6 +117,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 60. **Birinci şahıs modu:** oyunun tamamında, üçüncü şahısla isteğe bağlı geçiş; ayrıntılar bana bırakıldı.
 61. **Defne:** Lara ve Kerem kadar öne çıkan ana karakter. Kodu var (NHDefne), kullanıcı oyunda görmemiş; sebebi bulunacak.
     **Sebep bulundu (24 Aralık):** kendi modeli yok (sıradan yaya), dükkânı yok, 23.00'te kapanıyordu. Artık 02.00'ye kadar açık, tanışana dek hep orada; Kerem mesajla çağırıp haritada işaretliyor. **Kalan:** kendi modeli (föy bekleniyor) ve dükkânı (madde 5 ile).
+    **Dükkânı yapıldı, konuşmaları denendi (24 Aralık):** 300 rastgele sohbetin hepsi takılmadan bitti. **Kalan:** kendi modeli.
 62. **İlk yarım saat:** Kerem'le oynayarak öğreten giriş.
 63. **Araba modifiyesi:** sanayide liftte boya, jant, neon, motor, egzoz sesi.
 64. **İstanbul'un sesleri:** kullanıcı Kadıköy'den kendi kayıtlarını alacak, `H:\NeonHorizonDosyaları\Sesler` klasörüne tek tek koyacak.
@@ -127,9 +133,12 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Yapıldı (24 Aralık).** Polis metinleri için Gemini istemi `Docs/ISTEKLER.md` içinde.
 71. **Kedi evleri ve daha çok kedi.** **Yapıldı (24 Aralık).**
 72. **İç mekânlar en az GTA 5 seviyesi:** Westport ve hastaneler yapıldı (24 Aralık). **Kalan:** camiler, Before Life, Hilton, diğer mekânlar.
+    **Güncelleme:** camiler, Cızırtı ve Kadıköy mekânları da bitti. **Kalan:** Before Life (16), Hilton (2), diğer mekânlar.
 73. **Kadıköy'e yeni mekânlar:** Kemal Usta Waffles, Şekerci Cafer Erol, Tarih Edebiyat Sanat Kütüphanesi, Haldun Taner Sahnesi, Tombili heykeli; Beylerbeyi tarafına Kuleli Askeri Lisesi.
+    **Yapıldı (24 Aralık):** hepsi yerinde. Kuleli gerçekte haritanın kuzeyinde kaldığı için Beylerbeyi kıyısına kondu.
 74. **Gemi trafiği:** kullanıcının verdiği modeller (`H:\NeonHorizonDosyaları\Gemiler`). **Yapıldı (24 Aralık);** kaynak ve lisans linki kullanıcıdan bekleniyor. **Kalan:** yelkenli marinaya.
 75. **Hazır paketler:** Downtown City MegaKit (`ASSET_LIBRARY`, CC0) eski Kadıköy ve Moda cephelerine; `H:\NeonHorizonDosyaları\Repolar` içindeki CC0 modeller iç mekânlara; foleykit sesleri; Ara 3D Gen ile daha gerçekçi insanlar (Defne, Lara, Kerem dahil).
+    **Güncelleme (24 Aralık):** 63 hazır eşya ve 31 ses eklendi; Kenney binaları çizgi film gibi durduğu için alınmadı. Kullanıcının araba paketleri `C:\Users\ceyhun` altında (free-game-assets-cars, realistic-racing-pack, free-3d-models, shooter-asset-library): madde 7 sırasında lisansına bakılıp 2077 dokunuşuyla eklenecek. **Kalan:** MegaKit cepheleri, Ara insanları.
 
 76. **Kullanıcının 13 Mixamo animasyonu** (`H:\NeonHorizonDosyaları\Animasyon`): yüzme, suda durma, yumruk, tekme, darbe yeme, yere düşme, tırmanma, kayma, içme, düğme, iki yeni dans bağlandı (24 Aralık). **Kalan:** mekik ve boks çalışan insanlar (58, spor salonu), su altı görüntüsü.
 

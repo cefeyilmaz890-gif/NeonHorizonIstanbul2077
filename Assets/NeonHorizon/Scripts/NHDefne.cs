@@ -38,8 +38,8 @@ namespace NeonHorizon
         {
             GameObject g = new GameObject("Defne_ve_Telefon"); g.transform.SetParent(kok, false); NHDefne d = g.AddComponent<NHDefne>(); ben = d; d.player = p; d.hud = h; d.atmo = a; d.map = m; d.social = s; bag = new Baglam();
             if (Application.isEditor) foreach (string e in Denetle()) Debug.LogWarning("[Diyalog] " + e);
-            d.yer = NeonHorizonGame.SpawnPoint(NHWorld.ToWorld(new Vector2(2.55f, 2.95f)), out d.yon); m.pois.Add(new NHMap.Poi { name = Dukkan, p = new Vector2(d.yer.x, d.yer.z), icon = 16, cat = 5 });
-            d.govde = NHRig.Make("Defne", g.transform); if (d.govde == null) d.govde = NHModels.MakeHuman(2, g.transform); d.govde.gameObject.SetActive(false);
+            d.yer = NeonHorizonGame.SpawnPoint(NHWorld.ToWorld(new Vector2(2.55f, 2.95f)), out d.yon); 
+            foreach (NHOda.Kapi q in NHOda.Kapilar()) if (q.tur == NHOda.Tur.Plak) { d.yer = new Vector3(q.p.x, NHWorld.SurfaceY(q.p.x, q.p.y), q.p.y); d.yon = q.yaw; } m.pois.Add(new NHMap.Poi { name = Dukkan, p = new Vector2(d.yer.x, d.yer.z), icon = 16, cat = 5 }); d.govde = NHRig.Make("Defne", g.transform); if (d.govde == null) d.govde = NHModels.MakeHuman(2, g.transform); d.govde.gameObject.SetActive(false);
             NHTelefon.Kur(g.transform, p, h, a, m, s); Yukle(KayitOku != null ? KayitOku() : PlayerPrefs.GetString("NH_diyalog", "")); return d;
         }
 
@@ -77,7 +77,7 @@ namespace NeonHorizon
         }
         public static Vector3 Yer => ben != null ? ben.yer : Vector3.zero;
         /// <summary>Oyuncu Defne'nin yanında mı? İpucu yazısını da verir.</summary>
-        public static bool Yakin(Vector3 p, out string ipucu) { ipucu = ""; if (ben == null || !ben.govde.gameObject.activeSelf || (ben.yer - p).sqrMagnitude > 2.8f * 2.8f) return false; ipucu = durum.Al("def_tanis") != 0 ? "[C] Defne ile konuş" : "[C] Plakçıya selam ver"; return true; }
+        public static bool Yakin(Vector3 p, out string ipucu) { ipucu = ""; if (ben == null || !ben.govde.gameObject.activeSelf || ben.icYer == null || (ben.icYer.Value - p).sqrMagnitude > 3.1f * 3.1f) return false; ipucu = durum.Al("def_tanis") != 0 ? "[C] Defne ile konuş" : "[C] Plakçıya selam ver"; return true; }
         /// <summary>Dükkânda konuşma: yanında kim varsa ona göre ikili, üçlü ya da baş başa.</summary>
         public static void Konus()
         {
@@ -86,13 +86,17 @@ namespace NeonHorizon
         }
         public static void HaritadaGoster() { if (ben == null) return; ben.map.SetTarget(new Vector2(ben.yer.x, ben.yer.z)); NHHud.Toast(Dukkan + " haritada işaretlendi"); }
 
+        private Vector3? icYer;
+        /// <summary>Dükkâna girilince Defne tezgâhın arkasında durur; çıkınca (null) görünmez.</summary>
+        public static void Ice(Vector3? p, float yaw = 180) { if (ben == null) return; ben.icYer = p; if (p == null) { ben.govde.gameObject.SetActive(false); return; } ben.yonIc = yaw; ben.govde.transform.SetPositionAndRotation(p.Value, Quaternion.Euler(0, yaw, 0)); }
+        private float yonIc;
         private void Update()
         {
             if (hud == null || !hud.done || hud.hidden) return; float dt = Time.deltaTime; if (telefonda && !social.Open) telefonda = false; Davet(dt);
-            bool on = Acik && (yer - player.WorldPos).sqrMagnitude < 120 * 120; if (govde.gameObject.activeSelf != on) govde.gameObject.SetActive(on);
+            Vector3 yer = icYer ?? this.yer; bool on = Acik && icYer != null; if (govde.gameObject.activeSelf != on) govde.gameObject.SetActive(on);
             if (on)
             {
-                Vector3 d = player.WorldPos - yer; float hedef = d.x * d.x + d.z * d.z < 36 ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : yon; float a = Mathf.MoveTowardsAngle(govde.transform.eulerAngles.y, hedef, 120 * dt); govde.transform.SetPositionAndRotation(yer, Quaternion.Euler(0, a, 0)); govde.Animate(0, true, dt);
+                Vector3 d = player.WorldPos - yer; float hedef = d.x * d.x + d.z * d.z < 36 ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : yonIc; float a = Mathf.MoveTowardsAngle(govde.transform.eulerAngles.y, hedef, 120 * dt); govde.transform.SetPositionAndRotation(yer, Quaternion.Euler(0, a, 0)); govde.Animate(0, true, dt);
             }
             if ((kayitT -= dt) < 0) { kayitT = 6; if ((durum.Kirli || NHTelefon.Kirli) && !social.Open) Yaz(); }
         }
