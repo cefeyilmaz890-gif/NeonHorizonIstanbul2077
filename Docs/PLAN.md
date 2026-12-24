@@ -102,7 +102,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 40. **Şirketler:** lobi ve hikâyenin geçtiği katlara girilebilecek. (Hangileri olduğu varsayım: ASEDEFENSE, STARTECH, CEYBIOTECH, KENTHABITAT.)
 41. **Quickhack'ler:** beğenildi ama kaba; menü, animasyon, efekt, ses ve tepkiler elden geçecek.
 42. **Genel optimizasyon:** her yerde en az 60 FPS. Kullanıcı 30-40 görüyor; araba hızlanınca takılıyor. En kötü anlar da ölçülecek.
-    **İlk tur yapıldı (24 Aralık):** mahalle yükleme arka plana alındı, 115 km/s sürüşte 33 ms'yi aşan kare 32'den 1-2'ye indi. Ölçüm komutları: `fps`, `yerler`, `duzelt`. **İkinci tur (24 Aralık):** taksi sistemi her karede yeniden kuruluyordu, düzeltildi: gece duran 72 → 88-92 FPS, hızlı sürüş 66 → 75-77. **Kalan:** Unity'siz oyunda ölçüm (68).
+    **İlk tur yapıldı (24 Aralık):** mahalle yükleme arka plana alındı, 115 km/s sürüşte 33 ms'yi aşan kare 32'den 1-2'ye indi. Ölçüm komutları: `fps`, `yerler`, `duzelt`. **İkinci tur (24 Aralık):** taksi sistemi her karede yeniden kuruluyordu, düzeltildi: gece duran 72 → 98 FPS, hızlı sürüş 66 → 82 (mini harita ve çim de hafifledi). **Kalan:** Unity'siz oyunda ölçüm (68).
 43. **Arabalar çok kayıyor:** yol tutuşu artırılacak.
     **Yapıldı (24 Aralık):** virajda sedan 0,94g yerine 1,20g, kayma 4° yerine 2°; el freniyle drift duruyor.
 44. **Polonez Araştırma Tesisi:** içi ve bodrum katları.
@@ -125,13 +125,13 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 61. **Defne:** Lara ve Kerem kadar öne çıkan ana karakter. Kodu var (NHDefne), kullanıcı oyunda görmemiş; sebebi bulunacak.
     **Sebep bulundu (24 Aralık):** kendi modeli yok (sıradan yaya), dükkânı yok, 23.00'te kapanıyordu. Artık 02.00'ye kadar açık, tanışana dek hep orada; Kerem mesajla çağırıp haritada işaretliyor. **Kalan:** kendi modeli (föy bekleniyor) ve dükkânı (madde 5 ile).
     **Dükkânı yapıldı, konuşmaları denendi (24 Aralık):** 300 rastgele sohbetin hepsi takılmadan bitti. **Kalan:** kendi modeli.
-62. **İlk yarım saat:** Kerem'le oynayarak öğreten giriş.
+62. **İlk yarım saat:** Kerem'le oynayarak öğreten giriş. **(25.12: Kerem evden alıp sahile götürüyor, 10 adım; adımlar testte zorlanarak denendi, tuşlarla baştan sona oynanmadı.)**
 63. **Araba modifiyesi:** sanayide liftte boya, jant, neon, motor, egzoz sesi.
 64. **İstanbul'un sesleri:** kullanıcı Kadıköy'den kendi kayıtlarını alacak, `H:\NeonHorizonDosyaları\Sesler` klasörüne tek tek koyacak.
 65. **Kedi sahiplenme.**
 66. **Oynayarak deneme:** her büyük parçadan sonra kullanıcı 15-20 dakika oynar, notları işlenir.
 67. **Para dengesi:** fiyatlar ve kazançlar baştan ayarlanacak.
-68. **Unity'siz oyun:** çift tıkla açılan ayrı oyun dosyası; gerçek FPS orada da ölçülecek.
+68. **(25.12 YAPILDI: Builds/NeonHorizon/NeonHorizon.exe; 1080p gündüz 94, gece 90 FPS. Yeniden yapmak: menü Neon Horizon > Oyun dosyasını yap.)** **Unity'siz oyun:** çift tıkla açılan ayrı oyun dosyası; gerçek FPS orada da ölçülecek.
 69. **Kayıt güvenliği:** otomatik kayıt, yedek kayıtlar, güncellemede eski kaydın bozulmaması. **(24.12: yedek ve bozuk kayıttan dönüş oyunda denendi, otomatik kaydın başlama yeri denenmedi: otomatik kayıt, son 5 yedek, bozuk kayıttan dönüş.)**
 
 ### 24 Aralık akşamı eklenenler

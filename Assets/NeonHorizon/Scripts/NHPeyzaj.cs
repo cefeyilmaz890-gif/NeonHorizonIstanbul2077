@@ -44,7 +44,7 @@ namespace NeonHorizon
             float h = d.h.x; if (d.kind == 8)
             {
                 float o = h > 20 ? 7.4f : 5.2f; for (int k = 0; k < 4; k++) { float a = (45 + k * 90) * Mathf.Deg2Rad; M("painted_wooden_bench", Mathf.Sin(a) * o, Mathf.Cos(a) * o, 225 + k * 90); } for (int k = 0; k < 4; k++) { float a = k * 90 * Mathf.Deg2Rad, t = h * .62f; M("painted_wooden_bench", Mathf.Sin(a) * t + Mathf.Cos(a) * 2.2f, Mathf.Cos(a) * t - Mathf.Sin(a) * 2.2f, k * 90 - 90); M("metal_trash_can", Mathf.Sin(a) * (t + 1.8f) + Mathf.Cos(a) * 2.2f, Mathf.Cos(a) * (t + 1.8f) - Mathf.Sin(a) * 2.2f, 0); }
-                if (h > 20) { M("outdoor_table_chair_set_01", h * .5f, h * .5f, 20); M("outdoor_table_chair_set_01", h * .36f, h * .62f, 75); M("wooden_picnic_table", -h * .5f, h * .5f, 0); }
+                if (h > 20) { M("outdoor_table_chair_set_01", h * .5f, h * .5f, 20); M("outdoor_table_chair_set_01", h * .36f, h * .62f, 75); M("painted_wooden_bench", -h * .5f, h * .5f, 0); }
             }
             else if (d.kind == 9) { M("painted_wooden_bench", -h * .55f, h * .84f, 180); M("wooden_ladder_02", h * .62f, h * .5f, 30, 1, false); M("wicker_basket_02", h * .3f, -2, 40, 1, false); M("wicker_basket_02", -h * .2f, 3, 10, 1, false); M("tool_cart", h * .5f, h * .42f, 80); }
             else if (d.kind == 11) { M("outdoor_table_chair_set_01", -9, 9, 15); M("outdoor_table_chair_set_01", -13, 15, 70); M("painted_wooden_bench", 4, 21, 180); M("painted_wooden_bench", -4, 21, 180); M("painted_wooden_bench", 19, -20, 90); M("painted_wooden_bench", -19, -20, -90); M("metal_trash_can", 19, -23, 0); M("metal_trash_can", 7, 21, 0); M("tombili", -17, 18, 200, 1, false); }

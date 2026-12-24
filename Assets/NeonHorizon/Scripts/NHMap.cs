@@ -56,8 +56,9 @@ namespace NeonHorizon
             {
                 if (job != null && job.IsCompleted) { if (!job.IsFaulted) { route = job.Result; prog = 0; } job = null; } reT -= dt; float off = Progress(me); if (job == null && NHNav.Ready && (route.Count == 0 || off > 60f && reT <= 0)) { reT = 2f; Vector2 a = me, b = Target; job = Task.Run(() => NHNav.Route(a, b)); } if (!open && (me - Target).sqrMagnitude < 18f * 18f) { ClearTarget(); NHHud.Toast("Hedefe ulaştın"); NHAudio.Play(NHAudio.Sfx.Arrive); }
             }
-            Render(open);
+            if (!open && Time.unscaledTime < miniT) return; miniT = Time.unscaledTime + 1 / 30f; Render(open);   // küçük harita saniyede 30 kez yeter
         }
+        private float miniT;
         private float Progress(Vector2 me)
         {
             if (route.Count < 2) return 1e9f; float best = 1e9f; int bi = prog; for (int i = prog; i < Mathf.Min(route.Count - 1, prog + 14); i++) { Vector2 a = route[i], d = route[i + 1] - a; float t = Mathf.Clamp01(Vector2.Dot(me - a, d) / Mathf.Max(.01f, d.sqrMagnitude)), q = (a + d * t - me).magnitude; if (q < best) { best = q; bi = i; } } prog = bi; float l = Vector2.Distance(me, route[prog + 1]); for (int i = prog + 1; i < route.Count - 1; i++) l += Vector2.Distance(route[i], route[i + 1]); RouteLength = l; return best;
@@ -87,7 +88,7 @@ namespace NeonHorizon
             {
                 if (Full == null || Full.width != Screen.width || Full.height != Screen.height) { if (Full != null) Full.Release(); Full = new RenderTexture(Mathf.Max(64, Screen.width), Mathf.Max(64, Screen.height), 0, RenderTextureFormat.ARGB32) { name = "NH_FullMap" }; } float k = Screen.height / 1080f; View(Full, center, mpp / k, 0, k, false, yaw);
             }
-            else { float v = player.Vehicle != null ? 1.25f + Mathf.Clamp(player.SpeedKmh, 0, 200) * .010f : .8f; miniM = Mathf.Lerp(miniM, v, .04f); View(Mini, Flat(player.WorldPos), miniM * .5f, NHSettings.RotateMap ? yaw : 0, 2f, true, yaw); }
+            else { float v = player.Vehicle != null ? 1.25f + Mathf.Clamp(player.SpeedKmh, 0, 200) * .010f : .8f; miniM = Mathf.Lerp(miniM, v, .08f); View(Mini, Flat(player.WorldPos), miniM * .5f, NHSettings.RotateMap ? yaw : 0, 2f, true, yaw); }
             RenderTexture.active = old;
         }
 

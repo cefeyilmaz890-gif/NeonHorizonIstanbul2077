@@ -1,0 +1,47 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+namespace NeonHorizon
+{
+    /// <summary>Unity'siz oyunda ölçüm: "-nholcum klasör" ile açılırsa kendi başlar, FPS ölçer, görüntü alır ve kapanır. Kayda dokunmaz. Normal açılışta hiçbir şey yapmaz.</summary>
+    public class NHSurum : MonoBehaviour
+    {
+        public static bool Acik { get; private set; }
+        private static string yer; private readonly StringBuilder rapor = new StringBuilder(); private int hata; private readonly HashSet<string> gorulen = new HashSet<string>(); private readonly List<float> kare = new List<float>(); private bool say;
+#if !UNITY_EDITOR
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] private static void Bak()
+        {
+            string[] a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-nholcum"); if (i < 0 || i + 1 >= a.Length) return; yer = a[i + 1]; Acik = true; Application.runInBackground = true; NeonHorizonGame.HemenBasla();
+            GameObject g = new GameObject("NHSurum"); DontDestroyOnLoad(g); g.AddComponent<NHSurum>();
+        }
+#endif
+        private void Awake() => Application.logMessageReceived += Kayit;
+        private void OnDestroy() => Application.logMessageReceived -= Kayit;
+        private void Kayit(string m, string iz, LogType t) { if (t == LogType.Log || t == LogType.Warning) return; hata++; if (gorulen.Count < 12 && gorulen.Add(m)) Yaz("HATA " + m + " | " + (iz.Length > 260 ? iz.Substring(0, 260) : iz).Replace('\n', ' ')); }
+        private void Yaz(string s) { rapor.Append(Time.realtimeSinceStartup.ToString("0.0", CultureInfo.InvariantCulture)).Append(" sn  ").Append(s).Append('\n'); File.WriteAllText(Path.Combine(yer, "surum_rapor.txt"), rapor.ToString()); }
+        private void Update() { if (say) kare.Add(Time.unscaledDeltaTime * 1000); }
+        private IEnumerator Olc(string ad, float sn)
+        {
+            kare.Clear(); say = true; yield return new WaitForSecondsRealtime(sn); say = false; List<float> k = new List<float>(kare); k.Sort(); if (k.Count < 5) { Yaz(ad + ": kare yok"); yield break; } float t = 0; int f33 = 0; foreach (float x in k) { t += x; if (x > 33.4f) f33++; }
+            Yaz(ad + ": FPS ort " + (k.Count * 1000f / t).ToString("0") + ", ms orta " + k[k.Count / 2].ToString("0.0") + ", %99 " + k[(int)(k.Count * .99f)].ToString("0.0") + ", en kötü " + k[k.Count - 1].ToString("0.0") + ", 33 ms üstü " + f33 + "/" + k.Count); ScreenCapture.CaptureScreenshot(Path.Combine(yer, "surum_" + ad + ".png")); yield return new WaitForSecondsRealtime(.5f);
+        }
+        private IEnumerator Start()
+        {
+            Yaz("açıldı " + SystemInfo.graphicsDeviceName + ", " + Screen.width + "x" + Screen.height); NHPlayer pl = null; NHAtmosphere at = null; float son = Time.realtimeSinceStartup + 150;
+            while (!NeonHorizonGame.Basladi) { if (Time.realtimeSinceStartup > son) { Yaz("AÇILMADI"); Application.Quit(); yield break; } yield return null; }
+            Yaz("oyun başladı"); pl = FindAnyObjectByType<NHPlayer>(); at = FindAnyObjectByType<NHAtmosphere>(); at.autoWeather = false; at.raining = false; at.hour = 12; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return new WaitForSecondsRealtime(6);
+            yield return Olc("gunduz", 6); at.hour = 22; yield return new WaitForSecondsRealtime(2); yield return Olc("gece", 6); at.hour = 12;
+            NHTraffic tr = FindAnyObjectByType<NHTraffic>(); Vector3 p = pl.WorldPos; NHWorld.Edge e = NHWorld.Nearest(p.x + 160, p.z + 120, 300, 0x3F, out _, out float s0), h = NHWorld.Nearest(p.x + 900, p.z + 600, 400, 0x3F, out _, out float s1);
+            if (e != null && h != null)
+            {
+                Vector3 a = e.At(s0, out Vector3 y), b = h.At(s1, out _); NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, 0, NHCol.Teal, NHWorld.Ground(a.x + y.z * e.w * .22f, a.z - y.x * e.w * .22f, .3f), Mathf.Atan2(y.x, y.z) * Mathf.Rad2Deg, pl.transform.parent); v.Driven = true; NHSurucu su = new NHSurucu { v = v, hiz = 28 }; su.Rota(new Vector2(b.x, b.z)); pl.Yolcu(v.transform); bool git = true; IEnumerator Sur() { while (git) { su.Tick(Mathf.Min(Time.deltaTime, .05f), tr); yield return null; } }
+                StartCoroutine(Sur()); yield return Olc("surus", 20); Yaz("gidilen " + (v.transform.position - a).magnitude.ToString("0") + " m"); git = false;
+            }
+            Yaz("hata sayısı " + hata); Yaz("BITTI"); Application.Quit();
+        }
+    }
+}

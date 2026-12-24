@@ -34,7 +34,7 @@ namespace NeonHorizon
         private Friend Make(string n, int variant) { NHHumanoid h = NHRig.Make(n, transform); if (h == null) h = NHModels.MakeHuman(variant, transform); h.gameObject.SetActive(false); return new Friend { name = n, h = h }; }
         private void Add(Vector3 p, float r, string s, Action a) => spots.Add(new Spot { p = p, r = r, prompt = s, act = a });
         /// <summary>Test aracı için: arkadaşı yanına çağırır.</summary>
-        public void Summon(bool l) => Join(l ? lara : kerem); public Vector3 PlacePos(int i) => places[i].p; public int PlaceCount => places.Count; public string PlaceName(int i) => places[i].name; public void DebugTalk() => Street(0);
+        public void Summon(bool l) => Join(l ? lara : kerem); public float KeremVakit => kerem.last; public Vector3 PlacePos(int i) => places[i].p; public int PlaceCount => places.Count; public string PlaceName(int i) => places[i].name; public void DebugTalk() => Street(0);
 
         // ------------------------------------------------------------ DİYALOG
         /// <summary>Dışarıdan konuşma penceresi: seçilen yazının işi çalışır; iş yeni pencere açmazsa kapanır.</summary>
@@ -218,7 +218,7 @@ namespace NeonHorizon
             Move(kerem, 3, dt, foot); Move(lara, 6, dt, foot);
             if (Open) { hud.Cool(dt); Choose(dt); if (!Open && ped >= 0) { traffic.HoldPed(ped, .4f); ped = -1; } return; }
             if (fishState > 0) { if ((p - fishPos).sqrMagnitude > 4) { fishState = 0; NHHud.Toast("Oltayı bıraktın"); } else if ((fish -= dt) < 0) { if (fishState == 1) { fishState = 2; fish = 1.3f; NHHud.Toast("VURDU!"); NHAudio.Play(NHAudio.Sfx.Click); } else { fishState = 0; NHHud.Toast("Kaçtı! Bir dahaki sefere."); } } }
-            if (!NHSave.Met && (callT -= dt) < 0) { NHSave.Met = true; Say("Kerem arıyor", "Ulan C, hâlâ uyuyor musun? Akşam oldu, haberin var mı?", new Opt("Saatin ne önemi var? İş var mı?", () => Say("Kerem", "Var. Bostancı'da bir balıkçının motoru. Parası az, çayı bol. Canın sıkılırsa ara beni, Lara'yı da al. (Telefon: P, sohbet: C)")), new Opt("Uyuyordum, sonra ararım", () => Say("Kerem", "Tamam uyuyan güzel. Uyanınca P'ye bas, ararsın."))); return; }
+            if (!NHSave.Met && (callT -= dt) < 0) { NHSave.Met = true; Say("Kerem arıyor", "Ulan C, hâlâ uyuyor musun? Akşam oldu, haberin var mı?", new Opt("Saatin ne önemi var? İş var mı?", () => Say("Kerem", "Var da önce bir ayıl. Kapının önündeyim, in aşağı. Sahile inip çay içeriz, işi orada konuşuruz.")), new Opt("Uyuyordum, sonra ararım", () => Say("Kerem", "Geç kaldın, kapının önündeyim. İn aşağı, sahile gidiyoruz. İtiraz yok, çayı ben ısmarlıyorum."))); return; }
             if (NHInput.Down(NHKey.P)) { if (!NHTelefon.Ac()) Phone(); return; } if (!foot) return; if (NHDefne.Yakin(p, out string dq)) { hint = dq; if (NHInput.Down(NHKey.C)) NHDefne.Konus(); return; }
             Friend f = null; foreach (Friend q in new[] { kerem, lara }) if (q.state > 0 && (q.pos - p).sqrMagnitude < 3.2f * 3.2f && (f == null || (q.pos - p).sqrMagnitude < (f.pos - p).sqrMagnitude)) f = q;
             if (f != null)
