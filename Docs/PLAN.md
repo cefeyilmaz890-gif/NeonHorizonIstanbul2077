@@ -197,3 +197,8 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 - [ ] **Kafe fotoğrafları (24 Aralık):** kullanıcı oturduğu kafede foto çekti, `H:\NeonHorizonDosyaları\Fotograflar\Kafe` klasörüne atacak. Yol işinden sonra bakılacak: kaplama, eşya ve mekân düzeni olarak kullanılacak; yüz ve marka logosu yok.
 - [ ] **Araba son hızları:** hava direnci yüzünden Martı Sedan, Çakır Hatch gibi normal arabalar ~144 km/h'te tıkanıyor (hesapla; ölçülmedi), Gezgin 180 yapıyor. Pahalı arabalar yavaş kalmasın diye ayarlanacak; polis arabası da bakılacak.
 - [x] **Kafeden ceviz raflı bölme (24 Aralık):** kullanıcının fotoğrafından modellendi, dokusu da o fotoğraftan. Cızırtı Plak ve Kahve ile Kemal Usta içinde. Betikler: BLENDER_ASSETS/betik/raf.py, ceviz.py. Diğer kafe fotoğrafları bekleniyor.
+- [ ] **Kafe fotoğrafları, 49 adet (24 Aralık, `Fotograflar\Kafe\drive-download-20261224T171935Z-1-001.zip`):** kişilerin yüzü ve ekranlar kullanılmaz, gerçek markalar uydurma olur, duvardaki tablolar kopyalanmaz (benzer havada kendimiz yaparız).
+    1. tur, mobilya: taba deri koltuk, çıtalı metal sandalye, mermer masa, uzun oval konsol, dalgalı çerçeveli ayna, siyah çerçeveli cam kapı, çöp ve tepsi dolabı, ray spot.
+    2. tur, duvar ve küçük eşya: yangın tüpü, acil çıkış ışığı, kaygan zemin levhası, sigara içilmez levhası, kat tabelası, priz, kamera ve hoparlör, pembe çiçekli vazo, karton ve plastik bardak, cam kupa, su şişesi, laptop.
+    3. tur, NPC eşyası: sırt çantası, el çantaları, deri şapka, kulaklık.
+    Kaplama: gri terrazzo, siyah ahşap lambri, eski meşe masa, siyah pürüzlü sıva.
