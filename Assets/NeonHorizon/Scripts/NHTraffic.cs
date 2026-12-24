@@ -45,7 +45,7 @@ namespace NeonHorizon
             while (pool.Count > nc) { Car c = pool[pool.Count - 1]; pool.RemoveAt(pool.Count - 1); c.active = false; Destroy(c.t.gameObject); } while (peds.Count > np) { Ped p = peds[peds.Count - 1]; peds.RemoveAt(peds.Count - 1); Destroy(p.h.gameObject); }
             for (int k = pool.Count; k < nc; k++)
             {
-                Car c = new Car { bike = k % 9 == 0, type = k % 7 == 1 ? NHModels.Taxi : k % 11 == 2 ? NHModels.Dolmus : rng.Int(0, 4), paint = NHModels.RandomPaint(ref rng) };
+                Car c = new Car { bike = k % 9 == 0, type = k % 7 == 1 ? NHModels.Taxi : k % 11 == 2 ? NHModels.Dolmus : NHModels.Tur(rng.Int(0, 20)), paint = NHModels.RandomPaint(ref rng) };
                 c.t = (c.bike ? NHModels.MakeBike(c.paint, true, transform) : NHModels.MakeCar(c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, true, true, transform)).transform; c.t.gameObject.SetActive(false); pool.Add(c);
             }
             for (int k = peds.Count; k < np; k++) { int v = NHModels.Street(k); Ped p = new Ped { v = v, h = NHModels.MakeHuman(v, transform) }; p.h.gameObject.SetActive(false); peds.Add(p); }

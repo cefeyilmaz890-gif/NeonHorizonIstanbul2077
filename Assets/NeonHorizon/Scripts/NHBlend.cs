@@ -19,8 +19,8 @@ namespace NeonHorizon
         /// <summary>Ana iş parçacığında, dünya kurulmadan önce çağrılır.</summary>
         public static void Preload()
         {
-            NHAgac.Kur(Resources.Load<Shader>("NeonHorizon/Shaders/NHYaprak") != null && Resources.Load<Texture2D>("NeonHorizon/Tex/NH_Yaprak") != null); stamps.Clear(); for (int t = 0; t < NHModels.CarTypes; t++) for (int k = 0; k < 3; k++) Load("Araba_" + t + "_" + k); for (int k = 0; k < 8; k++) Load("Agac_" + k);
-            void Load(string key) { NHMeshBuilder b = new NHMeshBuilder(); Read(b, key, Marker, false); System.Collections.Generic.List<Part> o = new System.Collections.Generic.List<Part>(); foreach (NHMat m in Mats) { NHMeshBuilder.Sub s = b.subs[(int)m]; if (s == null) continue; Part p = new Part { m = m, v = s.v.ToArray(), n = s.n.ToArray(), i = s.i.ToArray(), c = new byte[s.v.Count], a = new byte[s.v.Count], l = new byte[s.v.Count] }; for (int i = 0; i < p.c.Length; i++) { p.c[i] = (byte)(Mathf.FloorToInt(s.uv[i].x * 16) + Mathf.FloorToInt(s.uv[i].y * 16) * 16); p.a[i] = s.c[i].r; p.l[i] = s.c[i].g; } o.Add(p); } if (o.Count > 0) stamps[key] = o.ToArray(); }
+            NHAgac.Kur(Resources.Load<Shader>("NeonHorizon/Shaders/NHYaprak") != null && Resources.Load<Texture2D>("NeonHorizon/Tex/NH_Yaprak") != null); stamps.Clear(); for (int t = 0; t < NHModels.CarTypes; t++) for (int k = 0; k < 3; k++) Load("Araba_" + t + "_" + k); for (int t = NHModels.Hiper; t < NHModels.CarTypes; t++) Load("Teker_A" + t); for (int k = 0; k < 8; k++) Load("Agac_" + k);
+            void Load(string key) { NHMeshBuilder b = new NHMeshBuilder(); Read(b, key, Marker, false); System.Collections.Generic.List<Part> o = new System.Collections.Generic.List<Part>(); foreach (NHMat m in new[] { NHMat.Solid, NHMat.Paint, NHMat.PaintMatte, NHMat.PaintChrome, NHMat.Neon, NHMat.Lamp }) { NHMeshBuilder.Sub s = b.subs[(int)m]; if (s == null) continue; Part p = new Part { m = m, v = s.v.ToArray(), n = s.n.ToArray(), i = s.i.ToArray(), c = new byte[s.v.Count], a = new byte[s.v.Count], l = new byte[s.v.Count] }; for (int i = 0; i < p.c.Length; i++) { p.c[i] = (byte)(Mathf.FloorToInt(s.uv[i].x * 16) + Mathf.FloorToInt(s.uv[i].y * 16) * 16); p.a[i] = s.c[i].r; p.l[i] = s.c[i].g; } o.Add(p); } if (o.Count > 0) stamps[key] = o.ToArray(); }
         }
         public static bool Has(string key) => !Off && stamps.ContainsKey(key);
         /// <summary>Paletli parçaların şu anki uzunluğu; Cut buraya geri sarar.</summary>
@@ -47,13 +47,13 @@ namespace NeonHorizon
             for (int k = 0; k < n; k++)
             {
                 NHMeshBuilder.Sub s = b.Get((NHMat)I()); int nv = I(), ni = I(); float[] p = new float[nv * 3]; Buffer.BlockCopy(d, o, p, 0, nv * 12); o += nv * 12; int nr = o, co = o + nv * 4, la = co + nv; o = la + nv; int[] ix = new int[ni]; Buffer.BlockCopy(d, o, ix, 0, ni * 4); o += ni * 4;
-                s.v.Capacity = s.n.Capacity = s.t.Capacity = s.uv.Capacity = s.c.Capacity = nv; Vector4 tan = new Vector4(1, 0, 0, -1);
+                int ilk = s.v.Count; s.v.Capacity = s.n.Capacity = s.t.Capacity = s.uv.Capacity = s.c.Capacity = ilk + nv; Vector4 tan = new Vector4(1, 0, 0, -1);
                 for (int i = 0; i < nv; i++)
                 {
                     int q = nr + i * 4; byte a = d[q + 3]; s.v.Add(new Vector3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2])); s.n.Add(new Vector3((sbyte)d[q] / 127f, (sbyte)d[q + 1] / 127f, (sbyte)d[q + 2] / 127f).normalized); s.t.Add(tan);
                     NHCol c = (NHCol)d[co + i]; s.uv.Add(NHMeshBuilder.Pal(c == Marker ? paint : c)); s.c.Add(new Color32(a, d[la + i], 255, 255));
                 }
-                s.i.AddRange(ix);
+                if (ilk > 0) for (int i = 0; i < ni; i++) ix[i] += ilk; s.i.AddRange(ix);
             }
             return b;
         }

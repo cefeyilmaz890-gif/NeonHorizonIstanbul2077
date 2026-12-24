@@ -22,7 +22,7 @@ namespace NeonHorizon
     {
         [System.Serializable] private class Data { public long money = 250000; public List<NHCarSpec> cars = new List<NHCarSpec>(); public int guns, furn; public int[] ammo = new int[16]; public int lara = 30, kerem = 65; public bool love, met; public int[] rep = new int[64]; public float[] xp = new float[4]; public string otel = "", last = "", loot = "", siber = "", diyalog = "", isaret = ""; public bool egitim; public List<string> gorev = new List<string>(); public int sac; public List<string> haber = new List<string>(); }
         private static Data d = new Data(); private static System.Globalization.NumberFormatInfo nf;
-        public static readonly string[] CarNames = { "Martı Sedan", "Çakır Hatch", "Boğaz SUV", "Yıldırım GT", "Sarı Taksi", "Dolmuş" }; public static readonly long[] CarPrice = { 850000, 620000, 1450000, 3200000, 700000, 980000 };
+        public static readonly string[] CarNames = { "Martı Sedan", "Çakır Hatch", "Boğaz SUV", "Yıldırım GT", "Sarı Taksi", "Dolmuş", "Şimşek HX", "Lodos S", "Poyraz V8", "Simit Kombi" }; public static readonly long[] CarPrice = { 850000, 620000, 1450000, 3200000, 700000, 980000, 9500000, 4100000, 2300000, 540000 };
         public static float[] Xp => d.xp; public static long Money => d.money; public static List<NHCarSpec> Cars => d.cars; public static int Guns => d.guns; public static int Furn => d.furn;
         private static bool kilit; public const int YuvaSayisi = 3;
         /// <summary>Etkin kayıt yuvası (0-2). İlk yuva eski sürümlerin kaydıdır.</summary>

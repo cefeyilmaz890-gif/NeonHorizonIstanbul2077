@@ -126,7 +126,7 @@ namespace NeonHorizon
             kick = Mathf.MoveTowards(kick, 0, dt * .7f); Quaternion q = Quaternion.Euler(pitch, yaw, 0); float fov = NHSettings.Fov; Vector3 pos;
             if (fps)
             {
-                pos = drv ? Vehicle.transform.TransformPoint(Vehicle.kind == NHVehicle.Kind.Car ? new Vector3(-.36f, Vehicle.type == NHModels.Sport ? 1.02f : Vehicle.type == NHModels.Dolmus ? 1.9f : 1.22f, Vehicle.type == NHModels.Dolmus ? 1.5f : .35f) : Vehicle.kind == NHVehicle.Kind.Boat ? Vehicle.type == 0 ? new Vector3(.42f, 2.45f, -.15f) : Vehicle.type == 1 ? new Vector3(0, 5.0f, 2.2f) : new Vector3(.55f, 2.75f, -3.2f) : new Vector3(0, 1.62f, .1f)) : transform.position + Vector3.up * (1.68f - .62f * low); fov = NHSettings.Fov + 10f;
+                pos = drv ? Vehicle.transform.TransformPoint(Vehicle.kind == NHVehicle.Kind.Car ? new Vector3(-.36f, Vehicle.type == NHModels.Sport || Vehicle.type == NHModels.Lodos ? 1.02f : Vehicle.type == NHModels.Hiper ? .98f : Vehicle.type == NHModels.Dolmus ? 1.9f : 1.22f, Vehicle.type == NHModels.Dolmus ? 1.5f : .35f) : Vehicle.kind == NHVehicle.Kind.Boat ? Vehicle.type == 0 ? new Vector3(.42f, 2.45f, -.15f) : Vehicle.type == 1 ? new Vector3(0, 5.0f, 2.2f) : new Vector3(.55f, 2.75f, -3.2f) : new Vector3(0, 1.62f, .1f)) : transform.position + Vector3.up * (1.68f - .62f * low); fov = NHSettings.Fov + 10f;
             }
             else
             {
