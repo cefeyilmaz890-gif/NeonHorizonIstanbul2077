@@ -11,7 +11,7 @@ namespace NeonHorizon
     public static class NHCamlica
     {
         /// <summary>Merdivenler dahil oturum alanının yarı ölçüleri (m), zemin noktası ortadadır.</summary>
-        public const float HX = 77.5f, HZ = 95f;
+        public const float HX = 77.5f, HZ = 95f, KapiZ = -6;
         private const float Y0 = 1f, YC = 4f;                 // dış avlu, iç avlu ve harim zemini
         private const float B = 6.6f, W = 42.9f;              // revak gözü, yapının yarı eni
         private const float ZF = -77.6f, ZH = -5f, ZQ = 80f;  // avlu ön duvarı, harim ön duvarı, kıble duvarı

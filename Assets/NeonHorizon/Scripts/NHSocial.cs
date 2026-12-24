@@ -230,7 +230,7 @@ namespace NeonHorizon
         private static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
         private void Move(Friend f, int back, float dt, bool foot)
         {
-            bool on = f.state == 2 ? (f.pos - player.WorldPos).sqrMagnitude < 120 * 120 : f.state == 1 && foot && !NHKiraat.Icerde; if (f.h.gameObject.activeSelf != on) { f.h.gameObject.SetActive(on); if (on && f.state == 1) Beside(f); } if (!on) return;
+            bool on = f.state == 2 ? (f.pos - player.WorldPos).sqrMagnitude < 120 * 120 : f.state == 1 && foot && !NHKiraat.Icerde && !NHOda.Icerde; if (f.h.gameObject.activeSelf != on) { f.h.gameObject.SetActive(on); if (on && f.state == 1) Beside(f); } if (!on) return;
             float v = 0; if (f.state == 1 && trail.Count > 0)
             {
                 Vector3 goal = trail[Mathf.Max(0, trail.Count - back)]; Vector3 d = goal - f.pos; if (d.sqrMagnitude > 40 * 40) f.pos = goal; else { int near = 0; float bd = 1e9f; for (int i = 0; i < trail.Count; i++) { float q = (trail[i] - f.pos).sqrMagnitude; if (q <= bd) { bd = q; near = i; } } int nx = Mathf.Min(near + 1, Mathf.Max(0, trail.Count - back)); if (nx >= near && d.magnitude > .5f && (player.transform.position - f.pos).magnitude > (f == lara ? 2.6f : 1.9f)) { Vector3 s = trail[nx] - f.pos; v = Mathf.Clamp(d.magnitude * 1.3f, 1.2f, 7.8f); f.pos = Vector3.MoveTowards(f.pos, trail[nx], v * dt); if (s.sqrMagnitude > .004f) f.yaw = Mathf.MoveTowardsAngle(f.yaw, Yaw(s), 400 * dt); } }

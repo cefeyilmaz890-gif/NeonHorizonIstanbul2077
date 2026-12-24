@@ -99,7 +99,7 @@ namespace NeonHorizon
                 Vector4 V(float r, float g, float b, float w) => new Vector4(r, g, b, w); smh.shadows.value = Vector4.Lerp(V(.94f, .98f, 1.06f, .015f), V(.95f, .96f, 1.08f, 0), Night); smh.highlights.value = Vector4.Lerp(V(1.03f, 1f, .95f, 0), V(1f, .98f, 1.02f, 0), Night); }
             talk = Mathf.MoveTowards(talk, Talking != null && Talking() ? 1f : 0f, dt * 2.5f); dof.mode.value = talk > .01f ? DepthOfFieldMode.Gaussian : DepthOfFieldMode.Off; dof.gaussianMaxRadius.value = Mathf.Lerp(.5f, 1.2f, talk); dof.gaussianStart.value = Mathf.Lerp(40f, 6f, talk); dof.gaussianEnd.value = Mathf.Lerp(120f, 32f, talk);
             if (focus == null) return;
-            ps.transform.position = focus.position + Vector3.up * 11f; ParticleSystem.EmissionModule em = ps.emission; em.rateOverTime = NHKiraat.Icerde ? 0 : rain * 5200f; if ((pickT -= dt) <= 0) { pickT = .2f; Pick(); }
+            ps.transform.position = focus.position + Vector3.up * 11f; ParticleSystem.EmissionModule em = ps.emission; em.rateOverTime = NHKiraat.Icerde || NHOda.Icerde ? 0 : rain * 5200f; if ((pickT -= dt) <= 0) { pickT = .2f; Pick(); }
             if (probe != null && probe.enabled) { probe.transform.position = focus.position + Vector3.up * 3.5f; if ((probeT -= dt) <= 0) { probeT = 3.5f; probe.RenderProbe(); } }
             for (int i = 0; i < holoRoot.childCount; i++) { Transform h = holoRoot.GetChild(i); h.localRotation = Quaternion.Euler(0, Time.time * (12f + i * 2f), 0); }
         }

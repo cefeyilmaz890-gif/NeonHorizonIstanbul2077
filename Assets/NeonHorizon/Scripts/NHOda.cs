@@ -1,11 +1,10 @@
-#if NH_ODA_HAZIR
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
 namespace NeonHorizon
 {
-    /// <summary>Kapıdan girilen ayrı iç mekânlar (camiler, Kemal Usta, Cafer Erol, TESAK, Haldun Taner). Oda, kapının 320 m üstünde kurulur, çıkınca silinir. Odaların kendisi NHOdaYer.cs'de.</summary>
+    /// <summary>Kapıdan girilen ayrı iç mekânlar (camiler, Kemal Usta, Cafer Erol, TESAK, Haldun Taner). Oda, 450 m yukarıda kurulur, çıkınca silinir. Odaların kendisi NHOdaYer.cs'de.</summary>
     public partial class NHOda : MonoBehaviour
     {
         public enum Tur { Cami, Waffle, Seker, Kutuphane, Tiyatro }
@@ -40,7 +39,7 @@ namespace NeonHorizon
             {
                 Vector3 q = p - me.kok; if ((new Vector2(q.x - me.giris.x, q.z - me.giris.z)).magnitude < 1.5f) { me.secili = -2; s = "[E] Dışarı çık"; return true; } float en = 99; for (int i = 0; i < me.noktalar.Count; i++) { Nokta n = me.noktalar[i]; float d = (n.p - q).magnitude; if (d < n.r && d < en) { en = d; me.secili = i; s = n.yazi; } } return true;
             }
-            if (p.y > 250) return false; Vector2 w = new Vector2(p.x, p.z); foreach (Kapi k in kapilar) { float r = k.tur == Tur.Cami ? 5f * k.olcek : 3.4f; if ((k.p - w).sqrMagnitude < r * r) { me.yakin = k; s = "[E] " + k.ad + ": içeri gir"; return true; } } return false;
+            if (p.y > 400) return false; Vector2 w = new Vector2(p.x, p.z); foreach (Kapi k in kapilar) { float r = k.tur == Tur.Cami ? 5f * k.olcek : 3.4f; if ((k.p - w).sqrMagnitude < r * r) { me.yakin = k; s = "[E] " + k.ad + ": içeri gir"; return true; } } return false;
         }
         public static void Kullan() { if (me == null) return; if (me.yakin != null) me.Gir(me.yakin); else if (me.secili == -2) me.Cik(true); else if (me.secili >= 0) me.noktalar[me.secili].is_(); }
         /// <summary>Test ve hızlı seyahat için: ada göre gir.</summary>
@@ -50,7 +49,7 @@ namespace NeonHorizon
         private void Gir(Kapi k)
         {
             Cik(false); Vector3 d = Quaternion.Euler(0, k.yaw, 0) * Vector3.forward; cikis = new Vector3(k.p.x, 0, k.p.y) + d * (k.tur == Tur.Cami ? 2.5f : 1.6f); cikis.y = Zemin(cikis); if (Physics.Raycast(cikis + Vector3.up * 6, Vector3.down, out RaycastHit h, 9, ~(1 << 2), QueryTriggerInteraction.Ignore)) cikis.y = Mathf.Max(cikis.y, h.point.y); cikis.y += .1f; cikisYaw = k.yaw;
-            kok = new Vector3(k.p.x, 320, k.p.y); b = new NHMeshBuilder(); c = new NHCollision(); O = k.olcek; canli = null; oda = new GameObject("Oda_" + k.ad); oda.transform.SetParent(transform, false); oda.transform.position = kok;
+            kok = new Vector3(k.p.x, 450, k.p.y); b = new NHMeshBuilder(); c = new NHCollision(); O = k.olcek; canli = null; oda = new GameObject("Oda_" + k.ad); oda.transform.SetParent(transform, false); oda.transform.position = kok;
             switch (k.tur) { case Tur.Cami: Cami(); break; case Tur.Waffle: Waffle(); break; case Tur.Seker: Seker(); break; case Tur.Kutuphane: Kutuphane(); break; default: Tiyatro(); break; }
             GameObject g = b.ToObject("Ic", oda.transform, false); g.transform.localPosition = Vector3.zero; c.AddTo(g); StartCoroutine(NHMob.Dose(new List<NHMob>(mobs), oda.transform, new List<(Vector3, Quaternion, Vector3)>(yansi), 12)); NHLife.OdaIc = true;
             pl.Warp(kok + giris + new Vector3(0, .1f, 1.7f), 0); NHHud.Toast(k.ad);
@@ -61,7 +60,7 @@ namespace NeonHorizon
         private void Update()
         {
             if (oda == null) return; float t = Time.time; foreach (Kisi k in kisiler) if (k.h != null) k.h.Pose(k.poz, t + k.faz); canli?.Invoke(t);
-            if ((pl.transform.position - kok).sqrMagnitude > 90 * 90 || pl.transform.position.y < kok.y - 6) Cik(pl.transform.position.y > 200);   // başka yere ışınlandı ya da düştü
+            if ((pl.transform.position - kok).sqrMagnitude > 90 * 90 || pl.transform.position.y < kok.y - 6) Cik(pl.transform.position.y > 400);   // başka yere ışınlandı ya da düştü
         }
 
         // ------------------------------------------------------------ YAPI TAŞLARI (oda ekseninde; O ile ölçeklenir)
@@ -72,7 +71,7 @@ namespace NeonHorizon
         private void Cita(float x, float y, float z, float w, float h, float d) => B(NHMat.PaintChrome, x, y, z, w, h, d, NHCol.Yellow);
         private void Sil(NHMat m, float x, float y, float z, float r0, float r1, float h, int seg, NHCol col) => b.Cylinder(m, V(x, y, z), r0 * O, r1 * O, h * O, seg, col);
         private void Mob(string ad, float x, float y, float z, float yaw = 0, float s = 1, bool carp = true) => mobs.Add(new NHMob { ad = ad, p = kok + V(x, y, z), yaw = yaw, s = s, carp = carp });
-        private void Isik(float x, float y, float z, Color r, float menzil, float g) { Light l = new GameObject("Isik").AddComponent<Light>(); l.transform.SetParent(oda.transform, false); l.transform.localPosition = V(x, y, z); l.type = LightType.Point; l.color = r; l.range = menzil * O; l.intensity = g * O * O; l.shadows = LightShadows.None; }
+        private void Isik(float x, float y, float z, Color r, float menzil, float g) { Light l = new GameObject("Isik").AddComponent<Light>(); l.transform.SetParent(oda.transform, false); l.transform.localPosition = V(x, y, z); l.type = LightType.Point; l.color = r; l.range = menzil * O; l.intensity = g * O * O * .58f; l.shadows = LightShadows.None; }
         private NHHumanoid Kim(int variant, float x, float y, float z, float yaw, int poz) { NHHumanoid h = NHModels.MakeHuman(variant, oda.transform); h.transform.localPosition = V(x, y, z) + (poz == 1 ? Vector3.down * .46f : Vector3.zero); h.transform.localRotation = Quaternion.Euler(0, yaw, 0); h.gameObject.SetActive(true); kisiler.Add(new Kisi { h = h, faz = Random.value * 9, poz = poz }); return h; }
         private void Do(float x, float y, float z, float r, string yazi, System.Action a) => noktalar.Add(new Nokta { p = V(x, y, z), r = r * O, yazi = yazi, is_ = a });
         /// <summary>Tabela; yaw 180: girişten içeri bakana dönük yüz -Z'dir, yaw 0 da odur.</summary>
@@ -87,4 +86,3 @@ namespace NeonHorizon
         private void Menu(string baslik, params (string n, long p, string soz)[] l) => pl.shop.Ac(baslik, l);
     }
 }
-#endif
