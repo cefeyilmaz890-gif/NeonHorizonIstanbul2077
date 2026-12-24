@@ -36,16 +36,16 @@ namespace NeonHorizon
             return Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) - NHWorld.ChunkSize * .5f;
         }
 
-        private NHPark.Kutular kutu; private IEnumerable<List<NHPark>> Parklar() { foreach (Near n in near.Values) if (n.props != null && n.parks != null) yield return n.parks; }
+        private NHPark.Kutular kutu; private IEnumerable<List<NHPark>> Parklar() { foreach (Near n in near.Values) if (n.props != null && n.parks != null) yield return n.parks; foreach (List<NHPark> l in NHPark.Disari()) yield return l; }
         /// <summary>Yanına gelinen park hâlindeki araba.</summary>
         public NHPark YakinPark(Vector3 p, float r)
         {
-            NHPark en = null; float b = r; foreach (Near n in near.Values) { if (n.parks == null || n.props == null) continue; foreach (NHPark a in n.parks) { if (a.gitti || Mathf.Abs(a.p.x - p.x) > 6 || Mathf.Abs(a.p.z - p.z) > 6) continue; Vector3 l = Quaternion.Inverse(a.q) * (p - a.p); if (Mathf.Abs(l.y) > 2.2f) continue; float d = new Vector2(Mathf.Max(0, Mathf.Abs(l.x) - .9f), Mathf.Max(0, Mathf.Abs(l.z) - 2.1f)).magnitude; if (d < b) { b = d; en = a; } } } return en;
+            NHPark en = null; float b = r; foreach (List<NHPark> l0 in Parklar()) { foreach (NHPark a in l0) { if (a.gitti || Mathf.Abs(a.p.x - p.x) > 6 || Mathf.Abs(a.p.z - p.z) > 6) continue; Vector3 l = Quaternion.Inverse(a.q) * (p - a.p); if (Mathf.Abs(l.y) > 2.2f) continue; float d = new Vector2(Mathf.Max(0, Mathf.Abs(l.x) - .9f), Mathf.Max(0, Mathf.Abs(l.z) - 2.1f)).magnitude; if (d < b) { b = d; en = a; } } } return en;
         }
         /// <summary>Arabayı mahalle ağından söker ve sürülebilir hâlini yerine koyar.</summary>
         public NHVehicle ParkAl(NHPark a, Transform ust)
         {
-            foreach (Near n in near.Values) { if (n.parks == null || !n.parks.Contains(a)) continue; Mesh m = n.props.GetComponent<MeshFilter>().sharedMesh; foreach (Vector3Int q in a.parca) NHPaket.Sil(m, q.y, q.z); break; }
+            if (!NHPark.Sok(a)) foreach (Near n in near.Values) { if (n.parks == null || !n.parks.Contains(a)) continue; Mesh m = n.props.GetComponent<MeshFilter>().sharedMesh; foreach (Vector3Int q in a.parca) NHPaket.Sil(m, q.y, q.z); break; }
             a.gitti = true; NHPark.Isaretle(a.key); kutu?.Tick(a.p, Parklar(), true); return NHVehicle.Create(NHVehicle.Kind.Car, a.type, a.paint, a.p + Vector3.up * .1f, a.q.eulerAngles.y, ust);
         }
 

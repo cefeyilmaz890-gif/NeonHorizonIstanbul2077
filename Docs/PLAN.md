@@ -73,7 +73,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 16. **Before Life:** içi baştan tasarlanacak, çok kütük duruyor.
 17. **Dans pisti:** ücretsiz dans animasyonları kurulup optimize edilecek.
 18. **Park hâlindeki araçlara** binilebilecek.
-    **Yapıldı (24 Aralık):** sokaktaki bütün park araçları alınabiliyor (hırsızlık sayılır). **Kalan:** kampüs ve mekân otoparkları.
+    **Yapıldı (24 Aralık):** sokaktaki bütün park araçları alınabiliyor (hırsızlık sayılır). **Kalan:** kampüs ve mekân otoparkları. **(24.12: onlar da alınabilir oldu, galeri vitrinindekiler hariç; oyunda DENENMEDİ.)**
 19. **Daha çok dükkân:** yemek, kafe, kıyafet, balık malzemecisi, elektronikçi vb.; her türden bir iki tane, alışverişli.
 20. **Sanayi:** açık dükkân içleri, tezgâhlar, liftler, arabayı kaldırıp çalışan ustalar.
 21. **Otoban:** refüj, bariyer, geniş şerit, emniyet şeridi, tabela, aydınlatma.

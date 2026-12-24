@@ -32,7 +32,7 @@ namespace NeonHorizon
             public readonly List<Color32> c = new List<Color32>();
             public readonly List<int> i = new List<int>();
         }
-        public readonly Sub[] subs = new Sub[(int)NHMat.Count];
+        public readonly Sub[] subs = new Sub[(int)NHMat.Count]; public List<NHPark> park;   // ağa işlenen, sonradan binilebilen arabalar
         /// <summary>Yerel -> üretim dönüşümü (Push ile değişir).</summary>
         public Matrix4x4 M = Matrix4x4.identity;
         private bool identity = true;
@@ -191,7 +191,7 @@ namespace NeonHorizon
         {
             GameObject go = new GameObject(name); go.transform.SetParent(parent, false);
             if (Empty) return go;
-            go.AddComponent<MeshFilter>().sharedMesh = ToMesh(name, out Material[] mats);
+            Mesh ag = ToMesh(name, out Material[] mats); go.AddComponent<MeshFilter>().sharedMesh = ag; if (park != null) NHPark.Yaz(this, ag);
             MeshRenderer r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = mats;
             r.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
             return go;
