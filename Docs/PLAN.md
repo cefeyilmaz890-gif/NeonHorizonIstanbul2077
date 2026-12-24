@@ -131,6 +131,8 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 74. **Gemi trafiği:** kullanıcının verdiği modeller (`H:\NeonHorizonDosyaları\Gemiler`). **Yapıldı (24 Aralık);** kaynak ve lisans linki kullanıcıdan bekleniyor. **Kalan:** yelkenli marinaya.
 75. **Hazır paketler:** Downtown City MegaKit (`ASSET_LIBRARY`, CC0) eski Kadıköy ve Moda cephelerine; `H:\NeonHorizonDosyaları\Repolar` içindeki CC0 modeller iç mekânlara; foleykit sesleri; Ara 3D Gen ile daha gerçekçi insanlar (Defne, Lara, Kerem dahil).
 
+76. **Kullanıcının 13 Mixamo animasyonu** (`H:\NeonHorizonDosyaları\Animasyon`): yüzme, suda durma, yumruk, tekme, darbe yeme, yere düşme, tırmanma, kayma, içme, düğme, iki yeni dans bağlandı (24 Aralık). **Kalan:** mekik ve boks çalışan insanlar (58, spor salonu), su altı görüntüsü.
+
 İkinci büyük güncellemeye kalanlar: şöhret sistemi, baş düşmanlar, özel günler, şehir sırları.
 
 ## Wifi bekleyen büyük indirmeler

@@ -47,10 +47,28 @@ namespace NeonHorizon
         }
         private void StartReload() { if (cur < 0 || reload > 0 || mag[cur] >= All[cur].mag) return; if (NHSave.Ammo(cur) <= 0) { NHHud.Toast("Mermi bitti: Silah Dünyası'ndan al"); return; } reload = All[cur].reload; NHAudio.Play(NHAudio.Sfx.Door, .35f, 1.7f); }
 
+        private float vurT, vurSon = -9; private int kombo;
+        /// <summary>Silahsız sol tık: iki yumruk, bir tekme.</summary>
+        private void Yumruk(float dt)
+        {
+            if (vurT > 0 && (vurT -= dt) <= 0) Carp(); if (NHInput.Locked && NHInput.Click) Vur();
+        }
+        public bool Vur()
+        {
+            NHRig r = player.Rig; if (cool > 0 || r == null || !player.Grounded || player.Crouched || player.Dancing || player.Sitting) return false;
+            kombo = Time.time - vurSon < 1.6f ? (kombo + 1) % 3 : 0; vurSon = Time.time; bool t = kombo == 2; cool = t ? 1.15f : .5f; vurT = t ? .55f : .22f; r.Oyna(t ? "Tekme" : "Boks", t ? 1.2f : .6f, .08f, kombo == 1 ? .85f : .1f); return true;
+        }
+        private void Carp()
+        {
+            bool t = kombo == 2; Vector3 d = Quaternion.Euler(0, player.Yaw, 0) * Vector3.forward, o = player.WorldPos + Vector3.up * 1.05f; bool v = false; float g = t ? 5 : 2.5f;
+            foreach (float a in new[] { 0f, -22f, 22f }) { Vector3 e = Quaternion.Euler(0, a, 0) * d; if (NHLootFight.Yumruk(o, e, t ? 1.9f : 1.6f, t ? 30 : 14, g) || traffic.HitPed(o, e, t ? 1.9f : 1.6f, g, out _)) { v = true; break; } }
+            if (v) { hitT = .18f; player.Kick(t ? 1.2f : .5f); NHAudio.Play(NHAudio.Sfx.Crash, t ? .35f : .2f, t ? 1.3f : 1.9f); }
+        }
+
         public void Tick(float dt)
         {
             Effects(dt); Shells(dt); cool -= dt; hitT -= dt; bloomS = Mathf.MoveTowards(bloomS, 0, dt * 5f); bool can = !Blocked && player.Vehicle == null && player.Ride == null && !player.Swimming; if (go != null) go.SetActive(can); Aim = can && cur >= 0 && NHInput.Aim; player.AimFov = Aim ? All[cur].zoom : 0; player.Aiming = can && cur >= 0; if (Aim) traffic.Dogrult(cam.transform.position + cam.transform.forward * 1.5f, cam.transform.forward); if (!can) return;
-            int k = NHInput.Digit; if (k >= 1 && k <= All.Length) { if (NHSave.HasGun(k - 1)) Equip(k - 1); else NHHud.Toast(All[k - 1].n + " sende yok: Silah Dünyası'na uğra"); } if (cur >= 0 && !NHSave.HasGun(cur)) Equip(cur); if (cur < 0) return; Gun g = All[cur];
+            int k = NHInput.Digit; if (k >= 1 && k <= All.Length) { if (NHSave.HasGun(k - 1)) Equip(k - 1); else NHHud.Toast(All[k - 1].n + " sende yok: Silah Dünyası'na uğra"); } if (cur >= 0 && !NHSave.HasGun(cur)) Equip(cur); if (cur < 0) { Yumruk(dt); return; } Gun g = All[cur];
             if (reload > 0) { reload -= dt; if (reload <= 0) { int need = Mathf.Min(g.mag - mag[cur], NHSave.Ammo(cur)); mag[cur] += need; NHSave.AddAmmo(cur, -need); } return; } if (NHInput.Down(NHKey.R)) { StartReload(); return; }
             if (!NHInput.Locked || cool > 0 || !(g.auto ? NHInput.Fire : NHInput.Click)) return; if (mag[cur] <= 0) { NHAudio.Play(NHAudio.Sfx.Click); cool = .3f; StartReload(); return; } Fire(g);
         }

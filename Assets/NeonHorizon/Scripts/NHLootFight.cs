@@ -83,6 +83,12 @@ namespace NeonHorizon
             float m = (me.player.WorldPos + Vector3.up - p).magnitude; if (m < r) me.HurtPlayer(95 * (1 - m / r), p);
         }
         /// <summary>Oyuncuya dışarıdan hasar (araba çarpması, yangın...).</summary>
+        /// <summary>Yakın dövüş: en yakın düşmana vurur, sersemletir.</summary>
+        public static bool Yumruk(Vector3 o, Vector3 d, float max, float dmg, float push)
+        {
+            if (me == null) return false; Unit b = null; float bt = max; foreach (Unit u in me.units) if (u.on && Ray(u.pos, 1.78f - .6f * u.low, o, d, .32f, bt, out float t, out bool _)) { b = u; bt = t; } if (b == null) return false;
+            me.Noise(o, 9); me.Hurt(b, dmg * NHGelisim.Hasar, d, push, true); if (b.on && b.rig != null) b.rig.Oyna("Darbe", .8f, .06f); return true;
+        }
         public static void DamagePlayer(float dmg, Vector3 from) { if (me != null) me.HurtPlayer(NHSiber.HasarSuz(dmg) * NHGelisim.Koruma, from); }
         /// <summary>Can ve zırh verir; slow: can yavaş yavaş gelir. Hiçbir işe yaramayacaksa false (eşya harcanmaz).</summary>
         public static bool Heal(float h, float armor, bool slow)
@@ -98,7 +104,7 @@ namespace NeonHorizon
         private void HurtPlayer(float dmg, Vector3 from)
         {
             if (downT > 0 || dmg <= 0) return; if (player.Vehicle != null && player.Vehicle.kind != NHVehicle.Kind.Bike) dmg *= .45f; hp -= Absorb(ref ar, dmg); calm = 0; food = 0; hurt = Mathf.Min(1, hurt + .25f + dmg * .015f); player.Kick(Mathf.Min(2.5f, dmg * .12f)); Vector3 d = from - player.WorldPos; hitAng = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; if (hp > 0) return;
-            hp = 0; downT = 1.6f; player.Frozen = true; NHHud.Toast("Işıklar söndü..."); NHAudio.Play(NHAudio.Sfx.Crash, .7f, .5f); PlayerDown?.Invoke();
+            hp = 0; downT = 1.6f; player.Frozen = true; if (player.Vehicle == null && player.Rig != null) player.Rig.Oyna("Dusme", 1.7f, .1f, .2f); NHHud.Toast("Işıklar söndü..."); NHAudio.Play(NHAudio.Sfx.Crash, .7f, .5f); PlayerDown?.Invoke();
         }
         private void Vitals(float dt)
         {

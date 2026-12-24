@@ -34,6 +34,15 @@ namespace NeonHorizon
         /// <summary>Kafayı bir noktaya çevirir (sohbette).</summary>
         public void LookAt(Vector3 p) { look = p; lookW = 1; }
         public void Ride() => mode = 5;
+        private string ek; private float ekBit, sonDans = -9; private int dansNo = -1;
+        /// <summary>Şu an oynayan ek hareket (yüzme, tekme, içme...); yoksa null.</summary>
+        public string Hareket => ek != null && Time.time < ekBit ? ek : null;
+        /// <summary>Ek hareketi sn saniye oynatır; her karede çağrılırsa sürer.</summary>
+        public void Tut(string ad, float sn = .25f, float gecis = .2f, float bas = 0) { if (anim == null || !anim.isActiveAndEnabled) return; if (ek != ad) { anim.CrossFadeInFixedTime(ad, gecis, 0, bas); ek = ad; } ekBit = Time.time + sn; mode = 0; }
+        /// <summary>Tek seferlik hareket; aynı hareket üst üste verilirse baştan başlar.</summary>
+        public void Oyna(string ad, float sn, float gecis = .12f, float bas = 0) { ek = null; Tut(ad, sn, gecis, bas); }
+        public void Birak() => ekBit = 0;
+        private bool EkSurer() { if (ek == null) return false; if (Time.time < ekBit) return true; ek = null; anim.CrossFadeInFixedTime("Yurume", .22f); return false; }
         /// <summary>Animasyonu bırakıp kemikleri fiziğe verir (çarpılma, vurulma, patlama).</summary>
         public void Limp(Vector3 push)
         {
@@ -49,11 +58,13 @@ namespace NeonHorizon
         }
         public override void Pose(int pose, float t)
         {
-            mode = pose == 1 ? 1 : pose == 4 ? 4 : pose >= 6 && pose <= 9 ? pose : 0; sitT = t; if (anim == null) return; anim.SetFloat(Speed, 0); anim.SetFloat(Rate, 1); anim.SetBool(Air, false); anim.SetBool(Dance, pose == 2);
+            mode = pose == 1 ? 1 : pose == 4 ? 4 : pose >= 6 && pose <= 9 ? pose : 0; sitT = t; if (anim == null) return;
+            if (pose == 2) { if (Time.time - sonDans > 1) dansNo = npc ? (int)(seed * 2.999f) : (dansNo + 1) % 3; sonDans = Time.time; if (dansNo > 0) { Tut(dansNo == 1 ? "Swing" : "Hiphop", .4f, .3f, npc ? seed * 4 : 0); return; } } else if (pose == 10) { Tut("Mekik", .4f, .3f, seed * 3); return; } else if (pose == 11) { Tut("Boks", .4f, .3f, seed * 2); return; }
+            if (EkSurer()) return; anim.SetFloat(Speed, 0); anim.SetFloat(Rate, 1); anim.SetBool(Air, false); anim.SetBool(Dance, pose == 2);
         }
         public override void Animate(float speed, bool grounded, float dt)
         {
-            mode = 0; if (anim == null) return; if (npc) { bool yuru = speed > .1f && speed < 1.5f; anim.SetFloat(Speed, yuru ? 1.5f : Mathf.Min(speed, 5.6f), .15f, dt); anim.SetFloat(Rate, yuru ? speed / 1.5f : Mathf.Max(1f, speed / 5.6f)); return; } anim.SetBool(Dance, false); anim.SetBool(Air, !grounded); anim.SetFloat(Speed, Mathf.Min(speed, 5.6f), .1f, dt); anim.SetFloat(Rate, Mathf.Max(1f, speed / 5.6f));
+            mode = 0; if (anim == null || EkSurer()) return; if (npc) { bool yuru = speed > .1f && speed < 1.5f; anim.SetFloat(Speed, yuru ? 1.5f : Mathf.Min(speed, 5.6f), .15f, dt); anim.SetFloat(Rate, yuru ? speed / 1.5f : Mathf.Max(1f, speed / 5.6f)); return; } anim.SetBool(Dance, false); anim.SetBool(Air, !grounded); anim.SetFloat(Speed, Mathf.Min(speed, 5.6f), .1f, dt); anim.SetFloat(Rate, Mathf.Max(1f, speed / 5.6f));
         }
         private static void Dir(Transform b, Transform c, Vector3 d) { if (b != null && c != null) b.rotation = Quaternion.FromToRotation(c.position - b.position, d) * b.rotation; }
         /// <summary>Otururken baldırı, ayak zemine girmeyecek kadar öne uzatır (gövde koltuk için 42 cm aşağıdadır).</summary>

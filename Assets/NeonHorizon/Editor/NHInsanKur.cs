@@ -29,6 +29,15 @@ namespace NeonHorizon.EditorTools
         private const string Ins = "Assets/NeonHorizon/Karakter/Insan/", Npc = "Assets/NeonHorizon/Resources/NeonHorizon/Npc";
         private static readonly string[] Bn = { "Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase" };
 
+        /// <summary>Sonradan eklenen Mixamo klipleri: dosya, klip, Animator durumu, yerinde mi.</summary>
+        private static readonly string[][] EkKlip = { new[] { "Y Bot@Swimming", "yuzme", "Yuzme", "1" }, new[] { "Y Bot@Floating", "suda", "Suda", "1" }, new[] { "Y Bot@Situps", "mekik", "Mekik", "1" }, new[] { "Y Bot@Kidney Hit", "darbe", "Darbe", "1" }, new[] { "Y Bot@Mma Kick", "tekme", "Tekme", "1" }, new[] { "Y Bot@Fall Flat", "dusme", "Dusme", "0" }, new[] { "Y Bot@Running Slide", "kayma", "Kayma", "1" }, new[] { "Y Bot@Swing Dancing", "swing", "Swing", "0" }, new[] { "Y Bot@Robot Hip Hop Dance", "hiphop", "Hiphop", "0" }, new[] { "Y Bot@Drinking", "icme", "Icme", "1" }, new[] { "Y Bot@Boxing", "boks", "Boks", "1" }, new[] { "Y Bot@Button Pushing", "dugme", "Dugme", "1" }, new[] { "Y Bot@Climbing", "tirman", "Tirman", "1" } };
+        private static readonly string[] Serbest = { "yuzme", "suda", "tirman" }, TekSefer = { "darbe", "tekme", "dusme", "kayma", "icme", "dugme" }; private static bool ekMi;
+        public static string EkAnimasyon()
+        {
+            log.Clear(); foreach (string[] e in EkKlip) { ModelImporter m = AssetImporter.GetAtPath(Src + e[0] + ".fbx") as ModelImporter; if (m != null && (m.materialImportMode != ModelImporterMaterialImportMode.None || m.animationType != ModelImporterAnimationType.Generic)) { m.materialImportMode = ModelImporterMaterialImportMode.None; m.animationType = ModelImporterAnimationType.Generic; m.SaveAndReimport(); } }
+            ekMi = true; try { Animations(AssetDatabase.LoadAssetAtPath<GameObject>(Ins + "Ceyhun.fbx"), out _); } finally { ekMi = false; } return log.ToString();
+        }
+
         [MenuItem("Neon Horizon/6 - İnsanları Kur", false, 4)]
         public static void PeopleMenu() => Debug.Log(People());
         public static string People()
@@ -86,13 +95,23 @@ namespace NeonHorizon.EditorTools
                 AnimationClip c = file == null ? null : Clip("tmp", src, file, name, inPlace); if (c == null && file != null) return null; float len = c == null ? 8 : c.length; int n = Mathf.Max(2, Mathf.RoundToInt(len * (c == null ? 8 : 30))); float kal = 0; AnimationCurve[,] q = new AnimationCurve[N, 4]; AnimationCurve[] h = { new AnimationCurve(), new AnimationCurve(), new AnimationCurve() }; for (int i = 0; i < N; i++) for (int e = 0; e < 4; e++) q[i, e] = new AnimationCurve(); Quaternion[] last = new Quaternion[N];
                 for (int tur = 0; tur < 2; tur++) for (int f = 0; f <= n; f++)
                 {
-                    if (tur == 0 && f == 0) kal = 1e3f; float t = len * f / n; if (c == null) Calm(t); else c.SampleAnimation(src, Mathf.Min(t, len - .0001f)); B[0].position = rest + (A[0].position - srest) * k; if (tur == 1 && name != "hava") B[0].position += Vector3.up * (taban - kal);
+                    if (tur == 0 && f == 0) kal = 1e3f; float t = len * f / n; if (c == null) Calm(t); else c.SampleAnimation(src, Mathf.Min(t, len - .0001f)); B[0].position = rest + (A[0].position - srest) * k; if (tur == 1 && name != "hava" && System.Array.IndexOf(Serbest, name) < 0) B[0].position += Vector3.up * (taban - kal);
                     for (int i = 0; i < N; i++) { Quaternion ab = Bn[i] == "LeftArm" || Bn[i] == "LeftForeArm" || Bn[i] == "LeftHand" ? Quaternion.Euler(0, 0, -5) : Bn[i] == "RightArm" || Bn[i] == "RightForeArm" || Bn[i] == "RightHand" ? Quaternion.Euler(0, 0, 5) : Quaternion.identity; B[i].rotation = ab * A[i].rotation * Quaternion.Inverse(at[i]) * bt[i]; if (tur == 0) continue; Quaternion r = B[i].localRotation; if (f > 0 && Quaternion.Dot(r, last[i]) < 0) r = new Quaternion(-r.x, -r.y, -r.z, -r.w); last[i] = r; q[i, 0].AddKey(t, r.x); q[i, 1].AddKey(t, r.y); q[i, 2].AddKey(t, r.z); q[i, 3].AddKey(t, r.w); }
                     if (tur == 0) { kal = Mathf.Min(kal, B[fl].position.y, B[fr].position.y); if (f == n) log.AppendLine(name + " ayak düzeltme " + (taban - kal).ToString("0.000")); continue; }
                     Vector3 l = B[0].localPosition; h[0].AddKey(t, l.x); h[1].AddKey(t, l.y); h[2].AddKey(t, l.z);
                 }
                 AnimationClip o = new AnimationClip { frameRate = 30, name = name }; string[] xy = { "x", "y", "z", "w" }; for (int i = 0; i < N; i++) for (int e = 0; e < 4; e++) o.SetCurve(path[i], typeof(Transform), "localRotation." + xy[e], q[i, e]); for (int e = 0; e < 3; e++) o.SetCurve(path[0], typeof(Transform), "localPosition." + xy[e], h[e]);
-                o.EnsureQuaternionContinuity(); AnimationClipSettings st = AnimationUtility.GetAnimationClipSettings(o); st.loopTime = true; AnimationUtility.SetAnimationClipSettings(o, st); string p = Ins + "Anim/" + name + ".anim"; AnimationClip old = AssetDatabase.LoadAssetAtPath<AnimationClip>(p); if (old != null) { EditorUtility.CopySerialized(o, old); o = old; } else AssetDatabase.CreateAsset(o, p); AssetDatabase.DeleteAsset(Out + "tmp_" + name + ".anim"); return o;
+                o.EnsureQuaternionContinuity(); AnimationClipSettings st = AnimationUtility.GetAnimationClipSettings(o); st.loopTime = System.Array.IndexOf(TekSefer, name) < 0; AnimationUtility.SetAnimationClipSettings(o, st); string p = Ins + "Anim/" + name + ".anim"; AnimationClip old = AssetDatabase.LoadAssetAtPath<AnimationClip>(p); if (old != null) { EditorUtility.CopySerialized(o, old); o = old; } else AssetDatabase.CreateAsset(o, p); AssetDatabase.DeleteAsset(Out + "tmp_" + name + ".anim"); return o;
+            }
+            if (ekMi)
+            {
+                AnimatorController[] cs = new[] { "Erkek", "Kadin" }.Select(x => AssetDatabase.LoadAssetAtPath<AnimatorController>(Ins + "Anim/" + x + ".controller")).ToArray();
+                foreach (string[] e in EkKlip)
+                {
+                    AnimationClip kl = Bake(e[0], e[1], e[3] == "1"); if (kl == null) { log.AppendLine("HATA klip yok " + e[0]); continue; } log.AppendLine("KLIP " + e[2] + " " + kl.length.ToString("0.00") + " sn");
+                    foreach (AnimatorController ct in cs) { AnimatorStateMachine m = ct.layers[0].stateMachine; AnimatorState st = m.states.Select(x => x.state).FirstOrDefault(x => x.name == e[2]); if (st == null) st = m.AddState(e[2]); st.motion = kl; EditorUtility.SetDirty(ct); }
+                }
+                Object.DestroyImmediate(src); Object.DestroyImmediate(dst); AssetDatabase.SaveAssets(); return;
             }
             AnimationClip dur = Bake(null, "dur", true), hava = Bake("falling idle", "hava", true), dans = Bake("Medea By M. Arrebola@Dancing", "dans", false), yE = Bake("walking", "yuru_e", true), kE = Bake("running", "kos_e", true), yK = Bake("Medea By M. Arrebola@Walking", "yuru_k", true), kK = Bake("Medea By M. Arrebola@Running", "kos_k", true); Object.DestroyImmediate(src); Object.DestroyImmediate(dst);
             AnimatorController C(string n, AnimationClip y, AnimationClip ko)

@@ -13,7 +13,7 @@ namespace NeonHorizon
         // ------------------------------------------------------------ ETKİLEŞİM
         public void Do(NHVenueBuild b, NHVenueBuild.Spot s)
         {
-            place = b; switch (s.act)
+            place = b; if (s.act != "talk" && s.act != "view" && s.act != "dance" && player.Rig != null) player.Rig.Oyna("Dugme", 1.5f, .2f, .5f); switch (s.act)
             {
                 case "menu": Menu(s.arg); break; case "guns": Guns(); break; case "furn": Furn(); break; case "dealer": Dealer(b); break; case "sell": Sell(); break; case "mod": Garage(b, s); break; case "talk": NHHud.Toast(s.arg); break; case "view": NHHud.Toast(NHAtmosphere.Night > .5f ? "Adaların ışıkları suya vuruyor..." : "Marmara ayaklarının altında."); break;
                 case "heal": if (NHSave.Pay(500)) NHHud.Toast("Doktor: Turp gibisin. Geçmiş olsun."); break; case "fuel": if (NHSave.Pay(1200)) NHHud.Toast("Depo dolduruldu. İyi yolculuklar!"); break; case "afk": atmo.hour = (atmo.hour + 1) % 24; NHHud.Toast("AFK... 1 saat geçti  (" + atmo.Clock + ")"); break; case "hotel": if (NHSave.Pay(6500)) { atmo.hour = 9; NHHud.Toast("Güzel bir uyku çektin. Günaydın!"); } break; case "sleep": atmo.hour = 8; NHHud.Toast("Kendi yatağın gibisi yok. Günaydın!"); break; case "dance": danceT = 12; NHHud.Toast("Pist senin!"); break;
@@ -22,7 +22,7 @@ namespace NeonHorizon
         }
         private void Show(string t) { title = t; mode = 1; scroll = 0; Freeze(true); } private void Freeze(bool on) { player.Frozen = on; NHInput.Lock(!on); }
         public void Close() { NHTavla.Kapat(); NHOkey.Kapat(); NHBatak.Kapat(); if (mode == 2 && car != null) { car.SetSpec(car.Spec); } if (preview != null) Destroy(preview); mode = 0; Freeze(false); if (mode == 0) items.Clear(); }
-        private void Food(string n, long p, string say) => items.Add(new Item { n = n, price = p, buy = () => NHHud.Toast(say) });
+        private void Food(string n, long p, string say) => items.Add(new Item { n = n, price = p, buy = () => { NHHud.Toast(say); string k = n.ToLowerInvariant(); foreach (string i in new[] { "çay", "kahve", "latte", "mocha", "ayran", "su", "tonik", "kokteyl", "içece" }) if (k == i || i != "su" && k.Contains(i)) { if (player.Rig != null) player.Rig.Oyna("Icme", 3.4f, .25f, 2.6f); break; } } });
         private void Menu(string m)
         {
             items.Clear(); switch (m)

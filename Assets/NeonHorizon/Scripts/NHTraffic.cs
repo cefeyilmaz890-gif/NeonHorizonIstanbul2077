@@ -93,7 +93,7 @@ namespace NeonHorizon
         /// <summary>Işına en yakın yaya; vurulursa ragdoll olur.</summary>
         public bool HitPed(Vector3 o, Vector3 d, float max, float push, out Vector3 at)
         {
-            Ped b = null; float bt = max; at = o; foreach (Ped p in peds) { if (!p.active) continue; Vector3 c = p.pos + Vector3.up * .95f - o; float t = Vector3.Dot(c, d); if (t < 0 || t > bt) continue; Vector3 e = c - d * t; if (e.x * e.x + e.z * e.z < .09f && Mathf.Abs(e.y) < .9f) { b = p; bt = t; } } if (b == null) return false; at = o + d * bt; Down(b, new Vector3(d.x, .25f, d.z) * push); return true;
+            Ped b = null; float bt = max; at = o; foreach (Ped p in peds) { if (!p.active || p.v >= 40 && p.v < 44) continue; Vector3 c = p.pos + Vector3.up * .95f - o; float t = Vector3.Dot(c, d); if (t < 0 || t > bt) continue; Vector3 e = c - d * t; if (e.x * e.x + e.z * e.z < .09f && Mathf.Abs(e.y) < .9f) { b = p; bt = t; } } if (b == null) return false; at = o + d * bt; Down(b, new Vector3(d.x, .25f, d.z) * push); return true;
         }
         private void Down(Ped p, Vector3 push) { NHPolis.Suc(p.pos, 24, "Yaralı sivil var"); NHLootSystem.PedLoot(p.pos, p.v); NHRagdoll.Spawn(p.v, p.pos + Vector3.up * .04f, p.yaw, push, transform); p.active = false; p.h.gameObject.SetActive(false); }
         public Car HitCar(Vector3 o, Vector3 d, float max, out Vector3 at) { Car b = null; float bt = max; foreach (Car c in pool) { if (!c.active) continue; Vector3 q = c.t.position + Vector3.up * .8f - o; float t = Vector3.Dot(q, d); if (t < 0 || t > bt) continue; if ((q - d * t).sqrMagnitude < 1.4f) { b = c; bt = t - 1; } } at = o + d * bt; return b; }
