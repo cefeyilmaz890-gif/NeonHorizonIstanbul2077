@@ -1,53 +1,55 @@
-# Eksik modeller: güncel liste (24 Aralık, 18.35)
+# Eksik modeller: güncel liste (24 Aralık, 19.40)
 
-Klasör: `H:\NeonHorizonDosyaları\YeniModeller`, biçim `.glb`. Üzerinde "NC", "NonCommercial" ya da "Editorial" yazanı alma. Bina içlerinde "interior", "modular" ve "PBR" geçen paketler en çok işe yarar: bir paketle birkaç mekân çıkar.
+Klasör: `H:\NeonHorizonDosyaları\YeniModeller`, biçim `.glb`. Üzerinde "NC", "NonCommercial" ya da "Editorial" yazanı alma. "PBR", "textured" ve "game ready" yazanlar öncelikli.
 
-## 1. Önce bunlar: binalar
+## 1. En çok lazım olanlar
 
 | Ne lazım | Nerede kullanılacak | Ne diye ara |
 |---|---|---|
-| Eski İstanbul apartmanı, cumbalı ev, ahşap köşk | Kadıköy, Moda, Kuzguncuk | `istanbul building`, `turkish house`, `ottoman house`, `victorian wooden house` |
-| 4-6 katlı balkonlu apartman (2-3 çeşit) | Bütün mahalleler | `apartment building balcony`, `mediterranean apartment`, `modular apartment` |
+| İskeletli polis (erkek, kadın), çelik yelek, şapka | Bütün polisler | `police officer rigged`, `tactical vest`, `police cap` |
+| Farklı erkek ve kadın saçları | Bütün insanlar | `realistic hair cards`, `male hairstyle`, `female hairstyle` |
+| Gündelik kıyafetli, iskeletli insanlar (4-6 farklı) | Sokaktaki kalabalık | `casual man rigged`, `casual woman rigged` |
+| Ripper doktor kliniği | İmplant dükkânları | `surgical robot arm`, `cyberpunk clinic`, `operating chair`, `dentist chair`, `prosthetic arm` |
+| Eski İstanbul apartmanı, 4-6 katlı (2-3 çeşit) | Kadıköy, Moda, Üsküdar | `istanbul building`, `european apartment building`, `old town building` |
 | Dükkân cephesi, vitrin | Cadde üstü | `storefront modular`, `shop facade` |
-| Cam ofis kulesi, gökdelen | Ataşehir, Kozyatağı | `modern skyscraper`, `glass office building` |
-| Kız Kulesi | Salacak | `Maiden's Tower`, `Kız Kulesi` |
-| Osmanlı camii, minare, şadırvan | Büyük camiler | `ottoman mosque`, `mosque interior` |
-| Ortodoks ve Ermeni kilisesi | Kadıköy | `orthodox church`, `church interior` |
-| Tarihi kışla / okul binası | Kuleli | `neoclassical building`, `military academy` |
-| Haydarpaşa benzeri gar, vapur iskelesi | Rıhtım | `train station historic`, `ferry terminal`, `pier building` |
-| Fabrika, depo, oto tamirhanesi | Sanayi | `warehouse modular`, `auto repair shop` |
 
-## 2. Mekân içleri
-
-| Mekân | Ne diye ara |
-|---|---|
-| City's ve Optimum AVM | `shopping mall interior`, `mall modular`, `clothing store interior` |
-| Oto sanayi, garaj, modifiye | `garage interior`, `car lift`, `mechanic tools`, `tool cabinet`, `engine hoist` |
-| Kahveci, tatlıcı, waffle | `cafe interior`, `cake display`, `turkish delight`, `waffle` |
-| Lokanta, dönerci, balıkçı | `restaurant interior`, `doner kebab`, `fish market`, `commercial kitchen` |
-| Kütüphane | `library interior`, `bookshelf pbr` |
-| Tiyatro | `theater interior`, `theater seats`, `stage curtain` |
-| Before Life ve gece kulübü | `nightclub interior`, `vip sofa`, `bar interior` |
-| **Ripper doktor kliniği** | `operating chair`, `surgical robot arm`, `cyberpunk clinic`, `sci-fi medical room`, `prosthetic arm`, `dentist chair` |
-| Berber | `barber shop`, `barber chair` |
-| Benzin istasyonu | `gas station`, `fuel pump`, `convenience store` |
-| Ev içi | `apartment interior`, `modern kitchen`, `living room set` |
-| Eczane, elektronikçi | `pharmacy interior`, `electronics store` |
-| Karakol, nezarethane | `police station interior`, `jail cell` |
-| Spor salonu | `gym equipment` |
-
-## 3. Eşya, insan, araç
+## 2. Simge yapılar
 
 | Ne lazım | Ne diye ara |
 |---|---|
-| Hyundai Getz | https://sketchfab.com/3d-models/2005-hyundai-getz-rally-configure-fb13f10caac645a1853c1f53ded1afda |
-| İskeletli gerçekçi yaşlı amca, teyze, başörtülü kadın | `old man rigged`, `old woman rigged`, `hijab woman rigged` |
-| Polis kıyafeti, çelik yelek, şapka | `police officer rigged`, `tactical vest`, `police cap` |
-| Farklı erkek ve kadın saçları | `realistic hair cards`, `male hairstyle` |
-| Simit arabası, semaver, çay bardağı | `pretzel cart`, `samovar`, `turkish tea` |
-| Bilardo, langırt, atari makinesi | `pool table`, `foosball table`, `arcade machine` |
-| Şehir hatları vapuru | `passenger ferry` |
-| Çınar, çam, erguvan ağacı | `plane tree`, `stone pine`, `tree pack pbr` |
+| Kız Kulesi | `Maiden's Tower`, `Kız Kulesi` |
+| Haydarpaşa benzeri gar | `train station historic`, `neo renaissance station` |
+| Kuleli benzeri kışla / okul | `military academy`, `barracks building`, `palace facade` |
+| Vapur iskelesi binası | `ferry terminal`, `pier building` |
 
-## Artık arama
-Araba, otobüs, kamyon, motor, silah, silah rafı, atış hedefi, robot kol, implant, hastane, metro istasyonu, market rafı, hologram tabela: elimizde yeterince var.
+## 3. Mekân içleri
+
+| Mekân | Ne diye ara |
+|---|---|
+| Giyim, ayakkabı, telefon mağazası (City's, Optimum) | `clothing store interior`, `clothing rack`, `mannequin`, `shoe store`, `electronics store` |
+| Tatlıcı, waffle, lokum | `cake display`, `turkish delight`, `waffle`, `pastry shop` |
+| Dönerci, balıkçı | `doner kebab`, `fish market`, `fish counter` |
+| Kütüphane | `library interior`, `bookshelf pbr` |
+| Tiyatro sahnesi | `theater interior`, `stage curtain` |
+| Cami içi: mihrap, minber, avize | `mosque interior`, `minbar`, `mosque chandelier` |
+| Kilise içi: ikona duvarı, sıra, mum | `iconostasis`, `church pew`, `candle stand` |
+| Benzin istasyonu | `gas station`, `fuel pump` |
+| Karakol, nezarethane | `police station interior`, `jail cell` |
+| Spor salonu | `gym equipment`, `treadmill`, `bench press` |
+| Eczane rafı, tezgâhı | `pharmacy interior`, `medicine shelf` |
+| Ev içi | `modern kitchen`, `living room set`, `bedroom set` |
+
+## 4. Sokak ve küçük eşya
+
+| Ne lazım | Ne diye ara |
+|---|---|
+| Simit arabası, semaver, çay bardağı | `pretzel cart`, `samovar`, `turkish tea` |
+| Otobüs durağı, taksi durağı | `bus stop shelter`, `taxi stand` |
+| Bank, çöp konteyneri, bisiklet parkı | `street bench pbr`, `dumpster`, `bike rack` |
+| Erguvan ağacı, palmiye, çiçek tarhı | `judas tree`, `palm tree pbr`, `flower bed` |
+| Motor yağı, lastik yığını, motor vinci | `tire stack`, `engine hoist`, `mechanic tools` |
+
+## Geldi, artık arama
+Hyundai Getz, Osmanlı evi, iki cami, iki kilise, banka binası, cam ofis kulesi, apartman bloğu, villalar, tamirhane binası, araba lifti, takım dolabı, AVM içi, yemek katı, yürüyen merdiven, sinema, gece kulübü, bar eşyaları, endüstriyel mutfak, kafe tezgâhı, TV stüdyosu, berber, restoran, eczane binası, yolcu vapuru, yaşlı amca, yaşlı teyze, başörtülü kadın, çınar, çam, bilardo, langırt, dart, pinball, oyuncak kapma makinesi, masa tenisi.
+
+Daha önce de tamamdı: araba, otobüs, kamyon, motor, silah, robot kol, implant, hastane, metro istasyonu, market rafı, hologram tabela.

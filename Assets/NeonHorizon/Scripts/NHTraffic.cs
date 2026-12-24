@@ -195,7 +195,7 @@ namespace NeonHorizon
             if (Mathf.Abs(f.x - sq.c.x) < 130 && Mathf.Abs(f.z - sq.c.y) < 130 && rng.Chance(.4f)) { p.plaza = true; p.idle = rng.Chance(.35f); p.ang = rng.Range(0, 6.28f); p.rad = rng.Range(16, 44); }
             else
             {
-                float a = rng.Range(0, 6.28f), r = rng.Range(min, 140f), x = f.x + Mathf.Cos(a) * r, z = f.z + Mathf.Sin(a) * r; NHWorld.Edge e = NHWorld.Nearest(x, z, 40f, 0x5E, out _, out float s); if (e == null || !Walkable(e) || e.len < 6) return; p.e = e; p.side = rng.Chance(.5f) ? 1 : -1; p.t = p.dir > 0 ? s : e.len - s; p.sik = 0; p.wob = rng.Range(-.35f, .35f); p.idle = rng.Chance(.14f);
+                float a = rng.Range(0, 6.28f), r = rng.Range(min, 140f), x = f.x + Mathf.Cos(a) * r, z = f.z + Mathf.Sin(a) * r; NHWorld.Edge e = NHWorld.Nearest(x, z, 40f, 0x5E, out _, out float s); if (e == null || !Walkable(e) || e.len < 6) return; p.e = e; p.side = rng.Chance(.5f) ? 1 : -1; if (NHYol.Bosluk(e, s) > -50) p.side = p.dir; p.t = p.dir > 0 ? s : e.len - s; p.sik = 0; p.wob = rng.Range(-.35f, .35f); p.idle = rng.Chance(.14f);
             }
             Vector2 w = PedPos(p, out Vector2 d); if (NHChunkData.InBld(w.x, w.y, .3f)) { p.sik = 1; w = PedPos(p, out d); if (NHChunkData.InBld(w.x, w.y, .2f)) return; } Vector3 g = NHWorld.Ground(w.x, w.y, .2f); float q2 = (g - f).sqrMagnitude; if (q2 < min * min || q2 > 150f * 150f || NHWorld.Sample(NHWorld.MajorDist, w.x, w.y) < (p.plaza ? 1f : -.6f) && p.e?.cls != 6) return;
             int sinif = NHWorld.Wealth(g.x, g.z); if (sinif == 2 && p.v >= 32 && p.v < 40 || sinif == 0 && p.v >= 24 && p.v < 32) return;
@@ -210,7 +210,7 @@ namespace NeonHorizon
         /// <summary>Köşede kaldırımı izler: aynı taraftaki ilk yola döner.</summary>
         private void Corner(Ped p, Vector2 at, Vector2 d)
         {
-            int n = p.dir > 0 ? p.e.b : p.e.a; NHWorld.Edge best = null; int bd = 1; float ba = 99; foreach (int i in NHWorld.NodeEdges[n]) { NHWorld.Edge q = NHWorld.Edges[i]; if (q == p.e || !Walkable(q) || q.len < 5) continue; int dir = q.a == n ? 1 : -1; q.At(dir > 0 ? Mathf.Min(5, q.len) : Mathf.Max(0, q.len - 5), out Vector3 v); v *= dir; float a = Mathf.Atan2(d.x * v.z - d.y * v.x, d.x * v.x + d.y * v.z) * p.side; if (a < ba) { ba = a; best = q; bd = dir; } }   // en çok kendi tarafına dönen yol
+            int n = p.dir > 0 ? p.e.b : p.e.a; NHWorld.Edge best = null; int bd = 1; float ba = 99; foreach (int i in NHWorld.NodeEdges[n]) { NHWorld.Edge q = NHWorld.Edges[i]; if (q == p.e || !Walkable(q) || q.len < 5) continue; int dir = q.a == n ? 1 : -1; if (p.side * dir < 0 && NHYol.Bosluk(q, q.len * .5f) > -50) continue; q.At(dir > 0 ? Mathf.Min(5, q.len) : Mathf.Max(0, q.len - 5), out Vector3 v); v *= dir; float a = Mathf.Atan2(d.x * v.z - d.y * v.x, d.x * v.x + d.y * v.z) * p.side; if (a < ba) { ba = a; best = q; bd = dir; } }   // en çok kendi tarafına dönen yol
             p.from = at; p.corner = 1; if (best == null) { p.dir = -p.dir; p.side = -p.side; p.t = Start(p.e, p.dir); p.corner = 0; return; } p.e = best; p.dir = bd; p.t = Start(best, bd);
         }
         public bool NearPed(Vector3 o, float r, out Transform t, out int id) { t = null; id = -1; float b = r * r; for (int i = 0; i < peds.Count; i++) { if (!peds[i].active) continue; float q = (peds[i].pos - o).sqrMagnitude; if (q < b) { b = q; id = i; t = peds[i].h.transform; } } return id >= 0; }

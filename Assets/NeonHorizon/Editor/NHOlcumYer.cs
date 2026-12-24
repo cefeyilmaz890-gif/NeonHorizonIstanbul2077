@@ -138,6 +138,27 @@ namespace NeonHorizon
             yield return Cek("i_fps_tabanca", 0, true, false, yok, false); yield return Cek("j_fps_tufek_kos", 3, true, false, new[] { W, SH }, false); yield return Cek("k_fps_bos_kos", -1, true, false, new[] { W, SH }, false); at.hour = 12; yield return new WaitForSeconds(1.7f); yield return Cek("l_tufek_indir", 3, false, false, yok, true); yield return new WaitForSeconds(.6f); yield return Cek("m_tufek_indir2", 3, false, false, new[] { S, SH }, true);
             Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
         }
+        /// <summary>Yolların görünüşü ve hızı: her yerde yol boyunca, yukarıdan ve kaldırımdan birer kare; üçgen ve FPS rapora yazılır.</summary>
+        public static IEnumerator YolGor(NeonHorizonGame g)
+        {
+            System.Reflection.BindingFlags hep = All | System.Reflection.BindingFlags.Static; typeof(NHSave).GetField("kilit", hep).SetValue(null, true); NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; NHPlayer pl = Al<NHPlayer>(g, "player"); Al<NHHud>(g, "hud").enabled = false; Application.targetFrameRate = 300; QualitySettings.vSyncCount = 0;
+            (string ad, float x, float z, int maske, float saat)[] yer = { ("camlica", -1733, 2454, 0x06, 12), ("bagdat", -1645, -1615, 0x06, 15), ("gokay", 464, -2038, 0x06, 12), ("sahil", -3997, 1659, 0x06, 21.5f), ("ciragan", -3588, 4754, 0x02, 21.5f), ("cadde", -2350, -900, 0x08, 12), ("sokak", -2300, -1250, 0x10, 12), ("otoyol", 653, -711, 0x01, 12) };
+            foreach (var (ad, lo, hi) in new[] { ("genis", 3f, 5f), ("cokgenis", 6f, 11f) }) { NHWorld.Edge q = NHWorld.Edges.Where(x => x.cls > 0 && x.cls < 3 && x.len > 90 && Enumerable.Range(0, 6).All(k => { float b = NHYol.Bosluk(x, x.len * (.25f + k * .1f)); return b > lo && b < hi; })).OrderBy(x => (x.Mid - new Vector3(-1733, 0, 2454)).sqrMagnitude).FirstOrDefault(); if (q != null) yer = yer.Append((ad, q.Mid.x, q.Mid.z, 1 << q.cls, 12f)).ToArray(); }
+            if (System.IO.File.Exists("Library/NHAuto/yolgor_yer.txt")) { string bir = System.IO.File.ReadAllText("Library/NHAuto/yolgor_yer.txt").Trim(); yer = yer.Where(q => q.ad == bir).ToArray(); }
+            foreach (var y in yer)
+            {
+                NHWorld.Edge e = NHWorld.Nearest(y.x, y.z, 400f, y.maske, out _, out float t); if (e == null) { Yaz(y.ad + ": yol yok"); continue; } at.hour = y.saat; Vector3 c = e.At(Mathf.Clamp(t, 12, Mathf.Max(12, e.len - 12)), out Vector3 d); d.y = 0; d.Normalize(); Vector3 sag = new Vector3(d.z, 0, -d.x), w = c + sag * (e.w * .5f + 1.4f); w.y = NHWorld.SurfaceY(w.x, w.z) + .2f;
+                pl.Warp(w, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); yield return new WaitForSecondsRealtime(3.5f); int f0 = Time.frameCount; float s0 = Time.realtimeSinceStartup; long uc = 0; while (Time.realtimeSinceStartup - s0 < 1.5f) { uc = System.Math.Max(uc, UnityEditor.UnityStats.triangles); yield return null; }
+                Yaz(y.ad + " " + e.name + " sınıf " + e.cls + " fps " + ((Time.frameCount - f0) / (Time.realtimeSinceStartup - s0)).ToString("0") + " üçgen " + (uc / 1e6f).ToString("0.0") + "M ışık " + Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(l => l.enabled));
+                NHTraffic tr = Object.FindFirstObjectByType<NHTraffic>(); IList ped = (IList)typeof(NHTraffic).GetField("peds", All).GetValue(tr); HashSet<object> arac = new HashSet<object>(), girA = new HashSet<object>(), yaya = new HashSet<object>(), girY = new HashSet<object>(); System.Reflection.FieldInfo pa = null, pp = null; float bs = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - bs < 5) { foreach (NHTraffic.Car q in tr.pool) if (q.active && !q.bike) { arac.Add(q); if (NHYol.Icinde(q.t.position, .75f)) girA.Add(q); } foreach (object o in ped) { pa ??= o.GetType().GetField("active"); pp ??= o.GetType().GetField("pos"); if (!(bool)pa.GetValue(o)) continue; yaya.Add(o); if (NHYol.Icinde((Vector3)pp.GetValue(o), 0)) girY.Add(o); } yield return new WaitForSecondsRealtime(.1f); }
+                if (e.one) { NHYol.Ara(e, out float k0, out float k1); int top = 0, ref_ = 0, ser = 0; for (float u = k0 + 5; u < k1 - 5; u += 4) { float bo = NHYol.Bosluk(e, u); if (bo < .6f) continue; Vector3 o = e.At(u, out Vector3 dd), rr = new Vector3(dd.z, 0, -dd.x).normalized; top++; if (NHYol.Icinde(o - rr * (e.w * .5f + bo * .5f - .1f), 0)) ref_++; if (NHYol.Icinde(o, 0)) ser++; } Yaz("  sayaç kontrolü: refüjlü nokta " + top + ", refüjde sayılan " + ref_ + ", şeritte yanlış sayılan " + ser); }
+                Yaz("  trafik: araç " + arac.Count + " refüje giren " + girA.Count + ", yaya " + yaya.Count + " refüjde " + girY.Count);
+                float g0 = NHWorld.SurfaceY(c.x, c.z); Vector3 k = new Vector3(c.x, g0, c.z); yield return Foto2("yol_" + y.ad + "_a", k - sag * (e.w * .5f - 1.2f) + Vector3.up * 2.4f - d * 6, k - sag * (e.w * .5f + 1f) + d * 24 + Vector3.up * 1.2f); yield return Foto2("yol_" + y.ad + "_b", k + sag * (e.w * .5f + 3) - d * 14 + Vector3.up * 8.5f, k + d * 16 - sag * 5);
+            }
+            Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
+
         /// <summary>Birinci şahısta koşu elleri (8 kare silahsız, 3 tabanca, 3 tüfek) ve deneme paketi. Kayda yazmaz.</summary>
         public static IEnumerator FpsKos(NeonHorizonGame g)
         {
