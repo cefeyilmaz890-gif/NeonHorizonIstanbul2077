@@ -54,7 +54,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 4. **Çay evi: bitti (24 Aralık)**, içi gerçek kaplama ve eşyayla yenilendi; çay alınıp içiliyor.
 5. **Cızırtı Plak ve Kahve:** içi yapılacak; oturup kahve içilecek, tatlı yenecek.
     **Yapıldı (24 Aralık):** Moda, Şevki Bey Sokağı; plak kasaları, pikap, tezgâh, kahve ve tatlı menüsü, masaya oturma. Defne tezgâhın arkasında.
-6. **Araba çalma:** kapıyı açıp sürücüyü tutup dışarı atma, sonra binme animasyonu.
+6. **Araba çalma: bitti (24 Aralık)** (NHCalma): kapıya yürür, kapıyı açar, sürücüyü çekip atar, biner; sürücü söylenip kaçar. Mixamo araba hareketleri gelirse yalnız klipler değişecek.
 7. **Arabalar:** kaplama, daha gerçekçi görünüm.
 8. **Camiler:** Çamlıca dışında birkaç büyük caminin içi yapılacak, girilebilecek.
     **Yapıldı (24 Aralık):** Kadıköy, Üsküdar ve Ümraniye camileri; çini, halı, mihrap, minber, avize.

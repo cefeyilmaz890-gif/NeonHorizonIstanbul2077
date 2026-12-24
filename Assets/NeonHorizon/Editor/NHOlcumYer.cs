@@ -78,6 +78,19 @@ namespace NeonHorizon
             }
             NHOda.Resepsiyon(); Yaz("resepsiyon menüsü açık " + pl.shop.Open); pl.shop.Close(); NHOda.Asansor(); Yaz("asansör menüsü açık " + pl.shop.Open); pl.shop.Close(); Yaz("hareket serbest " + !pl.Frozen); typeof(NHOda).GetMethod("Lobiye", All | System.Reflection.BindingFlags.Static).Invoke(null, null); yield return new WaitForSecondsRealtime(.6f); Yaz("lobiye indi " + v.ext.M.inverse.MultiplyPoint3x4(pl.transform.position).ToString("0.0") + " içeride " + NHOda.Icerde); Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
         }
+        /// <summary>Araba çalma: sürücülü araba (iki taraftan), boş araba, trafikten alma ve inme. Kayda yazmaz.</summary>
+        public static IEnumerator Calma(NeonHorizonGame g)
+        {
+            typeof(NHSave).GetField("kilit", All | System.Reflection.BindingFlags.Static).SetValue(null, true); NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 11; NHPlayer pl = Al<NHPlayer>(g, "player"); NHTraffic tr = pl.traffic; yield return new WaitForSecondsRealtime(3); Vector3 bas = pl.transform.position;
+            for (int e = 0; e < 3; e++)
+            {
+                Vector3 p = pl.transform.position + pl.transform.forward * 5; p.y = NHWorld.SurfaceY(p.x, p.z) + .3f; NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, new[] { NHModels.Sedan, NHModels.Suv, NHModels.Sport }[e], new[] { NHCol.P1, NHCol.White, NHCol.Yellow }[e], p, pl.transform.eulerAngles.y + 90, pl.transform.parent); yield return new WaitForSecondsRealtime(1); pl.Warp(v.transform.position + v.transform.right * (e == 1 ? 2.4f : -2.8f) + Vector3.up * .2f, 0); yield return new WaitForSecondsRealtime(.3f);
+                float t0 = Time.time; NHCalma.Bin(pl, v, e < 2, pl.cam); string iz = ""; int kare = 0; float son = 0; while (NHCalma.Suruyor && Time.time - t0 < 9) { if (e < 2 && Time.time - t0 > son + .42f && kare < 9) { son = Time.time - t0; Time.timeScale = .02f; yield return null; yield return new WaitForEndOfFrame(); Texture2D tx = ScreenCapture.CaptureScreenshotAsTexture(); System.IO.File.WriteAllBytes("Library/NHAuto/cal_" + e + "_" + kare++ + ".png", tx.EncodeToPNG()); Object.Destroy(tx); Time.timeScale = 1; } yield return null; }
+                Yaz((e == 0 ? "sürücülü, soldan" : e == 1 ? "sürücülü, sağdan" : "boş araba") + ": süre " + (Time.time - t0).ToString("0.0") + " bindi " + (pl.Vehicle == v) + " donuk " + pl.Frozen + iz); yield return new WaitForSecondsRealtime(1.2f); yield return new WaitForEndOfFrame(); { Texture2D tx = ScreenCapture.CaptureScreenshotAsTexture(); System.IO.File.WriteAllBytes("Library/NHAuto/cal_" + e + "_s.png", tx.EncodeToPNG()); Object.Destroy(tx); }
+                pl.ForceExit(); yield return new WaitForSecondsRealtime(.5f); Yaz("  indi " + (pl.Vehicle == null) + " gövde görünür " + pl.Beden.gameObject.activeSelf + " yerden " + (pl.transform.position.y - NHWorld.SurfaceY(pl.transform.position.x, pl.transform.position.z)).ToString("0.00")); pl.Warp(bas + new Vector3(e * 3, .2f, 0), pl.Yaw);
+            }
+            int kap = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(x => x.name == "Kapi" || x.name == "KapiBosluk"); Yaz("artık kapı parçası " + kap); Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
         /// <summary>Göztepe Hastanesi dış cephesi: gündüz, gece, giriş ve kare hızı.</summary>
         public static IEnumerator Goztepe(NeonHorizonGame g)
         {

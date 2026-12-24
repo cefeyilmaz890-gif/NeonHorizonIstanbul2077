@@ -69,8 +69,8 @@ namespace NeonHorizon
             NHVenueBuild.Spot sp = default; NHVenueBuild pl = null; if (life != null && life.Nearest(p, false, out sp, out pl)) { Prompt = sp.prompt; if (NHInput.Down(NHKey.E)) shop.Do(pl, sp); return; } NHTransit.Bus bus = best == null && transit != null ? transit.Near(p) : null; if (bus != null) { Prompt = bus.l.kind == 0 ? "[E] Tramvaya bin (20 TL)" : "[E] " + (bus.l.kind == 1 ? "Dolmuşa" : "Minibüse") + " bin (20 TL)"; if (NHInput.Down(NHKey.E) && NHSave.Pay(20)) { Ride = bus.t; cc.enabled = false; body.gameObject.SetActive(false); NHHud.Toast(bus.l.name); } return; }
             if (best == null && traffic.NearBoat(p, 5.2f) is int mb && mb >= 0) { Prompt = "[E] Tekneye bin"; if (NHInput.Down(NHKey.E)) Enter(traffic.TakeBoat(mb, transform.parent)); return; }
             NHTraffic.Car c = best == null ? traffic.Nearest(p, 4.2f) : null; if (best != null) Prompt = best.kind == NHVehicle.Kind.Boat ? "[E] Tekneye bin" : best.kind == NHVehicle.Kind.Bike ? "[E] Motora bin" : "[E] Arabaya bin"; else if (c != null) Prompt = c.bike ? "[E] Motoru al" : "[E] Arabayı al"; NHPark pk = best == null && c == null && streamer != null ? streamer.YakinPark(p, 1.6f) : null; if (pk != null) Prompt = "[E] Park hâlindeki arabayı al"; if (!NHInput.Down(NHKey.E)) return;
-            if (pk != null) { NHPolis.Suc(p, 8, "Araç hırsızlığı"); Enter(streamer.ParkAl(pk, transform.parent)); return; }
-            if (best != null) Enter(best); else if (c != null) { NHVehicle v = NHVehicle.Create(c.bike ? NHVehicle.Kind.Bike : NHVehicle.Kind.Car, c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, c.t.position, c.t.eulerAngles.y, transform.parent); traffic.Take(c); NHPolis.Suc(p, 12, "Araç hırsızlığı"); Enter(v); }
+            if (pk != null) { NHPolis.Suc(p, 8, "Araç hırsızlığı"); NHCalma.Bin(this, streamer.ParkAl(pk, transform.parent), false, cam); return; }
+            if (best != null) { if (best.kind == NHVehicle.Kind.Car) NHCalma.Bin(this, best, false, cam); else Enter(best); } else if (c != null) { NHVehicle v = NHVehicle.Create(c.bike ? NHVehicle.Kind.Bike : NHVehicle.Kind.Car, c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, c.t.position, c.t.eulerAngles.y, transform.parent); traffic.Take(c); NHPolis.Suc(p, 12, "Araç hırsızlığı"); if (v.kind == NHVehicle.Kind.Car) NHCalma.Bin(this, v, true, cam); else { NHRagdoll.Spawn(22, v.transform.position - v.transform.right, v.transform.eulerAngles.y, -v.transform.right * 3 + Vector3.up, transform.parent); Enter(v); } }
         }
 
         private void Riding(float dt)
@@ -84,6 +84,9 @@ namespace NeonHorizon
         public void ForceExit() { if (Vehicle == null) return; Vector3 p = Vehicle.transform.position + Vehicle.transform.right * 3f; p.y = NHWorld.SurfaceY(p.x, p.z) + .5f; Leave(p); }
 
         public NHStreamer streamer;
+        public NHHumanoid Beden => body;
+        public void CalmaBasla() { Frozen = true; Prompt = ""; cc.enabled = false; Crouched = false; low = slide = 0; yuzY = 0; planar = Vector3.zero; vy = 0; body.transform.localPosition = Vector3.zero; body.gameObject.SetActive(true); }
+        public void CalmaBitti(NHVehicle v) { Frozen = false; if (v != null) Enter(v); else { cc.enabled = true; body.gameObject.SetActive(!fps); } }
         private void Enter(NHVehicle v)
         {
             Crouched = false; low = slide = 0; yuzY = 0; if (body is NHRig r0) { r0.low = r0.slide = 0; r0.Birak(); } Vehicle = v; v.Driven = true; cc.enabled = false; yaw = v.transform.eulerAngles.y; pitch = 10; body.gameObject.SetActive(v.kind == NHVehicle.Kind.Bike || v.kind == NHVehicle.Kind.Boat && v.type != 1);

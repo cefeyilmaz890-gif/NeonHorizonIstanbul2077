@@ -225,7 +225,7 @@ namespace NeonHorizon
                 bool can = at != null && Time.time - f.last > 45; hint = "[C] " + f.name + (can ? " ile vakit geçir" : " ile konuş"); if (NHInput.Down(NHKey.C)) { if (f.h is NHRig r) r.LookAt(player.transform.position + Vector3.up * 1.6f); f.yaw = Yaw(p - f.pos); if (can) Hang(f, at.kind); else Chat(f); } return;
             }
             if ((evT -= dt) < 0) { evT = rng.Range(80, 170); if (traffic.NearPed(p, 26, out _, out int id)) { evPed = id; evId = OlaySec(id); traffic.HoldPed(id, 45); } }
-            if (traffic.NearPed(p, 2.6f, out _, out int n)) { hint = n == evPed ? "[C] Yardım ister gibi bakıyor" : "[C] " + Hello[n % Hello.Length] + " de"; if (NHInput.Down(NHKey.C)) Street(n); }
+            if (!NHCalma.Suruyor && traffic.NearPed(p, 2.6f, out _, out int n)) { hint = n == evPed ? "[C] Yardım ister gibi bakıyor" : "[C] " + Hello[n % Hello.Length] + " de"; if (NHInput.Down(NHKey.C)) Street(n); }
         }
         private static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
         private void Move(Friend f, int back, float dt, bool foot)
