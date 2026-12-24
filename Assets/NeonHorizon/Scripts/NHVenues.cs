@@ -38,7 +38,7 @@ namespace NeonHorizon
         /// <summary>Yerleri haritadan (VENUE_ arsaları) alır; haritada arsası olmayan mekân açılmaz.</summary>
         public static void Resolve(List<NHWorld.Reserve> res)
         {
-            All.Clear(); foreach (Venue v in Defs()) foreach (NHWorld.Reserve q in res) if (q.name == "VENUE_" + v.name) { v.c = q.c; v.half = q.h; v.yaw = q.yaw + 180; All.Add(v); break; }
+            All.Clear(); foreach (Venue v in Defs()) foreach (NHWorld.Reserve q in res) if (q.name == "VENUE_" + v.name) { v.c = q.c; v.half = q.h; v.yaw = q.yaw; All.Add(v); break; }
         }
         public static bool Industrial(Vector2 w) { foreach (NHWorld.Reserve q in NHWorld.Reserves) if (q.name.StartsWith("SANAYI") && (q.c - w).sqrMagnitude < 3600) return true; return false; }
         public static Venue Find(NHVenueType t) { foreach (Venue v in All) if (v.type == t) return v; return null; }

@@ -7,7 +7,7 @@ namespace NeonHorizon
     /// <summary>Ses yöneticisi: müzik, ortam (şehir/deniz/yağmur), motor, lastik, adım, trafik ve arayüz sesleri.</summary>
     public class NHAudio : MonoBehaviour
     {
-        public enum Sfx { Click, Arrive, Door, Crash, Splash, Horn, Step0, Step1, Step2, Step3, Shot, Count }
+        public enum Sfx { Click, Arrive, Door, Crash, Splash, Horn, Step0, Step1, Step2, Step3, Shot, Telsiz, Count }
         private static NHAudio me; public NHPlayer player; public NHTraffic traffic; public NHAtmosphere atmo; public bool Quiet;
         private readonly AudioClip[] sfx = new AudioClip[(int)Sfx.Count], music = new AudioClip[3], engine = new AudioClip[3]; private AudioSource mus, one, city, sea, rain, eng, skid; private readonly List<AudioSource> cars = new List<AudioSource>(); private int track; private float trackT, stepD, rev, carT, hornT; private Vector3 last; private bool swim, ready; private readonly Task<float[]>[] mj = new Task<float[]>[3]; private Task<float[][]> sj; private NHVehicle lastV;
 
@@ -16,7 +16,7 @@ namespace NeonHorizon
         public void Setup()
         {
             me = this; mus = Src("Muzik", false); one = Src("Efekt", false); one.volume = 1; city = Src("Sehir", true); sea = Src("Deniz", true); rain = Src("Yagmur", true); eng = Src("Motor", true); skid = Src("Lastik", true); for (int i = 0; i < 5; i++) cars.Add(Src("Trafik" + i, true, true));
-            sj = Task.Run(() => new[] { NHSynth.Click(), NHSynth.Arrive(), NHSynth.Door(), NHSynth.Crash(), NHSynth.Splash(), NHSynth.Horn(), NHSynth.Step(0), NHSynth.Step(1), NHSynth.Step(2), NHSynth.Step(3), NHSynth.Shot(), NHSynth.City(), NHSynth.Sea(), NHSynth.Rain(), NHSynth.Skid(), NHSynth.Engine(46, .10f, 1.05f), NHSynth.Engine(74, .07f, .85f), NHSynth.Engine(34, .22f, 1.2f) }); mj[0] = Task.Run(() => NHSynth.Music(0)); track = 0;
+            sj = Task.Run(() => new[] { NHSynth.Click(), NHSynth.Arrive(), NHSynth.Door(), NHSynth.Crash(), NHSynth.Splash(), NHSynth.Horn(), NHSynth.Step(0), NHSynth.Step(1), NHSynth.Step(2), NHSynth.Step(3), NHSynth.Shot(), NHSynth.Telsiz(), NHSynth.City(), NHSynth.Sea(), NHSynth.Rain(), NHSynth.Skid(), NHSynth.Engine(46, .10f, 1.05f), NHSynth.Engine(74, .07f, .85f), NHSynth.Engine(34, .22f, 1.2f) }); mj[0] = Task.Run(() => NHSynth.Music(0)); track = 0;
         }
         public static void Play(Sfx s, float v = 1f, float pitch = 1f) { if (me == null || !me.ready || me.sfx[(int)s] == null) return; me.one.pitch = pitch; me.one.PlayOneShot(me.sfx[(int)s], v * NHSettings.Sfx * NHSettings.Master); }
         public string NextTrack() { track = (track + 1) % 3; trackT = 0; mus.Stop(); Want(track); return NHSynth.Titles[track]; }

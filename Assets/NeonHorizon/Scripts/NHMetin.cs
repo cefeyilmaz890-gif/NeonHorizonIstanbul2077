@@ -26,11 +26,22 @@ namespace NeonHorizon
         public static void Tick(float dt, NHPlayer pl, bool yaris)
         {
             if (dt <= 0) return; NHVehicle v = pl.Vehicle; bool arac = v != null && v.kind != NHVehicle.Kind.Boat;
-            if (NHPolis.Yildiz > 0) { if (arac && NHPolis.Goruluyor && (polisT -= dt) <= 0 && NHHud.Bos) { polisT = Random.Range(9f, 14f); string s = Sec("polis", NHPolis.Yildiz == 1 ? "uyarı" : "kovalama"); if (s != null) NHHud.Toast("Polis megafonu: " + s); } return; }
+            if (NHPolis.Yildiz > 0) { Kovalama(dt, pl, v, arac); return; } polisY = 0;
             polisT = 3; if (v != null && v.kind == NHVehicle.Kind.Car && !yaris && NHLootFight.Fighting == 0 && (radyoT -= dt) <= 0 && NHHud.Bos) { radyoT = Random.Range(50f, 90f); string s = Random.value < .3f ? Sec("reklam") : null; if (s != null) NHHud.Toast("Reklam  " + s); else if ((s = Sec("radyo")) != null) NHHud.Toast(s); }
             if (NHSave.Met && !yaris && (spamT -= dt) <= 0) { spamT = Random.Range(420f, 800f); string s = Random.value < .35f ? Sec("eposta") : null; if (s != null) NHTelefon.Mesaj("Yanlış gelen e-posta", s.Replace(" | ", "\n")); else if ((s = Sec("telefon")) != null) NHTelefon.Mesaj("İstenmeyen", s); }
         }
         private static float ceteT, yolT, sofT; private static bool vardi;
+        private static int polisY; private static bool polisG; private static float polisKm;
+        /// <summary>Kovalamada iki ses: megafon oyuncuya seslenir (sağa çek, in aşağı...), telsiz ekiplerin kendi aralarındaki konuşmasıdır. Söz o anki duruma göre seçilir.</summary>
+        private static void Kovalama(float dt, NHPlayer pl, NHVehicle v, bool arac)
+        {
+            int y = NHPolis.Yildiz; bool g = NHPolis.Goruluyor; polisT -= dt; float km = arac ? v.Speed * 3.6f : 0; bool ilk = polisY == 0 && g, artti = y > polisY && polisY > 0, kayip = polisG && !g, carpti = polisKm - km > 38; polisKm = km; if (artti || kayip || carpti) polisT = Mathf.Min(polisT, .6f); if (polisY == 0) polisT = 1.6f;
+            if (g || polisY > 0) polisY = y; polisG = g; if (polisY == 0 || polisT > 0 || !NHHud.Bos) return; string tur; bool telsiz = false;
+            if (!g) { telsiz = true; tur = "telsiz_kayıp"; } else if (Random.value < .3f && y > 1) { telsiz = true; tur = y >= 4 ? "telsiz_destek" : "telsiz_takip"; } else if (!arac) tur = "yaya"; else if (y == 1) tur = "uyarı"; else if (km > 130) tur = "hız"; else if (km < 12) tur = "dur"; else if (y >= 4) tur = "son"; else tur = Random.value < .5f ? "sağaçek" : "kovalama";
+            string s = Sec("polis", tur) ?? Sec("polis", y == 1 ? "uyarı" : "kovalama"); if (s == null) { polisT = 5; return; } polisT = telsiz && !g ? Random.Range(8f, 12f) : Random.Range(5.5f, 8.5f); s = Doldur(s, pl, km); NHAudio.Play(NHAudio.Sfx.Telsiz, telsiz ? .5f : .38f, telsiz ? 1 : .8f); NHHud.Toast((telsiz ? "Polis telsizi: " : "Polis megafonu: ") + s);
+        }
+        /// <summary>{cadde} {semt} {hız} yerlerini doldurur.</summary>
+        public static string Doldur(string s, NHPlayer pl, float km) { if (s.IndexOf('{') < 0) return s; string c = NHVenues.StreetAt(pl.WorldPos), m = NHMapData.Districts[NHWorld.DistrictAt(pl.WorldPos.x, pl.WorldPos.z)].title; return s.Replace("{cadde}", c == "" ? m : c).Replace("{semt}", m).Replace("{hız}", Mathf.RoundToInt(km).ToString()); }
         /// <summary>Çatışan çetenin, arabadaki görev yolcusunun ve toplu taşıma şoförünün sözleri.</summary>
         public static void Soz(float dt, NHPlayer pl, NHGorev g)
         {

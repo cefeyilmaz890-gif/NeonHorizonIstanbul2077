@@ -1,0 +1,39 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace NeonHorizon
+{
+    /// <summary>"yon": giriş yönü, tabela ve polis sözü ölçümü. "ic": iç mekân fotoğrafları ve FPS.</summary>
+    public static partial class NHOlcum
+    {
+        private static IEnumerator Git2(NeonHorizonGame g, Vector3 w) { NHStreamer st = Al<NHStreamer>(g, "streamer"); typeof(NeonHorizonGame).GetMethod("Travel", All).Invoke(g, new object[] { w }); float t = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(.4f); while (Time.realtimeSinceStartup - t < 6 && !st.ReadyAt(w)) yield return null; yield return new WaitForSecondsRealtime(1.1f); }
+        private static IEnumerator Foto2(string ad, Vector3 nere, Vector3 bak, float fov = 65) { Camera k = new GameObject("k").AddComponent<Camera>(); k.CopyFrom(Camera.main); k.depth = 60; k.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true; k.fieldOfView = fov; k.transform.SetPositionAndRotation(nere, Quaternion.LookRotation(bak - nere)); yield return new WaitForSecondsRealtime(.4f); Cek(ad); yield return new WaitForSecondsRealtime(.3f); Object.Destroy(k.gameObject); }
+        /// <summary>Verilen yönde en yakın yol kenarına uzaklık (m); yoksa 99.</summary>
+        private static float YolaUzak(Vector2 p, float yaw, float bas) { Vector3 d = Quaternion.Euler(0, yaw, 0) * Vector3.forward; for (float t = bas; t < bas + 40; t += 1) { NHWorld.Edge e = NHWorld.Nearest(p.x + d.x * t, p.y + d.z * t, 20, 0x7F, out float u, out _); if (e != null && u < e.w * .5f) return t - bas; } return 99; }
+
+        public static IEnumerator Yon(NeonHorizonGame g)
+        {
+            NHPlayer pl = Al<NHPlayer>(g, "player"); NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 12;
+            int on = 0, arka = 0, yok = 0; string kotu = ""; foreach (NHVenues.Venue v in NHVenues.All) { float a = YolaUzak(v.c, v.yaw + 180, v.half.y), b = YolaUzak(v.c, v.yaw, v.half.y); if (a > 90 && b > 90) yok++; else if (a <= b) on++; else { arka++; kotu += v.name + " ön " + a + " arka " + b + "; "; } } Yaz("mekân: girişi yola bakan " + on + ", ters " + arka + ", yakında yol yok " + yok + " / " + NHVenues.All.Count + "  " + kotu);
+            on = arka = yok = 0; foreach (NHWorld.Poi p in NHWorld.Pois) { if (p.w <= 0) continue; float a = YolaUzak(p.s, p.yaw + 180, .5f), b = YolaUzak(p.s, p.yaw, .5f); if (a > 90 && b > 90) yok++; else if (a <= b) on++; else arka++; } Yaz("dükkân: ön cephesi yola bakan " + on + ", arkada daha yakın yol olan " + arka + ", 40 m'de yol yok " + yok);
+            NHTabela tb = Object.FindAnyObjectByType<NHTabela>(); List<(Vector3 p, float yaw, string yazi)> yl = tb.YonListe().ToList(); Yaz("yön tabelası " + tb.YonSay + ", çizilen " + tb.YonCizilen + "; dükkân tabelası gizlenen " + tb.GizliTabela + " daraltılan " + tb.DaralanTabela); int bina = 0; Yaz("örnekler: " + string.Join(" || ", yl.Where((x, i) => i % Mathf.Max(1, yl.Count / 8) == 0).Take(8).Select(x => x.yazi)));
+            if (!System.IO.File.Exists("Library/NHAuto/hizli"))
+            {
+            foreach (string ad in new[] { "Göztepe Hastanesi", "Silah Dünyası Kadıköy" }) { NHVenues.Venue v = NHVenues.All.FirstOrDefault(x => x.name == ad); if (v == null) { Yaz("yok " + ad); continue; } Quaternion q = Quaternion.Euler(0, v.yaw, 0); Vector3 o = new Vector3(v.c.x, NHWorld.HeightAt(v.c.x, v.c.y), v.c.y); yield return Git2(g, o + q * new Vector3(0, .5f, -v.half.y - 3)); yield return Foto2("yon_" + ad.Split(' ')[0], o + q * new Vector3(9, 3.2f, -v.half.y - 17), o + q * new Vector3(0, 4, 0)); }
+            Vector2 mr = NHVenues.All.First(x => x.name == "Göztepe Hastanesi").c; int no = 0; foreach ((Vector3 p, float yaw, string yazi) y in yl.OrderBy(x => (new Vector2(x.p.x, x.p.z) - mr).sqrMagnitude).Where((x, i) => i == 0 || i == 5 || i == 12)) { Quaternion q = Quaternion.Euler(0, y.yaw, 0); yield return Git2(g, y.p + q * new Vector3(-3, .5f, -16)); yield return Foto2("yon_t" + no++, y.p + q * new Vector3(-3.5f, 1.8f, -11), y.p + Vector3.up * 2.6f); Yaz("tabela fotoğrafı " + y.yazi); }
+            foreach ((Vector3 p, float yaw, string yazi) y in yl) if (Physics.CheckSphere(y.p + Vector3.up * 3, .3f, ~0, QueryTriggerInteraction.Ignore)) bina++; Yaz("yüklü çevrede binaya giren tabela " + bina);
+            // Üst üste binen iki dükkân tabelasının eski yeri
+            { int s = -1; for (int i = 0; i < NHWorld.Pois.Length && s < 0; i++) { NHWorld.Poi a = NHWorld.Pois[i]; if (a.w <= 0) continue; for (int j = i + 1; j < Mathf.Min(NHWorld.Pois.Length, i + 400); j++) if (NHWorld.Pois[j].w > 0 && (NHWorld.Pois[j].s - a.s).sqrMagnitude < 9 && Mathf.Abs(Mathf.DeltaAngle(a.yaw, NHWorld.Pois[j].yaw)) < 5) { s = i; break; } } if (s >= 0) { NHWorld.Poi p = NHWorld.Pois[s]; Quaternion q = Quaternion.Euler(0, p.yaw, 0); Vector3 o = new Vector3(p.s.x, NHWorld.HeightAt(p.s.x, p.s.y), p.s.y); yield return Git2(g, o + q * new Vector3(0, .5f, -6)); yield return Foto2("yon_dukkan", o + q * new Vector3(1.5f, 2.2f, -13), o + Vector3.up * 3); } }
+            }
+            // Kediler
+            foreach (string sm in new[] { "KADIKÖY MERKEZ", "MODA", "ÜMRANİYE" }) { int en = -1, eb = 0; for (int c = 0; c < 1600; c++) { Vector3 q = new Vector3((c % 40 + .5f) * 250 - 5000, 0, (c / 40 + .5f) * 250 - 5000); int n = NHWorld.Bld0[c + 1] - NHWorld.Bld0[c]; if (n > eb && NHMapData.Districts[NHWorld.DistrictAt(q.x, q.z)].title == sm) { eb = n; en = c; } } if (en < 0) { Yaz("semt yok " + sm); continue; } Vector3 sp = NeonHorizonGame.SpawnPoint(new Vector2((en % 40 + .5f) * 250 - 5000, (en / 40 + .5f) * 250 - 5000), out float yw); yield return Git2(g, sp); yield return new WaitForSecondsRealtime(6); Yaz(sm + ": kedi " + NHSokak.KediSay + ", kedi evi " + NHSokak.EvSay + ", fps " + (1 / Mathf.Max(.001f, Time.smoothDeltaTime)).ToString("0")); Vector3 e = NHSokak.EvYer; if (e != Vector3.zero && sm != "MODA") { GameObject ev = GameObject.Find("KediEvi"); yield return Foto2("yon_kedi_" + (sm == "KADIKÖY MERKEZ" ? 0 : 1), ev.transform.position + ev.transform.forward * 1.5f + Vector3.up * .95f + ev.transform.right * 1.5f, ev.transform.position + Vector3.up * .3f, 50); } }
+            // Polis sözleri: yaya ve arabada
+            System.Reflection.FieldInfo tf = typeof(NHHud).GetField("toast", All | System.Reflection.BindingFlags.Static); NHPolis po = Al<NHPolis>(g, "polis") ?? (NHPolis)typeof(NHPolis).GetField("me", All | System.Reflection.BindingFlags.Static).GetValue(null); typeof(NHPolis).GetField("isi", All).SetValue(po, 30f); foreach (int tur in new[] { 0 }) { string son = ""; int soz = 0; float dt5 = 0; float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 40) { if ((dt5 -= Time.unscaledDeltaTime) < 0) { dt5 = 5; ICollection ek = Al<ICollection>(po, "ekip"); float en = 999; foreach (object o in ek) { NHVehicle ev = Al<NHVehicle>(o, "v"); if (ev != null) en = Mathf.Min(en, (ev.transform.position - pl.WorldPos).magnitude); } Yaz("   durum yıldız " + NHPolis.Yildiz + " görülüyor " + NHPolis.Goruluyor + " ekip " + ek.Count + " en yakın " + en.ToString("0") + " boş " + NHHud.Bos + " konum " + pl.WorldPos.ToString("0")); } string s = (string)tf.GetValue(null); if (s != son && s.StartsWith("Polis ")) { soz++; Yaz("   " + (Time.realtimeSinceStartup - t0).ToString("0.0") + " sn yıldız " + NHPolis.Yildiz + "  " + s); } son = s; yield return null; } Yaz("polis sözü " + soz + " / 40 sn"); } NHPolis.Temizle(false);
+            Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
+
+        public static IEnumerator Ic(NeonHorizonGame g) { Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false; yield break; }
+    }
+}

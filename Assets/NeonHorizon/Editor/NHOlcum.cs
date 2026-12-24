@@ -14,7 +14,7 @@ using UnityEngine;
 namespace NeonHorizon
 {
     /// <summary>FPS ölçümü (NHAuto "fps"): duran kalabalık yer, hızlı sürüş ve en kötü karelerin sebebi. Sonuç rapor.txt'ye yazılır.</summary>
-    public static class NHOlcum
+    public static partial class NHOlcum
     {
         private const BindingFlags All = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         private static T Al<T>(object o, string n) where T : class => o.GetType().GetField(n, All)?.GetValue(o) as T;

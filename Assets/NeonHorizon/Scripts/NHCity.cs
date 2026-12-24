@@ -21,7 +21,7 @@ namespace NeonHorizon
             }
         }
 
-        private static Vector2 P(int k) => new Vector2(NHWorld.BV[k * 2] * .01f, NHWorld.BV[k * 2 + 1] * .01f);
+        internal static Vector2 P(int k) => new Vector2(NHWorld.BV[k * 2] * .01f, NHWorld.BV[k * 2 + 1] * .01f);
         private static Vector3 V(Vector2 p, float y) => new Vector3(p.x, y, p.y);
         private static NHMat Facade(NHWorld.Bld b, int id)
         {
@@ -75,7 +75,7 @@ namespace NeonHorizon
                     int i = vi + k; Vector2 p = P(i), q = P(vi + (k + 1) % n); float len = (q - p).magnitude; if (len < .05f) continue; int fl = NHWorld.BWall[i]; bool front = (fl & 1) != 0, shop = (fl & 2) != 0 && b.type != 3 && b.type != 4 && b.type != 7 && len > 2.6f; float w = Mathf.Max(1, Mathf.Round(len / 3f)) / 8f; NHMat wall = len < 1.5f && f != NHMat.FacadeGlass ? NHMat.Concrete : f; float y0 = low ? 0 : ShopH;
                     if (front && len > bl) { bl = len; best = i; }
                     if (!low) m.Quad(wall, V(p, y0), V(p, b.h), V(q, b.h), V(q, y0), new Vector2(per, uvo.y), new Vector2(per + w, v1), kd);
-                    if (shop) { float u = r.Int(0, 8) / 8f; m.Quad(NHMat.Shop, V(p, 0), V(p, ShopH), V(q, ShopH), V(q, 0), new Vector2(u, 0), new Vector2(u + Mathf.Max(1, Mathf.Round(len / 6f)) / 8f, 1)); }
+                    if (shop) { Alinlik(m, b, p, q, len); float u = r.Int(0, 8) / 8f; m.Quad(NHMat.Shop, V(p, 0), V(p, ShopH), V(q, ShopH), V(q, 0), new Vector2(u, 0), new Vector2(u + Mathf.Max(1, Mathf.Round(len / 6f)) / 8f, 1)); }
                     else m.Quad(wall, V(p, 0), V(p, low ? b.h : ShopH), V(q, low ? b.h : ShopH), V(q, 0), new Vector2(per, uvo.y - (low ? b.h : ShopH) / (8 * Floor)), new Vector2(per + w, uvo.y), kd);
                     m.Quad(NHMat.Concrete, V(p, lo), V(p, 0), V(q, 0), V(q, lo), Vector2.zero, new Vector2(len / 6f, -lo / 6f), kd); col.Quad(b.p + V(p, lo), b.p + V(p, b.h), b.p + V(q, b.h), b.p + V(q, lo)); per += w;
                     if (flat) { m.Quad(NHMat.Concrete, V(p, b.h), V(p, b.h + .9f), V(q, b.h + .9f), V(q, b.h), Vector2.zero, new Vector2(len / 6f, .15f), kd); Vector2 nn = new Vector2(-(q - p).y, (q - p).x) / len * .22f, dd = (q - p) / len * .1f; m.Quad(NHMat.Concrete, V(q + nn, b.h), V(q + nn, b.h + .9f), V(p + nn, b.h + .9f), V(p + nn, b.h), Vector2.zero, new Vector2(len / 6f, .15f), kd); m.Quad(NHMat.Concrete, V(p, b.h + .9f), V(p + nn, b.h + .9f), V(q + nn, b.h + .9f), V(q, b.h + .9f), Vector2.zero, new Vector2(len / 6f, .04f), kd); }
@@ -89,13 +89,19 @@ namespace NeonHorizon
             if (flat && b.type != 5 && b.ni >= 3) RoofGear(props, b, wealth, D.neon, ref r); if (best >= 0 && !low && b.type != 4) Front(m, props, lights, b, D, best, bl, ref r); m.Reset(); props.Reset();
         }
 
+        /// <summary>Adı olan dükkânın duvarında, dokudaki hayalî yazının üstünü düz alınlıkla kapatır; gerçek tabela onun üstüne gelir.</summary>
+        private static void Alinlik(NHMeshBuilder m, NHWorld.Bld b, Vector2 p, Vector2 q, float len)
+        {
+            Vector2 d = (q - p) / len, w = new Vector2(b.p.x, b.p.z) + p, o = w + d * len * .5f; List<int> l = NHWorld.ChunkPois[Mathf.Clamp(NHWorld.ChunkOf(o.y), 0, 39) * 40 + Mathf.Clamp(NHWorld.ChunkOf(o.x), 0, 39)]; if (l == null) return;
+            foreach (int k in l) { Vector2 e = NHWorld.Pois[k].s - w; float t = Vector2.Dot(e, d); if (t < 0 || t > len || Mathf.Abs(e.x * d.y - e.y * d.x) > 1.2f) continue; Vector2 n = new Vector2(d.y, -d.x) * .06f; m.Quad(NHMat.Solid, V(p + n, 2.98f), V(p + n, ShopH - .02f), V(q + n, ShopH - .02f), V(q + n, 2.98f), NHCol.Black); return; }
+        }
         /// <summary>Tente, ışık şeridi, kepenk (fakir semt), tabela.</summary>
         private static void Shop(NHMeshBuilder p, List<NHChunkData.L> lights, NHMapData.District D, float w, ref NHRng r)
         {
             NHCol nc = NeonCol(ref r); bool poor = D.wealth < 0; if (r.Value < .6f) { p.Box(NHMat.Solid, new Vector3(0, ShopH - .3f, -.6f), new Vector3(w - .2f, .1f, 1.2f), r.Value < .5f ? NHCol.DarkGrey : poor ? NHCol.Teal : NHCol.Navy, true); p.Box(poor ? NHMat.Solid : NHMat.Neon, new Vector3(0, ShopH - .3f, -1.22f), new Vector3(w - .3f, .07f, .05f), poor ? NHCol.Grey : nc); }
             if (poor && r.Value < .55f) for (int q = 0; q < 9; q++) p.Box(NHMat.Solid, new Vector3(0, .2f + q * .33f, -.07f), new Vector3(w - .6f, .28f, .06f), q == 0 ? NHCol.Rust : NHCol.Grey, true);
             if (r.Chance(poor ? .15f : .4f)) lights.Add(new NHChunkData.L { p = p.M.MultiplyPoint3x4(new Vector3(0, 3.3f, -2f)), c = ToColor(nc), r = 12f, i = 2f }); if (!poor && r.Value < .5f) p.GroundGlow(new Vector3(0, .12f, -2f), Mathf.Min(4.5f, w * .6f), (Color32)(ToColor(nc) * .45f));
-            if (w > 4.6f && r.Chance(.25f + D.neon * .6f)) { NHMeshBuilder.SignUV(r.Int(0, 20), out Vector2 a, out Vector2 b); float sw = Mathf.Min(5.2f, w * .7f), sh = sw * .5f, y = ShopH + .15f; if (sh > 2.6f) { sh = 2.6f; sw = 5.2f; } p.Box(NHMat.Solid, new Vector3(0, y + sh * .5f, -.22f), new Vector3(sw + .16f, sh + .16f, .16f), NHCol.Black, true); p.Quad(NHMat.Sign, new Vector3(-sw * .5f, y, -.32f), new Vector3(-sw * .5f, y + sh, -.32f), new Vector3(sw * .5f, y + sh, -.32f), new Vector3(sw * .5f, y, -.32f), a, b); }
+            if (w > 4.6f && r.Chance(.25f + D.neon * .6f)) { NHMeshBuilder.SignUV(r.Int(0, 16), out Vector2 a, out Vector2 b); float sw = Mathf.Min(5.2f, w * .7f), sh = sw * .5f, y = ShopH + .15f; if (sh > 2.6f) { sh = 2.6f; sw = 5.2f; } p.Box(NHMat.Solid, new Vector3(0, y + sh * .5f, -.22f), new Vector3(sw + .16f, sh + .16f, .16f), NHCol.Black, true); p.Quad(NHMat.Sign, new Vector3(-sw * .5f, y, -.32f), new Vector3(-sw * .5f, y + sh, -.32f), new Vector3(sw * .5f, y + sh, -.32f), new Vector3(sw * .5f, y, -.32f), a, b); }
         }
         private static readonly NHCol[] Cloth = { NHCol.White, NHCol.Red, NHCol.Blue, NHCol.Yellow, NHCol.Teal, NHCol.Cream, NHCol.Purple };
         private static void Balconies(NHMeshBuilder p, NHWorld.Bld b, int seed, float len, int wealth)

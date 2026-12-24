@@ -28,3 +28,34 @@ kaybetti | Radar kör noktasına girdi, izini sildi.
 kaybetti | Tutanak yazıyorum: "şüpheli, yer yarıldı içine girdi."
 yakaladı | Bitti bu iş, elleri gör, motoru sustur!
 yakaladı | Güzel kaçtın ama duvar senden daha sert çıktı.
+sağaçek | Sağa çek! Sağa! Öbür sağın o senin!
+sağaçek | Aracı sağa çek, dörtlüleri yak, ellerin direksiyonda kalsın!
+sağaçek | Çek kardeşim sağa, yoruldum vallahi, üç mahalledir peşindeyim!
+sağaçek | {cadde} üstündeki araç, sağa yanaş ve motoru kapat!
+sağaçek | Sağda koskoca boşluk var, oraya çek işte!
+sağaçek | Dönel kavşak değil burası, kaçış yok, çek sağa!
+hız | Saatte {hız} ne demek, uçak mı kaldırıyorsun? Yavaşla ve sağa çek!
+hız | Yavaşla! {hız} ile giden adamın cezasını yazmaya kâğıt yetmez!
+hız | Bu hızla ancak hastaneye varırsın, ayağını gazdan çek!
+hız | {semt} yarış pisti değil, yavaşla dedim sana!
+dur | Güzel, aynen öyle dur. Şimdi motoru kapat.
+dur | Kıpırdama, anahtarı torpidonun üstüne koy!
+dur | Durdun ya, bir daha gazlarsan bozuşuruz.
+dur | İn araçtan, ellerini görebileceğim yere koy!
+son | Son kez söylüyorum, sağa çek, ilerisi kapalı!
+son | Bütün {semt} ayakta, kaçacak sokak kalmadı, teslim ol!
+son | Barikat kurduk, ya sen durursun ya araban!
+son | Drone tepende, uydu üstünde, annen bile arıyor. Çek sağa!
+yaya | Koşma! Koşma dedim, bu kemerle ben nasıl koşayım?
+yaya | Olduğun yerde kal, ellerini kaldır!
+yaya | Dur polis! Ara sokağa girme, onun çıkışını da biliyorum!
+yaya | Diz çök, ellerini başının üstüne koy!
+telsiz_takip | Merkez, şüpheli {cadde} üstünde, hızı {hız}, takipteyiz.
+telsiz_takip | Yedi iki konuşuyor, araca yaklaştık, sağa çekmiyor, tamam.
+telsiz_takip | Merkez, bu şoför ya çok iyi ya çok deli. Takibe devam.
+telsiz_destek | Merkez, {semt} için destek istiyoruz, ne varsa gönder!
+telsiz_destek | {cadde} çıkışına barikat kurun, bu tarafa geliyor!
+telsiz_destek | Drone havalandı, görüntü geliyor, bütün ekipler {semt} yönüne.
+telsiz_kayıp | Merkez, aracı gözden kaybettik, son görüldüğü yer {cadde}.
+telsiz_kayıp | Ara sokaklara bakın, buralarda bir yerde, uzağa gidemez.
+telsiz_kayıp | Gören var mı? Koskoca araba buhar olmadı ya, tamam.

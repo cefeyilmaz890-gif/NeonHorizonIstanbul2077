@@ -47,6 +47,8 @@ namespace NeonHorizon
         public static float[] Crash() => Burst(.8f, (t, r) => (r.Value - .5f) * 1.6f * Mathf.Exp(-t * 11) + Mathf.Sin(Tau * (70 - 40 * t) * t) * Mathf.Exp(-t * 14) * 1.2f + (Mathf.Sin(Tau * 1130 * t) + Mathf.Sin(Tau * 1789 * t)) * .16f * Mathf.Exp(-t * 7), .85f, 9);
         public static float[] Splash() { float[] a = Noise(1.2f, 2400, 200, 44); for (int i = 0; i < a.Length; i++) { float t = i / (float)SR; a[i] *= Mathf.Min(1, t * 30) * Mathf.Exp(-t * 4.5f); } Norm(a, .7f); return a; }
         public static float[] Shot() => Burst(.32f, (t, r) => (r.Value - .5f) * 2f * Mathf.Exp(-t * 26) + Mathf.Sin(Tau * (150 - 260 * t) * t) * Mathf.Exp(-t * 18), .8f, 21);
+        /// <summary>Telsiz mandalı: bip, bant geçiren cızırtı, kapanış tıkı.</summary>
+        public static float[] Telsiz() { float a = 0, b = 0; return Burst(.42f, (t, r) => { float n = r.Value * 2 - 1; a += (n - a) * .45f; b += (a - b) * .12f; float bip = t < .07f ? Mathf.Sin(Tau * 1320 * t) * .5f : 0, hs = (a - b) * (t < .07f ? .25f : Mathf.Lerp(.9f, .3f, (t - .07f) / .3f)), son = t > .385f ? Mathf.Sin(Tau * 880 * t) * .35f : 0; return (bip + hs + son) * Mathf.Min(1, (.42f - t) * 60); }, .5f, 1); }
         public static float[] Horn() => Burst(.55f, (t, r) => { float e = Mathf.Min(1, Mathf.Min(t, .55f - t) * 60), o = 0; for (int h = 1; h < 7; h++) o += (Mathf.Sin(Tau * 392 * h * t) + Mathf.Sin(Tau * 494 * h * t)) / h; return o * e; }, .55f, 1);
 
         // ------------------------------------------------------------ MÜZİK (stereo, döngüsel)
