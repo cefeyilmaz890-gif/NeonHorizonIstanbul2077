@@ -42,6 +42,8 @@ namespace NeonHorizon
         /// <summary>Tek seferlik hareket; aynı hareket üst üste verilirse baştan başlar.</summary>
         public void Oyna(string ad, float sn, float gecis = .12f, float bas = 0) { ek = null; Tut(ad, sn, gecis, bas); }
         public void Birak() => ekBit = 0;
+        /// <summary>Kalçanın dünyadaki yeri (yerde yatan kişinin nerede olduğu).</summary>
+        public Vector3 Kalca => hips != null ? hips.position : transform.position;
         private bool EkSurer() { if (ek == null) return false; if (Time.time < ekBit) return true; ek = null; anim.CrossFadeInFixedTime("Yurume", .22f); return false; }
         /// <summary>Animasyonu bırakıp kemikleri fiziğe verir (çarpılma, vurulma, patlama).</summary>
         public void Limp(Vector3 push)
@@ -56,15 +58,27 @@ namespace NeonHorizon
             Rigidbody g0 = B(hips, spine, 18, .13f, null, 0), g1 = B(spine, hd, 20, .14f, g0, 25); B(hd, hd, 5, .1f, g1, 35); Rigidbody x = B(upL, foL, 2.4f, .05f, g1, 80); B(foL, haL, 1.6f, .04f, x, 60); x = B(upR, foR, 2.4f, .05f, g1, 80); B(foR, haR, 1.6f, .04f, x, 60); x = B(thL, shL, 8, .075f, g0, 55); B(shL, ftL, 4, .055f, x, 50); x = B(thR, shR, 8, .075f, g0, 55); B(shR, ftR, 4, .055f, x, 50);
             g1.AddForce(push * 34, ForceMode.Impulse); g0.AddForce(push * 30, ForceMode.Impulse); g1.AddTorque(new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * 6, ForceMode.Impulse);
         }
+        private static readonly string[] Ayakta = { null, "Bakin", "Mesaj", "Telefon", "Sohbet", "Bakin" }, Oturan = { null, "Otur1", "Otur2", "OturSohbet" }, Kulup = { "DansIcki", "DansHafif", "DansMutlu", "DansParti", "Parti1", "Parti2", "Parti3" };
+        /// <summary>20 ve sonrası: belli bir iş yapan kişi.</summary>
+        public const int Sarkici = 20, Asci = 21, Alkis = 22, Taraftar = 23, Gulme = 24; private static readonly string[] Isler = { "Sarkici", "Asci", "Alkis", "Taraftar", "Gulme" };
+        private float bekle; private bool VarMi(string ad) => ad != null && anim != null && anim.isActiveAndEnabled && anim.HasState(0, Animator.StringToHash(ad));
+        private bool Canli(string ad) { if (!VarMi(ad)) return false; Tut(ad, .5f, .35f, seed * 8); return true; }
         public override void Pose(int pose, float t)
         {
             mode = pose == 1 ? 1 : pose == 4 ? 4 : pose >= 6 && pose <= 9 ? pose : 0; sitT = t; if (anim == null) return;
+            if (pose >= 20) { mode = 0; if (Canli(Isler[Mathf.Clamp(pose - 20, 0, Isler.Length - 1)])) return; }
+            if (npc)
+            {
+                int k = (int)(seed * 97); if (pose == 0 && Canli(Ayakta[k % Ayakta.Length])) return; if (pose == 1 && Canli(Oturan[k % Oturan.Length])) { mode = 12; return; } if (pose == 4 && k % 5 < 2 && Canli("Kasa")) return; if (pose == 6 && Canli("Teslim")) return;
+                if (pose == 2 && k % 10 < 7 && Canli(Kulup[k % Kulup.Length])) return;
+            }
             if (pose == 2) { if (Time.time - sonDans > 1) dansNo = npc ? (int)(seed * 2.999f) : (dansNo + 1) % 3; sonDans = Time.time; if (dansNo > 0) { Tut(dansNo == 1 ? "Swing" : "Hiphop", .4f, .3f, npc ? seed * 4 : 0); return; } } else if (pose == 10) { Tut("Mekik", .4f, .3f, seed * 3); return; } else if (pose == 11) { Tut("Boks", .4f, .3f, seed * 2); return; }
             if (EkSurer()) return; anim.SetFloat(Speed, 0); anim.SetFloat(Rate, 1); anim.SetBool(Air, false); anim.SetBool(Dance, pose == 2);
         }
         public override void Animate(float speed, bool grounded, float dt)
         {
-            mode = 0; if (anim == null || EkSurer()) return; if (npc) { bool yuru = speed > .1f && speed < 1.5f; anim.SetFloat(Speed, yuru ? 1.5f : Mathf.Min(speed, 5.6f), .15f, dt); anim.SetFloat(Rate, yuru ? speed / 1.5f : Mathf.Max(1f, speed / 5.6f)); return; } anim.SetBool(Dance, false); anim.SetBool(Air, !grounded); anim.SetFloat(Speed, Mathf.Min(speed, 5.6f), .1f, dt); anim.SetFloat(Rate, Mathf.Max(1f, speed / 5.6f));
+            mode = 0; if (anim == null) return; if (npc) { if (speed > .05f) { if (bekle > 1.5f) Birak(); bekle = 0; } else if ((bekle += dt) > 1.5f && lookW <= 0) { if (!(ek != null && Time.time < ekBit && System.Array.IndexOf(Ayakta, ek) < 0) && Canli(Ayakta[(int)(seed * 97) % Ayakta.Length])) return; } }
+            if (EkSurer()) return; if (npc) { bool yuru = speed > .1f && speed < 1.5f; anim.SetFloat(Speed, yuru ? 1.5f : Mathf.Min(speed, 5.6f), .15f, dt); anim.SetFloat(Rate, yuru ? speed / 1.5f : Mathf.Max(1f, speed / 5.6f)); return; } anim.SetBool(Dance, false); anim.SetBool(Air, !grounded); anim.SetFloat(Speed, Mathf.Min(speed, 5.6f), .1f, dt); anim.SetFloat(Rate, Mathf.Max(1f, speed / 5.6f));
         }
         private static void Dir(Transform b, Transform c, Vector3 d) { if (b != null && c != null) b.rotation = Quaternion.FromToRotation(c.position - b.position, d) * b.rotation; }
         /// <summary>Otururken baldırı, ayak zemine girmeyecek kadar öne uzatır (gövde koltuk için 42 cm aşağıdadır).</summary>
@@ -90,7 +104,8 @@ namespace NeonHorizon
         private void LateUpdate()
         {
             if (upR == null || haR == null) return; if (hipK != 1 && hips.localPosition != hipLast) { hips.localPosition *= hipK; hipLast = hips.localPosition; } if (npc && mode == 0 && lookW <= 0 && low <= .01f) return; Vector3 f = transform.forward, u = transform.up, r = transform.right;
-            if (mode == 1 || mode == 5)   // oturma / motor
+            if (mode == 12) { Dir(thL, shL, f - r * .16f - u * .08f); Dir(thR, shR, f + r * .16f - u * .08f); Shin(shL, ftL, u, f); Shin(shR, ftR, u, f); }   // oturma: gövde ve kollar hareketten, bacaklar koltuğa göre
+            else if (mode == 1 || mode == 5)   // oturma / motor
             {
                 float s = Mathf.Sin(sitT) * .04f; bool bike = mode == 5; if (bike && spine != null) spine.rotation = Quaternion.AngleAxis(22, r) * spine.rotation;
                 Dir(thL, shL, f - r * .16f - u * (bike ? .35f : .08f)); Dir(thR, shR, f + r * .16f - u * (bike ? .35f : .08f)); if (bike) { Dir(shL, ftL, -u - f * .5f); Dir(shR, ftR, -u - f * .5f); } else { Shin(shL, ftL, u, f); Shin(shR, ftR, u, f); }

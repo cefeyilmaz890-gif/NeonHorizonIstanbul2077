@@ -54,9 +54,8 @@ namespace NeonHorizon
             if (dolu)
             {
                 int no = Kisiler[Random.Range(0, Kisiler.Length)]; surucu = NHModels.MakeHuman(no, transform); Transform s = surucu.transform; surucu.gameObject.SetActive(true); s.rotation = v.rotation; Vector3 koltuk = Y(-hw * .45f, zem - .28f, .02f); s.position = koltuk; surucu.Pose(1, 0);
-                Klip(h, "Boks", .75f, .2f); yield return new WaitForSeconds(.14f); Quaternion r0 = s.rotation, r1 = Quaternion.LookRotation(-v.right); Vector3 disi = Y(-hw - .75f, zem, -.75f); Klip(surucu, "Darbe", 1.2f); Vector3 oy = o.position, og = Y(-hw - .8f, zem, .42f);
-                for (float t = 0; t < .42f; t += Time.deltaTime) { if (arac == null || s == null) break; float k = t / .42f; s.position = Vector3.Lerp(koltuk, disi, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * .12f; s.rotation = Quaternion.Slerp(r0, r1, k); o.position = Vector3.Lerp(oy, og, k); yield return null; }
-                StartCoroutine(Savrul(surucu, disi, Y(-hw - 2.7f, zem, -1.3f), -v.right)); surucu = null; yield return new WaitForSeconds(.3f);
+                Klip(h, "Boks", .75f, .2f); yield return new WaitForSeconds(.14f); Vector3 oy = o.position, og = Y(-hw - .85f, zem, .5f); s.position = Y(-hw * .45f, zem, .02f); Klip(surucu, "Cekilme", 3.25f); for (float t = 0; t < .75f; t += Time.deltaTime) { if (arac == null || s == null) break; o.position = Vector3.Lerp(oy, og, t / .5f); if (t > .3f && h is NHRig hg && hg.Hareket == null) Klip(h, "Boks", .5f, .2f); yield return null; }
+                StartCoroutine(Savrul(surucu, -v.right)); surucu = null; yield return new WaitForSeconds(.75f);
             }
             if (arac == null) { Bitir(false); yield break; }
             // Koltuğa geçiş
@@ -66,10 +65,10 @@ namespace NeonHorizon
         private static void Don(Transform t, Vector3 d) { d.y = 0; if (d.sqrMagnitude > .01f) t.rotation = Quaternion.LookRotation(d); }
         private void Bitir(bool bin) { Goster(); if (kapi != null) Destroy(kapi.gameObject); if (arac != null) { Transform q = arac.transform.Find("KapiBosluk"); if (q != null) Destroy(q.gameObject); } if (surucu != null) Destroy(surucu.gameObject); surucu = null; kapi = null; NHVehicle v = arac; arac = null; pl.CalmaBitti(bin ? v : null); }
         /// <summary>Dışarı atılan sürücü yere kapaklanır, söylenir, kalkıp kaçar.</summary>
-        private IEnumerator Savrul(NHHumanoid h, Vector3 a, Vector3 b, Vector3 yon)
+        private IEnumerator Savrul(NHHumanoid h, Vector3 yon)
         {
-            Transform t = h.transform; float Zem(Vector3 p) => NHWorld.SurfaceY(p.x, p.z); float fark = a.y - Zem(a); Klip(h, "Dusme", 2.6f, .25f); for (float s = 0; s < .5f; s += Time.deltaTime) { if (t == null) yield break; float k = s / .5f; Vector3 p = Vector3.Lerp(a, b, 1 - (1 - k) * (1 - k)); p.y = Zem(p) + Mathf.Lerp(fark, 0, k); t.position = p; yield return null; }
-            NHHud.Toast("Sürücü: " + Laf[Random.Range(0, Laf.Length)]); yield return new WaitForSeconds(2.2f); if (t == null) yield break; if (h is NHRig r) r.Birak(); yield return new WaitForSeconds(.35f);
+            Transform t = h.transform; float Zem(Vector3 p) => NHWorld.SurfaceY(p.x, p.z); float y00 = t.position.y; for (float s = 0; s < 2.45f; s += Time.deltaTime) { if (t == null) yield break; if (h is NHRig g) { Vector3 q = t.position; q.y = Mathf.Lerp(y00, Zem(g.Kalca), s / 1.2f); t.position = q; } yield return null; }
+            NHHud.Toast("Sürücü: " + Laf[Random.Range(0, Laf.Length)]); if (h is NHRig r) { Vector3 k = r.Kalca; k.y = Zem(k); t.position = k; r.Oyna("Kalk", 5.5f, .3f); yield return new WaitForSeconds(5f); if (t == null) yield break; r.Birak(); yield return new WaitForSeconds(.2f); }
             float yaw = Quaternion.LookRotation(yon).eulerAngles.y, y0 = yaw + Random.Range(-35, 35); for (float s = 0; s < 14 && t != null; s += Time.deltaTime) { Vector3 f = Quaternion.Euler(0, y0, 0) * Vector3.forward; if (Physics.Raycast(t.position + Vector3.up, f, 1.4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) y0 += 70; float dt = Time.deltaTime; t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.Euler(0, y0, 0), 420 * dt); Vector3 p = t.position + t.forward * 4.6f * dt; p.y = Zem(p); t.position = p; h.Animate(4.6f, true, dt); if (s > 5 && (p - pl.WorldPos).sqrMagnitude > 45 * 45) break; yield return null; } if (t != null) Destroy(t.gameObject);
         }
         private Vector3 kamYer; private readonly System.Collections.Generic.List<NHHumanoid> yakin = new System.Collections.Generic.List<NHHumanoid>(); private readonly System.Collections.Generic.List<Renderer> gizli = new System.Collections.Generic.List<Renderer>();

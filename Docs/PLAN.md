@@ -54,8 +54,10 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 4. **Çay evi: bitti (24 Aralık)**, içi gerçek kaplama ve eşyayla yenilendi; çay alınıp içiliyor.
 5. **Cızırtı Plak ve Kahve:** içi yapılacak; oturup kahve içilecek, tatlı yenecek.
     **Yapıldı (24 Aralık):** Moda, Şevki Bey Sokağı; plak kasaları, pikap, tezgâh, kahve ve tatlı menüsü, masaya oturma. Defne tezgâhın arkasında.
-6. **Araba çalma: bitti (24 Aralık)** (NHCalma): kapıya yürür, kapıyı açar, sürücüyü çekip atar, biner; sürücü söylenip kaçar. Mixamo araba hareketleri gelirse yalnız klipler değişecek.
-7. **Arabalar:** kaplama, daha gerçekçi görünüm.
+6. **Araba çalma: bitti (24 Aralık)** (NHCalma): kapıya yürür, kapıyı açar, sürücüyü koltuktan çekip yere atar (Mixamo "Pulled From Seat"), biner; sürücü söylenir, kalkar, kaçar.
+7. **Arabalar: dört yeni tür eklendi (24 Aralık)**: Şimşek HX, Lodos S, Poyraz V8, Simit Kombi (trafik, park, galeri, çalma). Kalan: minibüs, polis, ambulans, otobüs, kamyon modelleri; eski türlerin kaplaması.
+    **Emeği geçenler listesine yazılacak:** Şimşek HX = "CarConcept", Darmstadt Graphics Group / Eric Chadwick, Khronos glTF Sample Assets, CC-BY 4.0 (değiştirildi).
+    **Hareketler (24 Aralık):** Rokoko ve Mixamo'dan 23 hareket bağlandı (NHHareket, `hareket` komutu, betik/hareket.py). Çevrilmiş ama henüz bağlanmamış: davul, gitar, piyano, saksafon, rap, komedyen, balıkçı, sigara, yaslanma, nakavt, yalvarma, döner tekme (H:/NeonHorizonDosyaları/Animasyon/ortak). Rokoko zipinde 390 kadar farklı hareket var.
 8. **Camiler:** Çamlıca dışında birkaç büyük caminin içi yapılacak, girilebilecek.
     **Yapıldı (24 Aralık):** Kadıköy, Üsküdar ve Ümraniye camileri; çini, halı, mihrap, minber, avize.
 9. **Ezan:** 5 vakit (sabah, öğle, ikindi, akşam, yatsı), bütün şehirde.
