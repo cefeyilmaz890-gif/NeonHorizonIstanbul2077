@@ -75,11 +75,12 @@ Shader "NeonHorizon/Yaprak"
                 Varyings input = i.v; UNITY_SETUP_INSTANCE_ID(input); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv); float3 gn = normalize(cross(ddx(input.positionWS), ddy(input.positionWS))); float yan = abs(dot(gn, normalize(GetWorldSpaceViewDir(input.positionWS)))); clip(t.a - _Cutoff); float gr = frac(52.9829 * frac(dot(input.positionCS.xy, float2(.06711, .00584)))); clip(yan - .16 - .12 * gr); clip(saturate((distance(input.positionWS, _WorldSpaceCameraPos) - 1.5) / 3.5) - gr * .97 - .02);   // yandan görünen kart çizgiye dönmesin
                 SurfaceData s = (SurfaceData)0; s.alpha = 1; s.normalTS = float3(0, 0, 1); float ic = saturate(max(i.c.r, max(i.c.g, i.c.b))); s.occlusion = lerp(.45, 1, ic);
-                s.albedo = t.rgb * i.c.rgb * _BaseColor.rgb * lerp(1.0, .78, _NH_Wet); s.smoothness = lerp(_Smoothness, .6, _NH_Wet * .7);
+                s.albedo = (i.c.r > i.c.g * 1.6 ? dot(t.rgb, 1).xxx * 1.25 : t.rgb) * i.c.rgb * _BaseColor.rgb * lerp(1.0, .78, _NH_Wet); s.smoothness = lerp(_Smoothness, .6, _NH_Wet * .7);
                 InputData d; InitializeInputData(input, s.normalTS, d); InitializeBakedGIData(input, d);
                 half4 c = UniversalFragmentPBR(d, s);
                 Light L = GetMainLight(d.shadowCoord, d.positionWS, d.shadowMask); float nl = dot(d.normalWS, L.direction), vl = saturate(dot(d.viewDirectionWS, -L.direction));
                 float ark = saturate(.45 - nl * .55) * (.35 + .65 * L.shadowAttenuation); c.rgb += s.albedo * float3(1.15, 1.25, .45) * L.color * ark * (.22 + 1.1 * pow(vl, 4.0)) * s.occlusion;   // yaprağın içinden geçen ışık
+                if (s.albedo.r > s.albedo.g * 1.6) c.rgb += s.albedo * .1;   // çiçekli ağaç geceleri de seçilsin
                 c.rgb = ClampExposed(d.preExposureMultiplier * BlendDistanceFog(c.rgb, input.positionCS)); c.a = 1; outColor = c;
             #ifdef _WRITE_RENDERING_LAYERS
                 outRenderingLayers = EncodeMeshRenderingLayer();

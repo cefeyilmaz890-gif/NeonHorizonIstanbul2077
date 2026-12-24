@@ -104,7 +104,7 @@ namespace NeonHorizon
         private void Stripe(NHWorld.Edge e, float off, float w, float dash, float gap, NHCol c)
         {
             float t0 = e.ta + .5f, t1 = e.len - e.tb - .5f; const float y = NHWorld.StreetY + .022f; float step = gap > 0 ? dash + gap : 4f;
-            for (float t = t0; t < t1 - .4f; t += step) { float q = Mathf.Min(t1, t + (gap > 0 ? dash : 4f)); Vector3 m = On(e, (t + q) * .5f, off, 0); if (!Mine(m.x, m.z)) continue; main.Quad(NHMat.Solid, On(e, t, off - w, y), On(e, q, off - w, y), On(e, q, off + w, y), On(e, t, off + w, y), c); }
+            for (float t = t0; t < t1 - .4f; t += step) { float q = Mathf.Min(t1, t + (gap > 0 ? dash : 4f)); Vector3 m = On(e, (t + q) * .5f, off, 0); if (!Mine(m.x, m.z) || NHWorld.InReserve(m.x, m.z, -1)) continue; main.Quad(NHMat.Solid, On(e, t, off - w, y), On(e, q, off - w, y), On(e, q, off + w, y), On(e, t, off + w, y), c); }
         }
         private void Paint(NHWorld.Edge e)
         {
@@ -141,7 +141,7 @@ namespace NeonHorizon
                     for (int m = 0; m < once.Length; m++) once[m] = props.subs[m] == null ? 0 : props.subs[m].i.Count; props.Set(mt); NHModels.Car(props, ct, cp, false, true); props.Reset();
                     NHPark a = new NHPark { p = mt.GetColumn(3), q = mt.rotation, type = ct, paint = cp, key = key }; for (int m = 0; m < once.Length; m++) if (props.subs[m] != null && props.subs[m].i.Count > once[m]) a.parca.Add(new Vector3Int(m, once[m], props.subs[m].i.Count - once[m])); parks.Add(a); continue;
                 }
-                Vector3 q = p + R * s * .75f; if (NHWorld.Sample(NHWorld.MajorDist, q.x, q.z) < .4f || InBld(q.x, q.z, 1.2f)) continue; q.y = NHWorld.HeightAt(q.x, q.z) + NHWorld.PadY;
+                Vector3 q = p + R * s * .75f; if (NHWorld.Sample(NHWorld.MajorDist, q.x, q.z) < .4f || InBld(q.x, q.z, 1.2f) || NHWorld.InReserve(q.x, q.z, -3)) continue; q.y = NHWorld.HeightAt(q.x, q.z) + NHWorld.PadY;
                 if (e.cls < 3 ? sira % 2 == 0 : e.cls == 3 ? sira % 3 == 0 : v > .76f) KaldirimAgaci(q, d.normalized, boyu * (e.cls > 3 ? .72f : 1), tur); else if (e.cls < 4 ? sira % 4 == 1 : w < .05f) CaddeEsya(q, d.normalized, R, s, e.cls > 3 ? 1 : (sira / 4 + ad + (s > 0 ? 2 : 0)) % 4);
                 else if (w > .965f && e.cls < 4) { Vector3 g = p + R * s * 1.9f; if (!InBld(g.x, g.z, 1.6f) && NHWorld.Sample(NHWorld.MajorDist, g.x, g.z) > 1.3f) Kiosk(NHWorld.Ground(g.x, g.z, NHWorld.PadY), NHCity.Yaw(new Vector2(d.x, d.z)) + (s > 0 ? 0 : 180), ref r); }
             }
@@ -291,7 +291,7 @@ namespace NeonHorizon
         }
 
         public void Tree(Vector3 p, float h, ref NHRng r, bool forest = false)
-        {
+        { if (NHWorld.InReserve(p.x, p.z, -3)) return; // mekân arsasının içine ağaç dikme
             if (NHAgac.Hazir) { int kk = r.Int(2, 4); for (int k = 0; k < kk * 4; k++) r.Chance(.5f); int t = (int)Mathf.Abs(p.x * 7.3f + p.z * 3.1f), u = t % 16, tur = forest ? (u < 6 ? 4 : u < 10 ? 5 : u < 13 ? 6 : 7) : u < 6 ? 0 : u < 10 ? 1 : u < 12 ? 2 : u < 14 ? 3 : u == 14 ? 5 : 7; NHAgac.Bas(props, p, h * (tur == 7 ? 1.25f : tur == 0 ? 1.2f : 1.08f), tur); return; }
             int va = (int)(Mathf.Abs(p.x * 7.3f + p.z * 3.1f)) % 4 + (forest ? 4 : 0); bool ready = NHBlend.Has("Agac_" + va); int[] mark = ready ? NHBlend.Mark(props) : null; NHCol leaf = NHCol.Leaf1;
             props.Lathe(NHMat.Solid, p - Vector3.up * .4f, new[] { new Vector2(h * .035f + .05f, 0), new Vector2(h * .022f + .03f, h * .55f) }, 5, NHCol.Trunk); int n = r.Int(2, 4);

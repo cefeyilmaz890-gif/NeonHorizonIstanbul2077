@@ -105,7 +105,7 @@ namespace NeonHorizon
             }
         }
         private static Vector3 Bir(NHWorld.Edge e, float t) { e.At(Mathf.Clamp(t, 0, e.len), out Vector3 d); d.y = 0; return d.normalized; }
-        private void Tree(Vector3 p, float h, int tur) { NHRng r = new NHRng(3); if (NHAgac.Hazir) NHAgac.Bas(props, p, h * (tur == 7 ? 1.25f : tur == 0 ? 1.2f : 1.08f), tur); else Tree(p, h, ref r); }
+        private void Tree(Vector3 p, float h, int tur) { if (NHWorld.InReserve(p.x, p.z, -3)) return; NHRng r = new NHRng(3); if (NHAgac.Hazir) NHAgac.Bas(props, p, h * (tur == 7 ? 1.25f : tur == 0 ? 1.2f : 1.08f), tur); else Tree(p, h, ref r); }
         /// <summary>Refüjün ortasında bordürlü toprak bant, içinde sıra sıra çalı; cadde başına tek renk çiçek.</summary>
         private void Tarh(NHWorld.Edge e, float a, float b, float ia, float ib, float g, int i, int ad)
         {
@@ -132,7 +132,7 @@ namespace NeonHorizon
         // ------------------------------------------------------------ KALDIRIM EŞYASI
         /// <summary>Kaldırım ağacı: demir ızgaralı kare toprak içinde.</summary>
         private void KaldirimAgaci(Vector3 q, Vector3 d, float h, int tur)
-        {
+        { if (NHWorld.InReserve(q.x, q.z, -3)) return; /* mekân arsasının içine ağaç dikme */
             props.Set(q, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); props.Box(NHMat.Solid, new Vector3(0, .015f, 0), new Vector3(1.05f, .05f, 1.05f), NHCol.DarkGrey); props.Box(NHMat.Solid, new Vector3(0, .02f, 0), new Vector3(.8f, .06f, .8f), NHCol.Trunk); props.Reset(); Tree(q, h, tur);
         }
         /// <summary>Cadde eşyası: bank, akıllı çöp kutusu, saksı, bisiklet demiri.</summary>

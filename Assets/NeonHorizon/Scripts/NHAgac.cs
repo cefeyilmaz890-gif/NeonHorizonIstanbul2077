@@ -81,11 +81,11 @@ namespace NeonHorizon
                 y.i.Add(o); y.i.Add(o + 1); y.i.Add(o + 2); y.i.Add(o); y.i.Add(o + 2); y.i.Add(o + 3);
             }
         }
-        public static void Bas(NHMeshBuilder b, Vector3 p, float h, int tur)
+        public static void Bas(NHMeshBuilder b, Vector3 p, float h, int tur, bool pembe = false)
         {
             int tohum = (int)Mathf.Abs(p.x * 53.7f + p.z * 91.3f); Damga d = hepsi[tohum / 7 % 3 * 8 + tur]; Quaternion q = Quaternion.Euler(0, tohum % 360, 0); float en = h * (.92f + tohum % 17 * .01f); Vector3 olcu = new Vector3(en, h, en); Vector2 pal = NHMeshBuilder.Pal(NHCol.Trunk); float ton = .88f + tohum % 23 * .011f, sari = tohum % 11 * .012f;
             NHMeshBuilder.Sub s = b.Get(NHMat.Solid), y = b.Get(NHMat.Yaprak); int o = s.v.Count; Color32 ak = new Color32(235, 0, 255, 255); for (int k = 0; k < d.v.Length; k++) b.Vert(s, p + q * Vector3.Scale(d.v[k], olcu), q * d.n[k], pal, Vector3.right, ak); foreach (int i in d.i) s.i.Add(o + i);
-            o = y.v.Count; for (int k = 0; k < d.yv.Length; k++) { Color32 c = d.yc[k]; c.r = (byte)Mathf.Min(255, c.r * (ton + sari)); c.g = (byte)Mathf.Min(255, c.g * ton); c.b = (byte)Mathf.Min(255, c.b * ton); b.Vert(y, p + q * Vector3.Scale(d.yv[k], olcu), q * d.yn[k], d.yu[k], Vector3.right, c); } foreach (int i in d.yi) y.i.Add(o + i);
+            o = y.v.Count; for (int k = 0; k < d.yv.Length; k++) { Color32 c = d.yc[k]; c.r = (byte)Mathf.Min(255, c.r * (ton + sari)); c.g = (byte)Mathf.Min(255, c.g * ton); c.b = (byte)Mathf.Min(255, c.b * ton); if (pembe) { float g = c.g * (.9f + k / 4 % 5 * .05f); c.r = (byte)Mathf.Min(255, g * 1.6f); c.g = (byte)(g * .4f); c.b = (byte)Mathf.Min(255, g * .95f); } b.Vert(y, p + q * Vector3.Scale(d.yv[k], olcu), q * d.yn[k], d.yu[k], Vector3.right, c); } foreach (int i in d.yi) y.i.Add(o + i);
         }
     }
 }
