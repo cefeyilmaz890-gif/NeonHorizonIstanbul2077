@@ -214,3 +214,8 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     Metinler (E:\ kökü, oyunda yok): `polis_s_zleri` (madde: telsiz ve kovalama), `sokak_konu_malar` (soyulan sürücü, yaralı), `pazarl_k_s_zleri` (30), `d_kk_n_r_nleri` (19, ürün ve fiyatlar).
     Yerine göre: sokak mobilyası (durak, bank, lamba, rögar, ızgara, park otomatı) yollara; spor aletleri salona; bilardo, langırt, tilt, pençe makinesi Optimum ve Ejutsu'ya; dişçi koltuğu, ameliyat masası, cerrah robot, protez kol ripper doktorlara (77); oto lift ve atölye seti Sanayi'ye (20); Osmanlı evi, eczane, banka, ciğerci ve kuaför içleri dükkânlara; çay bardağı ve semaver kafelere; Poly Haven 500+ model (`CC0-Public-Domain-Models\packs\polyhaven-*`) bütün iç mekânlara; Oshkosh kamyon (CC0) polis ve askeri olaylara.
     Alınmayacak: Bugatti (2,1 milyon üçgen), BMW M5 paketi (ticari kullanım yasak, NC), balıkçı gemisi (1,5 milyon üçgen), Fortnite taret (oyundan alınma), neon harf seti (CC BY-SA), Kenney, KayKit ve Quaternius çizgi film modelleri, Spectral GT (kaba). mint.gg oda modelleri tek parça ve küçük: yalnız yerleşim fikri.
+
+## 25 Aralık gecesi
+
+- [x] **5 yıldızlı araçlı kovalamaca:** asıl hata testteydi. Oyuncunun test direksiyonu (`NHVehicle.Auto`) polis arabalarına da gidiyordu; artık kendi sürücüsü olan araçlara karışmıyor. Oyunda da iki şey düzeldi: dağılan barikat kovalamacaya katılıyor, görünmeden geride kalan ekibin yerine daha yakını geliyor. Ölçüm (4 koşu): ekipler 5-50 m arasında, en yakın 3-5 m; `y24f` 314 m / 30 sn, `y24b` 96 sn'de vardı.
+- [ ] **Yaya oyuncuya inmeyen ekip:** 28-54 m'de takılan ekip artık inip yaya geliyor (kod yazıldı, oyunda DENENMEDİ).

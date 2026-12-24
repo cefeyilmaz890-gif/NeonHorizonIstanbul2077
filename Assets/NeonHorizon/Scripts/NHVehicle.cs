@@ -64,9 +64,9 @@ namespace NeonHorizon
             y = NHWorld.SurfaceY(p.x, p.z); n = Vector3.up; return false;
         }
 
-        public void Drive(Vector2 input, bool hand, bool boost, float dt)
+        public void Drive(Vector2 input, bool hand, bool boost, float dt, bool surucu = false)   // surucu: NHSurucu sürüyor, test direksiyonu (Auto) karışmaz
         {
-            if (Auto.HasValue && Driven) { input = new Vector2(Auto.Value.x, Auto.Value.y); hand = Auto.Value.z > .5f && Auto.Value.z < 1.5f; boost |= Auto.Value.z > 1.5f; }
+            if (Auto.HasValue && Driven && !surucu) { input = new Vector2(Auto.Value.x, Auto.Value.y); hand = Auto.Value.z > .5f && Auto.Value.z < 1.5f; boost |= Auto.Value.z > 1.5f; }
             if (dt <= 0) return; if (kind == Kind.Boat) { DriveBoat(input, boost, dt); return; } if (kind == Kind.Car) { DriveCar(input, hand, boost, dt); return; }
             DriveBike(input, hand, boost, dt);
         }

@@ -7,7 +7,7 @@ namespace NeonHorizon
     /// <summary>Polis yıldızları (0-5). Suçu gören ya da duyan olursa ihbar gelir; ekipler gerçek yollardan gelir, iner, arar, barikat kurar.</summary>
     public class NHPolis : MonoBehaviour
     {
-        private class Ekip { public NHVehicle v; public NHSurucu s; public NHLootFight.Squad sq; public Tepe tepe; public bool indi, barikat, goruyor; public float rota, bak, omur, yavas; public AudioSource ses; }
+        private class Ekip { public NHVehicle v; public NHSurucu s; public NHLootFight.Squad sq; public Tepe tepe; public bool indi, barikat, goruyor; public float rota, bak, omur, yavas, enAz = 999, gec; public AudioSource ses; }
         /// <summary>Kırmızı mavi tepe lambası.</summary>
         public class Tepe { public GameObject a, b; public Light l; private float t = Random.value; public void Tick(float dt) { t += dt * 2.6f; bool k = t % 1 < .5f; if (a.activeSelf != k) { a.SetActive(k); b.SetActive(!k); l.color = k ? new Color(1, .08f, .06f) : new Color(.1f, .25f, 1); } l.intensity = t * 4 % 1 < .7f ? 26 : 6; } }
 
@@ -31,6 +31,8 @@ namespace NeonHorizon
             if (Yildiz > 0 || polis) { me.isi += agir; me.ihbarNe = ne; me.sonYer = me.pl.WorldPos; me.gizli = 0; return; } me.ihbar += agir; if (me.ihbarT <= 0) me.ihbarT = Random.Range(2.5f, 5f); me.ihbarNe = ne;
         }
         public static void Temizle(bool haber) { if (me == null) return; me.isi = me.ihbar = me.ihbarT = me.gizli = me.tut = 0; Yildiz = 0; Goruluyor = false; for (int i = me.ekip.Count - 1; i >= 0; i--) me.Birak(me.ekip[i], true); me.ekip.Clear(); if (haber) NHHud.Toast("Polis peşini bıraktı"); }
+        /// <summary>Test için: her ekibin yeri, hızı ve takılması.</summary>
+        public static string Durum() { if (me == null) return ""; string o = ""; foreach (Ekip e in me.ekip) if (e.v != null) { Vector3 q = e.v.transform.position; o += "\n      " + (q - me.pl.WorldPos).magnitude.ToString("0") + " m " + q.ToString("0") + (e.barikat ? " barikat" : e.indi ? " indi" : "") + (e.goruyor ? " görüyor" : "") + " hız " + e.v.Speed.ToString("0") + " " + e.s.Ozet(); } return o; }
         private void Birak(Ekip e, bool sil) { if (e.sq != null) { if (sil) e.sq.Dismiss(); else e.sq.Retreat(); } if (e.v != null && e.v != pl.Vehicle && sil) Destroy(e.v.gameObject); else if (e.v != null && e.ses != null) e.ses.Stop(); }
 
         // ------------------------------------------------------------ ARABA
@@ -49,11 +51,11 @@ namespace NeonHorizon
         /// <summary>Oyuncunun görmediği bir yol noktasında doğar, yüzü oyuncuya giden yöne bakar.</summary>
         private bool Dogur()
         {
-            int dene = 0; Vector3 c = gizli < 12 ? pl.WorldPos : sonYer; if (pl.Vehicle != null && gizli < 12) c += Vector3.ClampMagnitude(pl.Vehicle.vel * 5, 130); for (int k = 0; k < 14 && dene < 2; k++)
+            int dene = 0; Vector3 c = gizli < 12 ? pl.WorldPos : sonYer; if (pl.Vehicle != null && gizli < 12) c += Vector3.ClampMagnitude(pl.Vehicle.vel * 5, 130); for (int k = 0; k < 14 && dene < 3; k++)
             {
                 float a = Random.Range(0, 6.283f), r = Random.Range(110f, 210f); Vector3 w = c + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); NHWorld.Edge e = NHWorld.Nearest(w.x, w.z, 45, 0x1E, out _, out float s); if (e == null || e.len < 14 || e.bridge) continue; s = Mathf.Clamp(s, 4, e.len - 4); Vector3 p = e.At(s, out Vector3 d); p.y = NHWorld.HeightAt(p.x, p.z) + NHWorld.StreetY + .1f;
                 float u = (p - pl.WorldPos).magnitude; if (u < 85 || Gorunur(p)) continue; bool dolu = false; foreach (Ekip q in ekip) if (q.v != null && (q.v.transform.position - p).sqrMagnitude < 144) dolu = true; if (dolu) continue;
-                dene++; List<Vector2> yol = NHNav.Route(new Vector2(p.x, p.z), new Vector2(pl.WorldPos.x, pl.WorldPos.z)); if (yol.Count < 2 || NHNav.Length(yol) > 650) continue; Vector2 y = yol[Mathf.Min(yol.Count - 1, 2)] - yol[0]; if (y.sqrMagnitude < .5f) y = new Vector2(d.x, d.z); Ekip n = Yeni(p, Mathf.Atan2(y.x, y.y) * Mathf.Rad2Deg); n.s.Rota(yol); return true;
+                dene++; List<Vector2> yol = NHNav.Route(new Vector2(p.x, p.z), new Vector2(pl.WorldPos.x, pl.WorldPos.z)); if (yol.Count < 2 || NHNav.Length(yol) > (k < 9 ? u * 1.7f + 40 : 650)) continue; Vector2 y = yol[Mathf.Min(yol.Count - 1, 2)] - yol[0]; if (y.sqrMagnitude < .5f) y = new Vector2(d.x, d.z); Ekip n = Yeni(p, Mathf.Atan2(y.x, y.y) * Mathf.Rad2Deg); n.s.Rota(yol); return true;
             }
             return false;
         }
@@ -78,9 +80,13 @@ namespace NeonHorizon
                 Ekip e = ekip[i]; if (e.v == null) { ekip.RemoveAt(i); continue; } if (e.v == pl.Vehicle) { if (e.ses != null) e.ses.Stop(); if (e.sq != null) e.sq.hostile = true; e.v.polis = false; ekip.RemoveAt(i); Suc(p, 30, "Polis arabasını çaldın"); continue; }
                 Vector3 q = e.v.transform.position; float u = (q - p).magnitude; e.omur += dt; e.tepe.Tick(dt); if (e.ses != null) e.ses.volume = kacSes++ < 3 ? ses * (e.indi ? 0f : .55f) : 0; if (!e.barikat) hazir++;
                 if ((e.bak -= dt) <= 0) { e.bak = .25f; e.goruyor = u < 95 && !Physics.Linecast(q + Vector3.up * 1.7f, p + Vector3.up * (pl.Crouched ? .7f : 1.3f), ~(1 << 2), QueryTriggerInteraction.Ignore); if (pl.Crouched && u > 28) e.goruyor = false; } if (e.goruyor) Goruluyor = true;
-                if (u > 330 && !Gorunur(q) || !e.indi && e.s.Takilma > 3 && !Gorunur(q) || e.barikat && u > 280) { Birak(e, true); ekip.RemoveAt(i); continue; } if (e.barikat) continue; e.yavas = !e.indi && !e.s.dur && e.v.Speed < 1.5f ? e.yavas + dt : 0; if (e.yavas > 5 && u > 40 && !Gorunur(q)) { Birak(e, true); ekip.RemoveAt(i); yeni = Mathf.Min(yeni, .5f); continue; }
+                if (u > 330 && !Gorunur(q) || !e.indi && e.s.Takilma > 3 && !Gorunur(q) || e.barikat && u > 280) { Birak(e, true); ekip.RemoveAt(i); continue; } // Oyuncu barikata gelmiyorsa barikat dağılır, arabalar kovalamacaya katılır; yolun ortasında kalıp ekipleri de kesmez.
+                if (e.barikat) { Vector3 bu = (q - p) / Mathf.Max(1, u); if (e.omur > 9 && u > 45 && (!arac || Vector3.Dot(pl.Vehicle.vel, bu) < 4)) e.barikat = false; else continue; }
+                // Görünmeden geride kalan ekip bırakılır, yerine daha yakın yoldan yenisi gelir.
+                if (u < e.enAz - 8) { e.enAz = u; e.gec = 0; } else e.gec += dt; if (!e.indi && e.gec > 7 && u > 110 && !Gorunur(q)) { Birak(e, true); ekip.RemoveAt(i); yeni = Mathf.Min(yeni, .4f); continue; }
+                e.yavas = !e.indi && !e.s.dur && e.v.Speed < 1.5f ? e.yavas + dt : 0; if (e.yavas > 5 && u > 40 && !Gorunur(q)) { Birak(e, true); ekip.RemoveAt(i); yeni = Mathf.Min(yeni, .5f); continue; }
                 if (e.indi) { if (e.sq != null && e.sq.over) e.sq = null; bool kac = u > 55 && (arac && ph > 7 || u > 80); if (kac && !Gorunur(q) || kac && e.sq == null) { if (e.sq != null) e.sq.Dismiss(); e.sq = null; e.indi = false; e.s.dur = false; e.v.Driven = true; e.rota = 0; } else continue; }
-                Vector3 hedef = Goruluyor || gizli < 4 ? p + (arac ? Vector3.ClampMagnitude(pl.Vehicle.vel * Mathf.Clamp(u / 24f, 0, 4), 90) : Vector3.zero) : sonYer; bool yakin = u < (arac ? 13 : 27) && e.goruyor; e.s.hiz = 18 + Yildiz * 2.4f + (arac && u > 60 ? Mathf.Min(9, ph * .25f) : 0); e.s.dur = false;
+                Vector3 hedef = Goruluyor || gizli < 4 ? p + (arac ? Vector3.ClampMagnitude(pl.Vehicle.vel * Mathf.Clamp(u / 24f, 0, 4), 90) : Vector3.zero) : sonYer; bool yakin = u < (arac ? 13 : e.yavas > 2 ? 60 : 27) && e.goruyor; e.s.hiz = 18 + Yildiz * 2.4f + (arac && u > 60 ? Mathf.Min(9, ph * .25f) : 0); e.s.dur = false;
                 if (yakin && ph < 4) { e.s.dur = true; if (e.v.Speed < 1.2f) { e.indi = true; e.v.Driven = false; e.sq = NHLootFight.Spawn(q + (p - q).normalized * 2.6f, Yildiz >= 4 ? 3 : 2, NHTaraf.Polis, Yildiz < 3 ? 1 : Yildiz < 5 ? 2 : 3, Yildiz > 1, Yildiz > 1, 2.6f); if (e.sq != null) e.sq.arac = e.v; } }
                 // Yakındaysa ve arada bina yoksa doğrudan üstüne sürer; değilse yoldan gider.
                 if (arac && e.goruyor && u < 42) e.s.dogrudan = p + pl.Vehicle.vel * Mathf.Clamp(u / 32f, 0, .9f); else { e.s.dogrudan = null; e.rota -= dt; Vector2 h2 = new Vector2(hedef.x, hedef.z); if (rotaSira <= 0 && e.rota <= 0 && ((e.s.Son - h2).sqrMagnitude > 324 || e.s.Vardi)) { rotaSira = .4f; e.rota = 1.4f; if (e.s.Vardi && gizli > 4) { float a = Random.Range(0, 6.283f); h2 += new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(40f, 90f); } e.s.Rota(h2); } }
@@ -94,6 +100,8 @@ namespace NeonHorizon
             // Tek yıldızda silah yok: yanında durursan ceza yazar.
             if (Yildiz == 1 && ph < 1 && pl.SpeedKmh < 3 && Yakin(15)) { if ((tut += dt) > 3) Yakala(); } else tut = Mathf.Max(0, tut - dt * 2);
         }
+        /// <summary>Barikat dışında, verilen uzaklığın içindeki ekip sayısı.</summary>
+        public static int Kovalayan(float r) { int n = 0; if (me != null) foreach (Ekip e in me.ekip) if (e.v != null && !e.barikat && (e.v.transform.position - me.pl.WorldPos).sqrMagnitude < r * r) n++; return n; }
         private bool Yakin(float r) { foreach (Ekip e in ekip) if (e.v != null && e.goruyor && (e.v.transform.position - pl.WorldPos).sqrMagnitude < r * r) return true; return false; }
         /// <summary>Ekipler iz sürmeyi bırakır: yakındakiler gözden kaybolana kadar yoluna gider.</summary>
         private void Kacti() { isi = 0; Yildiz = 0; Goruluyor = false; tut = 0; foreach (Ekip e in ekip) { if (e.sq != null) e.sq.Dismiss(); e.sq = null; if (e.ses != null) e.ses.Stop(); if (e.v == null || e.barikat) continue; e.indi = false; e.v.Driven = true; e.s.dur = false; e.s.dogrudan = null; e.s.hiz = 11; e.omur = 0; Vector3 q = e.v.transform.position, d = (q - pl.WorldPos).normalized * 260; e.s.Rota(new Vector2(q.x + d.x, q.z + d.z)); } { string ms = NHMetin.Sec("polis", "kaybetti"); NHHud.Toast("İzini kaybettirdin" + (ms != null ? ".  Telsiz: " + ms : "")); }; NHAudio.Play(NHAudio.Sfx.Arrive, .5f); }

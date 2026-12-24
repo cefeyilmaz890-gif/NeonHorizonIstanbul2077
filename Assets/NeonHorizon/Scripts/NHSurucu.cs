@@ -10,6 +10,7 @@ namespace NeonHorizon
         private List<Vector2> yol = new List<Vector2>(); private int i; private float takili, geri, kay, yon = 1; private int takilma;
         public Vector2 Son => yol.Count > 0 ? yol[yol.Count - 1] : new Vector2(v.transform.position.x, v.transform.position.z);
         public int Takilma => takilma;
+        public string Ozet() => "takılma " + takilma + " engel " + engel.ToString("0.0") + "/" + engelU.ToString("0") + " " + engelAd + " geri " + geri.ToString("0.0") + " yol " + yol.Count + (dogrudan != null ? " doğrudan" : "") + (Vardi ? " vardı" : ""); private string engelAd = "";
         public bool acele;   // polis: şerit gözetmez, engelde az yavaşlar
         public bool usul;   // dar sokakta U dönüşü yapmaz, sonraki kavşakta döner
         /// <summary>Yol arkada başlıyorsa önce önündeki kavşağa gider, oradan devam eder.</summary>
@@ -30,7 +31,7 @@ namespace NeonHorizon
             Vardi = (at - me).sqrMagnitude < 81; return new Vector3(at.x, 0, at.y);
         }
 
-        private void Sur(Vector2 g, bool el, float dt) { cikti = new Vector3(g.x, g.y, el ? 1 : 0); if (!yalnizHesap) v.Drive(g, el, false, dt); }
+        private void Sur(Vector2 g, bool el, float dt) { cikti = new Vector3(g.x, g.y, el ? 1 : 0); if (!yalnizHesap) v.Drive(g, el, false, dt, true); }
         private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHSurucu");
         public void Tick(float dt, NHTraffic tr)
         { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
@@ -46,7 +47,7 @@ namespace NeonHorizon
             if ((tara -= dt) < 0)
             {
                 tara = .1f; engelU = 99; if ((engelT -= .1f) <= 0) engel = 0; Vector3 yy = a + r * kay - p; yy.y = 0; yy = Vector3.Slerp(f, yy.normalized, .5f);
-                if (Physics.SphereCast(p + Vector3.up * .95f, .7f, yy, out RaycastHit h, 6 + Mathf.Max(0, s) * .9f, ~(1 << 2), QueryTriggerInteraction.Ignore) && !h.transform.IsChildOf(t) && h.normal.y < .5f) { float x = Vector3.Dot(h.point - p, r); float yeni = kay + (x > 0 ? Mathf.Min(-.6f, x - 2f) : Mathf.Max(.6f, x + 2f)); if (engel == 0 || engel * yeni > 0 || h.distance < 3) engel = Mathf.Clamp(yeni, -3.6f, 3.6f); engelT = 1.6f; engelU = h.distance; }
+                if (Physics.SphereCast(p + Vector3.up * .95f, .7f, yy, out RaycastHit h, 6 + Mathf.Max(0, s) * .9f, ~(1 << 2), QueryTriggerInteraction.Ignore) && !h.transform.IsChildOf(t) && h.normal.y < .5f) { float x = Vector3.Dot(h.point - p, r); float yeni = kay + (x > 0 ? Mathf.Min(-.6f, x - 2f) : Mathf.Max(.6f, x + 2f)); if (engel == 0 || engel * yeni > 0 || h.distance < 3) engel = Mathf.Clamp(yeni, -3.6f, 3.6f); engelT = 1.6f; engelU = h.distance; engelAd = h.transform.name; }
             }
             if (engel != 0) { if (hedefKay == 0 || hedefKay * engel > 0) hedefKay = Mathf.Abs(engel) > Mathf.Abs(hedefKay) ? engel : hedefKay; if (engelU < 6) want = Mathf.Min(want, yarisci || acele ? 13 : 7); }
             kay = Mathf.MoveTowards(kay, hedefKay, dt * 6); a += r * kay; Vector3 e = a - p; float ang = Mathf.Atan2(Vector3.Dot(e, r), Vector3.Dot(e, f)) * Mathf.Rad2Deg; if (Mathf.Abs(ang) > 45) want = Mathf.Min(want, 6);
