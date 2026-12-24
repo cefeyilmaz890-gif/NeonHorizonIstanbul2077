@@ -55,13 +55,13 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 5. **Cızırtı Plak ve Kahve:** içi yapılacak; oturup kahve içilecek, tatlı yenecek.
     **Yapıldı (24 Aralık):** Moda, Şevki Bey Sokağı; plak kasaları, pikap, tezgâh, kahve ve tatlı menüsü, masaya oturma. Defne tezgâhın arkasında.
 6. **Araba çalma: bitti (24 Aralık)** (NHCalma): kapıya yürür, kapıyı açar, sürücüyü koltuktan çekip yere atar (Mixamo "Pulled From Seat"), biner; sürücü söylenir, kalkar, kaçar.
-7. **Arabalar: dört yeni tür eklendi (24 Aralık)**: Şimşek HX, Lodos S, Poyraz V8, Simit Kombi (trafik, park, galeri, çalma). Kalan: minibüs, polis, ambulans, otobüs, kamyon modelleri; eski türlerin kaplaması.
+7. **Arabalar: dört yeni tür eklendi (24 Aralık)**: Şimşek HX, Lodos S, Poyraz V8, Simit Kombi (trafik, park, galeri, çalma). Kalan: minibüs, polis, ambulans, otobüs, kamyon modelleri; eski türlerin kaplaması. **(24.12: kod yazıldı, oyunda DENENMEDİ: altı yeni araç ve iki otobüs hattı.)**
     **Emeği geçenler listesine yazılacak:** Şimşek HX = "CarConcept", Darmstadt Graphics Group / Eric Chadwick, Khronos glTF Sample Assets, CC-BY 4.0 (değiştirildi).
     **Hareketler (24 Aralık):** Rokoko ve Mixamo'dan 23 hareket bağlandı (NHHareket, `hareket` komutu, betik/hareket.py). Çevrilmiş ama henüz bağlanmamış: davul, gitar, piyano, saksafon, rap, komedyen, balıkçı, sigara, yaslanma, nakavt, yalvarma, döner tekme (H:/NeonHorizonDosyaları/Animasyon/ortak). Rokoko zipinde 390 kadar farklı hareket var.
 8. **Camiler:** Çamlıca dışında birkaç büyük caminin içi yapılacak, girilebilecek.
     **Yapıldı (24 Aralık):** Kadıköy, Üsküdar ve Ümraniye camileri; çini, halı, mihrap, minber, avize.
 9. **Ezan:** 5 vakit (sabah, öğle, ikindi, akşam, yatsı), bütün şehirde.
-10. **Silahçı (Silah Dünyası Kadıköy):** yokuş dükkânın içine girmiş, tezgâh ve insanlar gömülü; zemin düzeltilecek, içi dolacak. Düzen örneği GTA 5 silah dükkânı, modeller kendimizin. Diğer şubelere de bakılacak.
+10. **Silahçı (Silah Dünyası Kadıköy):** yokuş dükkânın içine girmiş, tezgâh ve insanlar gömülü; zemin düzeltilecek, içi dolacak. Düzen örneği GTA 5 silah dükkânı, modeller kendimizin. Diğer şubelere de bakılacak. **(24.12: kod yazıldı, oyunda DENENMEDİ: tabanca, SMG, pompalı, tüfek, keskin nişancı, makineli gerçek model; bomba ve roketatar eski.)**
     **Zemin yapıldı (24 Aralık):** 29 mekânın arsası düzlendi, hiçbirine toprak girmiyor. **İçi dolduruldu (24 Aralık):** silah duvarı, cam vitrinler, mermi rafları, kasa, küçük atış poligonu (yalnız görüntü), satıcı sözleri; bütün şubelerde aynı. **Kalan:** eldeki silahların köşeli modellerini gerçekleriyle değiştirmek.
 11. **Kadırga (24 Aralık akşamı yapıldı):** lojistik kampüsü. Önde kapı, havuz üstünde neon kadırga, park; arkada vinçli konteyner sahası; depolarda yükleme rampaları; çatıda kargo dronları.
 12. **Diğer büyük boşluklar** peyzajla doldurulacak.
@@ -77,7 +77,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 19. **Daha çok dükkân:** yemek, kafe, kıyafet, balık malzemecisi, elektronikçi vb.; her türden bir iki tane, alışverişli.
 20. **Sanayi:** açık dükkân içleri, tezgâhlar, liftler, arabayı kaldırıp çalışan ustalar.
 21. **Otoban:** refüj, bariyer, geniş şerit, emniyet şeridi, tabela, aydınlatma.
-22. **Otobanın ortasındaki çocuk parkı** ve yol üstündeki diğer yanlış eşyalar kaldırılacak.
+22. **Otobanın ortasındaki çocuk parkı** ve yol üstündeki diğer yanlış eşyalar kaldırılacak. **(24.12: kod yazıldı, oyunda DENENMEDİ: parklar yoldan kaldırıldı; kalan eşya oyunda ölçülecek.)**
     **Park yapıldı (24 Aralık):** otobanın iki yönü arasındaki 5 blok (1 çocuk parkı) kaldırıldı. **Kalan:** diğer yanlış eşyalar gezilerek aranacak.
 23. **Çocuklarla sohbet:** yaşa uygun, neşeli; zarar görmeme koruması aynen kalır.
 24. **Petrol Ofisi:** elden geçecek, birkaç yerde daha olacak; market içi, alışveriş, sigara.
@@ -97,7 +97,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 36. **Çamlıca Kulesi:** yukarı çıkılabilecek.
 37. **Kadıköy kiliseleri:** gerçekteki 3-4 kilise, içleriyle.
 38. **Kız Kulesi:** çok kaba, güzelleştirilecek.
-39. **Konuşan ile görünen kişi uyuşmuyor:** "Teyze" konuşması genç erkekte çıktı; bütün olaylar ve hitaplar test edilerek denetlenecek.
+39. **Konuşan ile görünen kişi uyuşmuyor:** "Teyze" konuşması genç erkekte çıktı; bütün olaylar ve hitaplar test edilerek denetlenecek. **(24.12: kod yazıldı, oyunda DENENMEDİ: sokak bağırmaları yaşa göre.)**
     **Sokak yapıldı (24 Aralık):** konuşan, yayanın yaş, cinsiyet ve işine göre seçiliyor (NHKim). **Kalan:** görev ve rastgele olay kişileri.
 40. **Şirketler:** lobi ve hikâyenin geçtiği katlara girilebilecek. (Hangileri olduğu varsayım: ASEDEFENSE, STARTECH, CEYBIOTECH, KENTHABITAT.)
 41. **Quickhack'ler:** beğenildi ama kaba; menü, animasyon, efekt, ses ve tepkiler elden geçecek.
@@ -109,8 +109,8 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 45. **Çetelerin gizli depoları:** bodrumlu, gizli girişli, ganimetli.
 46. **Dolmuş** hatları.
 47. **Toplu taşıma:** otobüs, metro, Marmaray, vapur. Önce var olan NHTransit'in ne yaptığına bakılacak.
-48. **Hızlı seyahat noktaları.**
-49. **Taksi:** el etme, durak, telefon; taksimetre, sohbet, yolculuğu atlama.
+48. **Hızlı seyahat noktaları.** **(24.12: kod yazıldı, oyunda DENENMEDİ: duraklardan biletle.)**
+49. **Taksi:** el etme, durak, telefon; taksimetre, sohbet, yolculuğu atlama. **(24.12: kod yazıldı, oyunda DENENMEDİ: haritadan şoförsüz taksi; el etme ve durak yok.)**
 50. **Ana hikâye:** Lara, Kerem, Defne, şirketler; seçimler ve çoklu son.
 51. **Büyük soygunlar:** hazırlık, ekip, plan, uygulama, kaçış.
 52. **Ev ve garaj.**
@@ -132,7 +132,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 66. **Oynayarak deneme:** her büyük parçadan sonra kullanıcı 15-20 dakika oynar, notları işlenir.
 67. **Para dengesi:** fiyatlar ve kazançlar baştan ayarlanacak.
 68. **Unity'siz oyun:** çift tıkla açılan ayrı oyun dosyası; gerçek FPS orada da ölçülecek.
-69. **Kayıt güvenliği:** otomatik kayıt, yedek kayıtlar, güncellemede eski kaydın bozulmaması.
+69. **Kayıt güvenliği:** otomatik kayıt, yedek kayıtlar, güncellemede eski kaydın bozulmaması. **(24.12: kod yazıldı, oyunda DENENMEDİ: otomatik kayıt, son 5 yedek, bozuk kayıttan dönüş.)**
 
 ### 24 Aralık akşamı eklenenler
 
