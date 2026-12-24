@@ -11,7 +11,9 @@ namespace NeonHorizon
         public static float Night { get; private set; }
         [Range(0, 24)] public float hour = 21.5f; public float dayMinutes = 24f; public bool autoWeather = true; public bool raining = true; public int lightCount = 36; public bool reflections = true;
         public Transform focus; public NHStreamer streamer; public bool Fast;
-        private Light sun; private readonly List<Light> pool = new List<Light>(); private readonly List<NHChunkData.L> cand = new List<NHChunkData.L>(); private float icK; private float wet, rain, weatherT = 90f, pickT, probeT, matT; private ParticleSystem ps; private ReflectionProbe probe; private Bloom bloom; private ColorAdjustments color; private WhiteBalance white; private ShadowsMidtonesHighlights smh; private DepthOfField dof; private ScreenSpaceReflectionVolumeSettings ssr; private float talk;
+        private Light sun; private readonly List<Light> pool = new List<Light>(); private readonly List<NHChunkData.L> cand = new List<NHChunkData.L>(); /// <summary>Oyuncu içerideyse 1: iç mekân ışıkları gündüz de yanar.</summary>
+        public static float Ic { get; private set; }
+        private float icK; private float wet, rain, weatherT = 90f, pickT, probeT, matT; private ParticleSystem ps; private ReflectionProbe probe; private Bloom bloom; private ColorAdjustments color; private WhiteBalance white; private ShadowsMidtonesHighlights smh; private DepthOfField dof; private ScreenSpaceReflectionVolumeSettings ssr; private float talk;
         /// <summary>Sohbette arka planı yumuşatmak için.</summary>
         public System.Func<bool> Talking;
         private static readonly Vector4[] haloP = new Vector4[24], haloC = new Vector4[24]; private Transform holoRoot;
@@ -95,7 +97,7 @@ namespace NeonHorizon
             Shader.SetGlobalVector(ITop, ct); Shader.SetGlobalVector(IMid, cm); Shader.SetGlobalVector(IHor, Color.Lerp(ch, cm, .12f)); Shader.SetGlobalVector(ISunD, sd); Shader.SetGlobalVector(ISunC, sc * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.12f, .02f, el)) * (1f - rain * .85f)); Shader.SetGlobalVector(IMoon, md); Shader.SetGlobalFloat(INight, Night); Shader.SetGlobalFloat(ICloud, Mathf.Lerp(.30f, .95f, Mathf.Max(rain, wet * .4f))); Shader.SetGlobalFloat(IRain, rain); Shader.SetGlobalFloat(IT, Time.time % 7200f); Shader.SetGlobalFloat(IFog, fd * 2.2f);
             float gold = day * (1f - Mathf.InverseLerp(.12f, .55f, el)) * (1f - rain * .8f); Color hs = sun.color * sun.intensity;
             Shader.SetGlobalVector("_NHF_Sun", new Vector4(hs.r, hs.g, hs.b, 1f)); Shader.SetGlobalVector("_NHF_Par", new Vector4(Mathf.Lerp(.0011f, .0042f, gold) + rain * .0016f + Night * .0006f, 38f, (.0011f + .0012f * Mathf.Max(rain, wet * .5f)) * Night, .68f));
-            if ((matT -= dt) <= 0) { matT = .1f; NHMaterials.SetTime(Night, wet); icK = Mathf.MoveTowards(icK, NHLife.IcMekan ? 1 : 0, .08f); bloom.intensity.value = Mathf.Lerp(.28f - .1f * gold, .95f, Night) * (1 - .72f * icK); color.postExposure.value = Mathf.Lerp(.28f, .42f, Night) - gold * .16f - .3f * icK; white.temperature.value = gold * 14f - Night * 6f - rain * day * 8f; color.saturation.value = Mathf.Lerp(4f, 12f, Night);
+            if ((matT -= dt) <= 0) { matT = .1f; icK = Ic = Mathf.MoveTowards(icK, NHLife.IcMekan ? 1 : 0, .08f); NHMaterials.SetTime(Night, wet); bloom.intensity.value = Mathf.Lerp(.28f - .1f * gold, .95f, Night) * (1 - .72f * icK); color.postExposure.value = Mathf.Lerp(.28f, .42f, Night) - gold * .16f - .3f * icK; white.temperature.value = gold * 14f - Night * 6f - rain * day * 8f; color.saturation.value = Mathf.Lerp(4f, 12f, Night);
                 Vector4 V(float r, float g, float b, float w) => new Vector4(r, g, b, w); smh.shadows.value = Vector4.Lerp(V(.94f, .98f, 1.06f, .015f), V(.95f, .96f, 1.08f, 0), Night); smh.highlights.value = Vector4.Lerp(V(1.03f, 1f, .95f, 0), V(1f, .98f, 1.02f, 0), Night); }
             talk = Mathf.MoveTowards(talk, Talking != null && Talking() ? 1f : 0f, dt * 2.5f); dof.mode.value = talk > .01f ? DepthOfFieldMode.Gaussian : DepthOfFieldMode.Off; dof.gaussianMaxRadius.value = Mathf.Lerp(.5f, 1.2f, talk); dof.gaussianStart.value = Mathf.Lerp(40f, 6f, talk); dof.gaussianEnd.value = Mathf.Lerp(120f, 32f, talk);
             if (focus == null) return;
@@ -106,7 +108,7 @@ namespace NeonHorizon
 
         private void Pick()
         {
-            float on = Mathf.SmoothStep(0, 1, Night) * (1 - NHMaterials.Kesinti); if (on < .02f) { foreach (Light l in pool) l.enabled = false; Shader.SetGlobalInt("_NHF_N", 0); return; } Vector3 f = focus.position + focus.forward * 14f; const float Max = 130f; cand.Clear();
+            float on = Mathf.Max(Mathf.SmoothStep(0, 1, Night), Ic) * (1 - NHMaterials.Kesinti); if (on < .02f) { foreach (Light l in pool) l.enabled = false; Shader.SetGlobalInt("_NHF_N", 0); return; } Vector3 f = focus.position + focus.forward * 14f; const float Max = 130f; cand.Clear();
             void Scan(List<NHChunkData.L> s) { foreach (NHChunkData.L l in s) if ((l.p - f).sqrMagnitude < Max * Max) cand.Add(l); }
             Scan(NHLandmarks.Lights); foreach (List<NHChunkData.L> s in streamer.ActiveLights()) Scan(s); cand.Sort((x, y) => ((x.p - f).sqrMagnitude / (x.r + 12f)).CompareTo((y.p - f).sqrMagnitude / (y.r + 12f))); float edge = cand.Count > pool.Count ? Mathf.Sqrt((cand[pool.Count].p - f).sqrMagnitude / (cand[pool.Count].r + 12f)) : 1e9f;
             const int Cast = 2; float lim = cand.Count > Cast ? Mathf.Sqrt((cand[Cast].p - f).sqrMagnitude / (cand[Cast].r + 12f)) : 1e9f; int halo = 0;

@@ -124,8 +124,8 @@ namespace NeonHorizon
         {
             Vector3 d = (b - a).normalized; Vector3 r = Vector3.Cross(Mathf.Abs(d.y) > .95f ? Vector3.right : Vector3.up, d).normalized * (w * .5f);
             Vector3 u = Vector3.Cross(d, r).normalized * (w * .5f);
-            Quad(m, a - r - u, a - r + u, b - r + u, b - r - u, col); Quad(m, b + r - u, b + r + u, a + r + u, a + r - u, col);
-            Quad(m, a - r + u, a + r + u, b + r + u, b - r + u, col); Quad(m, a + r - u, a - r - u, b - r - u, b + r - u, col);
+            Quad(m, a - r - u, b - r - u, b - r + u, a - r + u, col); Quad(m, b + r - u, a + r - u, a + r + u, b + r + u, col);
+            Quad(m, a - r + u, b - r + u, b + r + u, a + r + u, col); Quad(m, a + r - u, b + r - u, b - r - u, a - r - u, col);
         }
 
         /// <summary>Loft: z ekseni boyunca kesitler (x yarı genişlik, y alt, y üst). Araba ve tekne gövdeleri.</summary>

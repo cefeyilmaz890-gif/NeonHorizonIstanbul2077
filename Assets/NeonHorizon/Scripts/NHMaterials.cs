@@ -98,7 +98,7 @@ namespace NeonHorizon
             Shader.SetGlobalFloat("_NH_Wet", wet);
             void E(NHMat k, float f) => m[(int)k].SetColor(EmissionColor, emis[(int)k] * (f * (1 - .97f * Kesinti)));
             float win = Mathf.SmoothStep(0, 1, night); E(NHMat.TerrainFar, win); E(NHMat.FacadeApt, win); E(NHMat.FacadeOffice, Mathf.Lerp(.06f, 1, win)); E(NHMat.FacadeGlass, Mathf.Lerp(.05f, 1, win)); E(NHMat.FacadeInd, Mathf.Lerp(.06f, 1, win));
-            E(NHMat.Shop, Mathf.Lerp(.3f, 1, win)); E(NHMat.Neon, Mathf.Lerp(.28f, 1, win)); E(NHMat.Lamp, Mathf.Lerp(.12f, 1, win)); E(NHMat.Sign, Mathf.Lerp(.35f, 1, win)); E(NHMat.Sign2, Mathf.Lerp(.4f, 1, win)); E(NHMat.Ad, Mathf.Lerp(.45f, 1, win));
+            E(NHMat.Shop, Mathf.Lerp(.3f, 1, win)); float ic = Mathf.Max(win, Mathf.Max(NHKulup.Gece, NHAtmosphere.Ic)); E(NHMat.Neon, Mathf.Lerp(.28f, 1, ic)); E(NHMat.Lamp, Mathf.Lerp(.12f, 1, ic)); E(NHMat.Sign, Mathf.Lerp(.35f, 1, ic)); E(NHMat.Sign2, Mathf.Lerp(.4f, 1, ic)); E(NHMat.Ad, Mathf.Lerp(.45f, 1, win));
             void S(NHMat k, float dry, float w) => m[(int)k].SetFloat(Smooth, Mathf.Lerp(dry, w, wet));
             S(NHMat.Street, .42f, .93f); S(NHMat.Avenue, .42f, .93f); S(NHMat.Highway, .4f, .9f); S(NHMat.Pave, .3f, .86f); S(NHMat.Terrain, .1f, .32f);
             Color wc = Color.white * Mathf.Lerp(1f, .62f, wet); wc.a = 1; foreach (NHMat k in new[] { NHMat.Street, NHMat.Avenue, NHMat.Highway, NHMat.Pave }) m[(int)k].SetColor("_BaseColor", wc);
