@@ -114,14 +114,14 @@ namespace NeonHorizon
         }
         private void Kart()
         {
-            liste.Clear(); sira = 0; kartAd = kartAlt = kartHal = ""; if (hedef.tur == NHHedefTur.Yok) return; for (int i = 0; i < Adet; i++) if ((Hepsi[i].tur & hedef.tur) != 0) { if ((NHHack)i == secili) sira = liste.Count; liste.Add((NHHack)i); } if (liste.Count > 0) secili = liste[sira]; NHAudio.Play(NHAudio.Sfx.Click, .15f, 2f);
-            if (hedef.o is NHSiberKisi k) { kartAd = k.Kimlik; kartAlt = k.donanimli ? "DONANIMLI" : "Donanımı yok, telefonu var"; kartHal = k.Hal; } else if (hedef.o is NHTraffic.Car c) { kartAd = c.bike ? "Motosiklet" : NHSave.CarNames[c.type]; kartAlt = "Trafikte"; } else if (hedef.o is NHVehicle v) { kartAd = v.kind == NHVehicle.Kind.Car ? NHSave.CarNames[v.type] : v.kind == NHVehicle.Kind.Bike ? "Motosiklet" : "Tekne"; kartAlt = "Park hâlinde"; } else if (hedef.o is INHSiberHedef a) { kartAd = a.Ad; kartAlt = "Aygıt"; } else { kartAd = "Trafik ışığı"; kartAlt = "Kavşak denetleyicisi"; }
+            liste.Clear(); sira = 0; kartAd = kartAlt = kartHal = ""; if (hedef.tur == NHHedefTur.Yok) return; bool dogal = hedef.o is NHSiberKisi d0 && !d0.donanimli; for (int i = 0; i < Adet && !dogal; i++) if ((Hepsi[i].tur & hedef.tur) != 0) { if ((NHHack)i == secili) sira = liste.Count; liste.Add((NHHack)i); } if (liste.Count > 0) secili = liste[sira]; NHAudio.Play(NHAudio.Sfx.Click, .15f, 2f);
+            if (hedef.o is NHSiberKisi k) { kartAd = k.Kimlik; kartAlt = k.donanimli ? "DONANIMLI" : "İmplantı yok, hacklenemez"; kartHal = k.Hal; } else if (hedef.o is NHTraffic.Car c) { kartAd = c.bike ? "Motosiklet" : NHSave.CarNames[c.type]; kartAlt = "Trafikte"; } else if (hedef.o is NHVehicle v) { kartAd = v.kind == NHVehicle.Kind.Car ? NHSave.CarNames[v.type] : v.kind == NHVehicle.Kind.Bike ? "Motosiklet" : "Tekne"; kartAlt = "Park hâlinde"; } else if (hedef.o is INHSiberHedef a) { kartAd = a.Ad; kartAlt = "Aygıt"; } else { kartAd = "Trafik ışığı"; kartAlt = "Kavşak denetleyicisi"; }
         }
 
         // ------------------------------------------------------------ YÜKLEME
         private void Baslat()
         {
-            if (hedef.tur == NHHedefTur.Yok || liste.Count == 0) return; Tanim t = Hepsi[(int)secili]; if (yukT >= 0) { Mesaj("Önce sıradaki yüklensin"); return; }
+            if (hedef.o is NHSiberKisi d0 && !d0.donanimli) { Mesaj("İmplantı yok, hacklenemez"); NHAudio.Play(NHAudio.Sfx.Click, .5f, .6f); return; } if (hedef.tur == NHHedefTur.Yok || liste.Count == 0) return; Tanim t = Hepsi[(int)secili]; if (yukT >= 0) { Mesaj("Önce sıradaki yüklensin"); return; }
             if (!Acik(secili)) { Mesaj(NHSiber.Isletim == NHSiberId.CirakCip ? "Çırak Çip " + NHSiber.KademeAd[t.kademe] + " ister" : "Bu iş Çırak Çip ister"); NHAudio.Play(NHAudio.Sfx.Click, .5f, .6f); return; } if (Bekleme(secili) > 0) { Mesaj("Daha soğumadı"); return; } if (Bellek < t.bellek) { Mesaj("Bellek yetmiyor"); return; }
             Bellek -= t.bellek; hazir[(int)secili] = Time.time + t.bekle * NHGelisim.Hack * NHSiber.Get(NHStat.HackBekleme); yukHedef = hedef; yukHack = secili; yukT = 0; yukSure = t.yukle * NHGelisim.Hack * NHSiber.Get(NHStat.HackYukleme) * (NHSiber.UstaAcik ? .5f : 1); NHAudio.Play(NHAudio.Sfx.Arrive, .3f, 1.8f);
         }
@@ -147,7 +147,7 @@ namespace NeonHorizon
         public void Insan(NHSiberKisi k, NHHack hack, float sure)
         {
             if (k == null || !k.Hedef) return; Tanim t = Hepsi[(int)hack]; Vector3 p = k.transform.position, uzak = p - s.player.WorldPos; uzak.y = 0; uzak.Normalize(); k.bak = s.player.WorldPos + Vector3.up * 1.6f; Hedef h = new Hedef { tur = NHHedefTur.Insan, o = k, p = k.Gogus };
-            if (t.donanim && !k.donanimli) { k.Ekle(NHHack.Pisst, 1.5f); NHHud.Toast("Donanımı yok: yalnız telefonu titredi"); Haber(hack, h, 0, false); return; }
+            if (!k.donanimli) { NHHud.Toast("İmplantı yok, hacklenemez"); Haber(hack, h, 0, false); return; }
             switch (hack)
             {
                 case NHHack.Pisst: k.bak = p + Vector3.Cross(Vector3.up, uzak) * (UnityEngine.Random.value < .5f ? 6 : -6) + uzak * 3 + Vector3.up * 1.5f; k.Ekle(hack, sure * (k.donanimli ? 1 : .5f)); break;

@@ -62,7 +62,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Yapıldı (24 Aralık):** Kadıköy, Üsküdar ve Ümraniye camileri; çini, halı, mihrap, minber, avize.
 9. **Ezan:** 5 vakit (sabah, öğle, ikindi, akşam, yatsı), bütün şehirde.
 10. **Silahçı (Silah Dünyası Kadıköy):** yokuş dükkânın içine girmiş, tezgâh ve insanlar gömülü; zemin düzeltilecek, içi dolacak. Düzen örneği GTA 5 silah dükkânı, modeller kendimizin. Diğer şubelere de bakılacak.
-    **Zemin yapıldı (24 Aralık):** 29 mekânın arsası düzlendi, hiçbirine toprak girmiyor. **Kalan:** içini doldurmak.
+    **Zemin yapıldı (24 Aralık):** 29 mekânın arsası düzlendi, hiçbirine toprak girmiyor. **İçi dolduruldu (24 Aralık):** silah duvarı, cam vitrinler, mermi rafları, kasa, küçük atış poligonu (yalnız görüntü), satıcı sözleri; bütün şubelerde aynı. **Kalan:** eldeki silahların köşeli modellerini gerçekleriyle değiştirmek.
 11. **Kadırga:** neon çerçeveli boş alan; ne olduğu bulunacak, eksikse tamamlanacak, peyzaj yapılacak.
 12. **Diğer büyük boşluklar** peyzajla doldurulacak.
 13. **Göztepe Hastanesi:** içi yapılacak, girilebilecek.
@@ -148,6 +148,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Güncelleme (24 Aralık):** 63 hazır eşya ve 31 ses eklendi; Kenney binaları çizgi film gibi durduğu için alınmadı. Kullanıcının araba paketleri `C:\Users\ceyhun` altında (free-game-assets-cars, realistic-racing-pack, free-3d-models, shooter-asset-library): madde 7 sırasında lisansına bakılıp 2077 dokunuşuyla eklenecek. **Kalan:** MegaKit cepheleri, Ara insanları.
 
 76. **Kullanıcının 13 Mixamo animasyonu** (`H:\NeonHorizonDosyaları\Animasyon`): yüzme, suda durma, yumruk, tekme, darbe yeme, yere düşme, tırmanma, kayma, içme, düğme, iki yeni dans bağlandı (24 Aralık). **Kalan:** mekik ve boks çalışan insanlar (58, spor salonu), su altı görüntüsü.
+77. **Ripper doktorlar (kullanıcı isteği, 24 Aralık):** Beş çipçi zaten var (Bobin Nazmi, İğne Suna, Kaynakçı Haydar, Dr. Levent Sezen, Kaptan Zehra); implant satıp takıyorlar. **Yapılacak:** gerçek muayenehane içleri (ameliyat koltuğu, robot kollar, ekranlar, implant vitrini), koltuğa oturup takılma sahnesi, takılan implantın Kerem'in üstünde görünmesi, sokakta merdiven altı klinikler, haritada ikon. Kendi adlarımız kullanılır.
 
 İkinci büyük güncellemeye kalanlar: şöhret sistemi, baş düşmanlar, özel günler, şehir sırları.
 
@@ -182,3 +183,8 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 - [ ] **tevy.dev paketi (24 Aralık):** 161 model, hepsi CC0, H:/NeonHorizonDosyaları/YeniModeller/tevy. Araçlar BLENDER_ASSETS/betik/tevyaraba.py ile oyuna çevriliyor. **Polis Devriye oyunda** (NHModels.Polis). **Sırada:** taksi, hatchback, sedan, SUV, ambulans, minibüs, otobüs, SWAT; silah dükkânı vitrinleri.
     Getz için seçilen: Sketchfab "2005 Hyundai Getz (Rally Configure)", Cobalt Design, CC-BY (jenerikte adı yazılacak). Kırmızı 2006 modeli alınmaz: plakasında HUMSTER3D (ücretli site) yazıyor.
     Ford polis arabası kullanılmayacak: 952 bin üçgen, kaplamasında NYPD logoları.
+- [ ] **Yeni arabalar (24 Aralık, ASSET_LIBRARY/cars):** görünüşleri iyi, yaklaşık 18-20 bin üçgen. Tek parça oldukları için tekerlekler kesilip ayrılacak, sonra siberpunk dokunuşu.
+- [ ] **Kıyafet etekleri:** bazı kazak ve tişörtlerin alt kenarı yırtık görünüyor (NPC).
+- [ ] **Jenerik:** CC-BY silahların yapımcıları yazılacak: drollShark, White-Horse, Cpt_Panic, Hafeez Ahmed, HippoStance; Hitansh 3D (tabanca), Pixel Life (mermi kutusu).
+- **Kullanılmayacak:** m40a3_sniper_rifle (içindeki malzeme adları bir ticari oyuna işaret ediyor), metal_gun_rack (aynı şüphe).
+- **Araç:** tevy kaplamaları BLENDER_ASSETS/betik/ktx.cjs ile açılıyor; eşya dönüştürme silah.py, tabela ekleme tabela3.py.

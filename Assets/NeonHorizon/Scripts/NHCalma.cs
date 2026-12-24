@@ -32,12 +32,13 @@ namespace NeonHorizon
             }
             return en > .4f ? en : yedek;
         }
-        private void KapiKur(float hw, float h, float ust0)
+        private void KapiKur(float hw, float h, float ust0) => kapi = KapiYap(arac.transform, arac.basePaint, hw, h, ust0);
+        private static Transform KapiYap(Transform kok, NHCol r, float hw, float h, float ust0)
         {
-            NHMeshBuilder b = new NHMeshBuilder(); NHCol r = arac.basePaint; const float en = 1.02f; float bel = h * .58f, alt = h * .2f;
+            NHMeshBuilder b = new NHMeshBuilder(); const float en = 1.02f; float bel = h * .58f, alt = h * .2f;
             b.Box(NHMat.Paint, new Vector3(0, (alt + bel) * .5f, -en * .5f), new Vector3(.07f, bel - alt, en), r, true); b.Box(NHMat.Solid, new Vector3(.045f, (alt + bel) * .5f, -en * .5f), new Vector3(.03f, bel - alt - .06f, en - .06f), NHCol.Black, true); b.Box(NHMat.Neon, new Vector3(.064f, bel - .1f, -en * .5f), new Vector3(.01f, .02f, en - .2f), NHCol.Cyan, true); b.Box(NHMat.PaintChrome, new Vector3(-.045f, bel - .1f, -en + .16f), new Vector3(.025f, .03f, .16f), NHCol.Chrome, true);
             float ust = h * .88f, eg = Mathf.Max(.02f, hw - ust0); b.Beam(NHMat.Solid, new Vector3(0, bel, -.04f), new Vector3(eg, ust, -.34f), .04f, NHCol.Black); b.Beam(NHMat.Solid, new Vector3(eg, ust, -.34f), new Vector3(eg, ust, -en + .03f), .04f, NHCol.Black); b.Beam(NHMat.Solid, new Vector3(0, bel, -en + .03f), new Vector3(eg, ust, -en + .03f), .04f, NHCol.Black); Vector3 a = new Vector3(0, bel, -.05f), c = new Vector3(eg, ust, -.34f), d = new Vector3(eg, ust, -en + .03f), e = new Vector3(0, bel, -en + .03f); b.Quad(NHMat.IcCam, a, c, d, e, NHCol.White); b.Quad(NHMat.IcCam, e, d, c, a, NHCol.White);
-            GameObject g = b.ToObject("Kapi", arac.transform, true); kapi = g.transform; kapi.localPosition = new Vector3(-hw - .02f, 0, .72f); kapi.localRotation = Quaternion.identity; b = new NHMeshBuilder(); float xa = -hw - .006f, xb = -ust0 - .006f, z0 = .68f, z1 = .72f - en + .04f, yu = h * .86f; b.Quad(NHMat.Solid, new Vector3(xa, alt + .03f, z0), new Vector3(xa, bel, z0), new Vector3(xa, bel, z1), new Vector3(xa, alt + .03f, z1), NHCol.Black); b.Quad(NHMat.Solid, new Vector3(xa, bel, z0), new Vector3(xb, yu, z0 - .3f), new Vector3(xb, yu, z1), new Vector3(xa, bel, z1), NHCol.Black); b.Box(NHMat.Neon, new Vector3(xa, alt + .05f, .72f - en * .5f), new Vector3(.012f, .02f, en - .16f), NHCol.Cyan, true); b.ToObject("KapiBosluk", kapi, false).transform.SetParent(arac.transform, false);
+            GameObject g = b.ToObject("Kapi", kok, true); Transform kapi = g.transform; kapi.localPosition = new Vector3(-hw - .02f, 0, .72f); kapi.localRotation = Quaternion.identity; b = new NHMeshBuilder(); float xa = -hw - .006f, xb = -ust0 - .006f, z0 = .68f, z1 = .72f - en + .04f, yu = h * .86f; b.Quad(NHMat.Solid, new Vector3(xa, alt + .03f, z0), new Vector3(xa, bel, z0), new Vector3(xa, bel, z1), new Vector3(xa, alt + .03f, z1), NHCol.Black); b.Quad(NHMat.Solid, new Vector3(xa, bel, z0), new Vector3(xb, yu, z0 - .3f), new Vector3(xb, yu, z1), new Vector3(xa, bel, z1), NHCol.Black); b.Box(NHMat.Neon, new Vector3(xa, alt + .05f, .72f - en * .5f), new Vector3(.012f, .02f, en - .16f), NHCol.Cyan, true); b.ToObject("KapiBosluk", kapi, false).transform.SetParent(kok, false); return kapi;
         }
         private static void Klip(NHHumanoid h, string ad, float sn, float bas = 0) { if (h is NHRig r) r.Oyna(ad, sn, .1f, bas); }
         private IEnumerator Yer(Transform t, Vector3 a, Vector3 b, float sn, NHHumanoid yuruyen = null) { for (float s = 0; s < sn;) { float dt = Time.deltaTime; s += dt; if (t == null || arac == null) yield break; float k = Mathf.Clamp01(s / sn); t.position = Vector3.Lerp(a, b, k * k * (3 - 2 * k)); if (yuruyen != null) yuruyen.Animate((b - a).magnitude / sn, true, dt); yield return null; } }
@@ -67,7 +68,7 @@ namespace NeonHorizon
         private IEnumerator Otur(NHRig r, float hw, float zem, float boy, bool gir)
         {
             if (r == null) yield break; Transform v = arac.transform, o = pl.transform; Vector3 Y(float x, float y, float z) => v.TransformPoint(new Vector3(x, y, z)); r.Birak(); r.Animate(0, true, .02f); o.position = Y(-hw - .46f, zem, -.02f); o.rotation = Quaternion.LookRotation(v.forward);
-            float kx = -hw * .45f, ky = zem + Mathf.Clamp((arac.type == NHModels.Taxi ? Mathf.Min(boy, 1.4f) : boy) - .93f, .36f, .72f), sn = gir ? 1.15f : 1f, hs = .93f; bool kapan = false; for (float s = 0; s < sn; s += Time.deltaTime)
+            float kx = -hw * .45f, ky = zem + Mathf.Clamp(Tavan(arac, boy) - .93f, .36f, .72f), sn = gir ? 1.15f : 1f, hs = .93f; bool kapan = false; for (float s = 0; s < sn; s += Time.deltaTime)
             {
                 if (arac == null || r == null) { if (r != null) r.ikW = 0; yield break; } float t = s / sn; if (!gir) t = 1 - t; r.Animate(0, true, Time.deltaTime);
                 float a = S(t, .02f, .4f), b = S(t, .2f, .66f), c = S(t, .58f, .94f); Vector3 u = v.up; r.ikW = gir ? S(t, 0, .1f) : 1;
@@ -117,6 +118,33 @@ namespace NeonHorizon
             }
             Bitir(false);
         }
+        // ------------------------------------------------------------ EKİPLERİN İNİŞİ
+        private static readonly System.Collections.Generic.Dictionary<int, Vector2> olcu = new System.Collections.Generic.Dictionary<int, Vector2>();
+        /// <summary>Polis gibi NPC'lerin araçtan inişi. sira 0 sürücü (sol ön), 1 sağ ön, 2 sol arka, 3 sağ arka. devam false olursa (vuruldu) hareket kesilir.</summary>
+        public static IEnumerator InisNpc(Transform o, NHRig r, NHVehicle arac, int sira, System.Func<bool> devam, System.Action bitti)
+        {
+            Transform v = arac.transform; Bounds kt = Kutu(arac); float boy = Mathf.Clamp(kt.max.y, 1.05f, 1.9f); if (!olcu.TryGetValue(arac.type, out Vector2 en)) { float w = Mathf.Clamp(SolYuz(arac, boy * .25f, boy * .55f, Mathf.Min(-kt.min.x, 1)), .7f, 1.2f); olcu[arac.type] = en = new Vector2(w, Mathf.Min(w, SolYuz(arac, boy * .8f, boy * .9f, w - .16f))); }
+            float hw = en.x, x0 = sira % 2 == 0 ? 1 : -1, dz = sira > 1 ? -.98f : 0; if (sira > 1) { o.gameObject.SetActive(false); yield return new WaitForSeconds(.55f); } else yield return new WaitForSeconds(sira * .18f); if (arac == null || !devam()) { bitti(); yield break; }
+            // Sağ taraf, sol tarafın aynası: kapı da kişi de aynı köke göre kurulur
+            GameObject kok = new GameObject("InisKapi"); kok.transform.SetParent(v, false); kok.transform.localPosition = new Vector3(0, 0, dz); kok.transform.localScale = new Vector3(x0, 1, 1); Transform kapi = KapiYap(kok.transform, arac.basePaint, hw, boy, en.y);
+            Vector3 Y(float x, float y, float z) => v.TransformPoint(new Vector3(x * x0, y, z + dz)); float zem = Mathf.Clamp(Zem(Y(-hw - .46f, 0, 0)) - v.position.y, -.35f, .35f), kx = -hw * .45f, ky = zem + Mathf.Clamp(Tavan(arac, boy) - .93f, .36f, .72f); const float hs = .93f, sn = .95f;
+            NHSes.Cal("door_open", .4f); if (r != null) { r.Birak(); r.Animate(0, true, .02f); } o.position = Y(-hw - .46f, zem, -.02f); o.rotation = Quaternion.LookRotation(v.forward);
+            for (float s = 0; s < sn; s += Time.deltaTime)
+            {
+                if (arac == null || o == null || !devam()) break; if (!o.gameObject.activeSelf) o.gameObject.SetActive(true); kapi.localRotation = Quaternion.Euler(0, 68 * S(s, 0, .28f), 0); if (r != null)
+                {
+                    float t = 1 - s / sn, a = S(t, .02f, .4f), b = S(t, .2f, .66f), c = S(t, .58f, .94f); Vector3 u = v.up; r.Animate(0, true, Time.deltaTime); r.ikW = 1;
+                    Vector3 ic = Vector3.Lerp(Y(-hw - .34f, zem + .09f, .02f), Y(kx + .12f, zem + .3f, .56f), a) + u * (.26f * Mathf.Sin(a * Mathf.PI)), dis = Vector3.Lerp(Y(-hw - .6f, zem + .09f, -.06f), Y(kx - .13f, zem + .3f, .5f), c) + u * (.24f * Mathf.Sin(c * Mathf.PI)), eIc = Y(kx + .12f, ky + .4f, .42f), eDis = Vector3.Lerp(Y(-hw - .02f, boy * .72f, .5f), Y(kx - .14f, ky + .4f, .42f), S(t, .7f, .95f)); float wIc = S(t, .25f, .6f), wDis = S(t, .05f, .3f);
+                    if (x0 > 0) { r.ikAyakR = ic; r.ikAyakL = dis; r.ikR = eIc; r.ikL = eDis; r.ikElR = wIc; r.ikElL = wDis; } else { r.ikAyakL = ic; r.ikAyakR = dis; r.ikL = eIc; r.ikR = eDis; r.ikElL = wIc; r.ikElR = wDis; }
+                    r.ikKalca = Vector3.Lerp(Y(-hw - .46f, zem + hs, -.02f), Y(kx, ky, -.02f), b) - u * (.1f * Mathf.Sin(b * Mathf.PI)); r.ikEgil = 36 * Mathf.Sin(b * Mathf.PI) - 8 * S(t, .8f, 1);
+                }
+                yield return null;
+            }
+            if (r != null) r.ikW = 0; if (arac != null && o != null && devam()) { Vector3 a = o.position, b = Y(-hw - .8f, zem, -.62f); Don(o, b - a); for (float s = 0; s < .3f; s += Time.deltaTime) { if (o == null || !devam()) break; o.position = Vector3.Lerp(a, b, s / .3f); if (r != null) r.Animate((b - a).magnitude / .3f, true, Time.deltaTime); yield return null; } }
+            bitti(); for (float s = 0; s < .24f && kapi != null; s += Time.deltaTime) { kapi.localRotation = Quaternion.Euler(0, 68 * (1 - s / .24f), 0); yield return null; } if (kok != null) Destroy(kok); NHSes.Cal("car_door_slam", .4f);
+        }
+        /// <summary>Tepe lambası ve taksi tabelası tavan sayılmaz.</summary>
+        private static float Tavan(NHVehicle a, float boy) => a.type == NHModels.Polis ? 1.29f : a.type == NHModels.Taxi ? Mathf.Min(boy, 1.4f) : a.polis ? Mathf.Min(boy, a.type == NHModels.Suv ? 1.62f : 1.4f) : boy;
         private static float Zem(Vector3 p) => NHWorld.SurfaceY(p.x, p.z);
         private static void Don(Transform t, Vector3 d) { d.y = 0; if (d.sqrMagnitude > .01f) t.rotation = Quaternion.LookRotation(d); }
         private void Bitir(bool bin) { Goster(); if (kapi != null) Destroy(kapi.gameObject); if (arac != null) { Transform q = arac.transform.Find("KapiBosluk"); if (q != null) Destroy(q.gameObject); } if (surucu != null) Destroy(surucu.gameObject); surucu = null; kapi = null; NHVehicle v = arac; arac = null; pl.CalmaBitti(bin ? v : null); }

@@ -16,7 +16,7 @@ namespace NeonHorizon
         /// <summary>Birlikte hareket eden grup. Spawn döndürür; olay kodu sonucu buradan izler.</summary>
         public class Squad
         {
-            public NHTaraf side; public int level, pending, alive, killed, fled, surrendered; public bool hostile, over; internal bool alerted; public Squad rival; public Vector3 center; public float radius; internal System.Action<Squad> done;
+            public NHTaraf side; public int level, pending, alive, killed, fled, surrendered; public bool hostile, over; internal bool alerted; public Squad rival; public Vector3 center; public float radius; internal System.Action<Squad> done; internal NHVehicle arac; internal int inen;
             /// <summary>Hâlâ savaşabilecekler (doğmayı bekleyenler dahil).</summary>
             public int Active => alive + pending;
             /// <summary>Grubu verilen noktaya karşı uyarır.</summary>
@@ -28,7 +28,7 @@ namespace NeonHorizon
         }
         private class Unit
         {
-            public Transform root, gun; public MeshFilter gunF; public MeshRenderer gunR; public NHHumanoid h; public NHRig rig; public CharacterController cc; public int variant, wpn, mag, burst, shape = -1; public bool on, los, hasCover, arrived, counted; public Squad sq; public St st; public Unit foe;
+            public Transform root, gun; public MeshFilter gunF; public MeshRenderer gunR; public NHHumanoid h; public NHRig rig; public CharacterController cc; public int variant, wpn, mag, burst, shape = -1; public bool on, los, hasCover, arrived, counted, inis; public Squad sq; public St st; public Unit foe;
             public float hp, hpMax, ar, t, react, think, cool, seen, settle, flinch, low, vy, yaw, coverT, probe, steer, side, stuck, showHp, tilt, still; public Vector3 pos, goal, cover, peek, vel, knock, last;
         }
         private struct Wpn { public float gap, dmg, err, range, reload, pitch; public int min, max, mag, pellets, shape, item; }
@@ -142,7 +142,7 @@ namespace NeonHorizon
         private void Birth(Squad s)
         {
             s.pending--; if (!Place(s, out Vector3 p)) { Check(s); return; } Unit u = Get(Variant(s.side)); if (u == null) { Check(s); return; } int z = (int)NHLootSystem.Zorluk; s.alive++; u.sq = s; u.on = true; u.counted = false; u.pos = u.goal = u.last = p; u.cc.enabled = false; u.root.position = p; u.cc.enabled = true; u.yaw = Random.Range(0, 360f); u.root.rotation = Quaternion.Euler(0, u.yaw, 0); u.root.gameObject.SetActive(true);
-            u.hp = u.hpMax = (70 + 25 * s.level) * zHp[z]; u.ar = (s.side == NHTaraf.Polis ? 25 : s.side == NHTaraf.Sirket ? 45 : 0) + (s.level - 1) * 25; u.wpn = Pick(s.side, s.level); u.mag = W[u.wpn].mag; u.gun.gameObject.SetActive(true); Arm(u); u.foe = null; u.los = u.hasCover = false; u.low = u.vy = u.flinch = u.tilt = u.showHp = u.seen = u.coverT = u.probe = u.still = 0; u.burst = 0; u.cool = Random.Range(.2f, .9f); u.side = Random.value < .5f ? -1 : 1; u.think = Random.Range(0, .2f); u.vel = u.knock = Vector3.zero; if (u.rig != null) u.rig.low = 0; Go(u, s.alerted ? St.FarkEt : St.Bekle); u.react = zReact[z] * Random.Range(.6f, 1.6f);
+            u.hp = u.hpMax = (70 + 25 * s.level) * zHp[z]; u.ar = (s.side == NHTaraf.Polis ? 25 : s.side == NHTaraf.Sirket ? 45 : 0) + (s.level - 1) * 25; u.wpn = Pick(s.side, s.level); u.mag = W[u.wpn].mag; u.gun.gameObject.SetActive(true); Arm(u); u.foe = null; u.los = u.hasCover = false; u.low = u.vy = u.flinch = u.tilt = u.showHp = u.seen = u.coverT = u.probe = u.still = 0; u.burst = 0; u.cool = Random.Range(.2f, .9f); u.side = Random.value < .5f ? -1 : 1; u.think = Random.Range(0, .2f); u.vel = u.knock = Vector3.zero; if (u.rig != null) u.rig.low = 0; Go(u, s.alerted ? St.FarkEt : St.Bekle); u.react = zReact[z] * Random.Range(.6f, 1.6f); u.inis = false; if (s.arac != null && s.inen < 4) { u.inis = true; u.cc.enabled = false; u.gun.gameObject.SetActive(false); StartCoroutine(NHCalma.InisNpc(u.root, u.rig, s.arac, s.inen++, () => u.on && u.inis, () => { if (!u.on) { if (u.rig != null) u.rig.ikW = 0; return; } u.inis = false; u.pos = u.goal = u.last = u.root.position; u.yaw = u.root.eulerAngles.y; u.cc.enabled = true; u.gun.gameObject.SetActive(true); })); }
         }
         private void Off(Unit u) { if (!u.on) return; u.on = false; u.foe = null; u.root.gameObject.SetActive(false); foreach (Unit x in units) if (x.foe == u) x.foe = null; if (!u.counted) { u.counted = true; u.sq.alive--; } }
         private void Check(Squad s) { if (s.over || s.Active > 0) return; s.over = true; squads.Remove(s); if (s.hostile && s.side != NHTaraf.Polis && s.killed + s.fled + s.surrendered > 1) NHHaber.Olay("çatışma", player.WorldPos, (s.killed + s.fled + s.surrendered).ToString()); s.done?.Invoke(s); }
@@ -198,7 +198,7 @@ namespace NeonHorizon
         }
         private void Step(Unit u, float dt)
         {
-            Vector3 pp = player.WorldPos; float pd = (u.pos - pp).magnitude; if (pd > 170) { Squad s = u.sq; if (!u.counted) s.fled++; Off(u); Check(s); return; }
+            if (u.inis) { u.pos = u.root.position; return; } Vector3 pp = player.WorldPos; float pd = (u.pos - pp).magnitude; if (pd > 170) { Squad s = u.sq; if (!u.counted) s.fled++; Off(u); Check(s); return; }
             NHVehicle car = player.Vehicle; if (car != null && car.Speed > 7 && pd < 5) { Vector3 q = u.pos - car.transform.position; if (Mathf.Abs(q.y) < 2 && Mathf.Abs(Vector3.Dot(q, car.transform.right)) < 1.2f && Mathf.Abs(Vector3.Dot(q, car.transform.forward)) < 2.7f) { u.sq.hostile = true; Alert(u.sq, car.transform.position); NHAudio.Play(NHAudio.Sfx.Door, .8f, .7f); Die(u, car.vel * .55f + Vector3.up * 2.2f); return; } }
             u.t += dt; u.cool -= dt; u.coverT -= dt; u.showHp -= dt; u.flinch -= dt; u.tilt = Mathf.MoveTowards(u.tilt, 0, dt * 3); if ((u.think -= dt) <= 0) Think(u); float dist = (Foot(u) - u.pos).magnitude; u.seen = u.los ? 0 : u.seen + dt; if (u.st >= St.FarkEt && u.st < St.Kac && !HasTarget(u)) { u.hasCover = false; u.burst = 0; Go(u, St.Bekle); }
             float speed = 0, wantLow = 0; bool aim = false; int z = (int)NHLootSystem.Zorluk; bool canShoot = u.foe != null || shooters < zGuns[z];

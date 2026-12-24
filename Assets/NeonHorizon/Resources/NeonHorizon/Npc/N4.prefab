@@ -84,6 +84,15 @@ MonoBehaviour:
   aim: 0
   npc: 1
   hipK: 0.87961143
+  ikW: 0
+  ikEgil: 0
+  ikElL: 0
+  ikElR: 0
+  ikKalca: {x: 0, y: 0, z: 0}
+  ikAyakL: {x: 0, y: 0, z: 0}
+  ikAyakR: {x: 0, y: 0, z: 0}
+  ikL: {x: 0, y: 0, z: 0}
+  ikR: {x: 0, y: 0, z: 0}
 --- !u!1 &626813167064624897
 GameObject:
   m_ObjectHideFlags: 0

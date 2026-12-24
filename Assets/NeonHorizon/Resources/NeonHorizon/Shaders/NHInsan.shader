@@ -170,7 +170,7 @@ Shader "NeonHorizon/Insan"
                 #if defined(_NORMALMAP)
                 s.normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), _BumpScale);
                 #endif
-                if (tur == 0) { float g = saturate((1.0 - i.c.a) * 2.0); s.albedo = t.rgb * lerp(1.0, float3(.42, .45, .50), g * .75); s.smoothness = _Smoothness * lerp(1.0, .7, g) + saturate(t.r - t.g * 1.9) * .15; }
+                if (tur == 0) { float g = saturate((1.0 - i.c.a) * 2.0); s.albedo = t.rgb * i.c.rgb * lerp(1.0, float3(.42, .45, .50), g * .75); s.smoothness = _Smoothness * lerp(1.0, .7, g) + saturate(t.r - t.g * 1.9) * .15; }
                 else if (tur == 1 || tur == 4)
                 {
                     s.albedo = tur == 4 ? i.c.rgb * t.rgb : lerp(i.c.rgb * t.a * 2.0, t.rgb, i.c.a); float yk = saturate(1.0 - uzak / 9.0); [branch] if (yk > .01) { float3 k = SAMPLE_TEXTURE2D(_DetailAlbedoMap, sampler_BaseMap, uv * _OcclusionStrength).xyz * 2.0 - 1.0; s.normalTS = normalize(s.normalTS + float3(k.xy * .55 * yk, 0)); s.albedo *= 1.0 - (1.0 - k.z) * 1.2 * yk; }
@@ -180,8 +180,10 @@ Shader "NeonHorizon/Insan"
                 else if (tur == 3) s.albedo = t.rgb;
                 else { float tel = frac(t.a * 37.0); s.albedo = i.c.rgb * lerp(1.2, 3.4, tel) + .006; s.normalTS = normalize(float3((tel - .5) * 1.1, (t.r - .6), 1)); }
                 s.albedo *= _BaseColor.rgb; s.albedo = min(s.albedo, .88);
+                // Implantlar: _Metallic 1 ise doku alfasi 1 ten, .5 metal, 0 isik
+                float isik = 0; if (_Metallic > .5 && (tur == 0 || tur == 3)) { float mt = saturate((1.0 - t.a) * 2.5); isik = saturate(1.0 - t.a * 4.0); s.albedo = lerp(s.albedo, t.rgb, mt); s.metallic = .5 * mt * (1.0 - isik); s.smoothness = lerp(s.smoothness, .72, mt); }
                 InputData d; InitializeInputData(input, s.normalTS, d); InitializeBakedGIData(input, d);
-                half4 c = UniversalFragmentPBR(d, s, IsSpecularSetup(), UseSpecularHighlights(), UseAlphaPremultiply(), false, ReceiveShadows(), IsSurfaceTypeTransparent(), UseEnvironmentReflections());
+                half4 c = UniversalFragmentPBR(d, s, IsSpecularSetup(), UseSpecularHighlights(), UseAlphaPremultiply(), false, ReceiveShadows(), IsSurfaceTypeTransparent(), UseEnvironmentReflections()); c.rgb += t.rgb * isik * 7.0;
                 Light L = GetMainLight(d.shadowCoord, d.positionWS, d.shadowMask); float nl = dot(d.normalWS, L.direction), vl = saturate(dot(d.viewDirectionWS, -L.direction));
                 if (tur == 0) { float sar = saturate((nl + .4) / 1.4) - saturate(nl); c.rgb += s.albedo * L.color * float3(.62, .20, .11) * sar * (.35 + .65 * L.shadowAttenuation) * .8; }   // deri altı saçılma
                 else if (tur == 2 || tur == 5) c.rgb += s.albedo * L.color * L.shadowAttenuation * pow(vl, 6.0) * .8;   // saç arasından geçen ışık

@@ -15,17 +15,19 @@ namespace NeonHorizon
 
         /// <summary>Beyaz liste: 1-16 ve 20-39 yetişkin. 40-43 çocuk; listede olmayan her tür de çocuk gibi korunur.</summary>
         public static bool Yetiskin(int v) => v >= 1 && v <= 16 || v >= 20 && v <= 39;
-        public static bool Donanimli(int v) => Yetiskin(v) && NHSiberOlcu.Hepsi.ContainsKey(v);
+        public static bool Donanimli(int v) => Yetiskin(v) && System.Array.IndexOf(Dogal, v) < 0;
+        /// <summary>İmplantsız azınlık: 36 yetişkin türün 6'sı. Bunlar hacklenemez.</summary>
+        private static readonly int[] Dogal = { 3, 4, 7, 12, 26, 36 };
 
         /// <summary>NHModels.MakeHuman'dan bir kez çağrılır: kişiyi hedef listesine alır, donanımı varsa parçalarını takar.</summary>
         public static NHHumanoid Tak(NHHumanoid h, int v)
         {
             if (h == null) return h; NHSiberKisi k = h.gameObject.AddComponent<NHSiberKisi>(); k.Kur(h, v); if (!k.donanimli) return h;
-            NHSiberOlcu.Kisi o = NHSiberOlcu.Hepsi[v]; if (neon != NHMaterials.Get(NHMat.Neon)) { mesh.Clear(); neon = NHMaterials.Get(NHMat.Neon); }
+            if (!NHSiberOlcu.Hepsi.TryGetValue(v, out NHSiberOlcu.Kisi o)) return h; if (neon != NHMaterials.Get(NHMat.Neon)) { mesh.Clear(); neon = NHMaterials.Get(NHMat.Neon); }
             Transform[] t = h.GetComponentsInChildren<Transform>(true); yeni.Clear();
             for (int i = 0; i < o.p.Length; i++)
             {
-                NHSiberOlcu.Parca p = o.p[i]; Transform b = Bul(t, Kemik[p.tur, p.sag ? 1 : 0]); if (b == null) continue;
+                NHSiberOlcu.Parca p = o.p[i]; if (p.tur < 6) continue;   /* yüz, boyun, kol ve el implantları modelin kendisinde */ Transform b = Bul(t, Kemik[p.tur, p.sag ? 1 : 0]); if (b == null) continue;
                 if (!mesh.TryGetValue(v * 8 + i, out KeyValuePair<Mesh, Material[]> e) || e.Key == null) { NHMeshBuilder m = new NHMeshBuilder(); Yap(m, p, o.stil, v); Mesh q = m.ToMesh("Siber_" + v + "_" + i, out Material[] mats); mesh[v * 8 + i] = e = new KeyValuePair<Mesh, Material[]>(q, mats); }
                 GameObject g = new GameObject("Siber") { layer = 2 }; g.transform.SetParent(b, false); g.AddComponent<MeshFilter>().sharedMesh = e.Key; MeshRenderer r = g.AddComponent<MeshRenderer>(); r.sharedMaterials = e.Value; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; yeni.Add(r);
             }

@@ -182,6 +182,20 @@ namespace NeonHorizon
         }
         /// <summary>Yeni arabalar: dizili gündüz ve gece, park hâli, içeriden, sürüş, modifiyeli. Kayda yazmaz.</summary>
         /// <summary>Polis devriyesi: gündüz, gece, tepe lambası; sonra yıldız verip gelen ekiplere bakar.</summary>
+        /// <summary>Yetişkin NPC'lerin yüz ve kol implantlarını yakından çeker, implantsızların hacklenemediğini dener.</summary>
+        public static IEnumerator Implant(NeonHorizonGame g)
+        {
+            typeof(NHSave).GetField("kilit", All | System.Reflection.BindingFlags.Static).SetValue(null, true); NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 11; NHPlayer pl = Al<NHPlayer>(g, "player"); yield return new WaitForSecondsRealtime(2); Vector3 o = pl.transform.position; Quaternion q = pl.transform.rotation * Quaternion.Euler(0, 90, 0); pl.Frozen = true; pl.Beden.gameObject.SetActive(false); Al<NHHud>(g, "hud").enabled = false;
+            GameObject kok = new GameObject("implant"), kg = new GameObject("tcam"); Camera c = kg.AddComponent<Camera>(); c.CopyFrom(pl.cam); c.depth = 50; c.nearClipPlane = .05f; UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(c).renderPostProcessing = true; int[] no = { 1, 2, 3, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 38, 39 }; int donanimli = 0; for (int i = 1; i < 40; i++) if (NHSiberGorunum.Donanimli(i)) donanimli++; Yaz("implantli tur " + donanimli);
+            for (int s = 0; s < no.Length; s += 8)
+            {
+                List<NHHumanoid> l = new List<NHHumanoid>(); for (int i = 0; i < 8; i++) { NHHumanoid h = NHModels.MakeHuman(no[s + i], kok.transform); Vector3 p = o + q * new Vector3((i - 3.5f) * .62f, 0, 4); p.y = NHWorld.SurfaceY(p.x, p.z); h.transform.position = p; h.transform.rotation = q * Quaternion.Euler(0, 180, 0); h.Animate(0, true, .02f); l.Add(h); }
+                for (int k = 0; k < 3; k++) { at.hour = k == 2 ? 21.5f : 11; Vector3 b = l[3].transform.position + q * new Vector3(.31f, 0, 0); if (k == 0) { c.fieldOfView = 34; b += Vector3.up * 1.6f; c.transform.position = b + q * new Vector3(0, .02f, -4.6f); c.transform.LookAt(b); c.fieldOfView = 22; } else { b += Vector3.up * 1.0f; c.transform.position = b + q * new Vector3(0, .25f, -4.6f); c.transform.LookAt(b); c.fieldOfView = 34; } for (int f = 0; f < 10; f++) { foreach (NHHumanoid h in l) h.Animate(0, true, Time.deltaTime); yield return null; } yield return new WaitForEndOfFrame(); Foto("imp_" + s / 8 + "abc"[k]); }
+                if (s == 0) { NHSiberHack hk = NHSiberSistem.I.hack; foreach (int j in new[] { 1, 2 }) { NHSiberKisi ks = l[j].GetComponent<NHSiberKisi>(); foreach (NHHack hh in new[] { NHHack.Pisst, NHHack.Pisst + 1, NHHack.Pisst + 2 }) { hk.Insan(ks, hh, 3); } Yaz("hack N" + no[j] + " donanim " + ks.donanimli + " etkilendi " + ks.EtkiVar); } }
+                foreach (NHHumanoid h in l) Object.Destroy(h.gameObject); yield return null;
+            }
+            Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
         public static IEnumerator PolisArac(NeonHorizonGame g)
         {
             typeof(NHSave).GetField("kilit", All | System.Reflection.BindingFlags.Static).SetValue(null, true); NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 11; NHPlayer pl = Al<NHPlayer>(g, "player"); yield return new WaitForSecondsRealtime(3); Vector3 o = pl.transform.position; float yw = pl.transform.eulerAngles.y; Quaternion q = Quaternion.Euler(0, yw, 0);
@@ -192,6 +206,8 @@ namespace NeonHorizon
             yield return Cek("a_on", new Vector3(-2.8f, 1f, 4.4f)); yield return Cek("b_yan", new Vector3(-5f, .5f, 0)); yield return Cek("c_arka", new Vector3(2.4f, 1.2f, -4.6f)); at.hour = 21.5f; yield return new WaitForSecondsRealtime(1.5f); yield return Cek("d_gece", new Vector3(3f, .8f, 4.3f));
             Object.Destroy(kg); at.hour = 11; pl.Beden.gameObject.SetActive(true); pl.Frozen = false; Object.Destroy(v.gameObject); yield return null; for (int i = 0; i < 5; i++) { NHPolis.Suc(pl.WorldPos, 60, "test"); yield return new WaitForSecondsRealtime(2.5f); }
             float enY = 999; int n = 0; for (float t = 0; t < 22; t += .5f) { n = 0; foreach (NHVehicle a in NHVehicle.All) if (a.polis) { n++; if (a.type == NHModels.Polis) enY = Mathf.Min(enY, (a.transform.position - pl.transform.position).magnitude); } if (enY < 16) break; yield return new WaitForSecondsRealtime(.5f); }
+            { NHVehicle a = null; float en = 45; Camera ic = null; for (float t = 0; t < 30 && ic == null; t += .1f) { foreach (NHVehicle x in NHVehicle.All) if (x.polis && x.transform.Find("InisKapi") != null) a = x; if (a != null) { ic = new GameObject("icam").AddComponent<Camera>(); ic.CopyFrom(pl.cam); ic.depth = 50; ic.fieldOfView = 55; } else yield return new WaitForSecondsRealtime(.1f); }
+              if (a == null) Yaz("HATA inis goruntulenemedi " + en); else for (int i = 0; i < 8; i++) { Vector3 b = a.transform.position + Vector3.up * .8f; ic.transform.position = b + a.transform.rotation * new Vector3(-2.6f, 1.6f, 4.2f); ic.transform.LookAt(b); yield return new WaitForEndOfFrame(); Foto("pol_i" + i); yield return new WaitForSeconds(.13f); } if (ic != null) { Yaz("inis kapisi goruldu"); yield return new WaitForSeconds(.8f); Yaz("kalan kapi " + (a.transform.Find("InisKapi") != null)); Object.Destroy(ic.gameObject); } }
             Yaz("polis yildiz " + NHPolis.Yildiz + " arac " + n + " en yakin devriye " + enY.ToString("0") + " m"); yield return new WaitForEndOfFrame(); Foto("pol_e_takip"); Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
         }
         public static IEnumerator Arabalar(NeonHorizonGame g)
