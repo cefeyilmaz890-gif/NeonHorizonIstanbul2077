@@ -72,24 +72,36 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 15. **Optimum AVM:** aynı şekilde, içinde dükkânlar olacak.
 16. **Before Life:** içi baştan tasarlanacak, çok kütük duruyor.
 17. **Dans pisti:** ücretsiz dans animasyonları kurulup optimize edilecek.
+    **Bitti (25 Aralık):** BeforeLife pistinde 24 kişi, sekizden fazla mocap dansıyla dans ediyor; oyunda 86 FPS ölçüldü.
 18. **Park hâlindeki araçlara** binilebilecek.
     **Yapıldı (24 Aralık):** sokaktaki bütün park araçları alınabiliyor (hırsızlık sayılır). **Kalan:** kampüs ve mekân otoparkları. **(24.12: onlar da alınabilir oldu, galeri vitrinindekiler hariç; kampüslerde oyunda denendi, mekân otoparkları denenmedi.)**
 19. **Daha çok dükkân:** yemek, kafe, kıyafet, balık malzemecisi, elektronikçi vb.; her türden bir iki tane, alışverişli.
+    **Yapıldı (25 Aralık):** haritadaki gerçek dükkânlara E ile giriliyor (market, bakkal, tekel, manav, balıkçı, olta, fırın, lokanta, giyim, ayakkabı, kitap, elektronik, eczane, oyuncak, kafe). 14 dükkân gezildi, içeride 112-138 FPS (giyimde bir ölçüm 74). Son zemin değişikliği (market, eczane, kafe) oyunda görülmedi.
 20. **Sanayi:** açık dükkân içleri, tezgâhlar, liftler, arabayı kaldırıp çalışan ustalar.
+    **Yapıldı (25 Aralık):** açık atölyelerde lift, çalışan ustalar, çekmeceli tezgâh, alet panosu, dolu raf; araba tamiri denendi (hasar 29 > 0, 780 TL). 113 FPS.
 21. **Otoban:** refüj, bariyer, geniş şerit, emniyet şeridi, tabela, aydınlatma.
+    **Yapıldı (25 Aralık):** emniyet şeridi, amber kedi gözleri, bariyerde ışık çizgisi. D100 parçası görüldü, 110 FPS. Kedi gözü ve ışık çizgisi gece görülmedi.
 22. **Otobanın ortasındaki çocuk parkı** ve yol üstündeki diğer yanlış eşyalar kaldırılacak. **(24.12: kod yazıldı, oyunda DENENMEDİ: parklar yoldan kaldırıldı; kalan eşya oyunda ölçülecek.)**
     **Park yapıldı (24 Aralık):** otobanın iki yönü arasındaki 5 blok (1 çocuk parkı) kaldırıldı. **Kalan:** diğer yanlış eşyalar gezilerek aranacak.
 23. **Çocuklarla sohbet:** yaşa uygun, neşeli; zarar görmeme koruması aynen kalır.
+    **Yazıldı (25 Aralık):** çocuklar yalnız çocuk konuşması yapıyor, 10 yeni sohbet. Oyunda DENENMEDİ.
 24. **Petrol Ofisi:** elden geçecek, birkaç yerde daha olacak; market içi, alışveriş, sigara.
 25. **Mahalle tekelleri:** alkol, sigara, abur cubur; çocuk karakterlere satılmaz.
+    **Yapıldı (25 Aralık):** 19 ile birlikte; içeride çocuk müşteri yok.
 26. **Zincir marketler:** Migrom, İBM gibi uydurma markalar, alışverişli.
+    **Yapıldı (25 Aralık):** 19 ile birlikte.
 27. **Mahalle manavları.**
+    **Yapıldı (25 Aralık):** 19 ile birlikte.
 28. **Semt pazarı:** daha çok mahalle arasında; sokak boyunca karşılıklı iki sıra tezgâh.
+    **Yapıldı (25 Aralık):** 14 mahalle sokağı pazar oldu; karşılıklı iki sıra, 10 tür tezgâh (biri ikinci el siber parça). 97 tezgâhlı sokakta 94 FPS.
 29. **Pazar sokağı** trafiğe kapalı, sadece yaya.
+    **Yapıldı (25 Aralık):** takın altında mantarlar var, trafik ve yol tarifi bu sokakları kullanmıyor; ölçümde sokakta araç 0. y24f trafik testi 349 m, takılma 0.
 30. **Pazarda etkileşim:** konuşma, alışveriş, pazarlık.
+    **Yapıldı (25 Aralık):** ürün seçme, üç tur pazarlık, satıcının görünmeyen dip fiyatı, küsme. Kodla denendi (domates 65 > 50 TL, ödendi); tuşla oynanarak denenmedi.
 31. **Acıbadem Hastanesi:** içi yapılacak, girilebilecek.
     **Yapıldı (24 Aralık):** mermer ve ahşaplı özel hastane düzeni.
 32. **Harita sonu:** nasıl gizleneceği araştırılıp çözülecek (silüet ve sis, şehir duvarı, kapalı yol ve tünel, denizde sis).
+    **Yapıldı (25 Aralık):** karada 11 m neonlu Kuşak Duvarı, sınırı kesen yollarda 239 kapalı tünel ağzı, denizde ışıklı şamandıra hattı, duvarın ardında uzak binalar. 118 FPS. Deniz tarafı ve tünele araçla çarpma denenmedi.
 33. **Bayramefendi Kahvecisi:** alt kat açık bahçe + kapalı salon, üst kat kapalı; içi yapılacak.
 34. **Ejutsu:** 5 katın hepsi; girişte merdiven ve asansör; 2. kat hesap açma ve ödeme; 5. kat AFK Zone, kapalı ve açık alan, sigara içme yeri. 3. ve 4. kat bilinmiyor, bakılacak.
 35. **Çamlıca Camii:** içine girilebilecek.

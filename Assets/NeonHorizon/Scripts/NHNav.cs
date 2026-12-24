@@ -8,7 +8,7 @@ namespace NeonHorizon
     {
         public static bool Ready; private static readonly float[] Cost = { .5f, .8f, .9f, 1f, 1.25f, 2f, 2.2f };
         public static void Build() => Ready = true;
-        private static float W(NHWorld.Edge e, bool rev) => Cost[e.cls] * (rev && e.one ? 4f : 1f);
+        private static float W(NHWorld.Edge e, bool rev) => Cost[e.cls] * (rev && e.one ? 4f : 1f) * (NHPazar.Var(e) ? 12f : 1f);
 
         public static List<Vector2> Route(Vector2 from, Vector2 to)
         {

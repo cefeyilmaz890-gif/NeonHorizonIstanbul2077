@@ -176,7 +176,9 @@ namespace NeonHorizon
         private void Street(int id)
         {
             ped = id; NHKim.Su = traffic.PedModel(id); Vector3 me0 = player.WorldPos; if (id >= 0) traffic.HoldPed(id, 60); int d = District, w = NHMapData.Wealth(d), rep = NHSave.Rep(d); if (rep <= -8 && rng.Chance(.6f)) { Say("Mahalleli", "Seni tanıyorum ben. Geçen gün ortalığı birbirine katan sensin. Bizden uzak dur."); return; }
-            if (id >= 0 && id == evPed) { evPed = -1; Events(evId); return; } if (rng.Chance(.65f) && NHDefne.Basla("sokak")) return;
+            if (id >= 0 && id == evPed) { evPed = -1; Events(evId); return; }
+            // Çocukla yalnız çocuk sohbeti: yetişkin konuları ve para istemeler çıkmaz.
+            if (id >= 0 && NHKim.CocukMu(NHKim.Su)) { if (NHDefne.Basla("sokak")) return; string[] cl = { "Beşe kadar sayacağım, sen saklan. Bir, iki, üç...", "Ayakkabımın ışığı yanıyor! Bak, zıplayınca daha çok yanıyor.", "Annem şu pencereden bakıyor. El salla, tanışmış olun.", "Bugün hiç yere basmadan parka gittim. Sadece kaldırım taşına bastım, o sayılmıyor.", "Büyüyünce vapur olacağım. Kaptan değil, vapur." }; Say("Çocuk", cl[rng.Int(0, cl.Length)], new Opt("Çak bir beşlik!", () => { NHSave.Rep(d, 1); Say("Çocuk", "Şlak! Bu en iyisiydi."); }), new Opt("Dikkatli oyna, görüşürüz", null)); return; } if (rng.Chance(.65f) && NHDefne.Basla("sokak")) return;
             if (atmo.hour >= 1 && atmo.hour < 5 && rng.Chance(.55f)) { string gk = new[] { "Yabancı", "Gececi", "Kurye", "Sarhoş", "Tamirci", "Öğrenci" }[rng.Int(0, 6)]; if (!NHKim.Uygun(gk, NHKim.Su)) gk = "Gececi"; string gs = NHMetin.Sec("gece", gk); if (gs != null) { Say(gk, gs, new Opt("Hayırlı geceler", null), new Opt("Gel bir çay içelim  (40 TL)", () => CayIc(gk, w, d))); return; } }
             Topic t = KonuSec(w);
             string nm = w < 0 ? "Mahalleli" : w > 0 ? "Semt sakini" : "Yoldan geçen"; if (rep >= 15) nm += "  (seni tanıyor)";

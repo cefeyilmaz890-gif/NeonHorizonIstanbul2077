@@ -182,6 +182,76 @@ Defne: Bir kemancı geldi, “beni bir kaptan yolladı” dedi. Cuma akşamları
 - Kaptan değilim, tayfayım {itibar+2} -> son
   Tayfa daha havalı! Kaptan sadece bakıyor, tayfa iş yapıyor.
 
+# sok_cocuk_kedi @sokak [saat>=9,saat<20]
+Çocuk: Şşt, yavaş yürü! Şu arabanın altında kedi var, yavruları uyuyor. Ben nöbetçiyim.
+- Nöbeti devralayım mı? {itibar+3} -> son
+  Olmaz, sen büyüksün, ayak sesin çok. Ama yarın mama getirirsen seni yedek nöbetçi yazarım.
+- Kaç yavru var? {itibar+2} -> son
+  Dört! Birinin adı Pil, çünkü hiç bitmiyor. Ötekiler daha isim beğenmedi.
+
+# sok_cocuk_robot @sokak [saat>=9,saat<20]
+Çocuk: Robotumu ben yaptım! Bir kolu tost makinesinden. Selam verince ekmek kokuyor.
+- Adı ne? {itibar+2} -> son
+  Kıtır. Ablam “Tostçu” diyor ama o buna alınıyor. Yani bence alınıyor.
+- Başka ne yapabiliyor? {itibar+3} -> son
+  Düz yürüyor. Duvara kadar. Sonra düşünüyor. Dedem “bazı insanlar da öyle” dedi.
+
+# sok_cocuk_sek @sokak [saat>=9,saat<20]
+Çocuk: Burası lav, burası timsah, şurası da güvenli. Sen şu an timsahın üstünde duruyorsun.
+- Güvenliye zıpla {itibar+3} -> son
+  Oldu! Büyükler genelde lava basıyor. Sende iş var.
+- Timsahla konuşup anlaş {itibar+3} -> son
+  Bu hiç aklıma gelmemişti! Tamam, artık timsah bizden. Lav hâlâ lav ama.
+
+# sok_cocuk_odev @sokak [saat>=14,saat<20]
+Çocuk: Öğretmen “gelecekte ne olmak istiyorsun” diye sordu. Ben “uykusunu almış” yazdım. Kabul etmedi.
+- Bence en iyi cevap o {itibar+2} -> son
+  Annem de öyle dedi, sonra bir iç çekti. Şimdi alta “bir de astronot” yazdım.
+- Bir de sevdiğin işi yaz {itibar+3} -> son
+  Dondurmacıların tadına bakan biri var mı? Varsa onu yazacağım. Yoksa ben kurarım.
+
+# sok_cocuk_ucurtma @sokak [saat>=9,saat<19]
+Çocuk: Uçurtmam bir teslimat dronuna takıldı. Şimdi Üsküdar'da bir yerde pizza dağıtıyor.
+- Yenisini birlikte yaparız {itibar+3} -> son
+  Çıtası benden, ipi senden! Kuyruğuna “bu bir uçurtmadır” yazacağız, dronlar okusun.
+- Al, yenisine katkım olsun {para-100,itibar+4} -> son
+  Teşekkür ederim! Önce anneme göstereceğim, “kimden aldın” diye soruyor. Adını da söyleyeyim mi?
+
+# sok_cocuk_dis @sokak [saat>=9,saat<20]
+Çocuk: Bak, dişim düştü! Yerine titanyum istedim. Dişçi “önce kendi dişin çıksın” dedi. Sıkıcı.
+- Kendi dişin daha havalı {itibar+2} -> son
+  Öyle mi? Tamam, bekleriz. Bu arada pipeti dişimin boşluğundan içiyorum, onu yetişkinler yapamaz.
+- Düşeni ne yaptın? {itibar+2} -> son
+  Çatıya attım. Karga aldı. Şimdi mahallede dişli bir karga var, haberiniz olsun.
+
+# sok_cocuk_vapur @sokak [saat>=9,saat<20]
+Çocuk: Vapurda martıya simit attım, simidi geri attı! Gerçekten! Kimse inanmıyor.
+- Ben inanıyorum {itibar+3} -> son
+  Sonunda! Bir kişi daha bulursam üç kişi oluyoruz. Üç kişi olunca gerçek sayılıyor.
+- Belki bayattı {itibar+2} -> son
+  Bayattı... Ama ince davranmış, “istemem” demek yerine geri verdi. Kibar martı.
+
+# sok_cocuk_gizli @sokak [saat>=9,saat<20]
+Çocuk: Gizli kulübümüz var. Yerini söyleyemem. Ama şu mavi kapının arkasında.
+- Duymamış olayım {itibar+3} -> son
+  İşte bu yüzden seni üye yapabiliriz! Aidat iki bisküvi. Çikolatalı olursa başkan yardımcısı bile olursun.
+- Kaç kişisiniz? {itibar+2} -> son
+  Üç kişi ve bir kaplumbağa. Oylamada kaplumbağa hep çekimser, o yüzden kararlar uzun sürüyor.
+
+# sok_cocuk_yagmur @sokak [saat>=9,saat<20]
+Çocuk: Su birikintisinde neon tabelayı ters okudum. Yeni bir dil buldum!
+- Bana bir kelime öğret {itibar+3} -> son
+  “Evhak.” Yani kahve. Teyzeme öyle dedim, yine de çay verdi.
+- Peki adım ters nasıl olur? {itibar+2} -> son
+  Dur, düşüneyim... Senin adın düzken bile havalı. Tersini akşama çalışırım.
+
+# sok_cocuk_top @sokak [saat>=9,saat<20]
+Çocuk: Maçta kaleci lazım! Bizimkini annesi çağırdı. Yemekte köfte varmış, gelmez artık.
+- Bir şut tutarım {itibar+4} -> son
+  Tuttun! Tamam, iki bacağının arasından geçti ama tuttun sayıyoruz. Misafir hakkı.
+- Köfteye karşı şansınız yok {itibar+2} -> son
+  Biliyoruz... Biz de maçı köfte arası diye durdurduk. Beşte ikinci yarı.
+
 # sok_evlilik @sokak [saat>=12]
 Damat adayı: Pardon, bu kravat bu gömleğe oldu mu? Kız istemeye gidiyorum, çikolatayı da takside unuttum.
 - Kravatı çıkar, rahat ol {itibar+2} -> son

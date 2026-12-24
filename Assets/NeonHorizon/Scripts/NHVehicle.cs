@@ -38,6 +38,11 @@ namespace NeonHorizon
         // ------------------------------------------------------------ HASAR
         /// <summary>0 sağlam, 100 külüstür. Motor 50'den sonra güç kaybeder, 45'ten sonra duman çıkar; garajda onarılır.</summary>
         public float Hasar { get; private set; } private readonly Dictionary<MeshFilter, Vector3[]> ham = new Dictionary<MeshFilter, Vector3[]>(); private ParticleSystem buhar; private float sonEzik;
+        /// <summary>Kaportayı ilk hâline döndürür, dumanı keser.</summary>
+        public void Onar()
+        {
+            Hasar = 0; if (buhar != null) Destroy(buhar.gameObject); buhar = null; foreach (KeyValuePair<MeshFilter, Vector3[]> k in ham) { if (k.Key == null || k.Key.sharedMesh == null || k.Key.sharedMesh.vertexCount != k.Value.Length) continue; Mesh m = k.Key.sharedMesh; m.vertices = k.Value; m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds(); }
+        }
         /// <summary>Kaportayı temas noktasından içeri göçertir. dv: arabanın yediği hız değişimi (dünya).</summary>
         public void Ezil(Vector3 temas, Vector3 dv)
         {

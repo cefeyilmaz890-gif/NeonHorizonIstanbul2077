@@ -15,6 +15,7 @@ namespace NeonHorizon
         };
         // ---- Sokakta anlık bağırmalar: çocuk, genç, yaşlı ve yetişkin ayrı konuşur.
         private static bool In(int[] l, int m) => System.Array.IndexOf(l, m) >= 0;
+        public static bool CocukMu(int m) => In(Cocuk, m);
         private static string Sec(int m, string[] cocuk, string[] genc, string[] yasli, string[] orta) { string[] l = In(Cocuk, m) ? cocuk : In(Teyze, m) || m == 7 || m == 27 || m == 36 ? yasli : In(Genc, m) ? genc : orta; return l[UnityEngine.Random.Range(0, l.Length)]; }
         public static string Bagir(int m) => Sec(m, new[] { "Anneee!", "Ben eve gidiyorum!", "Koş, koş, koş!" }, new[] { "Kaçın, silah var!", "Koş oğlum, koş!", "Yere yatın, yere!" }, new[] { "Allah'ım sen koru!", "Bu yaşta bunu da gördük!", "Polis! Polis yok mu burada?" }, new[] { "Allah'ım sen koru!", "Kaçın, silah var!", "Polis! Polis yok mu burada?", "Yere yatın, yere!" });
         public static string Yalvar(int m) => Sec(m, new[] { "Ben bir şey yapmadım!" }, new[] { "Tamam, tamam, sakin ol!", "Ben hiçbir şey görmedim, vallahi görmedim!" }, new[] { "Evladım, indir şunu, günahtır!", "Bende para ne gezer evladım!" }, new[] { "Yapma, çocuğum var!", "Ben hiçbir şey görmedim, vallahi görmedim!" });

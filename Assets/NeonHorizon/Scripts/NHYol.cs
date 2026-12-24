@@ -49,6 +49,9 @@ namespace NeonHorizon
         public static float Bosluk(NHWorld.Edge e, float t) { float[] b = bos?[e.id]; if (b == null) return -99; return b[Mathf.Clamp(Mathf.RoundToInt(t / Adim), 0, b.Length - 1)]; }
         public static int Es(NHWorld.Edge e, float t) { int[] b = es?[e.id]; if (b == null) return -1; return b[Mathf.Clamp(Mathf.RoundToInt(t / Adim), 0, b.Length - 1)]; }
         /// <summary>Tek parça geniş caddenin (iki yön, dört şerit) ortasına ince refüj.</summary>
+        /// <summary>Asfaltın kenar payları. Otobanda sağda emniyet şeridi kalır; şerit çizgisi ve trafik aynı payı kullanır.</summary>
+        public static void Pay(NHWorld.Edge e, out float sol, out float sag) { sol = sag = e.cls < 2 ? .75f : .4f; if (Otoban(e)) { sol = .5f; sag = Mathf.Clamp(e.w - .5f - e.lanes * 3.05f, .75f, 3); } }
+        public static bool Otoban(NHWorld.Edge e) => e.cls == 0 && e.one && !e.link;
         public static bool Ince(NHWorld.Edge e) => !e.one && e.cls == 1 && e.lanes >= 4 && !e.bridge && !e.round && !e.link;
         /// <summary>Nokta refüjün üstünde mi? pay: noktanın çevresindeki yarı genişlik.</summary>
         public static bool Icinde(Vector3 p, float pay)

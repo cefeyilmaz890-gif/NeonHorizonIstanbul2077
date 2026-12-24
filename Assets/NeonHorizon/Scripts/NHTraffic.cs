@@ -124,7 +124,7 @@ namespace NeonHorizon
         private static readonly float[] Limit = { 25f, 14.5f, 13f, 10.5f, 8f, 5f, 2f };
         private static int Lanes(NHWorld.Edge e) => e.one ? e.lanes : Mathf.Max(1, e.lanes / 2);
         /// <summary>Gidiş yönünün sağına göre şerit ortası.</summary>
-        private static float LaneOff(NHWorld.Edge e, int l) { float mar = e.cls < 2 ? .75f : .4f; if (e.one) { float lw = (e.w - mar * 2) / e.lanes; return e.w * .5f - mar - lw * (l + .5f); } int n = Lanes(e); float w = (e.w * .5f - mar) / n; return e.w * .5f - mar - w * (l + .5f); }
+        private static float LaneOff(NHWorld.Edge e, int l) { float mar = e.cls < 2 ? .75f : .4f; if (e.one) { NHYol.Pay(e, out float sol, out float sag); float lw = (e.w - sol - sag) / e.lanes; return e.w * .5f - sag - lw * (l + .5f); } int n = Lanes(e); float w = (e.w * .5f - mar) / n; return e.w * .5f - mar - w * (l + .5f); }
         private static float Start(NHWorld.Edge e, int dir) => dir > 0 ? e.ta : e.tb;
         private static float End(NHWorld.Edge e, int dir) => Mathf.Max(Start(e, dir) + .2f, e.len - (dir > 0 ? e.tb : e.ta));
         private static Vector3 EdgePos(NHWorld.Edge e, int dir, float u, float off, out Vector3 d) { Vector3 p = e.At(dir > 0 ? u : e.len - u, out d); d *= dir; Vector3 r = new Vector3(d.z, 0, -d.x).normalized; p += r * off; p.y = e.bridge ? p.y + NHWorld.StreetY : NHWorld.HeightAt(p.x, p.z) + NHWorld.StreetY; return p; }
@@ -132,7 +132,7 @@ namespace NeonHorizon
         private void Spawn(Car c, Vector3 f, float min)
         {
             int cx = NHWorld.ChunkOf(f.x) + rng.Int(-1, 2), cz = NHWorld.ChunkOf(f.z) + rng.Int(-1, 2); if (cx < 0 || cz < 0 || cx >= NHWorld.Chunks || cz >= NHWorld.Chunks) return; List<int> l = NHWorld.ChunkEdges[cz * NHWorld.Chunks + cx]; if (l == null) return;
-            NHWorld.Edge e = NHWorld.Edges[l[rng.Int(0, l.Count)]]; if (e.cls > 4 || e.cls == 4 && rng.Chance(.55f) || e.len < 12f) return; int dir = e.one || rng.Chance(.5f) ? 1 : -1; c.lane = rng.Int(0, Lanes(e)); Enter(c, e, dir); c.u = Mathf.Lerp(Start(e, dir), End(e, dir), rng.Range(0, .8f)); Vector3 pos = EdgePos(e, dir, c.u, c.off, out c.fwd);
+            NHWorld.Edge e = NHWorld.Edges[l[rng.Int(0, l.Count)]]; if (e.cls > 4 || e.cls == 4 && rng.Chance(.55f) || e.len < 12f || NHPazar.Var(e)) return; int dir = e.one || rng.Chance(.5f) ? 1 : -1; c.lane = rng.Int(0, Lanes(e)); Enter(c, e, dir); c.u = Mathf.Lerp(Start(e, dir), End(e, dir), rng.Range(0, .8f)); Vector3 pos = EdgePos(e, dir, c.u, c.off, out c.fwd);
             float d2 = (pos - f).sqrMagnitude; if (d2 < min * min || d2 > 380f * 380f) return; foreach (Car o in pool) if (o.active && (o.t.position - pos).sqrMagnitude < 170f) return;
             c.active = true; c.speed = c.max * .7f; c.wait = c.ghost = 0; Place(c, pos); c.t.gameObject.SetActive(true);
         }
@@ -182,7 +182,7 @@ namespace NeonHorizon
             Vector3 A = EdgePos(c.e, c.dir, End(c.e, c.dir), c.off, out Vector3 da); NHWorld.Edge best = null; int bd = 0; float bs = -9;
             foreach (int i in NHWorld.NodeEdges[c.node])
             {
-                NHWorld.Edge q = NHWorld.Edges[i]; if (q == c.e || q.cls == 6) continue; int dir = q.a == c.node ? 1 : q.one ? 0 : -1; if (dir == 0) continue; q.At(dir > 0 ? Mathf.Min(6, q.len) : Mathf.Max(0, q.len - 6), out Vector3 dq); float dot = Vector3.Dot(dq * dir, da); if (dot < -.8f && NHWorld.NodeEdges[c.node].Length > 2) continue;
+                NHWorld.Edge q = NHWorld.Edges[i]; if (q == c.e || q.cls == 6 || NHPazar.Var(q)) continue; int dir = q.a == c.node ? 1 : q.one ? 0 : -1; if (dir == 0) continue; q.At(dir > 0 ? Mathf.Min(6, q.len) : Mathf.Max(0, q.len - 6), out Vector3 dq); float dot = Vector3.Dot(dq * dir, da); if (dot < -.8f && NHWorld.NodeEdges[c.node].Length > 2) continue;
                 float sc = dot * .6f + rng.Value * 1.3f - (q.cls == 5 ? 2f : 0) - Mathf.Max(0, q.cls - c.e.cls) * .25f; if (sc > bs) { bs = sc; best = q; bd = dir; }
             }
             if (best == null) { if (c.e.one || c.e.w < 5) return false; best = c.e; bd = -c.dir; }
@@ -191,6 +191,7 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------ YAYALAR
+        private static List<NHWorld.Edge> pazar; private static List<NHWorld.Edge> Pazarlar => pazar ??= NHPazar.Sokaklar();
         private static bool Walkable(NHWorld.Edge e) => !e.bridge && (e.cls == 6 || e.Walk > 0);
         private void SpawnPed(Ped p, Vector3 f, float min)
         {
@@ -198,7 +199,7 @@ namespace NeonHorizon
             if (Mathf.Abs(f.x - sq.c.x) < 130 && Mathf.Abs(f.z - sq.c.y) < 130 && rng.Chance(.4f)) { p.plaza = true; p.idle = rng.Chance(.35f); p.ang = rng.Range(0, 6.28f); p.rad = rng.Range(16, 44); }
             else
             {
-                float a = rng.Range(0, 6.28f), r = rng.Range(min, 140f), x = f.x + Mathf.Cos(a) * r, z = f.z + Mathf.Sin(a) * r; NHWorld.Edge e = NHWorld.Nearest(x, z, 40f, 0x5E, out _, out float s); if (e == null || !Walkable(e) || e.len < 6) return; p.e = e; p.side = rng.Chance(.5f) ? 1 : -1; if (NHYol.Bosluk(e, s) > -50) p.side = p.dir; p.t = p.dir > 0 ? s : e.len - s; p.sik = 0; p.wob = rng.Range(-.35f, .35f); p.idle = rng.Chance(.14f);
+                float a = rng.Range(0, 6.28f), r = rng.Range(min, 140f), x = f.x + Mathf.Cos(a) * r, z = f.z + Mathf.Sin(a) * r; NHWorld.Edge e = NHWorld.Nearest(x, z, 40f, 0x5E, out _, out float s); if (rng.Chance(.55f)) foreach (NHWorld.Edge pz in Pazarlar) { Vector3 zm = pz.Mid; if ((zm - f).sqrMagnitude < 130 * 130) { e = pz; s = rng.Range(6, pz.len - 6); break; } } if (e == null || !Walkable(e) || e.len < 6) return; p.e = e; p.side = rng.Chance(.5f) ? 1 : -1; if (NHYol.Bosluk(e, s) > -50) p.side = p.dir; p.t = p.dir > 0 ? s : e.len - s; p.sik = 0; p.wob = rng.Range(-.35f, .35f); p.idle = rng.Chance(.14f);
             }
             Vector2 w = PedPos(p, out Vector2 d); if (NHChunkData.InBld(w.x, w.y, .3f)) { p.sik = 1; w = PedPos(p, out d); if (NHChunkData.InBld(w.x, w.y, .2f)) return; } Vector3 g = NHWorld.Ground(w.x, w.y, .2f); float q2 = (g - f).sqrMagnitude; if (q2 < min * min || q2 > 150f * 150f || NHWorld.Sample(NHWorld.MajorDist, w.x, w.y) < (p.plaza ? 1f : -.6f) && p.e?.cls != 6) return;
             int sinif = NHWorld.Wealth(g.x, g.z); if (sinif == 2 && p.v >= 32 && p.v < 40 || sinif == 0 && p.v >= 24 && p.v < 32) return;
@@ -209,7 +210,7 @@ namespace NeonHorizon
             if (p.plaza) { NHWorld.Reserve sq = NHWorld.GetReserve("MEYDAN_KADIKOY"); dir = new Vector2(-Mathf.Sin(p.ang), Mathf.Cos(p.ang)) * p.dir; return sq.c + new Vector2(Mathf.Cos(p.ang), Mathf.Sin(p.ang)) * p.rad; }
             Vector2 q = Side(p, p.t, out dir); if (p.corner <= 0) return q; Vector2 v = q - p.from; if (v.sqrMagnitude > .04f) dir = v.normalized; return Vector2.Lerp(q, p.from, p.corner);
         }
-        private static Vector2 Side(Ped p, float t, out Vector2 dir) { NHWorld.Edge e = p.e; Vector3 c = e.At(Mathf.Clamp(p.dir > 0 ? t : e.len - t, 0, e.len), out Vector3 d); d *= p.dir; dir = new Vector2(d.x, d.z).normalized; float o = e.cls == 6 ? e.w * .22f + p.wob * 2 : e.w * .5f + Mathf.Max(.45f, Mathf.Max(1.15f, e.Walk * .62f) + p.wob - p.sik); return new Vector2(c.x, c.z) + new Vector2(dir.y, -dir.x) * (o * p.side); }
+        private static Vector2 Side(Ped p, float t, out Vector2 dir) { NHWorld.Edge e = p.e; Vector3 c = e.At(Mathf.Clamp(p.dir > 0 ? t : e.len - t, 0, e.len), out Vector3 d); d *= p.dir; dir = new Vector2(d.x, d.z).normalized; float o = NHPazar.Var(e) ? Mathf.Clamp(e.w * .22f + p.wob * 1.5f, .35f, e.w * .5f - 1.35f) : e.cls == 6 ? e.w * .22f + p.wob * 2 : e.w * .5f + Mathf.Max(.45f, Mathf.Max(1.15f, e.Walk * .62f) + p.wob - p.sik); return new Vector2(c.x, c.z) + new Vector2(dir.y, -dir.x) * (o * p.side); }
         /// <summary>Köşede kaldırımı izler: aynı taraftaki ilk yola döner.</summary>
         private void Corner(Ped p, Vector2 at, Vector2 d)
         {
