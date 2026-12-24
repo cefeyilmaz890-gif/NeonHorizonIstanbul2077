@@ -39,7 +39,9 @@ namespace NeonHorizon
         }
         private static void Hazirla() { Cevir(haldun); Cevir(tesak); KuleliBul(); }
         /// <summary>Bu noktadaki sıradan bina çizilmez; yerinde elle kurulan yapı var.</summary>
-        public static bool Gizli(float x, float z)
+        public static bool Gizli(float x, float z) => (new Vector2(x, z) - KizYer).sqrMagnitude < 48 * 48 || ElleYapi(x, z) || NHKilise.Gizli(x, z);
+        private static readonly Vector2 KizYer = NHWorld.ToWorld(NHMapData.LM_KIZ_KULESI);
+        public static bool ElleYapi(float x, float z)
         {
             foreach (Yer y in new[] { haldun, tesak, kuleli }) { if (!y.hazir || y.en <= 0) continue; Vector2 d = new Vector2(x, z) - y.c; if (d.sqrMagnitude > 8000) continue; Vector2 f = F(y.yaw); float pay = y == kuleli ? 9 : 0; if (Mathf.Abs(d.x * f.y - d.y * f.x) < y.en * .5f + pay && Mathf.Abs(d.x * f.x + d.y * f.y) < y.derin * .5f + pay) return true; } return false;
         }
@@ -90,7 +92,7 @@ namespace NeonHorizon
 
         public static void Kur(System.Func<string, NHLandmarks.Part> P)
         {
-            Hazirla(); Haldun(P("Haldun_Taner_Sahnesi")); Tesak(P("Kadikoy_Sehremaneti")); if (kuleli.en > 0) Kuleli(P("Kuleli_Askeri_Lisesi")); TombiliKur(P("Tombili"));
+            Hazirla(); Haldun(P("Haldun_Taner_Sahnesi")); Tesak(P("Kadikoy_Sehremaneti")); if (kuleli.en > 0) Kuleli(P("Kuleli_Askeri_Lisesi")); NHKilise.Kur(P); NHPetrol.Kur(P); TombiliKur(P("Tombili"));
         }
 
         // ------------------------------------------------------------ HALDUN TANER SAHNESİ

@@ -16,7 +16,7 @@ namespace NeonHorizon
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Sifirla() => me = null;
         public static NHGemi Kur(Transform k, Transform o)
         {
-            me = new GameObject("Gemiler").AddComponent<NHGemi>(); me.transform.SetParent(k, false); me.oyuncu = o; if (!me.RotaBul()) { Debug.LogWarning("NEON HORIZON: gemi rotası bulunamadı"); return me; }
+            NHVapur.Kur(k, o); me = new GameObject("Gemiler").AddComponent<NHGemi>(); me.transform.SetParent(k, false); me.oyuncu = o; if (!me.RotaBul()) { Debug.LogWarning("NEON HORIZON: gemi rotası bulunamadı"); return me; }
             foreach (var f in Filo) { GameObject p = Resources.Load<GameObject>("NeonHorizon/Gemi/Pre/" + f.ad); if (p == null) { Debug.LogWarning("NEON HORIZON: gemi yok " + f.ad); continue; } GameObject g = Instantiate(p, me.transform); g.name = f.ad; Donat(g, f.boy); me.gemiler.Add(new Gemi { t = g.transform, ad = f.ad, boy = f.boy, hiz = f.hiz, yon = f.yon, yol = f.bas * me.uzun, yan = Mathf.Lerp(34, 60, (f.boy - 60) / 170), faz = f.bas * 40, duduk = 30 + f.bas * 90, r = g.GetComponentsInChildren<Renderer>() }); }
             float[] d = NHSynth.Vapur(); me.dudukSesi = AudioClip.Create("GemiDuduk", d.Length, 1, NHSynth.SR, false); me.dudukSesi.SetData(d, 0); me.ses = new GameObject("GemiDuduk").AddComponent<AudioSource>(); me.ses.transform.SetParent(me.transform, false); me.ses.spatialBlend = 1; me.ses.minDistance = 90; me.ses.maxDistance = 1500; me.ses.rolloffMode = AudioRolloffMode.Linear; me.ses.playOnAwake = false; return me;
         }

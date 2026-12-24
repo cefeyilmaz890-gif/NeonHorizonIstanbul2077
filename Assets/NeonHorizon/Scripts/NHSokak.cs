@@ -8,7 +8,7 @@ namespace NeonHorizon
     {
         private class Ev { public GameObject g; public Vector3 p; public long key; }
         private readonly List<Ev> evler = new List<Ev>(); public static int EvSay => me == null ? 0 : me.evler.Count; public static Vector3 EvYer => me == null || me.evler.Count == 0 ? Vector3.zero : me.evler[0].p;
-        private class Kedi { public Transform t, kuyruk, kafa; public Transform[] bacak = new Transform[4]; public long key; public Vector3 p, ev, hedef; public float yaw, hiz, faz, sure, ses; public int hal; }   // 0 oturur 1 gezer 2 kaçar 3 peşinden gelir
+        private class Kedi { public Transform t, kuyruk, kafa; public Transform[] bacak = new Transform[4]; public long key; public Vector3 p, ev, hedef; public float yaw, hiz, faz, sure, ses; public int hal, renk, sevgi; }   // 0 oturur 1 gezer 2 kaçar 3 peşinden gelir
         private class Tezgah { public GameObject g; public NHHumanoid s; public long key; public Vector3 p; public int tur; public Light l; public float t; }
         private class Marti { public Transform t, kl, kr; public float a, r, y, v, faz; }
         private static NHSokak me; private NHPlayer pl; private NHAtmosphere atmo; private readonly List<Kedi> kedi = new List<Kedi>(); private readonly List<Tezgah> tez = new List<Tezgah>(); private readonly List<Marti> marti = new List<Marti>(); private float tara, martiSes, martiVar; private Vector3 suYer; private Kedi yk; private Tezgah yt;
@@ -23,6 +23,15 @@ namespace NeonHorizon
         private AudioClip vapur, kasik, hav; private float vapurT = 25, havT = 15; /// <summary>Çay ısmarlanınca bardak sesi.</summary>
         /// <summary>Görev için kayıp kedi.</summary>
         public static GameObject GorevKedi(Vector3 p, float yaw, Transform kok) { if (me == null) return null; Kedi k = me.KediYap(p, Random.Range(0, 6), -1, yaw); k.t.SetParent(kok, false); k.t.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); return k.t.gameObject; }
+        /// <summary>Sahiplenilmiş kediler: kayıtta "KEDI:renk:ad".</summary>
+        public static List<(int renk, string ad)> Sahipli { get { List<(int, string)> l = new List<(int, string)>(); foreach (string s in NHSave.Gorevler) if (s.StartsWith("KEDI:")) { string[] q = s.Split(':'); if (q.Length > 2 && int.TryParse(q[1], out int r)) l.Add((r, q[2])); } return l; } }
+        private static readonly string[] kediAd = { "Duman", "Zeytin", "Lodos", "Simit", "Pankek", "Sigorta", "Poyraz", "Kaptan", "Fişek", "Mırnav", "Tarçın", "Bulut" };
+        private static void Sahiplen(Kedi k)
+        {
+            List<string> a = new List<string>(kediAd); foreach ((int, string ad) q in Sahipli) a.Remove(q.ad); List<(string, System.Action)> o = new List<(string, System.Action)>(); for (int i = 0; i < 3; i++) { string ad = a[Random.Range(0, a.Count)]; a.Remove(ad); o.Add(("Adı " + ad + " olsun, eve gelsin", () => { NHSave.GorevBit("KEDI:" + k.renk + ":" + ad); me.Cal(me.mir, k.p, .9f, 1); me.kedi.Remove(k); if (k.t != null) Destroy(k.t.gameObject, .2f); NHHud.Toast(ad + " eve yerleşti. Anahtarı ondan alacaksın artık."); })); } o.Add(("Sokağında mutlu, kalsın", null)); NHSocial.Sor("Kedi", "Bacağına dolanıyor ve bırakmıyor. Galiba seni seçti. Sahiplenmek ister misin?", o.ToArray());
+        }
+        public static GameObject EvKedi(Vector3 p, float yaw, Transform kok, int renk) { if (me == null) return null; Kedi k = me.KediYap(p, renk, -1, yaw); k.t.SetParent(kok, true); k.t.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); return k.t.gameObject; }
+        public static void Mirla(Vector3 p) { if (me != null) me.Cal(me.mir, p, .9f, 1); }
         public static void Miyavla(Vector3 p) { if (me != null && me.miyav != null) me.Cal(me.miyav, p, 1, Random.Range(1.05f, 1.2f)); }
         public static void Cay(Vector3 p) { if (me != null) me.Cal(me.kasik, p, .8f, Random.Range(.96f, 1.05f)); }
         public static int KediSay => me == null ? 0 : me.kedi.Count; public static int TezgahSay => me == null ? 0 : me.tez.Count; public static int MartiSay => me == null || me.martiVar <= 0 ? 0 : me.marti.Count;
@@ -67,7 +76,7 @@ namespace NeonHorizon
         }
         private Kedi KediYap(Vector3 p, int renk, long key, float yaw)
         {
-            NHCol a = renk == 0 ? NHCol.Orange : renk == 1 ? NHCol.Grey : renk == 2 ? NHCol.Black : renk == 3 ? NHCol.Cream : renk == 4 ? NHCol.Rust : NHCol.LightGrey, b = renk == 2 ? NHCol.Black : NHCol.White; Kedi k = new Kedi { key = key, p = p, ev = p, yaw = yaw, sure = Random.Range(2f, 9f) }; NHMeshBuilder m = new NHMeshBuilder();
+            NHCol a = renk == 0 ? NHCol.Orange : renk == 1 ? NHCol.Grey : renk == 2 ? NHCol.Black : renk == 3 ? NHCol.Cream : renk == 4 ? NHCol.Rust : NHCol.LightGrey, b = renk == 2 ? NHCol.Black : NHCol.White; Kedi k = new Kedi { renk = renk, key = key, p = p, ev = p, yaw = yaw, sure = Random.Range(2f, 9f) }; NHMeshBuilder m = new NHMeshBuilder();
             m.Ellipsoid(NHMat.Solid, new Vector3(0, .20f, -.03f), new Vector3(.072f, .078f, .17f), 10, 7, a); m.Ellipsoid(NHMat.Solid, new Vector3(0, .205f, .11f), new Vector3(.062f, .078f, .08f), 10, 6, b); m.Ellipsoid(NHMat.Solid, new Vector3(0, .255f, .165f), new Vector3(.04f, .055f, .055f), 8, 5, a); GameObject g = m.ToObject("Kedi", transform); k.t = g.transform;
             m = new NHMeshBuilder(); m.Ellipsoid(NHMat.Solid, Vector3.zero, new Vector3(.056f, .050f, .055f), 10, 7, a); m.Ellipsoid(NHMat.Solid, new Vector3(0, -.014f, .042f), new Vector3(.030f, .022f, .026f), 8, 5, b); m.Ellipsoid(NHMat.Solid, new Vector3(0, -.004f, .066f), new Vector3(.008f, .006f, .006f), 6, 4, NHCol.Pink); foreach (float s in new[] { -1f, 1f }) { m.Cylinder(NHMat.Solid, new Vector3(s * .032f, .034f, -.002f), .021f, .002f, .05f, 5, a); m.Ellipsoid(NHMat.Solid, new Vector3(s * .024f, .010f, .046f), new Vector3(.011f, .012f, .007f), 6, 4, NHCol.Lime); m.Ellipsoid(NHMat.Solid, new Vector3(s * .024f, .010f, .052f), new Vector3(.003f, .009f, .003f), 5, 4, NHCol.Black); } k.kafa = m.ToObject("Kafa", k.t).transform; k.kafa.localPosition = new Vector3(0, .31f, .20f);
             for (int i = 0; i < 4; i++) { m = new NHMeshBuilder(); m.Cylinder(NHMat.Solid, new Vector3(0, -.17f, 0), .013f, .021f, .17f, 6, a); m.Ellipsoid(NHMat.Solid, new Vector3(0, -.165f, .012f), new Vector3(.017f, .013f, .025f), 6, 4, b); k.bacak[i] = m.ToObject("Bacak", k.t).transform; k.bacak[i].localPosition = new Vector3(i % 2 == 0 ? -.04f : .04f, .175f, i < 2 ? .11f : -.13f); }
@@ -98,7 +107,7 @@ namespace NeonHorizon
         public static void Kullan()
         {
             if (me == null) return; if (me.yt != null) { int t = me.yt.tur; if (!NHSave.Pay(Fiyat[t])) return; NHLootFight.Heal(Can[t], 0, true); NHSave.Rep(NHWorld.DistrictAt(me.yt.p.x, me.yt.p.z), 1); { string ms = Random.value < .75f ? NHMetin.Sec("tezgah", Satici[t]) : null; NHHud.Toast(ms != null ? char.ToUpper(Satici[t][0]) + Satici[t].Substring(1) + ": " + ms : Laf[t][Random.Range(0, Laf[t].Length)]); } }
-            else if (me.yk != null) { Kedi k = me.yk; k.hal = 3; k.sure = 25; me.Cal(me.mir, k.p, .9f, 1); NHHud.Toast(KediLaf[Random.Range(0, KediLaf.Length)]); NHSave.Rep(NHWorld.DistrictAt(k.p.x, k.p.z), 1); }
+            else if (me.yk != null) { Kedi k = me.yk; k.hal = 3; k.sure = 25; if (++k.sevgi >= 2 && Sahipli.Count < 3 && k.key >= 0) { Sahiplen(k); return; } me.Cal(me.mir, k.p, .9f, 1); NHHud.Toast(KediLaf[Random.Range(0, KediLaf.Length)]); NHSave.Rep(NHWorld.DistrictAt(k.p.x, k.p.z), 1); }
         }
 
         // ------------------------------------------------------------ HAREKET

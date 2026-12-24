@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace NeonHorizon
@@ -27,6 +28,21 @@ namespace NeonHorizon
         private void Kaldir() { if (v != null) Destroy(v.gameObject); v = null; s = null; hal = 0; }
         private void Birak() { hal = 4; bekle = 0; if (s != null) { s.dur = false; Vector3 p = v.transform.position, q = p + v.transform.forward * 260; s.Rota(Duz(q)); } }
         private void Ode() { long u = Ucret(yol); NHSave.Pay(System.Math.Min(u, NHSave.Money)); NHHud.Toast("Taksimetre: " + NHSave.TL(u) + ". Taksi: Beş yıldız verirseniz sevinirim"); }
+
+        // ---- El etme ve durak
+        private static NHTraffic.Car elde; private static float bakT; public static bool Durakta { get; private set; }
+        /// <summary>Yakından boş taksi geçiyorsa ya da metro girişindeki taksi direğinin yanındaysan.</summary>
+        public static bool ElEt(Vector3 p, out string yazi)
+        {
+            yazi = ""; if (me == null || me.hal != 0 || me.pl.Vehicle != null) return false; Durakta = DurakYakin(p); if (Durakta) { elde = null; yazi = "[E] Taksi durağı: taksi iste"; return true; } if (Time.time > bakT) { bakT = Time.time + .2f; elde = null; float en = 17 * 17; foreach (NHTraffic.Car c in me.tr.pool) { if (!c.active || c.bike || c.type != NHModels.Taxi) continue; float u = (c.t.position - p).sqrMagnitude; if (u < en) { en = u; elde = c; } } }
+            if (elde == null || !elde.active) return false; yazi = "[E] Taksiye el et"; return true;
+        }
+        private static bool DurakYakin(Vector3 p) { foreach (NHMetro.Ist s in NHMetro.Hepsi) if ((s.p - Duz(p)).sqrMagnitude < 100) { Vector3 k = Quaternion.Euler(0, s.yaw, 0) * new Vector3(-NHMetro.HZ - 1.5f, 0, -NHMetro.HX - .3f); if ((Duz(p) - s.p - Duz(k)).sqrMagnitude < 2.2f) return true; } return false; }
+        public static void ElEtKullan(NHShop shop)
+        {
+            NHTraffic.Car c = elde; List<(string, string, long, System.Action)> m = new List<(string, string, long, System.Action)>(); Vector3 p = me.pl.WorldPos; void Ekle(string ad, Vector2 q) { float d = (q - Duz(p)).magnitude; if (d < 200) return; m.Add((ad, (d * 1.25f / 1000).ToString("0.0") + " km, tutar taksimetreden, yaklaşık " + NHSave.TL(Ucret(d * 1.25f)), 0, () => { shop.Close(); Cagir(q, ad); if (me.v == null || me.hal != 1 || c == null || !c.active || (c.t.position - me.pl.WorldPos).sqrMagnitude > 1600) return; Vector3 y = c.t.position; Quaternion r = c.t.rotation; me.tr.Take(c); Destroy(me.v.gameObject); me.v = NHVehicle.Create(NHVehicle.Kind.Car, 4, NHCol.Yellow, y + Vector3.up * .1f, r.eulerAngles.y, me.transform); me.v.Driven = true; me.s = new NHSurucu { v = me.v, hiz = 9, usul = true }; NHWorld.Edge e = NHWorld.Nearest(me.pl.WorldPos.x, me.pl.WorldPos.z, 90, 0x3F, out _, out float s0); if (e != null) me.s.Rota(Duz(e.At(s0, out _))); NHHud.Toast("Taksi: Hoş geldin, " + ad + " diyorsun. Bin bakalım."); })); }
+            NHMap hr = me.hud.map; if (hr != null && hr.HasTarget) Ekle("Haritadaki işaretim", hr.Target); foreach (NHMetro.Ist s in NHMetro.Hepsi) if (s.hat == 0 || s.sira % 2 == 0) Ekle(s.ad, s.p + Duz(Quaternion.Euler(0, s.yaw, 0) * new Vector3(0, 0, -7))); m.Sort((a, b) => a.Item1 == "Haritadaki işaretim" ? -1 : b.Item1 == "Haritadaki işaretim" ? 1 : 0); shop.Sec("TAKSİ: NEREYE?", m);
+        }
 
         /// <summary>Taksi yanındaysa biniş yazısı; NHPlayer çağırır.</summary>
         public static bool Yaninda(Vector3 p, out string yazi) { yazi = null; if (me == null || me.v == null || me.hal != 2 || (me.v.transform.position - p).sqrMagnitude > 16) return false; yazi = "[E] Taksiye bin: " + me.ad; return true; }

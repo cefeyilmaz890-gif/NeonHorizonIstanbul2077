@@ -30,7 +30,7 @@ namespace NeonHorizon
         public static string Ozet(int i) { string s = PlayerPrefs.GetString(Ad(i), ""); if (s.Length < 3) return "Boş. Yeni bir hayat başlar"; Data q = Coz(s); return q == null ? "Okunamadı" : TL(q.money) + ", " + (q.cars == null ? 0 : q.cars.Count) + " araç"; }
         /// <summary>Yuva değiştirir. Şehir yeniden yüklenene kadar yazma kapalıdır.</summary>
         public static void YuvaSec(int i) { Write(); kilit = true; PlayerPrefs.SetInt("NH_yuva", i); PlayerPrefs.Save(); }
-        public static bool GorevBitti(string ad) => d.gorev != null && d.gorev.Contains(ad); public static void GorevBit(string ad) { if (d.gorev == null) d.gorev = new List<string>(); if (!d.gorev.Contains(ad)) d.gorev.Add(ad); Write(); } public static int Sac { get => d.sac; set { d.sac = value; Write(); } }
+        public static IEnumerable<string> Gorevler => d.gorev ?? new List<string>(); public static bool GorevBitti(string ad) => d.gorev != null && d.gorev.Contains(ad); public static void GorevBit(string ad) { if (d.gorev == null) d.gorev = new List<string>(); if (!d.gorev.Contains(ad)) d.gorev.Add(ad); Write(); } public static int Sac { get => d.sac; set { d.sac = value; Write(); } }
         /// <summary>Yarının bültenini bekleyen olaylar.</summary>
         public static List<string> Haber => d.haber ??= new List<string>();
         public static bool Egitim { get => d.egitim; set { d.egitim = value; Write(); } } public static string Otel { get => d.otel ?? ""; set { d.otel = value; Write(); } } public static string Isaret { get => d.isaret ?? ""; set { d.isaret = value; Write(); } }

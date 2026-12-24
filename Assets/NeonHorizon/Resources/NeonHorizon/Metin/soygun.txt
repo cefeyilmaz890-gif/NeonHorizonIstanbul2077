@@ -1,0 +1,54 @@
+# K | Taş Devri
+git semt:Caddebostan | Bilgi veren kuyumcu çırağıyla buluş | Cirak
+Çırak: Usta pazarı pazartesiye bağlayan gece kasayı doldurur. Camlar kurşun geçirmez ama arka duvar alçı. Bunu kimse bilmez, ben ördüm.
+? Sessiz girelim, üç kişi yeter. => k_sessiz
+? Kapıdan girelim, hızlı olsun. => k_hizli
+[k_sessiz] git semt:Kadıköy | Matkap ve susturucu al
+[k_sessiz] is 5 | Matkabı bagaja yüklüyorsun
+[k_hizli] git semt:Hasanpaşa | Plakasız arabanın anahtarını al
+[k_hizli] is 4 | Plakayı söküyorsun
+ekip 3 | Ekip toplandı
+git semt:Suadiye | Kuyumcuya git
+[k_sessiz] is 16 | Arka duvarı deliyorsun
+[k_hizli] is 7 | Vitrini boşaltıyorsun
+[k_hizli] cete 4 1 | Güvenlik görevlilerini geç
+[k_sessiz] kac 1 | Sessizce uzaklaş
+[k_hizli] kac 3 | Polisi atlat
+surus 260 semt:Fikirtepe | Malı alıcı kapatmadan yetiştir
+[k_sessiz] para 90000
+[k_hizli] para 120000
+
+# U | Kiracı Bulut
+git kapi:Cızırtı Plak ve Kahve | Defne'nin tanıdığı yazılımcıyla buluş | Yazilimci
+Yazılımcı: Uluğbey herkesin kira sözleşmesini bir sunucuda tutuyor. Sunucu giderse borç da gider. Tabii bir kopyası da para eder.
+? Borçları silelim, bana kırıntısı yeter. => u_sil
+? Kopyasını satalım. => u_sat
+git semt:Kozyatağı | Sahte teknisyen kartını al
+is 5 | Kartın fotoğrafını değiştiriyorsun
+git kapi:Uluğbey Teknoloji | Uluğbey Teknoloji'ye git
+kat 2 2 | Teknisyen gibi sunucu katına in
+is 14 | Sunucunun içine giriyorsun
+disari | Kimseyle göz göze gelmeden çık
+kac 3 | Dronları atlat
+[u_sil] bilgi On bir bin kişinin kira borcu silindi. Mahalle sebebini bilmiyor ama börek dağıtıyor.
+[u_sil] itibar 25
+[u_sil] para 60000
+[u_sat] para 180000
+
+# L | Konteyner 212
+git semt:Üsküdar | Liman işçisiyle buluş | Isci
+İşçi: Kadırga'nın 212 numaralı konteyneri her gece yer değiştiriyor. İçinde ne var bilen yok, ama sigortası üç yüz bin.
+? Karadan, kamyonla alalım. => l_kara
+? Ekibi kalabalık tutalım. => l_ekip
+git semt:Haydarpaşa | Nöbet saatlerini öğren
+is 6 | Vardiya listesinin fotoğrafını çekiyorsun
+[l_ekip] ekip 4 | Ekip toplandı
+[l_kara] ekip 2 | Ekip toplandı
+git semt:Salacak | Konteynerin indirildiği yere git
+cete 5 2 | Kadırga nöbetçilerini yen
+is 12 | Konteynerin kilidini kesiyorsun
+bilgi İçinde altın yok. Üç yüz radyo var, hepsi aynı kanala ayarlı. Koleksiyoncular buna bayılır.
+kac 4 | Bütün liman peşinde
+surus 300 semt:Ümraniye | Malı depoya yetiştir
+[l_ekip] para 170000
+[l_kara] para 220000

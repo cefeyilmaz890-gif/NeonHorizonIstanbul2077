@@ -1,0 +1,179 @@
+# 1 | Düz Deniz
+mesaj Defne | Ceyhun, dükkâna bir uğra. Elime bir bant geçti. Sesi tanıyınca kapıyı kilitledim.
+git kapi:Cızırtı Plak ve Kahve | Cızırtı'ya git, Defne'yi bul | Defne
+Defne: Kapıyı kapat. Bu bant dün gece kutuların arasından çıktı, üstünde tek kelime var: "Fırtına".
+Defne: Makaraya taktım. Önce cızırtı, sonra bir adam. Kanal on altıdan sesleniyor. Dinle.
+Bant: ...tekrar ediyorum, deniz düz. Rüzgâr yok. Karşımda Kadırga bandıralı bir gemi var, ışıkları kapalı. Güvertedeki kutular... kutular nefes alıyor.
+? O benim babam. => 
+? Bandı bir daha sar. => bant
+Defne: Biliyorum. O yüzden seni aradım, polisi değil.
+[bant] Defne: Sonuna sardım. En sonda bir şey daha var: "Telsizi çocuğa bırakın" diyor. Çocuk sensin herhâlde.
+Defne: O gece herkes fırtına dedi. Ben Uluğbey'de ses temizlerdim Ceyhun, fırtınanın sesi olur. Bu bantta rüzgâr yok.
+git semt:Kalamış | Kalamış'ta Kerem'i bul | Kerem
+Kerem: Babanın telsizi mi? Kardeşim onu ben sakladım. Sen o hafta kimseyle konuşmuyordun, soramadım.
+Kerem: Marinadaki dolapta duruyor. Ama iki gündür dolabın önünde takım elbiseli tipler dolaşıyor. Tekneci değiller, ayakkabıları temiz.
+? Temiz ayakkabıları kirletelim. => 
+? Sen burada kal, ben bakarım. => kerem_uzak
+git semt:Fenerbahçe | Dolabın olduğu yere git
+cete 3 1 | Dolabın başındaki adamları dağıt
+is 5 | Dolabı açıyorsun
+bilgi Babanın telsizi sende. Arkasına kurşun kalemle bir sayı yazılmış: 16.
+[!kerem_uzak] Kerem: Bak hâlâ çalışıyor. Pili sekiz yıllık, inadı seninki kadar.
+[kerem_uzak] mesaj Kerem | Aldın mı? Aldıysan iyi. Bir dahakine beni kenarda bırakma, sinirleniyorum.
+para 2500
+
+# 2 | Gece Vardiyası
+mesaj Kerem | Bandın geçtiği gemi Kadırga'nınmış. Kayıtları binada tutuyorlar, liman memuru içince konuştu.
+git kapi:Kadırga Lojistik | Kadırga Lojistik binasına git
+kat 3 1 | İçeri gir, ofis katına çık
+is 8 | Sevkiyat defterini kopyalıyorsun
+bilgi 14 Kasım 2069. Gemi: DÜZ DENİZ. Yük: 212 kutu, "canlı ses". Varış: Polonez.
+Defne: (Telsizden) Canlı ses ne demek? Ses canlı olmaz ki, sesin sahibi canlı olur.
+? Kutularda insan mı vardı? => 
+? Defne, sen bunu daha önce duydun mu? => defne_sordu
+[defne_sordu] Defne: (Telsizden) Duydum. Yüz yüze anlatırım. Şimdi oradan çık.
+[!defne_sordu] Defne: (Telsizden) Bilmiyorum. Bilmek istediğimden de emin değilim. Çık oradan.
+disari | Binadan çık
+kac 2 | Alarm çaldı, peşindekileri atlat
+para 3000
+
+# 3 | Nakaratın Altı
+mesaj Lara | Yeni parçanın altında bir ses var. Ben koymadım. Gel dinle, yoksa bu gece sahneye çıkmam.
+git semt:Moda | Moda'da Lara'yla buluş | Lara
+Lara: Kulaklığı tak. Nakarattan sonra, bas düşünce. Duydun mu? Bir çocuk sayı sayıyor.
+Lara: Stüdyo kaydı Uluğbey'in temizleme programından geçiyor. Gürültüyü alıyorlar, geriye bu kalmış. Ya da bunu bırakmışlar.
+? Babamın bandında da aynı sayım var. => 
+? Parçayı yayımlama, seni bulurlar. => lara_sakla
+[!lara_sakla] Lara: O zaman bu parçayı herkes duymalı. Korkunca sesini kısan biri olsaydım tezgâhtar olurdum.
+[lara_sakla] Lara: Tamam. Ama saklamak susmak değil, onu da bil.
+Lara: Sinyalin geldiği anteni buldum, Acıbadem'de bir çatı. Araba sende mi? Kapatmadan yetişelim.
+surus 210 semt:Acıbadem | Anteni kapatmadan Acıbadem'e yetiş
+is 7 | Sinyali kaydediyorsun
+Lara: Sayı saymıyor Ceyhun. Koordinat okuyor. Hepsi Abıhayat'ın üstüne düşüyor.
+para 2000
+
+# 4 | Uyku Paketi
+git kapi:Abıhayat Biyoteknoloji | Abıhayat'a git
+kat 0 2 | Laboratuvar katına çık
+is 9 | Numune dolabını tarıyorsun
+bilgi Numune 016: "Denizci. Erkek. Ses sağlam. Uyku paketi için uygun." Tarih, fırtına gecesinden üç gün sonra.
+Defne: (Telsizden) Üç gün sonra mı? O zaman o gece ölmemiş Ceyhun. Almışlar.
+? Uyku paketi dedikleri rüyalar... insanların anıları mı? => 
+? Şu an konuşamam. => 
+Defne: (Telsizden) Rüyalarını kiralıyorlar. Ses en ucuz kısmı, bir insanın sesini alınca gerisi peşinden geliyor.
+disari | Dışarı çık
+cete 4 2 | Yatağan ekibi seni bekliyor
+kac 2 | İzini kaybettir
+para 3500
+
+# 5 | Borç
+mesaj Kerem | Konuşmamız lazım. Telefonda olmaz.
+git semt:Üsküdar | Üsküdar'da Kerem'i bul | Kerem
+Kerem: Yatağan bizi her seferinde kapıda bekliyor ya. Bunu düşündün mü hiç?
+Kerem: Annemin ameliyatında borç aldım. Karşılığında yalnız "nerede olduğunuzu" soruyorlardı. Başta bir şey olmaz sandım.
+Kerem: Dün son taksiti istediler. Senin adın yazıyordu kâğıtta. O kâğıdı yırttım, sonra seni aradım.
+? Sen benim kardeşimsin. Borcu beraber kapatırız. => kerem_af
+? Bana iki kere yalan söyledin. Git şimdi. => kerem_kir
+[kerem_af] Kerem: Kızsaydın daha kolay olurdu be. Hadi, senetleri tutan herif Ataşehir'de. Benim elimle olsun.
+[kerem_kir] Kerem: Haklısın. Senetleri tutan adam Ataşehir'de. Bunu sana borçluyum, sonra yolumdan çekilirim.
+git semt:Ataşehir | Senetleri tutan adama git
+[kerem_af] ekip 2 | Kerem iki arkadaşını getirdi
+cete 5 2 | Tefecinin adamlarını yen
+is 6 | Senetleri yakıyorsun
+bilgi Senetlerin arasında bir Yatağan giriş rozeti var. Üstündeki kat numarası: 3.
+para 4000
+
+# 6 | Rozet
+git kapi:Yatağan Savunma | Yatağan Savunma'ya git
+kat 1 3 | Rozetle yönetim katına çık
+Müdür Sönmez: Babanızı tanırdım. İyi adamdı, fazla duyuyordu. Oturun, bir teklifim var.
+Müdür Sönmez: Telsizi ve bandı bırakın. Karşılığında kırk bin lira ve babanızın sesinden bir kopya. Her akşam size iyi geceler der.
+? Babamı bana satamazsın. => 
+? Düşünmem lazım. (Zaman kazan) => sonmez_oyala
+[sonmez_oyala] Müdür Sönmez: Düşünün tabii. Düşünen insan imza atar.
+is 7 | Sönmez'in ekranından Polonez geçiş anahtarını çekiyorsun
+bilgi Geçiş anahtarı alındı. Dosyanın hazırlayanı: Defne A., Uluğbey Ses Temizleme.
+disari | Binadan çık
+[!sonmez_oyala] cete 5 2 | Sönmez'in korumalarını yen
+[sonmez_oyala] cete 3 2 | Geç uyanan korumaları yen
+kac 3 | Yatağan şikâyetçi oldu, izini kaybettir
+para 5000
+
+# 7 | Temizlenmiş Ses
+git kapi:Cızırtı Plak ve Kahve | Defne'ye git | Defne
+Defne: Adımı gördün, değil mi. Yüzünden belli.
+Defne: Bana bir dosya geldi. "Deniz gürültüsü, temizle." Altında bir insan vardı. Sesi kısık, sayı sayıyordu. Müdür "parazit" dedi. Ben de sildim.
+Defne: Ertesi gün istifa ettim ama silmiştim bir kere. O bandı dükkânın arkasında bulmadım Ceyhun. Sekiz yıldır orada duruyordu.
+? Sekiz yıl sustun. => defne_kir
+? Sonunda anlattın. Bu da bir ses. => defne_af
+[defne_af] Defne: Bunu hak etmedim. Ama geri de vermem.
+[defne_kir] Defne: Sustum. Şimdi susmuyorum, geç de olsa.
+Defne: Silmek yok etmek değildir. Silinen her şey Uluğbey'in arşivinde durur. Eski kartım belki hâlâ açar.
+git kapi:Uluğbey Teknoloji | Uluğbey Teknoloji'ye git
+kat 2 2 | Sunucu katına in
+is 10 | Silinen kayıtları geri getiriyorsun
+Bant: Ben kaptan. Kutulardakiler uyuyor. Onlara sayı saydırıyorum ki isimlerini unutmasınlar. Oğlum beni duyarsa bilsin: deniz düzdü.
+disari | Dışarı çık
+kac 3 | Uluğbey dronları seni işaretledi, kaç
+para 5000
+
+# 8 | Salacak'ta Bir Çay
+mesaj Rıza Kaptan | Evlat, telsizini on altıya al. O gece ben de denizdeydim. Salacak'tayım.
+git semt:Salacak | Salacak'ta Rıza Kaptan'ı bul | Yasli
+Rıza Kaptan: Baban o gemiye rampa etti. Bana "sen dön, biri anlatsın" dedi. Döndüm. Anlatamadım.
+Rıza Kaptan: Fırtına raporunu bana imzalattılar. O imzanın mürekkebi elimden çıkmadı.
+? Şimdi anlat o zaman. Herkese. => kaptan
+? Yaşıyor mu, onu söyle. => 
+[kaptan] Rıza Kaptan: Anlatırım. Bir yayın bul, bu sefer sesim titremez.
+Rıza Kaptan: Yaşamak neye denir bilmem. Polonez'in altında bir oda var, herkesin sesi orada. Babanınki de. Kapıyı içeriden o tutuyor, duydum.
+bilgi Polonez. En alt kat. Çekirdek.
+para 1500
+
+# 9 | Kök
+mesaj Defne | Polonez'e girersen bodrumdaki seradan geç. Bitkiler sesi emer, kameralar seni duymaz.
+git kapi:Polonez Araştırma Tesisi | Polonez Araştırma Tesisi'ne git
+kat 4 a | Seraya in
+is 6 | Havalandırmayı kilitliyorsun
+kat 4 b | Kriyo bölümüne in
+bilgi 212 tüp. Hepsinin üstünde isim yok, yalnız numara var. 016 boş.
+Lara: (Telsizden) Boş mu? Boş ne demek?
+Bant: (Hoparlörden) Boş, çünkü ben artık tüpte değilim evlat. Bir kat daha in.
+cete 4 3 | Kriyo güvenliğini yen
+para 6000
+
+# 10 | Çekirdek
+kat 4 c | Çekirdeğe in
+Kaptan: Telsizi getirmişsin. Pili bitmedi mi onun?
+Kaptan: Bedenim gitti Ceyhun. Sesim kaldı. İki yüz on bir kişiye sayı saydırıyorum, bırakırsam unutacaklar.
+Kaptan: Buradan üç kapı açılır. Hepsini gördüm, hiçbirinden geçemedim. Seçmek sana düştü.
+? Hepsini uyandır, bütün şehir duysun. => son_yayin
+? Yeter baba. Hepsini uyut, sen de uyu. => son_sessiz
+? Anahtarı Kadırga'ya sat. => son_satis
+[kerem_af] [defne_af] ? Telsize gel baba. Eve gidelim. => son_ev
+is 12 | Çekirdeği kapatmadan son komutu giriyorsun
+[son_yayin] Kaptan: Bütün kanallar açık. Saymayı bırakıyorum evlat, isimlerini kendileri söyleyecek.
+[son_sessiz] Kaptan: Deniz düz. Işıkları ben kapatırım. Sen eve git.
+[son_satis] Kaptan: ... Hava soğuyor. Tamam. Sen de haklısındır belki.
+[son_ev] Kaptan: O küçücük kutuya mı? Annen de "sığmazsın" derdi, tekneye. Sığdım.
+disari | Tesisten çık
+[!son_satis] cete 6 3 | Son ekip kapıda
+[!son_satis] kac 4 | Bütün şehir peşinde, kurtul
+[son_satis] para 400000
+[!son_satis] para 40000
+
+# 11 | Sabah
+git semt:Moda | Moda'ya dön | Defne
+[son_yayin] Defne: Gece herkesin radyosundan isimler okundu. İki yüz on iki isim. Son isim babanınkiydi.
+[son_yayin] [kaptan] Defne: Rıza Kaptan da bağlandı. "Fırtına yoktu" dedi, sonra ağladı. Kimse yayını kesmedi.
+[son_yayin] Defne: Abıhayat kapısına kilit vurdu. Yarın başka adla açarlar belki. Ama bugün kapalı.
+[son_sessiz] Defne: Dün gece bir an bütün cızırtılar sustu. Plaktakiler bile. Anladım.
+[son_sessiz] Defne: Kimse bilmeyecek. Sen bileceksin, ben bileceğim. Bazı şeylere iki kişi yeter.
+[son_satis] Defne: Paran yatmış. Banka bana da mesaj attı, ortak hesap sanmışlar. Komik değil mi?
+[son_satis] Defne: Bandı geri al Ceyhun. Dükkânda çalmıyorum artık.
+[son_ev] Defne: Telsizi tezgâha koydum. Sabah altıda "poyraz üç, deniz düz" dedi. Çayı döktüm.
+[son_ev] Defne: Kerem'e de laf atmış, uçurtma için. Adam sekiz yıldır ilk kez güldü.
+[kerem_kir] mesaj Kerem | Uzaktayım ama radyoyu dinliyorum. Kızmaya devam et, hakkın. Ben de aramaya devam edeyim.
+[kerem_af] mesaj Kerem | Akşam sahildeyiz. Balık benden, laf senden.
+[!lara_sakla] mesaj Lara | Parça yayında. Nakaratın altındaki ses artık nakaratın kendisi.
+[lara_sakla] mesaj Lara | Parçayı bu gece ilk kez çalacağım. Artık saklayacak bir şey kalmadı.
+son_yazi

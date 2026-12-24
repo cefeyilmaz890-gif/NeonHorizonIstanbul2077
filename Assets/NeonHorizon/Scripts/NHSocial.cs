@@ -11,7 +11,7 @@ namespace NeonHorizon
     public class NHSocial : MonoBehaviour
     {
         public NHPlayer player; public NHHud hud; public NHTraffic traffic; public NHAtmosphere atmo; public NHLife life; public NHMap map; public NHStreamer streamer;
-        public bool Open { get; private set; }
+        public bool Open { get; private set; } public static bool SozAcik => me != null && me.Open; public static string TestSec(int k) { if (!SozAcik) return ""; string s = me.who + ": " + me.text; me.Pick(Mathf.Min(k, me.opts.Count - 1)); return s; }
         private class Opt { public string t; public Action a; public Opt(string t, Action a) { this.t = t; this.a = a; } }
         private class Spot { public Vector3 p; public float r; public string prompt; public Action act; }
         private class Place { public string name; public Vector3 p; public int kind; }   // 0 bar 1 sahil 2 iskele 3 tekne 4 yemek
@@ -88,10 +88,11 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------ TELEFON
+        private Opt EkipOpt() => NHLootFight.EkipVar ? new Opt("Ekibi gönder", () => NHLootFight.EkipGonder()) : new Opt("Ekip çağır (3 kişi, 2.400 TL)", () => { if (NHPolis.Yildiz > 2) { NHHud.Toast("Ekip: Üstün çok sıcak, bu gece gelmeyiz."); return; } if (NHSave.Money < 2400) { NHHud.Toast("Paran yetmiyor: ekip 2.400 TL istiyor."); return; } if (NHLootFight.EkipCagir(3)) { NHSave.Pay(2400); NHHud.Toast("Ekip yanında. Emir vermek için Z'ye bas: takip, saldır, koru, bekle."); } else NHHud.Toast("Ekip: Şu an ortalık kalabalık, birazdan ara."); });
         private void Phone()
         {
             Opt F(Friend f) => new Opt(f.name + "  (" + Heart(Bond(f)) + ")" + (f.state == 1 ? "  yanında" : f.state == 2 ? "  " + f.at.name + "'de bekliyor" : ""), () => Call(f));
-            Say("TELEFON  " + atmo.Clock, "Kimi arıyorsun?", F(kerem), F(lara), new Opt("Kapat", null));
+            Say("TELEFON  " + atmo.Clock, "Kimi arıyorsun?", F(kerem), F(lara), EkipOpt(), new Opt("Kapat", null));
         }
         private void Call(Friend f)
         {
@@ -176,7 +177,7 @@ namespace NeonHorizon
         private void Street(int id)
         {
             ped = id; NHKim.Su = traffic.PedModel(id); Vector3 me0 = player.WorldPos; if (id >= 0) traffic.HoldPed(id, 60); int d = District, w = NHMapData.Wealth(d), rep = NHSave.Rep(d); if (rep <= -8 && rng.Chance(.6f)) { Say("Mahalleli", "Seni tanıyorum ben. Geçen gün ortalığı birbirine katan sensin. Bizden uzak dur."); return; }
-            if (id >= 0 && id == evPed) { evPed = -1; Events(evId); return; }
+            if (id >= 0 && id == evPed) { evPed = -1; Events(NHKim.Uygun(EvKim[evId], traffic.PedModel(id)) ? evId : OlaySec(id)); return; }
             // Çocukla yalnız çocuk sohbeti: yetişkin konuları ve para istemeler çıkmaz.
             if (id >= 0 && NHKim.CocukMu(NHKim.Su)) { if (NHDefne.Basla("sokak")) return; string[] cl = { "Beşe kadar sayacağım, sen saklan. Bir, iki, üç...", "Ayakkabımın ışığı yanıyor! Bak, zıplayınca daha çok yanıyor.", "Annem şu pencereden bakıyor. El salla, tanışmış olun.", "Bugün hiç yere basmadan parka gittim. Sadece kaldırım taşına bastım, o sayılmıyor.", "Büyüyünce vapur olacağım. Kaptan değil, vapur." }; Say("Çocuk", cl[rng.Int(0, cl.Length)], new Opt("Çak bir beşlik!", () => { NHSave.Rep(d, 1); Say("Çocuk", "Şlak! Bu en iyisiydi."); }), new Opt("Dikkatli oyna, görüşürüz", null)); return; } if (rng.Chance(.65f) && NHDefne.Basla("sokak")) return;
             if (atmo.hour >= 1 && atmo.hour < 5 && rng.Chance(.55f)) { string gk = new[] { "Yabancı", "Gececi", "Kurye", "Sarhoş", "Tamirci", "Öğrenci" }[rng.Int(0, 6)]; if (!NHKim.Uygun(gk, NHKim.Su)) gk = "Gececi"; string gs = NHMetin.Sec("gece", gk); if (gs != null) { Say(gk, gs, new Opt("Hayırlı geceler", null), new Opt("Gel bir çay içelim  (40 TL)", () => CayIc(gk, w, d))); return; } }

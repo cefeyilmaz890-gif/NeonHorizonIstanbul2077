@@ -11,7 +11,7 @@ namespace NeonHorizon
 
         public static char DukkanTuru(int i)
         {
-            if (dukkanTur == null) { TextAsset t = Resources.Load<TextAsset>("NeonHorizon/dukkan"); dukkanTur = t == null ? "" : t.text.Trim(); if (dukkanTur.Length != NHWorld.Pois.Length) { Debug.LogWarning("NEON HORIZON: dükkân türleri haritayla uyuşmuyor " + dukkanTur.Length + "/" + NHWorld.Pois.Length); dukkanTur = ""; } }
+            if (dukkanTur == null) { TextAsset t = Resources.Load<TextAsset>("NeonHorizon/dukkan"); dukkanTur = t == null ? "" : t.text.Trim(); if (dukkanTur.Length != NHWorld.Pois.Length) { Debug.LogWarning("NEON HORIZON: dükkân türleri haritayla uyuşmuyor " + dukkanTur.Length + "/" + NHWorld.Pois.Length); dukkanTur = ""; } else { char[] h = dukkanTur.ToCharArray(); for (int q = 0; q < h.Length; q++) if (h[q] != '.' && NHKilise.Onu(NHWorld.Pois[q].s)) h[q] = '.'; dukkanTur = new string(h); } }
             return i < dukkanTur.Length && NHWorld.Pois[i].w > 0 && !string.IsNullOrEmpty(NHWorld.Pois[i].name) ? dukkanTur[i] == 'U' ? '.' : dukkanTur[i] : '.';
         }
         public static Kapi DukkanKapisi(int i) { NHWorld.Poi o = NHWorld.Pois[i]; return new Kapi { tur = Tur.Dukkan, ad = o.name, p = o.s, yaw = o.yaw + 180, esya = DukkanTuru(i), no = i }; }
@@ -69,7 +69,7 @@ namespace NeonHorizon
             dr = new NHRng(k.no * 7919 + 13); NHCol[] rk = { NHCol.Cyan, NHCol.Magenta, NHCol.Amber, NHCol.Lime, NHCol.Violet, NHCol.Orange }; NHCol n = rk[dr.Int(0, rk.Length)]; string ad = k.ad;
             switch (k.esya)
             {
-                case 'M': MarketIc(ad, n); break; case 'T': TekelIc(ad, n); break; case 'N': ManavIc(ad, n); break; case 'D': BalikciIc(ad); break; case 'O': OltaIc(ad); break; case 'R': FirinIc(ad); break; case 'Y': LokantaIc(ad, n); break;
+                case 'M': MarketIc(ad, n); break; case 'B': MarketIc(ad, n); PetrolEk(ad); break; case 'T': TekelIc(ad, n); break; case 'N': ManavIc(ad, n); break; case 'D': BalikciIc(ad); break; case 'O': OltaIc(ad); break; case 'R': FirinIc(ad); break; case 'Y': LokantaIc(ad, n); break;
                 case 'G': MagazaIc(ad, "giyim", NHMat.IcParke, n, G("Neon şeritli ceket", 2400, "Ceket dolabına gitti."), G("Kot pantolon", 1150, "Paçası tam boyunda."), G("Kapüşonlu", 950, "Yumuşacık."), G("Siber gözlük", 1250, "Dünya daha pembe.")); break;
                 case 'A': MagazaIc(ad, "ayakkabi", NHMat.IcHaliBej, n, G("Spor ayakkabı", 1900, "Tabanı ışıklı!"), G("Bot", 2300, "Yağmur vız gelir."), G("Terlik", 260, "Ev rahatlığı.")); break;
                 case 'K': MagazaIc(ad, "kitap", NHMat.IcMese, n, G("Roman", 240, "Kapağını kokladın. Yeni kitap kokusu."), G("Şiir kitabı", 160, "Vapurda okunur."), G("Defter ve kalem", 95, "Aklına geleni yaz.")); break;
@@ -111,6 +111,14 @@ namespace NeonHorizon
                 foreach (float q in new[] { -.9f, 1.65f }) Mob("market_raf", -.7f, 0, q, 90); Mob("buzdolabi_sira", -2.4f, 0, e - .6f, 180, .95f); Mob("buzdolabi_sira", 1.3f, 0, e - .6f, 180, .95f); Mob("steel_frame_shelves_03", -a + .4f, 0, -2.6f, 90); Mob("steel_frame_shelves_03", -a + .4f, 0, 0, 90); Mob("manav_tezgah", -a + .8f, 0, 2.3f, 90, .85f); Raflik(a - .22f, .9f, 90, 5, 5, .36f, (q, y) => { for (float u = -2.4f; u < 2.4f; u += dr.Range(.13f, .2f)) { float bo = dr.Range(.14f, .27f); if (dr.Chance(.45f)) b.Cylinder(NHMat.Paint, V(u, y, -.03f), .05f, .05f, bo * .7f, 10, Mal()); else b.Box(NHMat.PaintMatte, V(u, y + bo * .5f, -.03f), V(.11f, bo, .16f), Mal(), true); } });
                 Tezgah2(2.6f, -2.1f, 2.6f, NHMat.IcMese, m); Kim(dr.Chance(.5f) ? 7 : 30, 2.6f, 0, -1.3f, 180, 4); Mob("wall_clock", -a + .05f, 2.2f, 1.6f, 90, 1, false); Mob("wicker_basket_02", 1.7f, 1.1f, -2.1f, 0, 1, false); for (int i = 0; i < 9; i++) Mob("croissant", 1.62f + i % 3 * .08f, 1.14f + i / 3 * .03f, -2.16f + i / 3 * .05f, i * 40, .8f, false); Musteri(-2.2f, .4f, 90); Musteri(.9f, 2.4f, 0); Sat(ad, 2.6f, -3.1f, 2, "[E] Alışveriş yap", MarketMal(false));
             }
+        }
+        /// <summary>İstasyon marketi: kasa arkasında sigara dolabı, kapı yanında kahve otomatı.</summary>
+        private void PetrolEk(string ad)
+        {
+            for (int i = 0; i < 4; i++) { B(NHMat.PaintMatte, 2.6f, 1.55f + i * .27f, -.72f, 2.2f, .02f, .2f, NHCol.DarkGrey); for (int k = 0; k < 15; k++) { B(NHMat.Paint, 1.6f + k * .143f, 1.65f + i * .27f, -.74f, .11f, .17f, .1f, new[] { NHCol.Red, NHCol.White, NHCol.Navy, NHCol.Amber, NHCol.Black, NHCol.Teal }[(k * 5 + i * 2) % 6]); B(NHMat.PaintMatte, 1.6f + k * .143f, 1.61f + i * .27f, -.793f, .11f, .07f, .004f, NHCol.Black); } } B(NHMat.PaintMatte, 2.6f, 2.05f, -.6f, 2.3f, 1.2f, .05f, NHCol.Black); B(NHMat.Neon, 2.6f, 2.67f, -.74f, 2.3f, .03f, .03f, NHCol.Amber);
+            Mob("espresso", -1.6f, .92f, -3.9f, 180, 1, false); K(NHMat.IcMese, -1.6f, .45f, -3.95f, 1.5f, .9f, .6f, 1.2f, true); K(NHMat.IcMermerSiyah, -1.6f, .91f, -3.95f, 1.56f, .03f, .66f, 1.5f); for (int i = 0; i < 3; i++) b.Lathe(NHMat.Paint, V(-1.1f, .93f + i * .03f, -3.8f), new[] { new Vector2(.03f, 0), new Vector2(.042f, .11f), new Vector2(.045f, .115f) }, 16, NHCol.Cream);
+            Sat(ad, -1.6f, -2.9f, 1.3f, "[E] Kahve köşesi", new[] { G("Yol kahvesi", 75, "Sıcak, sert, işini görür.", 8), G("Sütlü kahve", 90, "Köpüğü bardaktan taştı.", 8), G("Poğaça", 35, "Dünden kalma ama iyi.", 8) });
+            Sat(ad, 4, -3, 1.2f, "[E] Sigara ve çakmak iste", new[] { G("Neon Duman (paket)", 140, "Kasiyer: Bırakırsan iyi edersin, ben bırakamadım."), G("Mavi Haliç (paket)", 125, "Paketin üstündeki resme bakmadın."), G("Çakmak", 25, "İlk çakışta yandı. Şanslısın."), G("Nane şekeri", 20, "Ferahladın.", 3) });
         }
         private NHCol Mal() { NHCol[] r = { NHCol.Red, NHCol.Amber, NHCol.Green, NHCol.Blue, NHCol.Cream, NHCol.Orange, NHCol.White, NHCol.Teal, NHCol.Navy, NHCol.Brick }; return r[dr.Int(0, r.Length)]; }
         private static (string, long, string, int)[] MarketMal(bool b) => b ? new[] { G("Hazır sandviç", 95, "Kasada yedin bile.", 15), G("Meyve suyu", 40, "Vişneli.", 6), G("Maden suyu", 20, "Ferahladın.", 4), G("Çikolata", 35, "Yarısı cebinde kaldı.", 5), G("Hafta sonu alışverişi", 850, "Poşetler eve gönderildi."), G("Kedi maması", 120, "Mahallenin kedileri sana borçlu.") } : new[] { G("Simit ve peynir", 45, "Peynir taze, simit çıtır.", 12), G("Ayran", 25, "Köpüklü.", 5), G("Gazoz", 30, "Cam şişede, buz gibi.", 5), G("Çekirdek", 40, "Akşama hazırsın."), G("Ekmek", 15, "Köşesini yolda yedin.", 5) };

@@ -86,6 +86,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 23. **Çocuklarla sohbet:** yaşa uygun, neşeli; zarar görmeme koruması aynen kalır.
     **Yazıldı (25 Aralık):** çocuklar yalnız çocuk konuşması yapıyor, 10 yeni sohbet. Oyunda DENENMEDİ.
 24. **Petrol Ofisi:** elden geçecek, birkaç yerde daha olacak; market içi, alışveriş, sigara.
+    **Yapıldı (25 Aralık):** Petrol Ofisi yeniden kuruldu, haritaya uydurma adlı yeni istasyonlar da geldi. Dört pompa, sundurma, yıkama tüneli, fiyat direği; markete giriliyor, sigara ve kahve satılıyor. Oyunda görüldü, 87-95 FPS. Arabayla depo doldurma ve yıkama tuşla DENENMEDİ.
 25. **Mahalle tekelleri:** alkol, sigara, abur cubur; çocuk karakterlere satılmaz.
     **Yapıldı (25 Aralık):** 19 ile birlikte; içeride çocuk müşteri yok.
 26. **Zincir marketler:** Migrom, İBM gibi uydurma markalar, alışverişli.
@@ -103,24 +104,35 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 32. **Harita sonu:** nasıl gizleneceği araştırılıp çözülecek (silüet ve sis, şehir duvarı, kapalı yol ve tünel, denizde sis).
     **Yapıldı (25 Aralık):** karada 11 m neonlu Kuşak Duvarı, sınırı kesen yollarda 239 kapalı tünel ağzı, denizde ışıklı şamandıra hattı, duvarın ardında uzak binalar. 118 FPS. Deniz tarafı ve tünele araçla çarpma denenmedi.
 33. **Bayramefendi Kahvecisi:** alt kat açık bahçe + kapalı salon, üst kat kapalı; içi yapılacak.
+    **Yapıldı (25 Aralık):** açık bahçe, kapalı salon ve üst kat, taba koltuk köşesi, ortak masa, bakır lambalar. 86-89 FPS.
 34. **Ejutsu:** 5 katın hepsi; girişte merdiven ve asansör; 2. kat hesap açma ve ödeme; 5. kat AFK Zone, kapalı ve açık alan, sigara içme yeri. 3. ve 4. kat bilinmiyor, bakılacak.
 35. **Çamlıca Camii:** içine girilebilecek.
     **Yapıldı (24 Aralık):** 1,7 kat büyük iç mekân, 115 FPS.
 36. **Çamlıca Kulesi:** yukarı çıkılabilecek.
+    **Yapıldı (25 Aralık):** girişten asansörle seyir katına çıkılıyor, camın ardında gerçek şehir görünüyor. 99 FPS. Dürbün tuşla DENENMEDİ.
 37. **Kadıköy kiliseleri:** gerçekteki 3-4 kilise, içleriyle.
+    **Yapıldı (25 Aralık):** Aya Efimia, Surp Takavor, Aya Triada ve Moda Katolik; dışı, içi, mum yakma, görevliyle sohbet. İçleri 94-128 FPS. Kilisenin yerindeki eski dükkân tabelaları kalktı. Mum yakma tuşla DENENMEDİ.
 38. **Kız Kulesi:** çok kaba, güzelleştirilecek.
+    **Yapıldı (25 Aralık):** baştan yapıldı: taş kule, kubbe, balkon, alt yapı, rıhtım. Balkona çıkılıyor. 112 FPS; içinden çıkan sıradan binalar kalktı.
 39. **Konuşan ile görünen kişi uyuşmuyor:** "Teyze" konuşması genç erkekte çıktı; bütün olaylar ve hitaplar test edilerek denetlenecek. **(24.12: kod yazıldı, oyunda DENENMEDİ: sokak bağırmaları yaşa göre.)**
+    **Kod düzeltildi (25 Aralık):** yardım isteyen yayanın sözü modeline göre seçiliyor; yaya bu sırada değişirse söz yeniden seçiliyor. Oyunda tek tek DENENMEDİ.
     **Sokak yapıldı (24 Aralık):** konuşan, yayanın yaş, cinsiyet ve işine göre seçiliyor (NHKim). **Kalan:** görev ve rastgele olay kişileri.
 40. **Şirketler:** lobi ve hikâyenin geçtiği katlara girilebilecek. (Hangileri olduğu varsayım: ASEDEFENSE, STARTECH, CEYBIOTECH, KENTHABITAT.)
+    **Yapıldı (25 Aralık):** Abıhayat, Yatağan, Uluğbey ve Kadırga (KENTHABITAT'ın haritada binası yok, yerine Kadırga girdi). Lobi, açık ofis, laboratuvar ya da sunucu odası, yönetim katı; üst katlar kart istiyor. 116-135 FPS. Asansör ve kart alma tuşla DENENMEDİ.
 41. **Quickhack'ler:** beğenildi ama kaba; menü, animasyon, efekt, ses ve tepkiler elden geçecek.
+    **Yapıldı (25 Aralık):** ikonlu kayan menü, her hacke kendi rengi ve ezgisi, veri bağı, hedefte dönen simge, tepki sözleri. 74-86 FPS. Sesler kulakla dinlenmedi.
 42. **Genel optimizasyon:** her yerde en az 60 FPS. Kullanıcı 30-40 görüyor; araba hızlanınca takılıyor. En kötü anlar da ölçülecek.
     **İlk tur yapıldı (24 Aralık):** mahalle yükleme arka plana alındı, 115 km/s sürüşte 33 ms'yi aşan kare 32'den 1-2'ye indi. Ölçüm komutları: `fps`, `yerler`, `duzelt`. **İkinci tur (24 Aralık):** taksi sistemi her karede yeniden kuruluyordu, düzeltildi: gece duran 72 → 98 FPS, hızlı sürüş 66 → 82 (mini harita ve çim de hafifledi). **Kalan:** Unity'siz oyunda ölçüm (68).
 43. **Arabalar çok kayıyor:** yol tutuşu artırılacak.
     **Yapıldı (24 Aralık):** virajda sedan 0,94g yerine 1,20g, kayma 4° yerine 2°; el freniyle drift duruyor.
 44. **Polonez Araştırma Tesisi:** içi ve bodrum katları.
+    **Yapıldı (25 Aralık):** giriş katı ve üç bodrum: sera, kriyo bölümü, çekirdek. 117-135 FPS. Asansör ve kart tuşla DENENMEDİ.
 45. **Çetelerin gizli depoları:** bodrumlu, gizli girişli, ganimetli.
+    **Yapıldı (25 Aralık):** beş gizli depo; önü sıradan dükkân, arkadaki dolap kayıyor, bodrumda ganimet ve alarm. 118-130 FPS. Alarm sonrası çatışma ve dolap tuşla DENENMEDİ.
 46. **Dolmuş** hatları.
+    **Var:** Kadıköy-Bostancı ve Kadıköy-Üsküdar dolmuşu, iki minibüs hattı; durakta binilip iniliyor.
 47. **Toplu taşıma:** otobüs, metro, Marmaray, vapur. Önce var olan NHTransit'in ne yaptığına bakılacak.
+    **Yapıldı (25 Aralık):** 19 istasyonlu M4, M5 ve Marmaray (peron, gelen tren, yolculuk, varış; 116-118 FPS) ve üzerinde gezilen şehir vapuru (7 iskele; Moda iskelesi sığ olduğu için yanaşamıyor). Otobüs zaten vardı. Oyunda ölçümle denendi, tuşla baştan sona DENENMEDİ.
 48. **Hızlı seyahat noktaları.** **(24.12: oyunda denendi: duraklardan biletle.)**
 49. **Taksi:** el etme, durak, telefon; taksimetre, sohbet, yolculuğu atlama. **(24.12: oyunda denendi, 950 m yolu iki seferde de kendisi gitti (85 ve 108 sn; dar sokakta bir iki manevra): haritadan şoförsüz taksi; el etme ve durak yok.)**
 50. **Ana hikâye:** Lara, Kerem, Defne, şirketler; seçimler ve çoklu son.

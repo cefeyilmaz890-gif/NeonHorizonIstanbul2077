@@ -52,7 +52,7 @@ namespace NeonHorizon
         public void Tick(float dt)
         { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             if (Time.timeScale == 0) return; if (gorev.Durum != NHGorev.Asama.Yok) { gorev.Tick(dt); return; } rakip.Tick(dt, gecen, geri <= 0, pl, trafik); Vector2 p = Duz(pl.WorldPos); if (Durum != Tur.Yok && (p - son).sqrMagnitude > 80 * 80) { Birak("Işınlandın, iş iptal"); son = p; kimden = ""; return; } if (Durum != Tur.Yaris || geri <= 0) son = p;
-            if (NHInput.Down(NHKey.J)) { if (Durum == Tur.Yok) { kimden = ""; if (pl.Vehicle == null) gorev.Ilan(Basla); else Basla(); } else { Birak("İş bırakıldı"); kimden = ""; } return; }
+            if (!NHHikaye.Var && NHInput.Down(NHKey.J)) { if (Durum == Tur.Yok) { kimden = ""; if (pl.Vehicle == null) gorev.Ilan(Basla); else Basla(); } else { Birak("İş bırakıldı"); kimden = ""; } return; }
             if (yol != null) { if (!yol.IsCompleted) return; List<Vector2> r = yol.IsFaulted ? new List<Vector2>() : yol.Result; yol = null; YolGeldi(r); return; }
             switch (Durum)
             {

@@ -9,14 +9,14 @@ namespace NeonHorizon
     /// Çatışma: silahlı insanlar (fark et, siper al, ateş et, doldur, kuşat, kaç, teslim ol) ve oyuncunun canı/zırhı.
     /// Yol bulma yoktur; hedefe düz gider, engeli yana saparak aşar. Yerden kaldırılan her şey havuza döner.
     /// </summary>
-    public class NHLootFight : MonoBehaviour
+    public partial class NHLootFight : MonoBehaviour
     {
         public enum St { Bekle, FarkEt, Siper, Ates, Doldur, Kusat, Kac, Teslim }
 
         /// <summary>Birlikte hareket eden grup. Spawn döndürür; olay kodu sonucu buradan izler.</summary>
         public class Squad
         {
-            public NHTaraf side; public int level, pending, alive, killed, fled, surrendered; public bool hostile, over; internal bool alerted; public Squad rival; public Vector3 center; public float radius; internal System.Action<Squad> done; internal NHVehicle arac; internal int inen;
+            public NHTaraf side; public int level, pending, alive, killed, fled, surrendered; public bool hostile, over; internal bool alerted, dost; public Squad rival; public Vector3 center; public float radius; internal System.Action<Squad> done; internal NHVehicle arac; internal int inen;
             /// <summary>Hâlâ savaşabilecekler (doğmayı bekleyenler dahil).</summary>
             public int Active => alive + pending;
             /// <summary>Grubu verilen noktaya karşı uyarır.</summary>
@@ -29,7 +29,7 @@ namespace NeonHorizon
         private class Unit
         {
             public Transform root, gun; public MeshFilter gunF; public MeshRenderer gunR; public NHHumanoid h; public NHRig rig; public CharacterController cc; public int variant, wpn, mag, burst, shape = -1; public bool on, los, hasCover, arrived, counted, inis; public Squad sq; public St st; public Unit foe;
-            public float hp, hpMax, ar, t, react, think, cool, seen, settle, flinch, low, vy, yaw, coverT, probe, steer, side, stuck, showHp, tilt, still; public Vector3 pos, goal, cover, peek, vel, knock, last;
+            public float hp, hpMax, ar, t, react, think, cool, seen, settle, flinch, low, vy, yaw, coverT, probe, steer, side, stuck, showHp, tilt, still; public int sira; public float uzak; public bool icte; public Vector3 nobet, pos, goal, cover, peek, vel, knock, last;
         }
         private struct Wpn { public float gap, dmg, err, range, reload, pitch; public int min, max, mag, pellets, shape, item; }
         // Sıra: tabanca, kısa otomatik, pompalı, tüfek, ağır tabanca. item = NHWeapons sırası.
@@ -142,7 +142,7 @@ namespace NeonHorizon
         private void Birth(Squad s)
         {
             s.pending--; if (!Place(s, out Vector3 p)) { Check(s); return; } Unit u = Get(Variant(s.side)); if (u == null) { Check(s); return; } int z = (int)NHLootSystem.Zorluk; s.alive++; u.sq = s; u.on = true; u.counted = false; u.pos = u.goal = u.last = p; u.cc.enabled = false; u.root.position = p; u.cc.enabled = true; u.yaw = Random.Range(0, 360f); u.root.rotation = Quaternion.Euler(0, u.yaw, 0); u.root.gameObject.SetActive(true);
-            u.hp = u.hpMax = (70 + 25 * s.level) * zHp[z]; u.ar = (s.side == NHTaraf.Polis ? 25 : s.side == NHTaraf.Sirket ? 45 : 0) + (s.level - 1) * 25; u.wpn = Pick(s.side, s.level); u.mag = W[u.wpn].mag; u.gun.gameObject.SetActive(true); Arm(u); u.foe = null; u.los = u.hasCover = false; u.low = u.vy = u.flinch = u.tilt = u.showHp = u.seen = u.coverT = u.probe = u.still = 0; u.burst = 0; u.cool = Random.Range(.2f, .9f); u.side = Random.value < .5f ? -1 : 1; u.think = Random.Range(0, .2f); u.vel = u.knock = Vector3.zero; if (u.rig != null) u.rig.low = 0; Go(u, s.alerted ? St.FarkEt : St.Bekle); u.react = zReact[z] * Random.Range(.6f, 1.6f); u.inis = false; if (s.arac != null && s.inen < 4) { u.inis = true; u.cc.enabled = false; u.gun.gameObject.SetActive(false); StartCoroutine(NHCalma.InisNpc(u.root, u.rig, s.arac, s.inen++, () => u.on && u.inis, () => { if (!u.on) { if (u.rig != null) u.rig.ikW = 0; return; } u.inis = false; u.pos = u.goal = u.last = u.root.position; u.yaw = u.root.eulerAngles.y; u.cc.enabled = true; u.gun.gameObject.SetActive(true); })); }
+            u.hp = u.hpMax = (70 + 25 * s.level) * zHp[z]; u.ar = (s.side == NHTaraf.Polis ? 25 : s.side == NHTaraf.Sirket ? 45 : 0) + (s.level - 1) * 25; u.wpn = Pick(s.side, s.level); u.mag = W[u.wpn].mag; u.gun.gameObject.SetActive(true); Arm(u); u.foe = null; u.los = u.hasCover = false; u.low = u.vy = u.flinch = u.tilt = u.showHp = u.seen = u.coverT = u.probe = u.still = 0; u.burst = 0; u.cool = Random.Range(.2f, .9f); u.side = Random.value < .5f ? -1 : 1; u.think = Random.Range(0, .2f); u.vel = u.knock = Vector3.zero; u.nobet = u.pos; u.icte = false; if (u.rig != null) u.rig.low = 0; Go(u, s.alerted ? St.FarkEt : St.Bekle); u.react = zReact[z] * Random.Range(.6f, 1.6f); u.inis = false; if (s.arac != null && s.inen < 4) { u.inis = true; u.cc.enabled = false; u.gun.gameObject.SetActive(false); StartCoroutine(NHCalma.InisNpc(u.root, u.rig, s.arac, s.inen++, () => u.on && u.inis, () => { if (!u.on) { if (u.rig != null) u.rig.ikW = 0; return; } u.inis = false; u.pos = u.goal = u.last = u.root.position; u.yaw = u.root.eulerAngles.y; u.cc.enabled = true; u.gun.gameObject.SetActive(true); })); }
         }
         private void Off(Unit u) { if (!u.on) return; u.on = false; u.foe = null; u.root.gameObject.SetActive(false); foreach (Unit x in units) if (x.foe == u) x.foe = null; if (!u.counted) { u.counted = true; u.sq.alive--; } }
         private void Check(Squad s) { if (s.over || s.Active > 0) return; s.over = true; squads.Remove(s); if (s.hostile && s.side != NHTaraf.Polis && s.killed + s.fled + s.surrendered > 1) NHHaber.Olay("çatışma", player.WorldPos, (s.killed + s.fled + s.surrendered).ToString()); s.done?.Invoke(s); }
@@ -157,7 +157,7 @@ namespace NeonHorizon
         private void Noise(Vector3 p, float r) { foreach (Unit u in units) if (u.on && u.st == St.Bekle && u.sq.hostile && (u.pos - p).sqrMagnitude < r * r) Alert(u.sq, p); }
         private void Hurt(Unit u, float dmg, Vector3 dir, float push, bool byPlayer)
         {
-            if (!u.on || dmg <= 0) return; if (byPlayer) { if (u.sq.side == NHTaraf.Polis) NHPolis.Suc(u.pos, 14, "Polise saldırı"); u.sq.hostile = true; } u.hp -= Absorb(ref u.ar, dmg); u.showHp = 3; u.flinch = Mathf.Max(u.flinch, dmg > 35 ? .7f : .3f); u.tilt = Mathf.Min(1, u.tilt + dmg * .02f); u.settle = 0; u.knock += new Vector3(dir.x, 0, dir.z) * Mathf.Min(3.5f, push * .35f); if (u.hp <= 0) { Die(u, new Vector3(dir.x, .25f, dir.z) * Mathf.Max(2.5f, push)); return; }
+            if (!u.on || dmg <= 0 || u.icte || byPlayer && u.sq.dost) return; if (byPlayer) { if (u.sq.side == NHTaraf.Polis) NHPolis.Suc(u.pos, 14, "Polise saldırı"); u.sq.hostile = true; } u.hp -= Absorb(ref u.ar, dmg); u.showHp = 3; u.flinch = Mathf.Max(u.flinch, dmg > 35 ? .7f : .3f); u.tilt = Mathf.Min(1, u.tilt + dmg * .02f); u.settle = 0; u.knock += new Vector3(dir.x, 0, dir.z) * Mathf.Min(3.5f, push * .35f); if (u.hp <= 0) { Die(u, new Vector3(dir.x, .25f, dir.z) * Mathf.Max(2.5f, push)); return; }
             if (byPlayer && u.foe != null) { u.foe = null; u.los = false; } if (u.st == St.Bekle) { Alert(u.sq, u.pos - dir * 10); u.react *= .5f; return; } if (u.st == St.Teslim || u.st == St.Kac) return;
             if (u.hp / u.hpMax < .32f) { int lost = u.sq.killed + u.sq.fled + u.sq.surrendered; bool last = u.sq.Active <= 1 && lost > 0; float scared = u.sq.side == NHTaraf.Polis ? .25f : u.sq.side == NHTaraf.Sirket ? .4f : .75f; if (Random.value < scared * (last ? 1 : lost > 0 ? .6f : .3f)) { float near = (player.WorldPos - u.pos).magnitude; if (byPlayer && (near < 11 || last && near < 25)) Yield(u); else Go(u, St.Kac); return; } }
             if (u.st == St.Ates && u.hasCover && Random.value < .6f) Go(u, St.Siper);
@@ -165,7 +165,7 @@ namespace NeonHorizon
         private void Yield(Unit u) { Go(u, St.Teslim); u.gun.gameObject.SetActive(false); u.hasCover = false; Reward(u, u.pos + u.root.forward * .8f); if (!u.counted) { u.counted = true; u.sq.alive--; u.sq.surrendered++; } Check(u.sq); }
         private void Die(Unit u, Vector3 push)
         {
-            bool had = u.st == St.Teslim; Vector3 p = u.pos; Squad s = u.sq; if (!u.counted) { u.counted = true; s.alive--; s.killed++; } Off(u); NHYara.Vur(u.variant, p, u.yaw, push, transform, false, push.magnitude); if (!had) Reward(u, p); if (u.foe == null && (p - player.WorldPos).sqrMagnitude < 90 * 90) NHGelisim.Kazan(NHDal.Kavga, 8 + 3 * s.level); Check(s);
+            bool had = u.st == St.Teslim; Vector3 p = u.pos; Squad s = u.sq; if (!u.counted) { u.counted = true; s.alive--; s.killed++; } Off(u); NHYara.Vur(u.variant, p, u.yaw, push, transform, false, push.magnitude); if (s.dost) { NHHud.Toast("Ekipten biri düştü."); Check(s); return; } if (!had) Reward(u, p); if (u.foe == null && (p - player.WorldPos).sqrMagnitude < 90 * 90) NHGelisim.Kazan(NHDal.Kavga, 8 + 3 * s.level); Check(s);
         }
         /// <summary>Yenilenin bıraktıkları: çoğu zaman para, bazen silahı, bazen tarafına uygun bir eşya.</summary>
         private static void Reward(Unit u, Vector3 p)
@@ -178,7 +178,7 @@ namespace NeonHorizon
         internal void Tick(float dt)
         {
             Fx(dt); Vitals(dt); panicT -= dt; coverUsed = false; for (int i = 0; i < squads.Count; i++) if (squads[i].pending > 0) { Birth(squads[i]); break; } shooters = 0; foreach (Unit u in units) if (u.on && u.foe == null && u.st == St.Ates) shooters++;
-            for (int i = 0; i < units.Count; i++) if (units[i].on) Step(units[i], dt);
+            EkipTick(dt); for (int i = 0; i < units.Count; i++) if (units[i].on) Step(units[i], dt);
         }
         private Vector3 Chest(Unit u) => u.foe != null ? u.foe.pos + Vector3.up * (1.15f - .45f * u.foe.low) : PlayerChest;
         private Vector3 Foot(Unit u) => u.foe != null ? u.foe.pos : player.WorldPos;
@@ -198,13 +198,13 @@ namespace NeonHorizon
         }
         private void Step(Unit u, float dt)
         {
-            if (u.inis) { u.pos = u.root.position; return; } Vector3 pp = player.WorldPos; float pd = (u.pos - pp).magnitude; if (pd > 170) { Squad s = u.sq; if (!u.counted) s.fled++; Off(u); Check(s); return; }
+            if (u.inis) { u.pos = u.root.position; return; } if (u.icte && u.sq.dost) return; Vector3 pp = player.WorldPos; float pd = (u.pos - pp).magnitude; if (pd > 170) { Squad s = u.sq; if (!u.counted) s.fled++; Off(u); Check(s); return; }
             NHVehicle car = player.Vehicle; if (car != null && car.Speed > 7 && pd < 5) { Vector3 q = u.pos - car.transform.position; if (Mathf.Abs(q.y) < 2 && Mathf.Abs(Vector3.Dot(q, car.transform.right)) < 1.2f && Mathf.Abs(Vector3.Dot(q, car.transform.forward)) < 2.7f) { u.sq.hostile = true; Alert(u.sq, car.transform.position); NHAudio.Play(NHAudio.Sfx.Door, .8f, .7f); Die(u, car.vel * .55f + Vector3.up * 2.2f); return; } }
             u.t += dt; u.cool -= dt; u.coverT -= dt; u.showHp -= dt; u.flinch -= dt; u.tilt = Mathf.MoveTowards(u.tilt, 0, dt * 3); if ((u.think -= dt) <= 0) Think(u); float dist = (Foot(u) - u.pos).magnitude; u.seen = u.los ? 0 : u.seen + dt; if (u.st >= St.FarkEt && u.st < St.Kac && !HasTarget(u)) { u.hasCover = false; u.burst = 0; Go(u, St.Bekle); }
             float speed = 0, wantLow = 0; bool aim = false; int z = (int)NHLootSystem.Zorluk; bool canShoot = u.foe != null || shooters < zGuns[z];
             switch (u.st)
             {
-                case St.Bekle: break;
+                case St.Bekle: if (u.sq.dost) speed = EkipDur(u, ref wantLow); break;
                 case St.FarkEt: Face(u, Foot(u), 420 * dt); aim = u.t > u.react * .5f; if (u.t >= u.react) { FindCover(u); Go(u, u.hasCover ? St.Siper : St.Ates); } break;
                 case St.Siper:
                     if (!u.hasCover) { Go(u, St.Ates); break; } if (!u.arrived && u.t < 5) { u.goal = u.cover; speed = 4.8f; break; } wantLow = 1; Face(u, Foot(u), 300 * dt); if (u.mag <= 0) { Go(u, St.Doldur); break; } if (u.flinch > 0) break;

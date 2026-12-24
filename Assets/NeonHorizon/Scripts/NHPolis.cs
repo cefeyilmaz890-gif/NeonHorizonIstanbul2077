@@ -24,6 +24,8 @@ namespace NeonHorizon
         private void Bitti() => Temizle(false);
 
         // ------------------------------------------------------------ SUÇ
+        /// <summary>Görev için doğrudan aranma.</summary>
+        public static void Ara(int yildiz, string ne) { if (me == null || yildiz < 1) return; me.isi = Mathf.Max(me.isi, Esik[Mathf.Min(5, yildiz) - 1] + 4); me.ihbarNe = ne; me.sonYer = me.pl.WorldPos; me.gizli = 0; }
         /// <summary>Suç bildirimi. Yakında gören yaya ya da polis yoksa kimsenin haberi olmaz; varsa birkaç saniye sonra ihbar düşer.</summary>
         public static void Suc(Vector3 p, float agir, string ne)
         {

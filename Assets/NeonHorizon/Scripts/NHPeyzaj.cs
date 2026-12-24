@@ -23,6 +23,7 @@ namespace NeonHorizon
             }
             int[] say = new int[3]; foreach (NHBosluk.Alan a in NHBosluk.Oku())
             {
+                if (NHPetrol.Icinde(a.c, a.yari)) continue;
                 int t = (int)(Mathf.Abs(a.c.x * 3.7f + a.c.y * 9.1f)) % 10, kind = a.egim < 1.1f && t < 2 ? 10 : a.yari > 20 && t < 5 ? 9 : 8; say[kind - 8]++; l.Add(new NHWorld.Dec { kind = kind, c = a.c, h = new Vector2(a.yari, a.yari), yaw = a.yaw }); Ort(a.c, a.yari, a.yari, a.yaw, (byte)(kind == 10 ? 9 : 2));
             }
             NHWorld.Decors = l.ToArray(); Rapor = NHBosluk.Rapor + "; bahçe " + bahce + ", park " + say[0] + ", bostan " + say[1] + ", otopark " + say[2];

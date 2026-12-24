@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace NeonHorizon
 {
-    public enum NHKey { E, V, M, H, T, R, F, N, Esc, Space, Shift, Q, G, C, P, X, K, O, J }
+    public enum NHKey { E, V, M, H, T, R, F, N, Esc, Space, Shift, Q, G, C, P, X, K, O, J, Z }
 
     /// <summary>Yeni Input System ve eski Input Manager ile çalışır (hangisi açıksa).</summary>
     public static class NHInput
@@ -18,7 +18,7 @@ namespace NeonHorizon
             switch (k)
             {
                 case NHKey.E: return b.eKey; case NHKey.V: return b.vKey; case NHKey.M: return b.mKey; case NHKey.H: return b.hKey; case NHKey.T: return b.tKey; case NHKey.R: return b.rKey;
-                case NHKey.F: return b.fKey; case NHKey.N: return b.nKey; case NHKey.Q: return b.qKey; case NHKey.G: return b.gKey; case NHKey.Esc: return b.escapeKey; case NHKey.Space: return b.spaceKey; case NHKey.C: return b.cKey; case NHKey.P: return b.pKey; case NHKey.X: return b.xKey; case NHKey.K: return b.kKey; case NHKey.O: return b.oKey; case NHKey.J: return b.jKey; default: return b.leftShiftKey;
+                case NHKey.F: return b.fKey; case NHKey.N: return b.nKey; case NHKey.Q: return b.qKey; case NHKey.G: return b.gKey; case NHKey.Esc: return b.escapeKey; case NHKey.Space: return b.spaceKey; case NHKey.C: return b.cKey; case NHKey.P: return b.pKey; case NHKey.X: return b.xKey; case NHKey.K: return b.kKey; case NHKey.O: return b.oKey; case NHKey.J: return b.jKey; case NHKey.Z: return b.zKey; default: return b.leftShiftKey;
             }
         }
         public static bool Down(NHKey k) { var c = K(k); if (c != null && c.wasPressedThisFrame) return true; Gamepad g = Gamepad.current; if (g == null) return false; return k == NHKey.E ? g.buttonWest.wasPressedThisFrame : k == NHKey.Space ? g.buttonSouth.wasPressedThisFrame : k == NHKey.X ? g.buttonEast.wasPressedThisFrame : k == NHKey.V ? g.rightStickButton.wasPressedThisFrame : k == NHKey.M && g.selectButton.wasPressedThisFrame; }
@@ -44,7 +44,7 @@ namespace NeonHorizon
             switch (k)
             {
                 case NHKey.E: return KeyCode.E; case NHKey.V: return KeyCode.V; case NHKey.M: return KeyCode.M; case NHKey.H: return KeyCode.H; case NHKey.T: return KeyCode.T; case NHKey.R: return KeyCode.R;
-                case NHKey.F: return KeyCode.F; case NHKey.N: return KeyCode.N; case NHKey.Q: return KeyCode.Q; case NHKey.G: return KeyCode.G; case NHKey.Esc: return KeyCode.Escape; case NHKey.Space: return KeyCode.Space; case NHKey.C: return KeyCode.C; case NHKey.P: return KeyCode.P; case NHKey.X: return KeyCode.X; case NHKey.K: return KeyCode.K; case NHKey.O: return KeyCode.O; case NHKey.J: return KeyCode.J; default: return KeyCode.LeftShift;
+                case NHKey.F: return KeyCode.F; case NHKey.N: return KeyCode.N; case NHKey.Q: return KeyCode.Q; case NHKey.G: return KeyCode.G; case NHKey.Esc: return KeyCode.Escape; case NHKey.Space: return KeyCode.Space; case NHKey.C: return KeyCode.C; case NHKey.P: return KeyCode.P; case NHKey.X: return KeyCode.X; case NHKey.K: return KeyCode.K; case NHKey.O: return KeyCode.O; case NHKey.J: return KeyCode.J; case NHKey.Z: return KeyCode.Z; default: return KeyCode.LeftShift;
             }
         }
         public static bool Down(NHKey k) => Input.GetKeyDown(C(k));

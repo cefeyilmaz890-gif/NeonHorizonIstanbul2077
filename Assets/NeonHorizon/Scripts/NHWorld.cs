@@ -114,7 +114,7 @@ namespace NeonHorizon
             Curb0 = Off(R<int>(4)); Curbs = R<ushort>(2); Progress = .6f; ReadBuildings();
             string[] pn = S(); NHMarka.Hepsi(pn); byte[] pt = R<byte>(1); float[] pf = R<float>(4); Pois = new Poi[pn.Length]; ChunkPois = new List<int>[Chunks * Chunks];
             for (int i = 0; i < pn.Length; i++) { int k = i * 6; Pois[i] = new Poi { name = pn[i], type = pt[i], p = new Vector2(pf[k], pf[k + 1]), s = new Vector2(pf[k + 2], pf[k + 3]), yaw = pf[k + 4], w = pf[k + 5] }; if (pf[k + 5] > 0) Bin(ChunkPois, pf[k + 2], pf[k + 3], i); }
-            buf = null; NHVenues.Resolve(Reserves); Cizirti(); ArsaDuzle(); YoldakiEsya(); NHYol.Kur(); NHPeyzaj.Kur(); Progress = .7f; Ready = true;
+            buf = null; NHVenues.Resolve(Reserves); Cizirti(); ArsaDuzle(); NHPetrol.Bul(); NHMetro.Bul(); YoldakiEsya(); NHYol.Kur(); NHPeyzaj.Kur(); Progress = .7f; Ready = true;
         }
         private static float[] Scale(short[] a, float k) { float[] o = new float[a.Length]; for (int i = 0; i < o.Length; i++) o[i] = a[i] * k; return o; }
         private static void Bin(List<int>[] g, float x, float z, int id) { int cx = ChunkOf(x), cz = ChunkOf(z); if (cx < 0 || cz < 0 || cx >= Chunks || cz >= Chunks) return; int c = cz * Chunks + cx; (g[c] ??= new List<int>()).Add(id); }
@@ -145,6 +145,12 @@ namespace NeonHorizon
 
         // ------------------------------------------------------------------ SORGULAR
         /// <summary>Mekân zemininin üstüne çıkan yamacı indirir; dükkânın içine toprak girmez. Yollara dokunmaz.</summary>
+        /// <summary>Dönük dikdörtgen içindeki arazi noktalarını verilen yüksekliğe getirir; yol altına dokunmaz.</summary>
+        public static void Duzle(Vector2 c, Vector2 half, float yaw, float taban)
+        {
+            Quaternion q = Quaternion.Euler(0, -yaw, 0); float R = half.magnitude + Step; int x0 = Mathf.Max(0, (int)((c.x - R + Half) / Step)), x1 = Mathf.Min(N - 1, (int)((c.x + R + Half) / Step) + 1), z0 = Mathf.Max(0, (int)((c.y - R + Half) / Step)), z1 = Mathf.Min(N - 1, (int)((c.y + R + Half) / Step) + 1);
+            for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) { int k = z * N + x; if (MajorDist[k] < 1) continue; Vector3 l = q * new Vector3(x * Step - Half - c.x, 0, z * Step - Half - c.y); if (Mathf.Abs(l.x) <= half.x + 3 && Mathf.Abs(l.z) <= half.y + 3) H[k] = taban; }
+        }
         private static void ArsaDuzle()
         {
             foreach (NHVenues.Venue v in NHVenues.All)
@@ -208,7 +214,7 @@ namespace NeonHorizon
         {
             if (Sample(Coast, p.x, p.z) < 0) return p.x < -2600f && p.z > 700f ? "İSTANBUL BOĞAZI" : "MARMARA DENİZİ";
             foreach (NHVenues.Venue v in NHVenues.All) if ((new Vector2(p.x, p.z) - v.c).sqrMagnitude < (v.half.magnitude + 4) * (v.half.magnitude + 4)) return v.name.ToUpper();
-            foreach (Reserve r in Reserves) { if (r.name.StartsWith("VENUE_") || r.name.StartsWith("PAZAR") || r.name.StartsWith("SANAYI")) continue; Vector2 l = r.Local(p.x, p.z); if (Mathf.Abs(l.x) < r.h.x && Mathf.Abs(l.y) < r.h.y) return NHNames.Pretty(r.name); }
+            foreach (Reserve r in Reserves) { if (r.name.StartsWith("VENUE_") || r.name.StartsWith("PAZAR") || r.name.StartsWith("SANAYI") || r.name.StartsWith("METRO")) continue; Vector2 l = r.Local(p.x, p.z); if (Mathf.Abs(l.x) < r.h.x && Mathf.Abs(l.y) < r.h.y) return NHNames.Pretty(r.name); }
             return NHMapData.Districts[DistrictAt(p.x, p.z)].title;
         }
     }
@@ -222,10 +228,10 @@ namespace NeonHorizon
             {"GOZTEPE","GÖZTEPE"},{"ERENKOY","ERENKÖY"},{"FENERBAHCE","FENERBAHÇE"},{"SUADIYE","SUADİYE"},{"BOSTANCI_KUZEY","BOSTANCI"},
             {"KUCUKYALI","KÜÇÜKYALI"},{"BAYRAMOGLU","BAYRAMOĞLU"},{"FIKIRTEPE","FİKİRTEPE"},{"USKUDAR","ÜSKÜDAR"},{"CAMLICA","ÇAMLICA"},
             {"ATASEHIR","ATAŞEHİR"},{"UMRANIYE","ÜMRANİYE"},{"KOZYATAGI","KOZYATAĞI"},{"TEKNO_SANAYI","TEKNOLOJİ & SANAYİ BÖLGESİ"},
-            {"GUNEY_DOLGU","GÖZTEPE"},{"ORTA_DOLGU","KOZYATAĞI"},{"BEYKOZ_KOY","BEYKOZ"},{"POLONEZ","POLONEZ ARAŞTIRMA TESİSİ"},
+            {"GUNEY_DOLGU","GÖZTEPE"},{"ORTA_DOLGU","KOZYATAĞI"},{"BEYKOZ_KOY","BEYKOZ"},{"POLONEZ","POLONEZ ARAŞTIRMA TESİSİ"},{"POLONEZ_LAB","POLONEZ ARAŞTIRMA TESİSİ"},
             {"ISL_KINALIADA","KINALIADA"},{"ISL_BURGAZADA","BURGAZADA"},{"ISL_HEYBELIADA","HEYBELİADA"},{"ISL_BUYUKADA","BÜYÜKADA"},
             {"ISL_SEDEF","SEDEF ADASI"},{"ISTLOGISTICS","KADIRGA"},{"CEYBIOTECH","ABIHAYAT"},{"ASEDEFENSE","YATAĞAN"},{"STARTECH","ULUĞBEY"}
         };
-        public static string Pretty(string k) { foreach (NHMapData.District d in NHMapData.Districts) if (d.name == k) return d.title; return map.TryGetValue(k, out string v) ? v : k; }
+        public static string Pretty(string k) { if (k.StartsWith("PETROL_") && int.TryParse(k.Substring(7), out int pn) && pn < NHPetrol.Yerler.Count) return NHPetrol.Yerler[pn].ad.ToUpper(new System.Globalization.CultureInfo("tr-TR")); foreach (NHMapData.District d in NHMapData.Districts) if (d.name == k) return d.title; return map.TryGetValue(k, out string v) ? v : k; }
     }
 }

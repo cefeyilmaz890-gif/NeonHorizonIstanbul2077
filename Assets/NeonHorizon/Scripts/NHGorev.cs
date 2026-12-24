@@ -27,12 +27,14 @@ namespace NeonHorizon
             int n = 0, en = -1; NHRng r = new NHRng(tohum == 0 ? Random.Range(1, 1 << 30) : tohum); string S = semt == null ? null : Buyuk(semt); for (int i = 0; i < NHWorld.Pois.Length; i++) { Vector2 s = NHWorld.Pois[i].s; float u = (s - m).magnitude; if (u < az || u > cok || S != null && !NHMapData.Districts[NHWorld.DistrictAt(s.x, s.y)].title.StartsWith(S) || !Onu(i, out _, out _)) continue; if (r.Int(0, ++n) == 0) en = i; } return en;
         }
 
+        /// <summary>Semtte, önünde durulabilen dükkân; aynı tohum hep aynı yeri verir.</summary>
+        public static bool SemtYeri(string semt, int tohum, out Vector3 p, out float yaw) { p = default; yaw = 0; int k = DukkanBul(Vector2.zero, 0, 1e9f, semt, Mathf.Max(1, tohum)); return k >= 0 && Onu(k, out p, out yaw); }
         /// <summary>İş ilanları: kurye ve en yakın üç görev.</summary>
         public void Ilan(System.Action kurye)
         {
             List<Kayit> l = Hepsi(); Vector2 ben = Duz(pl.WorldPos); List<KeyValuePair<float, int>> s = new List<KeyValuePair<float, int>>(); bool kaldi = false; for (int i = 0; i < l.Count; i++) if (!NHSave.GorevBitti(l[i].ad)) kaldi = true;
             for (int i = 0; i < l.Count; i++) { if (kaldi && NHSave.GorevBitti(l[i].ad)) continue; int d = DukkanBul(ben, 0, 1e9f, l[i].semt, 77 + i * 13); if (d >= 0) s.Add(new KeyValuePair<float, int>((NHWorld.Pois[d].s - ben).magnitude, i)); } s.Sort((a, b) => a.Key.CompareTo(b.Key));
-            List<(string, System.Action)> o = new List<(string, System.Action)> { ("Kurye işi (hemen)", kurye) }; for (int k = 0; k < Mathf.Min(3, s.Count); k++) { int i = s[k].Value; o.Add((l[i].ad + "  (" + l[i].semt + ", " + (s[k].Key / 1000).ToString("0.0") + " km, " + NHSave.TL(Para[(int)l[i].tur]) + ")", () => Al(i))); } o.Add(("Boş ver", null)); NHSocial.Sor("İş ilanları", "Bugün ne yapıyoruz?", o.ToArray());
+            List<(string, System.Action)> o = new List<(string, System.Action)> { ("Kurye işi (hemen)", kurye) }; for (int k = 0; k < Mathf.Min(3, s.Count); k++) { int i = s[k].Value; o.Add((l[i].ad + "  (" + l[i].semt + ", " + (s[k].Key / 1000).ToString("0.0") + " km, " + NHSave.TL(Para[(int)l[i].tur]) + ")", () => Al(i))); } NHHikaye.Ilan(o); o.Add(("Boş ver", null)); NHSocial.Sor("İş ilanları", "Bugün ne yapıyoruz?", o.ToArray());
         }
         public bool Al(int i)
         {

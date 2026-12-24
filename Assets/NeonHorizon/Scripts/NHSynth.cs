@@ -71,6 +71,22 @@ namespace NeonHorizon
             int d1 = six * 3, d2 = six * 4; float[] eL = new float[n], eR = new float[n]; for (int pass = 0; pass < 2; pass++) for (int i = 0; i < n; i++) { eL[i] = sR[(i - d1 + n) % n] * .4f + eR[(i - d1 + n) % n] * .42f; eR[i] = sL[(i - d2 + n) % n] * .4f + eL[(i - d2 + n) % n] * .42f; }
             float[] vL = Verb(sL, eL, new[] { 1557, 1617, 1931, 2273 }), vR = Verb(sR, eR, new[] { 1601, 1789, 2003, 2411 }); float[] o = new float[n * 2]; for (int i = 0; i < n; i++) { float ph = (i % (six * 4)) / (float)(six * 4), duck = track == 1 ? Mathf.Lerp(.45f, 1f, Mathf.Clamp01(ph * 2.2f)) : Mathf.Lerp(.8f, 1f, ph); o[i * 2] = (float)System.Math.Tanh((L[i] + (sL[i] + eL[i] + vL[i] * .5f) * duck) * 1.25f); o[i * 2 + 1] = (float)System.Math.Tanh((R[i] + (sR[i] + eR[i] + vR[i] * .5f) * duck) * 1.25f); } float hl = 0, hr = 0; for (int i = 0; i < n; i++) { hl += (o[i * 2] - hl) * .004f; hr += (o[i * 2 + 1] - hr) * .004f; o[i * 2] -= hl; o[i * 2 + 1] -= hr; } Norm(o, .82f); return o;
         }
+        /// <summary>Kovalamaca ve çatışma müziği. Aynı uzunlukta iki kat: 0 nabız (bas, zil, dip ses), 1 davul ve keskin ezgi. İkisi aynı anda döner, ses düzeyleri ayrı ayarlanır.</summary>
+        public static float[] Gerilim(int kat)
+        {
+            const float bpm = 124; const int Bars = 16; int bar = (int)(240f / bpm * SR), n = bar * Bars, six = bar / 16; float[] L = new float[n], R = new float[n], sL = new float[n], sR = new float[n]; NHRng r = new NHRng(91 + kat * 7); int[] kok = { 38, 38, 41, 36 };
+            for (int b = 0; b < Bars; b++)
+            {
+                int k0 = kok[b / 2 % 4], t0 = b * bar; bool dolgu = b % 8 == 7; if (kat == 0 && b % 2 == 0) { Pad(sL, sR, t0, bar * 2, Mid(k0 + 12), .06f, 1); Pad(sL, sR, t0, bar * 2, Mid(k0 + 19), .05f, 2); Pad(sL, sR, t0, bar * 2, Mid(k0 + 13 + b / 2 % 2), .03f, 3); }
+                for (int s = 0; s < 16; s++)
+                {
+                    int t = t0 + s * six; if (kat == 0) { bool vur = s % 4 != 1; if (vur) Bass(L, R, t, (int)(six * .9f), Mid(k0 - 12 + (s == 6 || s == 14 ? 12 : s == 11 ? 1 : 0)), s % 4 == 0 ? .24f : .16f); Hat(L, R, t, s % 4 == 2 ? .13f : .06f, s % 4 == 2 ? 700 : 260, ref r); }
+                    else { if (s % 4 == 0 || dolgu && s > 11 || s == 10 && b % 2 == 1) Kick(L, R, t, .5f); if (s == 4 || s == 12 || dolgu && s > 12) Snare(sL, sR, L, R, t, .34f, ref r); if (s % 8 == 0 || s == 3 || s == 6) Pluck(sL, sR, t, Mid(k0 + 24 + (s == 6 ? 3 : s == 3 ? 1 : 0)), .16f, .35f); if (b % 4 == 3 && s % 2 == 0) Pluck(sL, sR, t, Mid(k0 + 24 + s / 2), .1f, .65f); }
+                }
+            }
+            int d1 = six * 3; float[] eL = new float[n], eR = new float[n]; for (int pass = 0; pass < 2; pass++) for (int i = 0; i < n; i++) { eL[i] = sR[(i - d1 + n) % n] * .32f + eR[(i - d1 + n) % n] * .35f; eR[i] = sL[(i - d1 + n) % n] * .32f + eL[(i - d1 + n) % n] * .35f; }
+            float[] o = new float[n * 2]; for (int i = 0; i < n; i++) { float ph = i % (six * 4) / (six * 4f), duck = kat == 0 ? Mathf.Lerp(.55f, 1, Mathf.Clamp01(ph * 2)) : 1; o[i * 2] = (float)System.Math.Tanh((L[i] + (sL[i] + eL[i]) * duck) * 1.25f); o[i * 2 + 1] = (float)System.Math.Tanh((R[i] + (sR[i] + eR[i]) * duck) * 1.25f); } return o;
+        }
         private static float[] Verb(float[] a, float[] b, int[] ds) { int n = a.Length; float[] o = new float[n]; foreach (int d in ds) { float[] q = new float[n]; float lp = 0; for (int pass = 0; pass < 2; pass++) for (int i = 0; i < n; i++) { lp += (q[(i - d + n) % n] - lp) * .45f; q[i] = (a[i] + b[i]) * .25f + lp * .84f; } for (int i = 0; i < n; i++) o[i] += q[i]; } return o; }
         private static float Saw(float p) { p -= Mathf.Floor(p); return p * 2 - 1; }
         private static void Pad(float[] L, float[] R, int t, int len, float f, float g, int k)

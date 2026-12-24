@@ -51,13 +51,15 @@ namespace NeonHorizon
         public static int Dalga { get; private set; } = -1;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Sifirla() { Uygulandi = null; aygitlar.Clear(); Dalga = -1; }
 
+        /// <summary>Ölçüm için: Tab basılıymış gibi.</summary>
+        public static bool DenemeTara;
         public NHSiberSistem s; public bool Tarama { get; private set; } public float Bellek { get; private set; } public static float BellekEnCok => NHSiber.Get(NHStat.HackBellek);
         private struct Hedef { public NHHedefTur tur; public object o; public Vector2Int dugum; public Vector3 p; public bool Ayni(in Hedef b) => tur == b.tur && ReferenceEquals(o, b.o) && dugum == b.dugum; }
         private struct Stop { public NHTraffic.Car c; public float max, bitis; }
         private Hedef hedef, yukHedef; private NHHack yukHack; private float yukT = -1, yukSure = 1, secT, dalgaT, yoklaT; private readonly float[] hazir = new float[Adet]; private readonly List<NHHack> liste = new List<NHHack>(Adet); private int sira; private NHHack secili = NHHack.Yoklama; private readonly List<Stop> duran = new List<Stop>();
         private string kartAd = "", kartAlt = "", kartHal = "", bellekYazi = ""; private int bellekSon = -1, bellekTavan = -1; private float mesajT; private string mesaj = "";
 
-        private void Awake() { useGUILayout = false; Bellek = BellekEnCok; }
+        private NHSiberEfekt efekt; private float menuT, satirT, kilitT; private void Awake() { useGUILayout = false; Bellek = BellekEnCok; efekt = gameObject.AddComponent<NHSiberEfekt>(); }
         private void OnDestroy() { foreach (Stop d in duran) if (d.c.active) d.c.max = d.max; Dalga = -1; }
 
         /// <summary>Bu hack şu anki işletim sistemiyle açılabiliyor mu.</summary>
@@ -72,12 +74,13 @@ namespace NeonHorizon
         public void Tick(float dt, bool izin)
         { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             Bellek = Mathf.Min(BellekEnCok, Bellek + NHSiber.Get(NHStat.HackDolum) * (NHSiber.UstaAcik ? 3 : 1) * dt); Etkiler();
-            bool ac = izin && NHSiberTus.Tara && !s.player.Frozen; if (ac != Tarama) { Tarama = ac; secT = 0; NHAudio.Play(NHAudio.Sfx.Click, .35f, ac ? 1.7f : 1.2f); if (!ac) hedef = default; }
-            if (yukT >= 0) { yukT += dt / yukSure; if (!Gecerli(ref yukHedef) || (yukHedef.p - s.player.WorldPos).sqrMagnitude > Kare(NHSiber.Get(NHStat.TaramaMenzil) * 1.25f)) { yukT = -1; Mesaj("Bağlantı koptu"); } else if (yukT >= 1) { yukT = -1; Uygula(yukHedef, yukHack); } }
+            bool ac = izin && (NHSiberTus.Tara || DenemeTara) && !s.player.Frozen; if (ac != Tarama) { Tarama = ac; secT = 0; NHAudio.Play(NHAudio.Sfx.Click, .35f, ac ? 1.7f : 1.2f); if (!ac) hedef = default; }
+            if (yukT >= 0) { yukT += dt / yukSure; if (!Gecerli(ref yukHedef) || (yukHedef.p - s.player.WorldPos).sqrMagnitude > Kare(NHSiber.Get(NHStat.TaramaMenzil) * 1.25f)) { yukT = -1; efekt.BagKes(true); Mesaj("Bağlantı koptu"); } else if (yukT >= 1) { yukT = -1; Uygula(yukHedef, yukHack); } else { Transform o = s.player.transform; efekt.Bag(o.position + o.right * -.32f + o.forward * .28f + Vector3.up * 1.12f, yukHedef.p, yukT, yukHack); } }
+            efekt.Guncelle(s.cam, dt); menuT = Mathf.MoveTowards(menuT, Tarama ? 1 : 0, dt * 6); satirT += dt; kilitT += dt;
             if (Tarama)
             {
                 if ((secT -= dt) <= 0) { secT = .08f; Sec(); } else if (hedef.tur != NHHedefTur.Yok && !Gecerli(ref hedef)) hedef = default;
-                int d = NHSiberTus.Satir; if (d != 0 && liste.Count > 0) { sira = (sira + d + liste.Count) % liste.Count; secili = liste[sira]; NHAudio.Play(NHAudio.Sfx.Click, .25f, 1.5f); } if (NHSiberTus.Yukle) Baslat();
+                int d = NHSiberTus.Satir; if (d != 0 && liste.Count > 0) { sira = (sira + d + liste.Count) % liste.Count; secili = liste[sira]; satirT = 0; NHAudio.Play(NHAudio.Sfx.Click, .25f, 1.3f + sira * .06f); } if (NHSiberTus.Yukle) Baslat();
             }
             int b = Mathf.FloorToInt(Bellek), t = Mathf.FloorToInt(BellekEnCok); if (b != bellekSon || t != bellekTavan) { bellekSon = b; bellekTavan = t; bellekYazi = "BELLEK  " + b + " / " + t; } Goster();
         }
@@ -111,7 +114,7 @@ namespace NeonHorizon
             foreach (INHSiberHedef a in aygitlar) if (a.Hedeflenir) Dene(a.Tur, a, a.Konum);
             int ci = NHWorld.ChunkOf(ben.x), cj = NHWorld.ChunkOf(ben.z); for (int j = Mathf.Max(0, cj - 1); j <= Mathf.Min(39, cj + 1); j++) for (int i = Mathf.Max(0, ci - 1); i <= Mathf.Min(39, ci + 1); i++) { List<int> l = NHWorld.ChunkEdges[j * NHWorld.Chunks + i]; if (l == null) continue; foreach (int q in l) { int n = NHWorld.Edges[q].a; if (NHWorld.Signal[n] == 0) n = NHWorld.Edges[q].b; if (NHWorld.Signal[n] != 0 && (NHWorld.Nodes[n] - ben).sqrMagnitude < menzil2) Dene(NHHedefTur.Isik, null, NHWorld.Nodes[n] + Vector3.up * 4.6f, new Vector2Int(n, 0)); } }
             if (aday.tur != NHHedefTur.Yok && Physics.Linecast(goz, aday.p, out RaycastHit r, ~(1 << 2), QueryTriggerInteraction.Ignore) && (r.point - aday.p).sqrMagnitude > 7) aday = default;
-            bool ayni = aday.Ayni(hedef); hedef = aday; if (!ayni) Kart();
+            bool ayni = aday.Ayni(hedef); hedef = aday; if (!ayni) { kilitT = 0; satirT = 0; Kart(); }
         }
         private void Kart()
         {
@@ -122,8 +125,8 @@ namespace NeonHorizon
         // ------------------------------------------------------------ YÜKLEME
         private void Baslat()
         {
-            if (hedef.o is NHSiberKisi d0 && !d0.donanimli) { Mesaj("İmplantı yok, hacklenemez"); NHAudio.Play(NHAudio.Sfx.Click, .5f, .6f); return; } if (hedef.tur == NHHedefTur.Yok || liste.Count == 0) return; Tanim t = Hepsi[(int)secili]; if (yukT >= 0) { Mesaj("Önce sıradaki yüklensin"); return; }
-            if (!Acik(secili)) { Mesaj(NHSiber.Isletim == NHSiberId.CirakCip ? "Çırak Çip " + NHSiber.KademeAd[t.kademe] + " ister" : "Bu iş Çırak Çip ister"); NHAudio.Play(NHAudio.Sfx.Click, .5f, .6f); return; } if (Bekleme(secili) > 0) { Mesaj("Daha soğumadı"); return; } if (Bellek < t.bellek) { Mesaj("Bellek yetmiyor"); return; }
+            if (hedef.o is NHSiberKisi d0 && !d0.donanimli) { Mesaj("İmplantı yok, hacklenemez"); efekt.Hata(); return; } if (hedef.tur == NHHedefTur.Yok || liste.Count == 0) return; Tanim t = Hepsi[(int)secili]; if (yukT >= 0) { Mesaj("Önce sıradaki yüklensin"); return; }
+            if (!Acik(secili)) { Mesaj(NHSiber.Isletim == NHSiberId.CirakCip ? "Çırak Çip " + NHSiber.KademeAd[t.kademe] + " ister" : "Bu iş Çırak Çip ister"); efekt.Hata(); return; } if (Bekleme(secili) > 0) { Mesaj("Daha soğumadı"); efekt.Hata(); return; } if (Bellek < t.bellek) { Mesaj("Bellek yetmiyor"); efekt.Hata(); return; }
             Bellek -= t.bellek; hazir[(int)secili] = Time.time + t.bekle * NHGelisim.Hack * NHSiber.Get(NHStat.HackBekleme); yukHedef = hedef; yukHack = secili; yukT = 0; yukSure = t.yukle * NHGelisim.Hack * NHSiber.Get(NHStat.HackYukleme) * (NHSiber.UstaAcik ? .5f : 1); NHAudio.Play(NHAudio.Sfx.Arrive, .3f, 1.8f);
         }
 
@@ -131,7 +134,7 @@ namespace NeonHorizon
         private void Uygula(Hedef h, NHHack k)
         {
             NHGelisim.Kazan(NHDal.Teknik, 7);
-            Tanim t = Hepsi[(int)k]; float sure = t.sure * NHSiber.Get(NHStat.HackGuc); NHAudio.Play(NHAudio.Sfx.Arrive, .5f, t.zarar ? .7f : 1.4f); s.Halka(h.p, t.zarar);
+            Tanim t = Hepsi[(int)k]; float sure = t.sure * NHSiber.Get(NHStat.HackGuc); s.Halka(h.p, t.zarar); efekt.Isabet(h.p, k);
             if (k == NHHack.Yoklama) { yoklaT = Time.time + sure; (h.o as INHSiberHedef)?.HackAl(k, sure); Haber(k, h, sure, true); return; }
             if (h.o is NHSiberKisi kisi) { Insan(kisi, k, sure); return; }
             if (h.tur == NHHedefTur.Isik) { Vector3 f = s.player.Vehicle != null ? s.player.Vehicle.transform.forward : s.cam.transform.forward; Dalga = Mathf.Abs(f.x) > Mathf.Abs(f.z) ? 0 : 1; dalgaT = Time.time + sure; NHHud.Toast("Yol senin: önündeki ışıklar yeşil"); Haber(k, h, sure, true); return; }
@@ -152,11 +155,11 @@ namespace NeonHorizon
             switch (hack)
             {
                 case NHHack.Pisst: k.bak = p + Vector3.Cross(Vector3.up, uzak) * (UnityEngine.Random.value < .5f ? 6 : -6) + uzak * 3 + Vector3.up * 1.5f; k.Ekle(hack, sure * (k.donanimli ? 1 : .5f)); break;
-                case NHHack.Carpinti: Haber(hack, h, 0, true); s.traffic.Scare(p); s.Devir(k, k.transform.forward, .35f); return;
+                case NHHack.Carpinti: efekt.Tepki(k, hack); Haber(hack, h, 0, true); s.traffic.Scare(p); s.Devir(k, k.transform.forward, .35f); return;
                 case NHHack.Dedikodu: Haber(hack, h, 0, true); Yay(k); return;
                 default: k.Ekle(hack, sure); break;
             }
-            k.son = hack; Haber(hack, h, sure, true);
+            k.son = hack; efekt.Tepki(k, hack); Haber(hack, h, sure, true);
         }
         private void Yay(NHSiberKisi k)
         {
@@ -202,7 +205,7 @@ namespace NeonHorizon
         {
             float yari = h.tur == NHHedefTur.Insan ? .75f : h.tur == NHHedefTur.Arac ? 1.1f : .35f; if (!Ekran(h.p, k, out Vector2 q) || !Ekran(h.p + Vector3.up * yari, k, out Vector2 u)) return; float r = Mathf.Clamp(Mathf.Abs(q.y - u.y), 14, 260), w = h.tur == NHHedefTur.Arac ? r * 1.5f : r * .7f, l = Mathf.Min(18, w * .5f);
             for (int i = 0; i < 4; i++) { float sx = i % 2 == 0 ? -1 : 1, sy = i < 2 ? -1 : 1, x = q.x + sx * w, y = q.y + sy * r; hud.Box(new Rect(sx < 0 ? x : x - l, y - 1, l, 2), c); hud.Box(new Rect(x - 1, sy < 0 ? y : y - l, 2, l), c); }
-            if (!kart) { hud.Box(new Rect(q.x - 50, q.y + r + 8, 100, 6), new Color(0, 0, 0, .6f)); hud.Box(new Rect(q.x - 50, q.y + r + 8, 100 * Mathf.Clamp01(yukT), 6), c); hud.Text(new Rect(q.x - 150, q.y + r + 14, 300, 28), Hepsi[(int)yukHack].ad, hud.Center, c); return; }
+            if (!kart) { c = NHSiberEfekt.Ton(yukHack); for (int i = 0; i < 20; i++) hud.Box(new Rect(q.x - 80 + i * 8, q.y + r + 8, 6, 9), i < yukT * 20 ? c : new Color(0, 0, 0, .6f)); hud.Text(new Rect(q.x + 86, q.y + r - 2, 80, 28), Mathf.FloorToInt(yukT * 100) + "%", hud.Small, Color.white); Color g0 = GUI.color; GUI.color = c; float ib = 34 + Mathf.Sin(Time.time * 14) * 3; GUI.DrawTexture(new Rect(q.x - ib * .5f, q.y - r - 14 - ib, ib, ib), NHSiberEfekt.Ikon(yukHack)); GUI.color = g0; hud.Text(new Rect(q.x - 150, q.y + r + 14, 300, 28), Hepsi[(int)yukHack].ad, hud.Center, c); return; }
             float kx = q.x + w + 16, ky = q.y - r; hud.Text(new Rect(kx, ky, 420, 26), kartAd, hud.Mid, Color.white); hud.Text(new Rect(kx, ky + 26, 420, 22), kartAlt, hud.Small, h.o is NHSiberKisi p && p.donanimli ? NHHud.Mg : Soluk); if (kartHal.Length > 0) hud.Text(new Rect(kx, ky + 48, 520, 22), kartHal, hud.Small, Soluk);
         }
         private void Bellekler(NHHud hud, float W)
@@ -210,16 +213,22 @@ namespace NeonHorizon
             int n = Mathf.Clamp(Mathf.FloorToInt(BellekEnCok), 1, 24); float x = W * .5f - n * 9; hud.Text(new Rect(W * .5f - 200, 986, 400, 24), bellekYazi, hud.Center, NHHud.Cy); for (int i = 0; i < n; i++) { Rect r = new Rect(x + i * 18, 1016, 14, 16); hud.Box(r, new Color(1, 1, 1, .14f)); float d = Mathf.Clamp01(Bellek - i); if (d > 0) hud.Box(new Rect(r.x, r.yMax - r.height * d, r.width, r.height * d), d >= 1 ? NHHud.Cy : new Color(.1f, .9f, 1f, .4f)); }
         }
         private GUIStyle kucuk;
+        private static readonly string[] TurAd = { "", "İNSAN", "ARAÇ", "", "KAMERA", "", "", "", "IŞIK" };
         private void Liste(NHHud hud, float W)
         {
-            const float R = 36; float x = W - 440, y = 214, boy = liste.Count * R + 80; hud.Box(new Rect(x, y, 412, boy), Zemin); hud.Box(new Rect(x, y, 4, boy), NHHud.Mg);
+            const float R = 42, G = 452; float ac0 = 1 - Mathf.Pow(1 - Mathf.Clamp01(menuT), 3), x = W - 480 + (1 - ac0) * 520, y = 196, boy = liste.Count * R + 156; Tanim st = Hepsi[(int)secili]; Color ton = NHSiberEfekt.Ton(secili);
+            hud.Box(new Rect(x, y, G, boy), Zemin); hud.Box(new Rect(x, y, G, 34), new Color(ton.r * .35f, ton.g * .35f, ton.b * .35f, .8f)); hud.Box(new Rect(x, y, 4, boy), ton); hud.Box(new Rect(x, y + 34, G, 1), ton); hud.Box(new Rect(x + G - 22, y - 3, 22, 3), ton); hud.Box(new Rect(x, y + boy, 46, 3), ton); float tara = Mathf.Repeat(Time.time * .45f, 1); hud.Box(new Rect(x + 4, y + 35 + tara * (boy - 37), G - 4, 2), new Color(ton.r, ton.g, ton.b, .13f));
+            int ti = (int)hedef.tur; hud.Text(new Rect(x + 16, y + 3, 300, 28), kilitT < .35f ? "BAĞLANIYOR" + new string('.', 1 + (int)(kilitT * 9) % 3) : "BAĞLANTI  " + (ti < TurAd.Length ? TurAd[ti] : "KAPI"), hud.Small, Color.white); hud.Text(new Rect(x + G - 124, y + 3, 110, 28), (hedef.p - s.player.WorldPos).magnitude.ToString("0") + " m", hud.Small, Soluk);
             for (int i = 0; i < liste.Count; i++)
             {
-                NHHack h = liste[i]; Tanim t = Hepsi[(int)h]; Rect r = new Rect(x + 14, y + 6 + i * R, 384, R - 4); bool ac = Acik(h), yet = Bellek >= t.bellek; float b = Bekleme(h); Color c = !ac ? new Color(.45f, .45f, .5f) : b > 0 || !yet ? Soluk : Color.white;
-                if (i == sira) hud.GlowRow(r, new Color(1f, .1f, .6f, .5f)); hud.Text(new Rect(r.x + 10, r.y, 210, r.height), t.ad, hud.Mid, c); for (int q = 0; q < t.bellek; q++) hud.Box(new Rect(r.xMax - 20 - q * 13, r.y + 9, 9, 14), yet && ac ? NHHud.Cy : new Color(.4f, .45f, .55f)); if (!ac) hud.Text(new Rect(r.x + 225, r.y, 80, r.height), "kilitli", hud.Small, c); if (b > 0) hud.Box(new Rect(r.x, r.yMax - 2, r.width * b / t.bekle, 2), Turuncu);
+                NHHack h = liste[i]; Tanim t = Hepsi[(int)h]; bool sec = i == sira, ac = Acik(h), yet = Bellek >= t.bellek; float b = Bekleme(h), gel = Mathf.Clamp01(kilitT * 7 - i * .45f); if (gel <= 0) continue; gel = 1 - (1 - gel) * (1 - gel); float it = sec ? Mathf.Min(1, satirT * 9) * 10 : 0; Rect r = new Rect(x + 14 - it + (1 - gel) * 60, y + 42 + i * R, G - 26 + it, R - 5); Color tn = NHSiberEfekt.Ton(h), c = !ac ? new Color(.45f, .45f, .5f) : b > 0 || !yet ? Soluk : Color.white; c.a = gel;
+                hud.Box(r, sec ? new Color(tn.r * .3f, tn.g * .3f, tn.b * .3f, .85f * gel) : new Color(1, 1, 1, .035f * gel)); if (sec) { hud.GlowRow(r, new Color(tn.r, tn.g, tn.b, .4f)); hud.Box(new Rect(r.x, r.y, 3, r.height), tn); hud.Box(new Rect(r.xMax - 12, r.y, 12, 2), tn); hud.Box(new Rect(r.xMax - 2, r.y, 2, 12), tn); }
+                Rect ik = new Rect(r.x + 9, r.y + 4, 29, 29); hud.Box(ik, new Color(0, 0, 0, .5f * gel)); Color g0 = GUI.color; GUI.color = ac ? new Color(tn.r, tn.g, tn.b, (b > 0 || !yet ? .4f : 1) * gel) : new Color(.4f, .4f, .45f, gel); GUI.DrawTexture(new Rect(ik.x + 4, ik.y + 4, 21, 21), NHSiberEfekt.Ikon(h)); GUI.color = g0;
+                hud.Text(new Rect(r.x + 48, r.y + 1, 220, r.height - 2), t.ad, hud.Mid, c); if (!ac) hud.Text(new Rect(r.x + 236, r.y + 2, 110, r.height - 4), "KİLİTLİ", hud.Small, c); else if (b > 0) hud.Text(new Rect(r.x + 236, r.y + 2, 110, r.height - 4), b.ToString("0") + " sn", hud.Small, Turuncu); for (int q = 0; q < t.bellek; q++) hud.Box(new Rect(r.xMax - 22 - q * 13, r.y + 11, 9, 15), yet && ac ? NHHud.Cy : q < Bellek ? new Color(.1f, .6f, .7f) : new Color(.55f, .2f, .25f)); if (b > 0) hud.Box(new Rect(r.x, r.yMax - 2, r.width * b / t.bekle, 2), Turuncu);
             }
-            if (kucuk == null) kucuk = new GUIStyle(hud.Small) { wordWrap = true, alignment = TextAnchor.UpperLeft, fontStyle = FontStyle.Normal }; hud.Text(new Rect(x + 24, y + 10 + liste.Count * R, 376, 64), Hepsi[(int)secili].soz, kucuk, new Color(.85f, .9f, 1f));
+            float ay = y + 46 + liste.Count * R; hud.Box(new Rect(x + 16, ay, G - 32, 1), new Color(1, 1, 1, .15f)); if (kucuk == null) kucuk = new GUIStyle(hud.Small) { wordWrap = true, alignment = TextAnchor.UpperLeft, fontStyle = FontStyle.Normal }; if (secili != sozHack) { sozHack = secili; float sr = st.sure * NHSiber.Get(NHStat.HackGuc); sozYazi = "Bellek " + st.bellek + "   Yükleme " + (st.yukle * NHSiber.Get(NHStat.HackYukleme)).ToString("0.0") + " sn" + (sr > 0 ? "   Etki " + sr.ToString("0") + " sn" : ""); } hud.Text(new Rect(x + 18, ay + 5, G - 36, 24), sozYazi, hud.Small, ton); hud.Text(new Rect(x + 18, ay + 31, G - 36, 66), st.soz, kucuk, new Color(.85f, .9f, 1f));
         }
+        private NHHack sozHack = (NHHack)(-1); private string sozYazi = "";
         private void Guc(NHHud hud)
         {
             NHSiberId i = NHSiber.Isletim; if (i == NHSiberId.Yok) return; bool a = NHSiber.PoyrazAcik || NHSiber.DumrulAcik || NHSiber.UstaAcik; float d = NHSiber.GucDoluluk; if (!Tarama && d >= .999f) return; Rect r = new Rect(28, 1020, 220, 34); hud.Box(r, Zemin); hud.Box(new Rect(r.x, r.yMax - 4, r.width * d, 4), a ? NHHud.Mg : NHHud.Cy); hud.KeyCap(new Rect(r.x + 6, r.y + 3, 26, 26), "Z", a ? NHHud.Mg : NHHud.Cy); hud.Text(new Rect(r.x + 42, r.y, 170, 30), NHSiber.Hepsi[(int)i].ad, hud.Small, Color.white);
