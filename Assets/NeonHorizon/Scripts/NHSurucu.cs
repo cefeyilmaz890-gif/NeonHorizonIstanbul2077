@@ -10,7 +10,16 @@ namespace NeonHorizon
         private List<Vector2> yol = new List<Vector2>(); private int i; private float takili, geri, kay, yon = 1; private int takilma;
         public Vector2 Son => yol.Count > 0 ? yol[yol.Count - 1] : new Vector2(v.transform.position.x, v.transform.position.z);
         public int Takilma => takilma;
-        public void Rota(Vector2 h) { Vector3 p = v.transform.position; yol = NHNav.Route(new Vector2(p.x, p.z), h); i = 0; Vardi = yol.Count < 2; }
+        public bool acele;   // polis: şerit gözetmez, engelde az yavaşlar
+        public bool usul;   // dar sokakta U dönüşü yapmaz, sonraki kavşakta döner
+        /// <summary>Yol arkada başlıyorsa önce önündeki kavşağa gider, oradan devam eder.</summary>
+        private void Usul(Vector2 h)
+        {
+            Vector3 p = v.transform.position, f = v.transform.forward; Vector2 me = new Vector2(p.x, p.z), ff = new Vector2(f.x, f.z).normalized, uc = me; for (int k = 1; k < yol.Count; k++) if ((yol[k] - me).sqrMagnitude > 64) { uc = yol[k]; break; }
+            if (yol.Count < 2 || Vector2.Dot((uc - me).normalized, ff) > -.2f) return; NHWorld.Edge e = NHWorld.Nearest(p.x, p.z, 25, 0x3F, out _, out float s); if (e == null) return; e.At(s, out Vector3 d); bool ileri = d.x * ff.x + d.z * ff.y > 0; if (e.one && !ileri) return; float son = ileri ? e.len : 0; if (Mathf.Abs(son - s) < 14) return;
+            List<Vector2> n = new List<Vector2> { me }; for (int k = 1; k <= 8; k++) { Vector3 q = e.At(Mathf.Lerp(s, son, k / 8f), out _); n.Add(new Vector2(q.x, q.z)); } List<Vector2> r = NHNav.Route(n[n.Count - 1], h); if (r.Count < 2) return; n.AddRange(r); yol = n;
+        }
+        public void Rota(Vector2 h) { Vector3 p = v.transform.position; yol = NHNav.Route(new Vector2(p.x, p.z), h); if (usul) Usul(h); i = 0; Vardi = yol.Count < 2; }
         public void Rota(List<Vector2> r) { yol = r; i = 0; Vardi = r.Count < 2; }
 
         /// <summary>Yol üstünde, ilerideki nokta. Geçilen parçalar atlanır.</summary>
@@ -28,18 +37,18 @@ namespace NeonHorizon
             if (v == null || dt <= 0) return; Transform t = v.transform; Vector3 p = t.position, f = t.forward; f.y = 0; f.Normalize(); Vector3 r = new Vector3(f.z, 0, -f.x); float s = Vector3.Dot(v.vel, f); Vector2 me = new Vector2(p.x, p.z);
             if (dur || yol.Count < 2 && dogrudan == null) { Sur(new Vector2(0, s > .8f ? -1 : 0), s < 3f, dt); takili = 0; return; }
             Vector3 a = dogrudan ?? Ileri(me, 5f + Mathf.Max(0, s) * .55f); float want = hiz;
-            if (dogrudan == null) { Vector3 far = Ileri(me, 12f + Mathf.Max(0, s) * 1.5f), d0 = a - p, d1 = far - a; d0.y = d1.y = 0; if (d1.sqrMagnitude > 1) want = Mathf.Lerp(hiz, yarisci ? 9.5f : 6.5f, Mathf.Clamp01((Vector3.Angle(d0, d1) - (yarisci ? 14 : 8)) / 60)); if (Vardi) want = 0; Vector3 yd = d1.sqrMagnitude > 1 ? d1 : d0; if (!yarisci && !Vardi && yd.sqrMagnitude > 1) { yd.Normalize(); a += new Vector3(yd.z, 0, -yd.x) * serit; } }   // yol orta çizgisinden değil, kendi şeridinden
+            if (dogrudan == null) { Vector3 far = Ileri(me, 12f + Mathf.Max(0, s) * 1.5f), d0 = a - p, d1 = far - a; d0.y = d1.y = 0; if (d1.sqrMagnitude > 1) want = Mathf.Lerp(hiz, yarisci ? 9.5f : 6.5f, Mathf.Clamp01((Vector3.Angle(d0, d1) - (yarisci ? 14 : 8)) / 60)); if (Vardi) want = 0; Vector3 yd = d1.sqrMagnitude > 1 ? d1 : d0; if (!yarisci && !acele && !Vardi && yd.sqrMagnitude > 1) { yd.Normalize(); a += new Vector3(yd.z, 0, -yd.x) * serit; } }   // yol orta çizgisinden değil, kendi şeridinden
             // Trafikteki arabaların yanından geçmeye çalışır, yer yoksa arkasında yavaşlar.
             float hedefKay = 0; if (tr != null) foreach (NHTraffic.Car c in tr.pool) { if (!c.active) continue; Vector3 q = c.t.position - p; if (q.sqrMagnitude > 900) continue; float z = Vector3.Dot(q, f), x = Vector3.Dot(q, r); if (z < 0 || z > 8 + Mathf.Max(0, s) * 1.1f || Mathf.Abs(x) > 2.3f) continue; hedefKay = x > 0 ? -3f : 3f; if (z < 9 && Mathf.Abs(x) < 1.5f) want = Mathf.Min(want, Mathf.Max(yarisci ? 9 : 5, c.speed + (yarisci ? 6 : 3))); }
             // Duran araçlar (park etmiş, oyuncunun bıraktığı): boş taraftan dolanır.
-            foreach (NHVehicle o in NHVehicle.All) { if (o == null || o == v || o.kind != NHVehicle.Kind.Car && o.kind != NHVehicle.Kind.Bike) continue; Vector3 q = o.transform.position - p; if (q.sqrMagnitude > 900) continue; float z = Vector3.Dot(q, f), x = Vector3.Dot(q, r); if (z < 0 || z > 10 + Mathf.Max(0, s) * 1.1f || Mathf.Abs(x) > 2.4f || Mathf.Abs(q.y) > 3) continue; hedefKay = x > 0 ? x - 2.9f : x + 2.9f; if (z < 9) want = Mathf.Min(want, yarisci ? 9 : 6); }
+            foreach (NHVehicle o in NHVehicle.All) { if (o == null || o == v || o.kind != NHVehicle.Kind.Car && o.kind != NHVehicle.Kind.Bike) continue; Vector3 q = o.transform.position - p; if (q.sqrMagnitude > 900) continue; float z = Vector3.Dot(q, f), x = Vector3.Dot(q, r); if (z < 0 || z > 10 + Mathf.Max(0, s) * 1.1f || Mathf.Abs(x) > 2.4f || Mathf.Abs(q.y) > 3) continue; hedefKay = x > 0 ? x - 2.9f : x + 2.9f; if (z < 9) want = Mathf.Min(want, yarisci || acele ? 13 : 6); }
             // Kaldırım kenarındaki park arabası, duba, direk: önünü yoklar, boş yana kayar.
             if ((tara -= dt) < 0)
             {
                 tara = .1f; engelU = 99; if ((engelT -= .1f) <= 0) engel = 0; Vector3 yy = a + r * kay - p; yy.y = 0; yy = Vector3.Slerp(f, yy.normalized, .5f);
                 if (Physics.SphereCast(p + Vector3.up * .95f, .7f, yy, out RaycastHit h, 6 + Mathf.Max(0, s) * .9f, ~(1 << 2), QueryTriggerInteraction.Ignore) && !h.transform.IsChildOf(t) && h.normal.y < .5f) { float x = Vector3.Dot(h.point - p, r); float yeni = kay + (x > 0 ? Mathf.Min(-.6f, x - 2f) : Mathf.Max(.6f, x + 2f)); if (engel == 0 || engel * yeni > 0 || h.distance < 3) engel = Mathf.Clamp(yeni, -3.6f, 3.6f); engelT = 1.6f; engelU = h.distance; }
             }
-            if (engel != 0) { if (hedefKay == 0 || hedefKay * engel > 0) hedefKay = Mathf.Abs(engel) > Mathf.Abs(hedefKay) ? engel : hedefKay; if (engelU < 6) want = Mathf.Min(want, yarisci ? 11 : 7); }
+            if (engel != 0) { if (hedefKay == 0 || hedefKay * engel > 0) hedefKay = Mathf.Abs(engel) > Mathf.Abs(hedefKay) ? engel : hedefKay; if (engelU < 6) want = Mathf.Min(want, yarisci || acele ? 13 : 7); }
             kay = Mathf.MoveTowards(kay, hedefKay, dt * 6); a += r * kay; Vector3 e = a - p; float ang = Mathf.Atan2(Vector3.Dot(e, r), Vector3.Dot(e, f)) * Mathf.Rad2Deg; if (Mathf.Abs(ang) > 45) want = Mathf.Min(want, 6);
             if (geri > 0) { geri -= dt; Sur(new Vector2(-yon, -1), false, dt); return; }
             if (Mathf.Abs(s) < .8f && want > 3) { if ((takili += dt) > 1.6f) { takili = 0; takilma++; geri = 1.1f + .4f * Mathf.Min(takilma, 3); yon = engel != 0 ? Mathf.Sign(engel) : ang >= 0 ? 1 : -1;

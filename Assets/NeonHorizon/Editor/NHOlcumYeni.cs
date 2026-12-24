@@ -91,7 +91,7 @@ namespace NeonHorizon
             for (int i = 0; i < 8; i++)
             {
                 float a = i * 45 * Mathf.Deg2Rad; Vector2 d = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); NHWorld.Edge e = NHWorld.Nearest(p.x + d.x * 130, p.z + d.y * 130, 120, 0x3F, out _, out float s), h = NHWorld.Nearest(p.x - d.x * 450, p.z - d.y * 450, 400, 0x3F, out _, out float s1); if (e == null || h == null) continue; Vector3 b = e.At(Mathf.Clamp(s, 6, Mathf.Max(6, e.len - 6)), out Vector3 y), c = h.At(s1, out _); bool yakin = false; foreach (Vector3 q in son) if ((q - b).sqrMagnitude < 144) yakin = true; if (yakin) continue;
-                NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, i % 4 == 3 ? NHModels.Taxi : NHModels.Sedan, NHCol.Yellow, NHWorld.Ground(b.x + y.z * e.w * .22f, b.z - y.x * e.w * .22f, .3f), Mathf.Atan2(y.x, y.z) * Mathf.Rad2Deg, pl.transform.parent); v.Driven = true; NHSurucu r = new NHSurucu { v = v, hiz = 15 }; r.Rota(new Vector2(c.x, c.z)); su.Add(r); son.Add(v.transform.position); yol.Add(0); dur.Add(0); tak.Add(0);
+                NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, i % 4 == 3 ? NHModels.Taxi : NHModels.Sedan, NHCol.Yellow, NHWorld.Ground(b.x + y.z * e.w * .22f, b.z - y.x * e.w * .22f, .3f), Mathf.Atan2(y.x, y.z) * Mathf.Rad2Deg, pl.transform.parent); v.Driven = true; NHSurucu r = new NHSurucu { v = v, hiz = 15, usul = true }; r.Rota(new Vector2(c.x, c.z)); su.Add(r); son.Add(v.transform.position); yol.Add(0); dur.Add(0); tak.Add(0);
             }
             float t0 = Time.time; int foto = 0; while (Time.time - t0 < 30)
             {

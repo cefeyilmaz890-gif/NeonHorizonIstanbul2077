@@ -19,6 +19,9 @@ namespace NeonHorizon
             GameObject g = new GameObject("NHSurum"); DontDestroyOnLoad(g); g.AddComponent<NHSurum>();
         }
 #endif
+        /// <summary>Unity bu dört tabela malzemesinin parlamasını derlerken kapatıyor; açılışta geri açılır.</summary>
+        public static readonly string[] Parlak = { "IcCity", "IcEjutsu", "IcKizil", "IcTabela" };
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] private static void Parlat() { foreach (string ad in Parlak) { Material m = Resources.Load<Material>("NeonHorizon/Ic/Mat/" + ad); if (m != null) { m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; } } }
         private void Awake() => Application.logMessageReceived += Kayit;
         private void OnDestroy() => Application.logMessageReceived -= Kayit;
         private void Kayit(string m, string iz, LogType t) { if (t == LogType.Log || t == LogType.Warning) return; hata++; if (gorulen.Count < 12 && gorulen.Add(m)) Yaz("HATA " + m + " | " + (iz.Length > 260 ? iz.Substring(0, 260) : iz).Replace('\n', ' ')); }
@@ -38,10 +41,10 @@ namespace NeonHorizon
             NHTraffic tr = FindAnyObjectByType<NHTraffic>(); Vector3 p = pl.WorldPos; NHWorld.Edge e = NHWorld.Nearest(p.x + 160, p.z + 120, 300, 0x3F, out _, out float s0), h = NHWorld.Nearest(p.x + 900, p.z + 600, 400, 0x3F, out _, out float s1);
             if (e != null && h != null)
             {
-                Vector3 a = e.At(s0, out Vector3 y), b = h.At(s1, out _); NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, 0, NHCol.Teal, NHWorld.Ground(a.x + y.z * e.w * .22f, a.z - y.x * e.w * .22f, .3f), Mathf.Atan2(y.x, y.z) * Mathf.Rad2Deg, pl.transform.parent); v.Driven = true; NHSurucu su = new NHSurucu { v = v, hiz = 28 }; su.Rota(new Vector2(b.x, b.z)); pl.Yolcu(v.transform); bool git = true; IEnumerator Sur() { while (git) { su.Tick(Mathf.Min(Time.deltaTime, .05f), tr); yield return null; } }
-                StartCoroutine(Sur()); yield return Olc("surus", 20); Yaz("gidilen " + (v.transform.position - a).magnitude.ToString("0") + " m"); git = false;
+                Vector3 a = e.At(s0, out Vector3 y), b = h.At(s1, out _); NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, 0, NHCol.Teal, NHWorld.Ground(a.x + y.z * e.w * .22f, a.z - y.x * e.w * .22f, .3f), Mathf.Atan2(y.x, y.z) * Mathf.Rad2Deg, pl.transform.parent); v.Driven = true; NHSurucu su = new NHSurucu { v = v, hiz = 20, usul = true }; su.Rota(new Vector2(b.x, b.z)); pl.Yolcu(v.transform); bool git = true; IEnumerator Sur() { while (git) { su.Tick(Mathf.Min(Time.deltaTime, .05f), tr); yield return null; } }
+                StartCoroutine(Sur()); yield return Olc("surus", 20); Yaz("uzaklaşılan " + (v.transform.position - a).magnitude.ToString("0") + " m, takılma " + su.Takilma); git = false;
             }
-            Yaz("hata sayısı " + hata); Yaz("BITTI"); Application.Quit();
+            foreach (string ad in Parlak) { Material m = Resources.Load<Material>("NeonHorizon/Ic/Mat/" + ad); if (m == null || !m.IsKeywordEnabled("_EMISSION")) Yaz("parlamıyor: " + ad); } Yaz("hata sayısı " + hata); Yaz("BITTI"); Application.Quit();
         }
     }
 }
