@@ -44,7 +44,7 @@ namespace NeonHorizon
         private static readonly List<Enkaz> enkaz = new List<Enkaz>(); private static readonly List<NHVehicle> kopya = new List<NHVehicle>(); public static int Sayi;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Sifirla() { enkaz.Clear(); kopya.Clear(); Sayi = 0; }
 
-        private static Vector2 Yari(NHVehicle v) => v.kind == NHVehicle.Kind.Bike ? new Vector2(.35f, 1f) : new Vector2(.92f, v.type == NHModels.Dolmus ? 2.6f : 2.15f);
+        private static Vector2 Yari(NHVehicle v) => v.kind == NHVehicle.Kind.Bike ? new Vector2(.35f, 1f) : NHModels.Yari(v.type) + new Vector2(.02f, .05f);
         /// <summary>İki dönük dikdörtgen (ayıran eksen testi). n: b'den a'ya doğru itme yönü.</summary>
         private static bool Kesisir(Vector3 pa, Vector3 fa, Vector2 ha, Vector3 pb, Vector3 fb, Vector2 hb, out Vector3 n, out float derin)
         {
@@ -64,7 +64,7 @@ namespace NeonHorizon
                 if (a.vel.sqrMagnitude < 4) continue;
                 for (int k = 0; k < tr.pool.Count; k++)
                 {
-                    NHTraffic.Car c = tr.pool[k]; if (!c.active || !Boy(a.transform.position, c.t.position)) continue; Vector2 yb = c.bike ? new Vector2(.35f, 1f) : new Vector2(.92f, c.type == NHModels.Dolmus ? 2.6f : 2.15f); if (!Kesisir(a.transform.position, a.transform.forward, ya, c.t.position, c.t.forward, yb, out Vector3 n, out float d)) continue;
+                    NHTraffic.Car c = tr.pool[k]; if (!c.active || !Boy(a.transform.position, c.t.position)) continue; Vector2 yb = c.bike ? new Vector2(.35f, 1f) : NHModels.Yari(c.type) + new Vector2(.02f, .05f); if (!Kesisir(a.transform.position, a.transform.forward, ya, c.t.position, c.t.forward, yb, out Vector3 n, out float d)) continue;
                     if (Vector3.Dot(a.vel - c.fwd * c.speed, n) > -1.2f) { a.transform.position += n * Mathf.Min(d, .25f); continue; }
                     NHVehicle b = Fizige(c, tr, kok); Coz(a, b, n, d, pl); break;
                 }

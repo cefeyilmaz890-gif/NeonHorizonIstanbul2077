@@ -45,7 +45,7 @@ namespace NeonHorizon
             while (pool.Count > nc) { Car c = pool[pool.Count - 1]; pool.RemoveAt(pool.Count - 1); c.active = false; Destroy(c.t.gameObject); } while (peds.Count > np) { Ped p = peds[peds.Count - 1]; peds.RemoveAt(peds.Count - 1); Destroy(p.h.gameObject); }
             for (int k = pool.Count; k < nc; k++)
             {
-                Car c = new Car { bike = k % 9 == 0, type = k % 7 == 1 ? NHModels.Taxi : k % 11 == 2 ? NHModels.Dolmus : NHModels.Tur(rng.Int(0, 20)), paint = NHModels.RandomPaint(ref rng) };
+                Car c = new Car { bike = k % 9 == 0, type = k % 7 == 1 ? NHModels.Taxi : k % 11 == 2 ? NHModels.Dolmus : k % 13 == 4 ? NHModels.Panelvan + k / 13 % 2 * (NHModels.Minibus - NHModels.Panelvan) : k % 23 == 6 ? NHModels.Kamyon : NHModels.Tur(rng.Int(0, 20)), paint = NHModels.RandomPaint(ref rng) };
                 c.t = (c.bike ? NHModels.MakeBike(c.paint, true, transform) : NHModels.MakeCar(c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, true, true, transform)).transform; c.t.gameObject.SetActive(false); pool.Add(c);
             }
             for (int k = peds.Count; k < np; k++) { int v = NHModels.Street(k); Ped p = new Ped { v = v, h = NHModels.MakeHuman(v, transform) }; p.h.gameObject.SetActive(false); peds.Add(p); }
@@ -141,6 +141,8 @@ namespace NeonHorizon
             c.t.position = p; if (f.sqrMagnitude > .01f) c.t.rotation = Quaternion.LookRotation(f, Vector3.up);
         }
 
+        /// <summary>Uzun aracın takip mesafesine eklenen pay.</summary>
+        private static float Ek(Car c) => c.bike ? 0 : Mathf.Max(0, NHModels.Yari(c.type).y - 2.3f);
         private bool Blocked(Car c, Vector3 o, float half, float reach, Vector3 ofwd, bool vehicle)
         {
             Vector3 d = o - c.t.position; if (d.sqrMagnitude > 1600f || Mathf.Abs(d.y) > 4f) return false; float z = Vector3.Dot(d, c.fwd); if (z < 1f || z > reach + half) return false; Vector3 r = new Vector3(c.fwd.z, 0, -c.fwd.x); if (Mathf.Abs(Vector3.Dot(d, r)) > (vehicle ? 1.75f : 1.5f)) return false; return !vehicle || Vector3.Dot(ofwd, c.fwd) > -.4f;
@@ -148,14 +150,14 @@ namespace NeonHorizon
 
         private void Step(Car c, float dt)
         {
-            float target = c.max, reach = 5.5f + c.speed * 1.05f;
+            float target = c.max, kEk = Ek(c), reach = 5.5f + kEk + c.speed * 1.05f;
             if (c.ghost > 0) c.ghost -= dt;
             else
             {
-                bool bl = false; foreach (Car o in pool) if (o.active && o != c && Blocked(c, o.t.position, 2.4f, reach, o.fwd, true)) { bl = true; target = Mathf.Min(target, (o.t.position - c.t.position).magnitude < 8f ? 0 : o.speed * .8f); }
+                bool bl = false; foreach (Car o in pool) if (o.active && o != c && Blocked(c, o.t.position, 2.4f, reach + Ek(o), o.fwd, true)) { bl = true; target = Mathf.Min(target, (o.t.position - c.t.position).magnitude < 8f + kEk + Ek(o) ? 0 : o.speed * .8f); }
                 if (player != null && Blocked(c, player.WorldPos, player.Vehicle != null ? 2.6f : .8f, reach, player.Vehicle != null ? player.Vehicle.transform.forward : c.fwd, player.Vehicle != null)) { bl = true; target = 0; }
                 if (transit != null && transit.Blocks(c.t.position, c.fwd, reach)) { bl = true; target = Mathf.Min(target, 1.5f); }
-                foreach (NHVehicle v in NHVehicle.All) if (v != null && (player == null || v != player.Vehicle) && Blocked(c, v.transform.position, 2.4f, reach, c.fwd, true)) { bl = true; target = 0; }
+                foreach (NHVehicle v in NHVehicle.All) if (v != null && (player == null || v != player.Vehicle) && Blocked(c, v.transform.position, 2.4f, reach + (v.kind == NHVehicle.Kind.Car ? Mathf.Max(0, NHModels.Yari(v.type).y - 2.3f) : 0), c.fwd, true)) { bl = true; target = 0; }
                 if (bl && c.speed < .6f) { c.wait += dt; if (c.wait > 7f) { c.wait = 0; c.ghost = 2.5f; } } else c.wait = Mathf.Max(0, c.wait - dt);
             }
             if (!c.curve)

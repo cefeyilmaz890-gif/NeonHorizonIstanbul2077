@@ -19,7 +19,7 @@ namespace NeonHorizon
             for (int i = 0; i < NHSave.Xp.Length; i++) NHSave.Xp[i] = Mathf.Max(NHSave.Xp[i], NHGelisim.Gerek(NHGelisim.EnCok));
             for (int i = 0; i < NHWeapons.All.Length; i++) { if (!NHSave.HasGun(i)) NHSave.AddGun(i); if (NHSave.Ammo(i) < 999) NHSave.AddAmmo(i, 999 - NHSave.Ammo(i)); }
             for (int i = 0; i < NHLife.FurnNames.Length; i++) NHSave.AddFurn(i);
-            for (int t = 0; t < NHModels.CarTypes; t++) if (t != NHModels.Polis && !NHSave.Cars.Exists(c => c.type == t)) NHSave.AddCar(new NHCarSpec { type = t, paint = t * 3 % NHCarSpec.Paints.Length });
+            for (int t = 0; t < NHModels.CarTypes; t++) if (!NHModels.Resmi(t) && !NHSave.Cars.Exists(c => c.type == t)) NHSave.AddCar(new NHCarSpec { type = t, paint = t * 3 % NHCarSpec.Paints.Length });
             for (int i = 0; i < NHSiber.KapasiteEnCok; i++) NHSiber.KapasiteArtir();
             foreach (NHSiberId id in Enum.GetValues(typeof(NHSiberId))) if ((int)id >= 0 && (int)id < NHSiber.Hepsi.Length) NHSiber.Ver(id, 5);
             foreach (NHSiberId id in Enum.GetValues(typeof(NHSiberId))) if ((int)id >= 0 && (int)id < NHSiber.Hepsi.Length && !NHSiber.Takili(id) && NHSiber.Yuvada(NHSiber.Hepsi[(int)id].yuva) == NHSiberId.Yok) NHSiber.Tak(id);
