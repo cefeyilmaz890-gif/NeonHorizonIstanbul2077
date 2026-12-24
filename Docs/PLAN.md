@@ -47,10 +47,11 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Yapıldı (24 Aralık):** sürat teknesi, motoryat ve vapur baştan çizildi, yelkenli kullanıcının modeli; marina 105 FPS.
 2. **Hilton:** orta koridor sadece 2 katlı, yuvarlak kuleler aynı kalacak; içi yapılacak, girilebilecek. Ek istek (24 Aralık): katlara çıkma, odalara girme, oda kiralama; görünüş kullanıcının fotoğraflarına göre (H:/NeonHorizonDosyaları/Referans/Hilton), 2077 dokunuşlu.
     **Yapıldı (24 Aralık):** fotoğraflara göre dış cephe, iki katlı lobi, restoran, bar; iki kulede 20'şer kat (asansörden seçilir), her katta 7 oda (1-2'si açık), oda kiralama, uyku, Kral Dairesi. Katlar NHOdaOtel.cs.
+    **2077 dokunuşları (24 Aralık)**: Hilton ve Wyndham, kullanıcının GPT görsellerine göre (Referans/Hilton2077, Wyndham2077): hologram panolar, Ouzo balık tavanı, neon.
     **Wyndham Grand bitti (24 Aralık)**: cephe, lobi, 2-6. katlar, kiralama, Kral Dairesi (606), yüzülen çatı havuzu, teras restoran. Eksik: cam ek bina, zemindeki havuz, Executive oda tipi, havuz duvar resmi (GPT görseli gelince). İstek: dış cephe fotoğrafa göre (Referans/Wyndham): krem taş gövde, siyah mansart çatı, kemerli çatı pencereleri, teras restoran, yeşil çatı bahçesi, havuz. İçi de fotoğraflara göre: lobide siyah-beyaz halkalı mermer, metal yaprak kakmalar, aynalı ızgara tavan, damlalı avize, ortada orkideli masa, dilimli ahşap tezgâhlar. Odalar: gri-beyaz çizgili duvar, defne yapraklı tavan süsü, krem oval mobilya, kemerli aynalar, mor çizgili halı, oval jakuzi. Çatıda sonsuzluk havuzu: koyu-turkuaz taş desenli, cam korkuluk, tuğla kafes duvar ve sarmaşık, şezlong ve şemsiyeler, duvar resmi, marina manzarası; yüzülebilecek. Hilton'daki kat ve kiralama sistemi burada da çalışacak.
 3. **Yağmur sesi** çok yüksek, kısılacak.
     **Yapıldı (24 Aralık):** üçte birine indirildi; kulakla denenecek.
-4. **Çay evi:** girilebilecek, çay içilebilecek.
+4. **Çay evi: bitti (24 Aralık)**, içi gerçek kaplama ve eşyayla yenilendi; çay alınıp içiliyor.
 5. **Cızırtı Plak ve Kahve:** içi yapılacak; oturup kahve içilecek, tatlı yenecek.
     **Yapıldı (24 Aralık):** Moda, Şevki Bey Sokağı; plak kasaları, pikap, tezgâh, kahve ve tatlı menüsü, masaya oturma. Defne tezgâhın arkasında.
 6. **Araba çalma:** kapıyı açıp sürücüyü tutup dışarı atma, sonra binme animasyonu.
@@ -63,7 +64,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 11. **Kadırga:** neon çerçeveli boş alan; ne olduğu bulunacak, eksikse tamamlanacak, peyzaj yapılacak.
 12. **Diğer büyük boşluklar** peyzajla doldurulacak.
 13. **Göztepe Hastanesi:** içi yapılacak, girilebilecek.
-    **Kalan, dış cephe** (fotoğraf 24 Aralık, H:/NeonHorizonDosyaları/Referans/GoztepeHastanesi; Wyndham'dan sonra, sırası gelince): lacivert cam panel gövde, sıra sıra sarı ışıklı pencereler, üstte bordo çerçeveli çıkma kutu, sarı-turuncu dikey kanatlar, geniş saçaklı düz çatı, uzun arka kanat, giriş saçağı ve otopark rampası.
+    **Göztepe dış cephesi bitti (24 Aralık)**, GPT görseline göre. Eski not (fotoğraf 24 Aralık, H:/NeonHorizonDosyaları/Referans/GoztepeHastanesi; Wyndham'dan sonra, sırası gelince): lacivert cam panel gövde, sıra sıra sarı ışıklı pencereler, üstte bordo çerçeveli çıkma kutu, sarı-turuncu dikey kanatlar, geniş saçaklı düz çatı, uzun arka kanat, giriş saçağı ve otopark rampası.
     **Yapıldı (24 Aralık).**
 14. **City's Yaşam Merkezi:** içi yapılacak (internetten bakılacak), girilebilecek.
 15. **Optimum AVM:** aynı şekilde, içinde dükkânlar olacak.
