@@ -84,6 +84,22 @@ namespace NeonHorizon
             long para = NHSave.Money; fa.SetValue(o, 9); typeof(NHSocial).GetProperty("Open").SetValue(so, false); pl.Frozen = false; typeof(NHOgretici).GetMethod("Gec", All).Invoke(o, null); yield return null; Yaz("bitti: adım " + o.Adim + "/" + NHOgretici.Adet + " harçlık " + (NHSave.Money - para)); Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
         }
 
+        /// <summary>Kendi giden sürücü: çevredeki sokaklarda aynı anda 8 araba 30 sn sürer; kim ne kadar gitti, kim takıldı.</summary>
+        public static IEnumerator Yeni24f(NeonHorizonGame g)
+        {
+            yield return Bas0(g); NHPlayer pl = Al<NHPlayer>(g, "player"); NHTraffic tr = Al<NHTraffic>(g, "traffic"); Vector3 p = pl.WorldPos; List<NHSurucu> su = new List<NHSurucu>(); List<Vector3> son = new List<Vector3>(); List<float> yol = new List<float>(), dur = new List<float>(); List<int> tak = new List<int>();
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * 45 * Mathf.Deg2Rad; Vector2 d = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); NHWorld.Edge e = NHWorld.Nearest(p.x + d.x * 130, p.z + d.y * 130, 120, 0x3F, out _, out float s), h = NHWorld.Nearest(p.x - d.x * 450, p.z - d.y * 450, 400, 0x3F, out _, out float s1); if (e == null || h == null) continue; Vector3 b = e.At(Mathf.Clamp(s, 6, Mathf.Max(6, e.len - 6)), out Vector3 y), c = h.At(s1, out _); bool yakin = false; foreach (Vector3 q in son) if ((q - b).sqrMagnitude < 144) yakin = true; if (yakin) continue;
+                NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, i % 4 == 3 ? NHModels.Taxi : NHModels.Sedan, NHCol.Yellow, NHWorld.Ground(b.x + y.z * e.w * .22f, b.z - y.x * e.w * .22f, .3f), Mathf.Atan2(y.x, y.z) * Mathf.Rad2Deg, pl.transform.parent); v.Driven = true; NHSurucu r = new NHSurucu { v = v, hiz = 15 }; r.Rota(new Vector2(c.x, c.z)); su.Add(r); son.Add(v.transform.position); yol.Add(0); dur.Add(0); tak.Add(0);
+            }
+            float t0 = Time.time; int foto = 0; while (Time.time - t0 < 30)
+            {
+                float dt = Mathf.Min(Time.deltaTime, .05f); for (int i = 0; i < su.Count; i++) { int k0 = su[i].Takilma; su[i].Tick(dt, tr); if (su[i].Takilma > k0) { tak[i]++; if (tak[i] == 2 && foto < 4) { Transform t = su[i].v.transform; yield return Gor("f" + foto++, t.position - t.forward * 6 + Vector3.up * 5, t.position + t.forward * 4, 60); } } Vector3 q = su[i].v.transform.position; yol[i] += (q - son[i]).magnitude; son[i] = q; if (su[i].v.Speed < 1 && !su[i].Vardi) dur[i] += dt; } yield return null;
+            }
+            float top = 0; int kotu = 0, tt = 0; for (int i = 0; i < su.Count; i++) { top += yol[i]; tt += tak[i]; if (yol[i] < 120) kotu++; Yaz("  araba " + i + " yol " + yol[i].ToString("0") + " m, duran " + dur[i].ToString("0") + " sn, takılma " + tak[i] + ", vardı " + su[i].Vardi); } Yaz("SÜRÜCÜ: " + su.Count + " araba, ortalama " + (top / Mathf.Max(1, su.Count)).ToString("0") + " m / 30 sn, takılma " + tt + ", 120 m altı " + kotu); Yaz("OLCUM BITTI"); UnityEditor.EditorApplication.isPlaying = false;
+        }
+
         /// <summary>Altı aracı açık, düz bir yolda sürer; sürücü gözünden ve arkadan görüntü alır.</summary>
         public static IEnumerator Yeni24c(NeonHorizonGame g)
         {

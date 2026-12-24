@@ -110,7 +110,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 46. **Dolmuş** hatları.
 47. **Toplu taşıma:** otobüs, metro, Marmaray, vapur. Önce var olan NHTransit'in ne yaptığına bakılacak.
 48. **Hızlı seyahat noktaları.** **(24.12: oyunda denendi: duraklardan biletle.)**
-49. **Taksi:** el etme, durak, telefon; taksimetre, sohbet, yolculuğu atlama. **(24.12: oyunda denendi, 950 m yolu kendisi gitti: haritadan şoförsüz taksi; el etme ve durak yok.)**
+49. **Taksi:** el etme, durak, telefon; taksimetre, sohbet, yolculuğu atlama. **(24.12: oyunda denendi, 950 m yolu iki seferde de kendisi gitti (85 ve 108 sn; dar sokakta bir iki manevra): haritadan şoförsüz taksi; el etme ve durak yok.)**
 50. **Ana hikâye:** Lara, Kerem, Defne, şirketler; seçimler ve çoklu son.
 51. **Büyük soygunlar:** hazırlık, ekip, plan, uygulama, kaçış.
 52. **Ev ve garaj.**
