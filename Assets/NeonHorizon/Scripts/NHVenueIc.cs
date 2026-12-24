@@ -29,20 +29,19 @@ namespace NeonHorizon
         {
             const float x0 = -6.8f, x1 = 47.7f; float cx = (x0 + x1) * .5f, w = x1 - x0;
             // Zemin: krem mermer, siyah bordür, girişten resepsiyona lacivert halı
-            Kap(NHMat.IcMermerKrem, cx, .04f, 0, w, .03f, d - .4f, 3.2f); foreach (float q in new[] { -z + 1.1f, z - 4.9f }) Kap(NHMat.IcMermerSiyah, cx, .046f, q, w, .03f, .5f, 3); foreach (float q in new[] { x0 + 1.2f, x1 - 1.2f }) Kap(NHMat.IcMermerSiyah, q, .047f, 0, .5f, .03f, d - 1, 3);
-            Kap(NHMat.IcHaliLacivert, lx, .062f, -3, 4.6f, .02f, d - 13, 2.4f); foreach (int s in new[] { -1, 1 }) Cita(lx + s * 2.34f, .064f, -3, .07f, .022f, d - 13);
+            Kap(NHMat.IcMermerSiyah, cx, .04f, 0, w, .03f, d - .4f, 3.2f); WynOrta(lx, -5, h); foreach (float q in new[] { x0 + 1.2f, x1 - 1.2f, x0 + 2.6f, x1 - 2.6f }) Kap(NHMat.IcMermerBeyaz, q, .047f, 0, .5f, .03f, d - 1, 3); foreach (float q in new[] { z - 6.4f, z - 7.6f }) Kap(NHMat.IcMermerBeyaz, cx, .046f, q, w, .03f, .45f, 3);
             // Tavan: ahşap kirişli kasetler, içlerinde gizli sıcak ışık
             Kap(NHMat.IcSiva, cx, h - .06f, 0, w, .05f, d - .4f, 4); for (float q = x0 + 4.2f; q < x1 - 1; q += 6.05f) Kap(NHMat.IcGul, q, h - .27f, 0, .42f, .42f, d - .4f, 1.6f); for (float q = -z + 5; q < z - 1; q += 6.6f) { Kap(NHMat.IcGul, cx, h - .29f, q, w, .44f, .42f, 1.6f); Seritli(cx, h - .13f, q + .3f, w - .5f, .05f, .06f, NHCol.WarmWhite); Seritli(cx, h - .13f, q - .3f, w - .5f, .05f, .06f, NHCol.WarmWhite); }
             // Duvarlar: resepsiyon arkasında arkadan aydınlatılmış oniks, yanlarda traverten ve gül ağacı
             Kap(NHMat.IcTraverten, cx, h * .5f, z - .36f, w, h, .1f, 4); Kap(NHMat.IcOniks, lx, 2.9f, z - .47f, 15, 4.6f, .12f, 4.6f); foreach (float y in new[] { .58f, 5.22f }) Cita(lx, y, z - .5f, 15.2f, .07f, .14f); foreach (int s in new[] { -1, 1 }) { Cita(lx + s * 7.58f, 2.9f, z - .5f, .07f, 4.7f, .14f); Seritli(lx + s * 7.75f, 2.9f, z - .43f, .08f, 4.6f, .05f, NHCol.WarmWhite); }
             Kap(NHMat.IcTraverten, x1 - .06f, h * .5f, 0, .1f, h, d - .4f, 4); Pano(NHMat.IcGul, true, x1 - .14f, -z + 1, z - 1, .2f, 3.3f, 2.4f, 1.8f); Kap(NHMat.IcTraverten, x0 + .06f, h * .5f, 0, .1f, h, d - .4f, 4); Pano(NHMat.IcGul, true, x0 + .14f, -z + 1, z - 1, .2f, 3.3f, 2.4f, 1.8f);
             foreach (float q in new[] { x0 + .16f, x1 - .16f }) { Seritli(q, 3.42f, 0, .07f, .05f, d - 2, NHCol.WarmWhite); for (int k = 0; k < 4; k++) Mob("fancy_picture_frame_01", q + (q < cx ? .06f : -.06f), 1.35f, -12.6f + k * 7.2f, q < cx ? 90 : -90, 2.4f, false); }
-            foreach (int s in new[] { -1, 1 }) foreach (float q in new[] { -9.5f, 0, 9.5f }) Sutun(lx + s * 5.6f, q, h, .9f, NHMat.IcMermerBeyaz);
+            foreach (int s in new[] { -1, 1 }) Sutun(lx + s * 7.6f, 10.4f, h, .9f, NHMat.IcMermerBeyaz);
             // Resepsiyon: siyah mermer banko, beyaz tabla, altın süpürgelik ışığı
-            Kap(NHMat.IcMermerSiyah, lx, .56f, z - 4, 13, 1.08f, .7f, 3, true); Kap(NHMat.IcMermerBeyaz, lx, 1.13f, z - 4.05f, 13.3f, .08f, .95f, 3); Seritli(lx, 1.05f, z - 4.42f, 12.8f, .05f, .04f, NHCol.Amber); Cita(lx, .1f, z - 4.37f, 13, .16f, .05f); for (int k = -2; k <= 2; k++) Cita(lx + k * 2.6f, .58f, z - 4.36f, .05f, .9f, .04f);
+            Kap(NHMat.IcMese, lx, .56f, z - 4, 13, 1.08f, .7f, 1.2f, true); for (int k = 0; k < 86; k++) inn.Cylinder(NHMat.IcMese, V(lx - 6.4f + k * .1506f, .12f, z - 4.36f), .055f, .055f, .98f, 7, NHCol.White); for (int k = 0; k < 60; k++) inn.Ellipsoid(NHMat.Paint, V(lx - 6.4f + k * .217f, .12f, z - 4.47f), Vector3.one * .08f, 7, 5, k % 2 == 0 ? NHCol.LightGrey : NHCol.DarkGrey); Kap(NHMat.IcMermerBeyaz, lx, 1.13f, z - 4.05f, 13.3f, .08f, .95f, 3); Seritli(lx, 1.05f, z - 4.42f, 12.8f, .05f, .04f, NHCol.Amber); Cita(lx, .1f, z - 4.37f, 13, .16f, .05f); 
             foreach (int s in new[] { -1, 0, 1 }) { float q = lx + s * 3.8f; I(NHMat.Paint, V(q, 1.42f, z - 3.9f), V(.56f, .36f, .04f), NHCol.Black); I(NHMat.Neon, V(q, 1.42f, z - 3.87f), V(.5f, .3f, .01f), NHCol.Blue); I(NHMat.Paint, V(q, 1.2f, z - 3.9f), V(.06f, .12f, .06f), NHCol.Chrome); Who(V(q, 0, z - 3.1f), 180, 4, s == 0 ? 6 : s < 0 ? 3 : 22); Mob("modern_ceiling_lamp_01", q, h - .3f, z - 4.1f, 0, 2.2f, false); } Mob("ceramic_vase_01", lx - 6, 1.17f, z - 4, 0, 1.4f, false); Mob("potted_plant_04", lx + 6, 1.17f, z - 4, 0, 1.5f, false); Kap(NHMat.IcGul, lx, .55f, z - .9f, 13, 1.1f, .5f, 1.8f, true); Sign(inn, "RESEPSİYON", V(lx, 4.2f, z - .62f), 7); Mob("mantel_clock_01", lx, 1.1f, z - .9f, 180, 1.8f, false);
             // Avizeler
-            foreach (float q in new[] { -11.5f, -3.4f, 4.8f }) { Mob("Chandelier_03", lx, h - .28f, q, 0, 2.5f, false); Light(V(lx, h - 2.9f, q), Sicak, 24, 2.1f); }
+            
             // Oturma grupları: iki yanda ikişer, chesterfield + deri berjer + mermer sehpa, hâlı üstünde
             foreach (int s in new[] { -1, 1 }) for (int k = 0; k < 2; k++)
             {
@@ -57,7 +56,7 @@ namespace NeonHorizon
             Mob("vintage_grandfather_clock_01", lx - 10.5f, .05f, z - .75f, 180, 1.15f);
             // Asansör: siyah mermer söve, fırça çelik kapı
             Kap(NHMat.IcMermerSiyah, lx + 14, 1.9f, z - .5f, 4.6f, 3.8f, .16f, 3); foreach (int s in new[] { -1, 1 }) I(NHMat.PaintChrome, V(lx + 14 + s * .56f, 1.3f, z - .6f), V(1.08f, 2.6f, .08f), NHCol.Grey); Cita(lx + 14, 2.68f, z - .6f, 2.4f, .06f, .12f); I(NHMat.Neon, V(lx + 14, 3, z - .6f), V(.7f, .2f, .05f), NHCol.Amber);
-            Do(V(lx, 0, z - 5.4f), "[E] Oda kirala (dinlen)", "hotel"); Who(V(lx + 2.6f, 0, z - 6), 0, 0); Who(V(lx - 1.4f, 0, -6), 0, 0); Yansi(lx, 2.6f, -1, w, h, d);
+            Do(V(lx, 0, z - 5.4f), "[E] Resepsiyon: oda kirala", "otel"); Do(V(lx + 14, 0, z - 1.9f), "[E] Asansör: kat seç", "asansor", "", 2.4f); spots.Add(new Spot { act = "homeexit", p = W(V(lx + 12, .1f, z - 3.4f)), r = 0, prompt = "" }); Who(V(lx + 2.6f, 0, z - 6), 0, 0); Who(V(lx - 4, 0, -5.4f), 90, 4); Yansi(lx, 2.6f, -1, w, h, d);
         }
 
         /// <summary>Westport kulübünün kaplamaları: kadife paneller, siyah mermer, oniks bar, chesterfield localar. Dans pisti ve ışıklar ClubRoom'dan gelir.</summary>

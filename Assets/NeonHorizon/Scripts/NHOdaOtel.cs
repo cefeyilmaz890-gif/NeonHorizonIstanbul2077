@@ -12,31 +12,34 @@ namespace NeonHorizon
 
         // ------------------------------------------------------------ KİRA: "kule|kat|oda|gece"
         private static bool Kira(out int kule, out int kat, out int no, out int gece) { kule = kat = no = gece = 0; string[] q = NHSave.Otel.Split('|'); return q.Length == 4 && int.TryParse(q[0], out kule) && int.TryParse(q[1], out kat) && int.TryParse(q[2], out no) && int.TryParse(q[3], out gece); }
-        private static int No(int kule, int kat, int no) => kat * 100 + kule * 10 + no + 1;
+        private static int No(int kule, int kat, int no) => kule == 2 ? kat * 100 + no + 1 : kat * 100 + kule * 10 + no + 1;
         /// <summary>Oyuncu kule katındayken lobi içi çizilmez.</summary>
         public static bool Katta(NHVenueBuild v) => me != null && me.oda != null && me.otelKule >= 0 && me.otel == v;
-        public static string OtelOdam => Kira(out int a, out int b, out int c, out int g) ? "Oda " + No(a, b, c) + " (" + (a == 0 ? "sol" : "sağ") + " kule, " + b + ". kat)" : "";
-        private static NHVenueBuild Otel() { foreach (NHVenueBuild v in NHLife.Venues) if (v.v.type == NHVenueType.Hotel) return v; return null; }
+        public static string OtelOdam => Kira(out int a, out int b, out int c, out int g) ? (a == 2 ? "Wyndham oda " : "Hilton oda ") + No(a, b, c) + " (" + (a == 2 ? "" : a == 0 ? "sol kule, " : "sağ kule, ") + b + ". kat)" : "";
+        private static NHVenueBuild Otel(bool wyn) { foreach (NHVenueBuild v in NHLife.Venues) if (v.v.type == (wyn ? NHVenueType.HotelClub : NHVenueType.Hotel)) return v; return null; }
+        /// <summary>Oyuncunun bulunduğu otel Wyndham mı?</summary>
+        private static bool Wyn() { if (me.oda != null && me.otelKule >= 0) return me.otelKule == 2; NHVenueBuild a = Otel(true), h = Otel(false); if (a == null || h == null) return a != null; Vector3 p = me.pl.WorldPos; Vector2 q = new Vector2(p.x, p.z); return (a.v.c - q).sqrMagnitude < (h.v.c - q).sqrMagnitude; }
         /// <summary>Resepsiyon: oda kirala, süre uzat, çıkış yap.</summary>
         public static void Resepsiyon()
         {
-            if (me == null) return; NHShop s = me.pl.shop; List<(string, string, long, System.Action)> l = new List<(string, string, long, System.Action)>(); void Ver(int kule, int kat, int no, int gece) { s.Close(); NHSave.Otel = kule + "|" + kat + "|" + no + "|" + gece; NHHud.Toast("Kartın hazır: " + OtelOdam + ", " + gece + " gece. Asansör sağda."); }
-            if (Kira(out int a, out int b, out int c, out int g)) { l.Add(("Süreyi uzat", OtelOdam + ", kalan " + g + " gece", b == 22 ? 60000 : b > 14 ? 14000 : 6500, () => Ver(a, b, c, g + 1))); l.Add(("Çıkış yap", "Kartını bırak", 0, () => { s.Close(); NHSave.Otel = ""; NHHud.Toast("Resepsiyon: Yine bekleriz efendim."); })); }
+            if (me == null) return; NHShop s = me.pl.shop; List<(string, string, long, System.Action)> l = new List<(string, string, long, System.Action)>(); void Ver(int kule, int kat, int no, int gece) { s.Close(); NHSave.Otel = kule + "|" + kat + "|" + no + "|" + gece; NHHud.Toast("Kartın hazır: " + OtelOdam + ", " + gece + " gece. Asansörle çık."); }
+            if (Kira(out int a, out int b, out int c, out int g)) { l.Add(("Süreyi uzat", OtelOdam + ", kalan " + g + " gece", a == 2 ? b == 6 ? 75000 : 11000 : b == 22 ? 60000 : b > 14 ? 14000 : 6500, () => Ver(a, b, c, g + 1))); l.Add(("Çıkış yap", "Kartını bırak", 0, () => { s.Close(); NHSave.Otel = ""; NHHud.Toast("Resepsiyon: Yine bekleriz efendim."); })); }
+            else if (Wyn()) { l.Add(("Klasik oda, 1 gece", "Çizgili duvar, jakuzi, marina havası", 11000, () => Ver(2, Random.Range(2, 6), Random.Range(3, 9), 1))); l.Add(("Klasik oda, 3 gece", "İndirimli", 29000, () => Ver(2, Random.Range(2, 6), Random.Range(3, 9), 3))); l.Add(("Kral Dairesi, 1 gece", "Çatı katı, ayrı salon", 75000, () => Ver(2, 6, 5, 1))); }
             else { l.Add(("Standart oda, 1 gece", "Alt katlar", 6500, () => Ver(Random.Range(0, 2), Random.Range(4, 11), Random.Range(0, 7), 1))); l.Add(("Standart oda, 3 gece", "Alt katlar, indirimli", 17500, () => Ver(Random.Range(0, 2), Random.Range(4, 11), Random.Range(0, 7), 3))); l.Add(("Deluxe oda, 1 gece", "Yüksek kat, şehir manzarası", 14000, () => Ver(Random.Range(0, 2), Random.Range(15, 21), Random.Range(0, 7), 1))); l.Add(("Kral Dairesi, 1 gece", "En üst kat, ayrı salon ve jakuzi", 60000, () => Ver(1, 22, 2, 1))); }
-            s.Sec("HILTON RESEPSİYON", l);
+            s.Sec(Wyn() ? "WYNDHAM RESEPSİYON" : "HILTON RESEPSİYON", l);
         }
         /// <summary>Asansör paneli.</summary>
         public static void Asansor()
         {
-            if (me == null) return; NHShop s = me.pl.shop; List<(string, string, long, System.Action)> l = new List<(string, string, long, System.Action)>(); if (Kira(out int a, out int b, out int c, out _)) l.Add(("Odam", OtelOdam, 0, () => { s.Close(); KataGit(a, b); }));
-            l.Add(("Lobi", "Resepsiyon, restoran, bar", 0, () => { s.Close(); Lobiye(); })); l.Add(("Sol kule", "Kat seç", 0, () => Katlar(0))); l.Add(("Sağ kule", "Kat seç", 0, () => Katlar(1))); l.Add(("Çatı terası", "Açık hava", 0, () => { s.Close(); NHVenueBuild v = Otel(); me.Cik(false); me.pl.Warp(v.homePos, 0); NHHud.Toast("Çatı terası. İnmek için asansöre gel"); })); s.Sec("ASANSÖR", l);
+            if (me == null) return; NHShop s = me.pl.shop; List<(string, string, long, System.Action)> l = new List<(string, string, long, System.Action)>(); bool wyn = Wyn(); if (Kira(out int a, out int b, out int c, out _) && a == 2 == wyn) l.Add(("Odam", OtelOdam, 0, () => { s.Close(); KataGit(a, b); }));
+            l.Add(("Lobi", "Resepsiyon, restoran, bar", 0, () => { s.Close(); Lobiye(); })); if (wyn) for (int i = 6; i >= 2; i--) { int kat = i; l.Add((kat + ". kat", kat == 6 ? "Kral Dairesi katı" : "Klasik odalar", 0, () => { s.Close(); KataGit(2, kat); })); } else { l.Add(("Sol kule", "Kat seç", 0, () => Katlar(0))); l.Add(("Sağ kule", "Kat seç", 0, () => Katlar(1))); } l.Add(("Çatı terası", wyn ? "Sonsuzluk havuzu, restoran, bahçe" : "Açık hava", 0, () => { s.Close(); NHVenueBuild v = Otel(wyn); me.Cik(false); me.pl.Warp(v.homePos, 0); NHHud.Toast("Çatı terası. İnmek için asansöre gel"); })); s.Sec("ASANSÖR", l);
             void Katlar(int kule) { List<(string, string, long, System.Action)> k = new List<(string, string, long, System.Action)>(); for (int i = IlkKat + KatSayisi - 1; i >= IlkKat; i--) { int kat = i; k.Add((kat + ". kat", kat == 22 ? kule == 1 ? "Kral Dairesi katı" : "Üst kat odaları" : kat > 14 ? "Deluxe odalar" : "Standart odalar", 0, () => { s.Close(); KataGit(kule, kat); })); } s.Sec(kule == 0 ? "SOL KULE" : "SAĞ KULE", k); }
         }
-        private static void Lobiye() { NHVenueBuild v = Otel(); me.Cik(false); foreach (NHVenueBuild.Spot q in v.spots) if (q.act == "homeexit") me.pl.Warp(q.p, q.yaw); NHSes.Cal("door_open", .4f); }
+        private static void Lobiye() { NHVenueBuild v = Otel(Wyn()); me.Cik(false); foreach (NHVenueBuild.Spot q in v.spots) if (q.act == "homeexit") me.pl.Warp(q.p, q.yaw); NHSes.Cal("door_open", .4f); }
 
         public static bool KataGit(int kule, int kat)
         {
-            NHVenueBuild v = Otel(); if (me == null || v == null) return false; me.Cik(false); me.KatKur(v, kule, Mathf.Clamp(kat, IlkKat, IlkKat + KatSayisi - 1)); return true;
+            NHVenueBuild v = Otel(kule == 2); if (me == null || v == null) return false; me.Cik(false); if (kule == 2) me.WynKur(v, Mathf.Clamp(kat, 2, 6)); else me.KatKur(v, kule, Mathf.Clamp(kat, IlkKat, IlkKat + KatSayisi - 1)); return true;
         }
         private void KatKur(NHVenueBuild v, int kule, int kat)
         {
