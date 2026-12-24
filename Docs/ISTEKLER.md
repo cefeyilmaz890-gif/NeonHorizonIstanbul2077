@@ -1,3 +1,23 @@
+# 24 Aralık akşamı: sıradaki istekler
+
+Metinleri `.txt` olarak, resimleri PNG olarak `H:\NeonHorizonDosyaları\GPT` klasörüne koy.
+
+## Gemini: tek seferde yapıştır
+
+> 2077 yılının İstanbul'unda geçen bir oyun için Türkçe, kısa ve doğal sokak konuşmaları yaz. Her satır en çok 90 harf olsun. Hepsi birbirinden farklı olsun. Küfür, gerçek marka, gerçek kişi ve siyaset olmasın. Her satırı tam şu biçimde yaz: tür | söz. Başlık, numara ve açıklama yazma.
+> Türler ve satır sayıları: arabası çalınan sürücü 40, motoru çalınan sürücü 25, vurulup yere düşen yaralı 40 (yardım ister, korkar, pazarlık eder), yaralıyı gören yoldan geçen 30, birlikte dans eden arkadaş 30, bakkal 30, tekelci 30, manav 30, pazarcı bağırışı 50, pazarlık eden pazarcı 40, silahçı 25, benzinci 25, taksi durağı 25, dolmuş şoförü 30, balıkçı 25.
+
+## GPT: resimler
+
+1. Defne karakter föyü ve yüzü (aşağıda hazır duruyor, en önemlisi bu)
+2. C bölümündeki 6 hologram reklam
+3. D bölümündeki 3 duvar resmi
+4. Dükkân tabelaları, her biri ayrı resim, yatay 1536x512, düz siyah arka plan:
+> Yatay neon dükkân tabelası, düz karşıdan, düz siyah arka plan. Yazı aynen: "MİGROM". Turuncu ve beyaz ışık, sade market logosu. Gerçek bir markaya benzemesin, tamamen özgün olsun.
+   Aynı isteği yazıyı ve rengi değiştirerek tekrarla: "İBM MARKET" (sarı, lacivert), "MAHALLE TEKELİ" (yeşil), "BEREKET MANAV" (yeşil, turuncu), "KEYİF BÜFE" (pembe, turkuaz), "SİLAH DÜNYASI" (kırmızı, beyaz).
+
+---
+
 # Yeni işler (24 Aralık): önce bunlar
 
 Sırayla yap, hepsini bir günde bitirmen gerekmiyor. Resimleri bana at ya da `H:\NeonHorizonDosyaları\GPT` klasörüne koy.
@@ -8,13 +28,13 @@ Sırayla yap, hepsini bir günde bitirmen gerekmiyor. Resimleri bana at ya da `H
 
 ---
 
-## A. Otellerin 2077 hâli (en acil, sıradaki işim bu)
+## A. Otellerin 2077 hâli: GELDİ VE OYUNA İŞLENDİ, tekrar yapma
 
 Fotoğrafı GPT'ye yükle, altına bunu yapıştır. Şu 6 fotoğraf için ayrı ayrı yap: Wyndham dış cephe, Wyndham lobi, Wyndham çatı havuzu, Wyndham Kral Dairesi yatak odası, Hilton lobi, Hilton bar.
 
 > Bu otel fotoğrafını aynı açı ve aynı mimariyle 2077 yılının İstanbul'una uyarla. Binanın ve eşyaların düzeni değişmesin. Üzerine ekle: ince neon ışık şeritleri, hologram ekranlar, dijital paneller, ıslak yansımalar, turkuaz ve pembe gece ışığı. Lüks ve gerçekçi kalsın, çizgi film gibi olmasın. Yatay, yüksek çözünürlük.
 
-## B. Göztepe Hastanesi dış cephe
+## B. Göztepe Hastanesi dış cephe: GELDİ VE OYUNA İŞLENDİ, tekrar yapma
 
 > Bu hastane fotoğrafını aynı açı ve aynı mimariyle 2077 yılına uyarla. Lacivert cam gövde ve bordo çerçeveli üst kutu aynen kalsın. Ekle: çatıda uçan ambulans pisti, cephede ince turkuaz ışık çizgileri, girişte hologram yönlendirme. Gerçekçi, gece, yatay.
 

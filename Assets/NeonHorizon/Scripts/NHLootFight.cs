@@ -165,7 +165,7 @@ namespace NeonHorizon
         private void Yield(Unit u) { Go(u, St.Teslim); u.gun.gameObject.SetActive(false); u.hasCover = false; Reward(u, u.pos + u.root.forward * .8f); if (!u.counted) { u.counted = true; u.sq.alive--; u.sq.surrendered++; } Check(u.sq); }
         private void Die(Unit u, Vector3 push)
         {
-            bool had = u.st == St.Teslim; Vector3 p = u.pos; Squad s = u.sq; if (!u.counted) { u.counted = true; s.alive--; s.killed++; } Off(u); NHRagdoll.Spawn(u.variant, p + Vector3.up * .04f, u.yaw, push, transform); if (!had) Reward(u, p); if (u.foe == null && (p - player.WorldPos).sqrMagnitude < 90 * 90) NHGelisim.Kazan(NHDal.Kavga, 8 + 3 * s.level); Check(s);
+            bool had = u.st == St.Teslim; Vector3 p = u.pos; Squad s = u.sq; if (!u.counted) { u.counted = true; s.alive--; s.killed++; } Off(u); NHYara.Vur(u.variant, p, u.yaw, push, transform, false, push.magnitude); if (!had) Reward(u, p); if (u.foe == null && (p - player.WorldPos).sqrMagnitude < 90 * 90) NHGelisim.Kazan(NHDal.Kavga, 8 + 3 * s.level); Check(s);
         }
         /// <summary>Yenilenin bıraktıkları: çoğu zaman para, bazen silahı, bazen tarafına uygun bir eşya.</summary>
         private static void Reward(Unit u, Vector3 p)

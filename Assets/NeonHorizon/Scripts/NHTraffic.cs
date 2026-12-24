@@ -91,15 +91,27 @@ namespace NeonHorizon
         public void Rewarm() { warm = true; foreach (Car c in pool) Off(c); foreach (Ped p in peds) { p.active = false; p.h.gameObject.SetActive(false); } }
         private static void Off(Car c) { c.active = false; c.t.gameObject.SetActive(false); }
         /// <summary>Işına en yakın yaya; vurulursa ragdoll olur.</summary>
-        public bool HitPed(Vector3 o, Vector3 d, float max, float push, out Vector3 at)
+        public bool HitPed(Vector3 o, Vector3 d, float max, float push, out Vector3 at, bool kursun = false)
         {
-            Ped b = null; float bt = max; at = o; foreach (Ped p in peds) { if (!p.active || p.v >= 40 && p.v < 44) continue; Vector3 c = p.pos + Vector3.up * .95f - o; float t = Vector3.Dot(c, d); if (t < 0 || t > bt) continue; Vector3 e = c - d * t; if (e.x * e.x + e.z * e.z < .09f && Mathf.Abs(e.y) < .9f) { b = p; bt = t; } } if (b == null) return false; at = o + d * bt; Down(b, new Vector3(d.x, .25f, d.z) * push); return true;
+            Ped b = null; float bt = max; at = o; foreach (Ped p in peds) { if (!p.active || p.v >= 40 && p.v < 44) continue; Vector3 c = p.pos + Vector3.up * .95f - o; float t = Vector3.Dot(c, d); if (t < 0 || t > bt) continue; Vector3 e = c - d * t; if (e.x * e.x + e.z * e.z < .09f && Mathf.Abs(e.y) < .9f) { b = p; bt = t; } } if (b == null) return false; at = o + d * bt; Vector3 it = new Vector3(d.x, .25f, d.z) * push; if (!kursun) { Down(b, it); return true; }
+            NHPolis.Suc(b.pos, 18, "Silahla yaralanan var"); int kv = b.v; NHYara.Vur(kv, b.pos, b.yaw, it, transform, at.y - b.pos.y > 1.5f, push, q => NHLootSystem.PedLoot(q, kv)); b.active = false; b.h.gameObject.SetActive(false); return true;
+        }
+        /// <summary>Kurşun sürücüye geldiyse: araç sahipsiz kalıp yavaşlar, sürücü yaralı düşer. Motorda sürücü hemen savrulur.</summary>
+        public bool SurucuVur(Car c, Vector3 o, Vector3 d, float guc)
+        {
+            Vector3 yer = c.t.TransformPoint(c.bike ? new Vector3(0, 1.3f, -.12f) : new Vector3(-.38f, 1.08f, -.05f)), e = yer - o; float k = Vector3.Dot(e, d); if (k < 0) return false; e -= d * k; if (e.sqrMagnitude > (c.bike ? .16f : .2f)) return false;
+            NHVehicle v = NHVehicle.Create(c.bike ? NHVehicle.Kind.Bike : NHVehicle.Kind.Car, c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, c.t.position, c.t.eulerAngles.y, transform.parent); v.vel = c.t.forward * c.speed; bool m = c.bike; v.Devrik = m; Off(c); NHPolis.Suc(yer, 22, "Sürücü vuruldu"); scare = Mathf.Max(scare, 4); scareP = yer; StartCoroutine(SurucuDus(v, m, d, guc)); return true;
+        }
+        private System.Collections.IEnumerator SurucuDus(NHVehicle v, bool motor, Vector3 d, float guc)
+        {
+            int kv = NHCalma.Kisiler[Random.Range(0, NHCalma.Kisiler.Length)]; if (!motor) { float t = 0; while (v != null && t < 4 && (t < .9f || v.Speed > 1.2f)) { t += Time.deltaTime; yield return null; } } if (v == null) yield break;
+            Vector3 p = v.transform.position - v.transform.right * (motor ? .9f : 1.6f); p.y = NHWorld.SurfaceY(p.x, p.z); NHYara.Vur(kv, p, v.transform.eulerAngles.y - 90, -v.transform.right * 2 + d, transform, false, motor ? Mathf.Max(guc, v.Speed) : guc, q => NHLootSystem.PedLoot(q, kv));
         }
         private void Down(Ped p, Vector3 push) { NHPolis.Suc(p.pos, 24, "Yaralı sivil var"); NHLootSystem.PedLoot(p.pos, p.v); NHRagdoll.Spawn(p.v, p.pos + Vector3.up * .04f, p.yaw, push, transform); p.active = false; p.h.gameObject.SetActive(false); }
         public Car HitCar(Vector3 o, Vector3 d, float max, out Vector3 at) { Car b = null; float bt = max; foreach (Car c in pool) { if (!c.active) continue; Vector3 q = c.t.position + Vector3.up * .8f - o; float t = Vector3.Dot(q, d); if (t < 0 || t > bt) continue; if ((q - d * t).sqrMagnitude < 1.4f) { b = c; bt = t - 1; } } at = o + d * bt; return b; }
         public void Blast(Vector3 p, float r)
         {
-            foreach (Ped q in peds) if (q.active) { Vector3 d = q.pos - p; if (d.magnitude < r) Down(q, d.normalized * 6 + Vector3.up * 5); } foreach (Car c in pool) if (c.active && (c.t.position - p).sqrMagnitude < r * r) { Vector3 d = c.t.position - p; NHVehicle v = NHVehicle.Create(c.bike ? NHVehicle.Kind.Bike : NHVehicle.Kind.Car, c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, c.t.position, c.t.eulerAngles.y, transform.parent); v.Blast(d.normalized * 10 + Vector3.up * 8); Off(c); Destroy(v.gameObject, 45f); }
+            NHYara.Patla(p, r); foreach (Ped q in peds) if (q.active) { Vector3 d = q.pos - p; if (d.magnitude < r) Down(q, d.normalized * 6 + Vector3.up * 5); } foreach (Car c in pool) if (c.active && (c.t.position - p).sqrMagnitude < r * r) { Vector3 d = c.t.position - p; NHVehicle v = NHVehicle.Create(c.bike ? NHVehicle.Kind.Bike : NHVehicle.Kind.Car, c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, c.t.position, c.t.eulerAngles.y, transform.parent); v.Blast(d.normalized * 10 + Vector3.up * 8); Off(c); Destroy(v.gameObject, 45f); }
         }
         public Car Nearest(Vector3 p, float r) { Car b = null; foreach (Car c in pool) if (c.active) { float d = Vector3.Distance(c.t.position, p); if (d < r) { r = d; b = c; } } return b; }
         public void Take(Car c) => Off(c);

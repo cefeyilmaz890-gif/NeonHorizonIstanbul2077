@@ -14,7 +14,7 @@ namespace NeonHorizon.EditorTools
             log.Clear(); GameObject dst = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Ins + "Ceyhun.fbx")); dst.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); int N = Bn.Length; Transform[] B = Bn.Select(b => Bone(dst.transform, b)).ToArray(); int I(string n) => System.Array.IndexOf(Bn, n);
             float kalca = B[0].position.y, taban = B[I("LeftFoot")].position.y; Vector3 rest = B[0].position; int fl = I("LeftFoot"), fr = I("RightFoot"), tl = I("LeftToeBase"), tr = I("RightToeBase"); float tabanUc = B[tl].position.y;
             foreach (string s in new[] { "Left", "Right" }) { float x = s == "Left" ? -1 : 1; foreach (string[] p in new[] { new[] { "Arm", "ForeArm" }, new[] { "ForeArm", "Hand" }, new[] { "UpLeg", "Leg" }, new[] { "Leg", "Foot" } }) { int a = I(s + p[0]), c = I(s + p[1]); B[a].rotation = Quaternion.FromToRotation(B[c].position - B[a].position, p[0].EndsWith("Arm") ? new Vector3(x, 0, 0) : Vector3.down) * B[a].rotation; } }
-            Quaternion[] bt = B.Select(t => t.rotation).ToArray(); string[] yol = B.Select(t => AnimationUtility.CalculateTransformPath(t, dst.transform)).ToArray(), xy = { "x", "y", "z", "w" }; string[] tek = { "Cekilme", "Kalk" };
+            Quaternion[] bt = B.Select(t => t.rotation).ToArray(); string[] yol = B.Select(t => AnimationUtility.CalculateTransformPath(t, dst.transform)).ToArray(), xy = { "x", "y", "z", "w" }; string[] tek = { "Cekilme", "Kalk", "YereCok", "CanCekis" };
             AnimatorController[] cs = new[] { "Erkek", "Kadin" }.Select(x => AssetDatabase.LoadAssetAtPath<AnimatorController>(Ins + "Anim/" + x + ".controller")).ToArray();
             foreach (string f in Directory.GetFiles("E:/NEON_HORIZON_STUDIO/BLENDER_ASSETS/hareket", "*.hrk"))
             {
@@ -34,7 +34,7 @@ namespace NeonHorizon.EditorTools
                 }
                 Vector3[] h = Enumerable.Range(0, n).Select(L).ToArray(); for (int e = 0; e < 3; e++) o.SetCurve(yol[0], typeof(Transform), "localPosition." + xy[e], new AnimationCurve(Enumerable.Range(0, n).Where(k => k % 2 == 0 || k == n - 1).Select(k => new Keyframe(k / fps, h[k][e])).ToArray()).Yumusat());
                 o.EnsureQuaternionContinuity(); AnimationClipSettings st = AnimationUtility.GetAnimationClipSettings(o); st.loopTime = System.Array.IndexOf(tek, ad) < 0; AnimationUtility.SetAnimationClipSettings(o, st); string yer = Ins + "Anim/h_" + ad + ".anim"; AnimationClip eski = AssetDatabase.LoadAssetAtPath<AnimationClip>(yer); if (eski != null) { EditorUtility.CopySerialized(o, eski); o = eski; } else AssetDatabase.CreateAsset(o, yer);
-                foreach (AnimatorController ct in cs) { AnimatorStateMachine m = ct.layers[0].stateMachine; AnimatorState s = m.states.Select(x => x.state).FirstOrDefault(x => x.name == ad); if (s == null) s = m.AddState(ad); s.motion = o; EditorUtility.SetDirty(ct); }
+                foreach (AnimatorController ct in cs) { AnimatorStateMachine m = ct.layers[0].stateMachine; AnimatorState s = m.states.Select(x => x.state).FirstOrDefault(x => x.name == ad); if (s == null) s = m.AddState(ad); s.motion = o; if (ad.StartsWith("Yuru") || ad.StartsWith("Kos")) { s.speedParameterActive = true; s.speedParameter = "Rate"; } EditorUtility.SetDirty(ct); }
                 log.AppendLine("KLIP " + ad + " " + o.length.ToString("0.0") + " sn, anahtar " + top + " / " + n * N + ", zemin " + alt.ToString("0.00"));
             }
             Object.DestroyImmediate(dst); AssetDatabase.SaveAssets(); return log.ToString();

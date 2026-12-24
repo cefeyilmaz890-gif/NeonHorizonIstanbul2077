@@ -15,7 +15,7 @@ namespace NeonHorizon
         private class Opt { public string t; public Action a; public Opt(string t, Action a) { this.t = t; this.a = a; } }
         private class Spot { public Vector3 p; public float r; public string prompt; public Action act; }
         private class Place { public string name; public Vector3 p; public int kind; }   // 0 bar 1 sahil 2 iskele 3 tekne 4 yemek
-        private class Friend { public string name; public NHHumanoid h; public int state; public Vector3 pos; public float yaw, last = -99; public Place at; public int talk; }   // state 0 yok 1 yanında 2 mekânda bekliyor
+        private class Friend { public bool sabit; public Vector3 dansYer; public string name; public NHHumanoid h; public int state; public Vector3 pos; public float yaw, last = -99; public Place at; public int talk; }   // state 0 yok 1 yanında 2 mekânda bekliyor
         private Friend kerem, lara; private readonly List<Spot> spots = new List<Spot>(); private readonly List<Place> places = new List<Place>(); private readonly List<Vector3> trail = new List<Vector3>();
         private string who = "", text = ""; private readonly List<Opt> opts = new List<Opt>(); private float openT, rollT, rowY; private int sel; private Spot cur; private int ped = -1, evPed = -1; private float evT = 70, callT = 14; private int evId; private string hint = ""; private NHRng rng = new NHRng(2077);
         private float fish; private int fishState; private Vector3 fishPos; private static NHSocial me; private readonly HashSet<int> told = new HashSet<int>();
@@ -231,7 +231,15 @@ namespace NeonHorizon
         private void Move(Friend f, int back, float dt, bool foot)
         {
             bool on = f.state == 2 ? (f.pos - player.WorldPos).sqrMagnitude < 120 * 120 : f.state == 1 && foot && !NHKiraat.Icerde && !NHOda.Icerde; if (f.h.gameObject.activeSelf != on) { f.h.gameObject.SetActive(on); if (on && f.state == 1) Beside(f); } if (!on) return;
-            float v = 0; if (f.state == 1 && trail.Count > 0)
+            float v = 0, uz = new Vector2(player.WorldPos.x - f.pos.x, player.WorldPos.z - f.pos.z).magnitude; bool durgun = player.SpeedKmh < 1.2f;
+            if (f.state != 1 || uz > 6.5f || !durgun && uz > 2.3f) f.sabit = false; else if (durgun && uz < 4.5f) { if (!f.sabit) f.dansYer = Vector3.zero; f.sabit = true; }
+            if (f.sabit && f.state == 1)
+            {
+                // Oyuncu dururken iz takip edilmez; dansta oyuncunun önünde kendi yerine geçer.
+                Vector3 hd = f.pos; if (player.Dancing) { if (f.dansYer == Vector3.zero) { Vector3 q = player.WorldPos + Quaternion.Euler(0, player.Rig != null ? player.Rig.transform.eulerAngles.y + (f == lara ? -38 : 38) : 0, 0) * Vector3.forward * 1.9f; q.y = NHWorld.SurfaceY(q.x, q.z); if (Mathf.Abs(q.y - player.WorldPos.y) > .6f) q.y = player.WorldPos.y; Vector3 y0 = player.WorldPos + Vector3.up; f.dansYer = Physics.Linecast(y0, q + Vector3.up, ~(1 << 2), QueryTriggerInteraction.Ignore) ? f.pos : q; } hd = f.dansYer; } else f.dansYer = Vector3.zero;
+                Vector3 e = hd - f.pos; if (e.magnitude > .12f) { v = 1.7f; f.pos = Vector3.MoveTowards(f.pos, hd, v * dt); f.yaw = Mathf.MoveTowardsAngle(f.yaw, Yaw(e), 400 * dt); } else f.yaw = Mathf.MoveTowardsAngle(f.yaw, Yaw(player.WorldPos - f.pos), 200 * dt);
+            }
+            else if (f.state == 1 && trail.Count > 0)
             {
                 Vector3 goal = trail[Mathf.Max(0, trail.Count - back)]; Vector3 d = goal - f.pos; if (d.sqrMagnitude > 40 * 40) f.pos = goal; else { int near = 0; float bd = 1e9f; for (int i = 0; i < trail.Count; i++) { float q = (trail[i] - f.pos).sqrMagnitude; if (q <= bd) { bd = q; near = i; } } int nx = Mathf.Min(near + 1, Mathf.Max(0, trail.Count - back)); if (nx >= near && d.magnitude > .5f && (player.transform.position - f.pos).magnitude > (f == lara ? 2.6f : 1.9f)) { Vector3 s = trail[nx] - f.pos; v = Mathf.Clamp(d.magnitude * 1.3f, 1.2f, 7.8f); f.pos = Vector3.MoveTowards(f.pos, trail[nx], v * dt); if (s.sqrMagnitude > .004f) f.yaw = Mathf.MoveTowardsAngle(f.yaw, Yaw(s), 400 * dt); } }
             }

@@ -144,7 +144,8 @@ namespace NeonHorizon
         // ------------------------------------------------------------ MOTOSİKLET
         private Transform fork; private Vector3 off; private float leanV, wheelie, wheelieV, slope; private readonly float[] gb = new float[2];
         private const float WF = .74f, WR = -.70f, BL = WF - WR; private static readonly Vector3 Head = new Vector3(0, 1f, .53f), Rake = new Vector3(0, .953f, -.304f);
-        public float LeanAngle => lean * Mathf.Rad2Deg; public float WheelieAngle => wheelie * Mathf.Rad2Deg;
+        /// <summary>Sürücüsü düşen motor yan yatar; binilince kalkar.</summary>
+        [System.NonSerialized] public bool Devrik; public float LeanAngle => lean * Mathf.Rad2Deg; public float WheelieAngle => wheelie * Mathf.Rad2Deg;
         /// <summary>Tek izli model: sürücü yatış açısını ister, viraj yatıştan doğar. Lastik sınırı fren ve gazla paylaşılır; gaz ön tekeri kaldırır, arka fren kaydırır.</summary>
         private void DriveBike(Vector2 input, bool hand, bool boost, float dt)
         {
@@ -152,7 +153,7 @@ namespace NeonHorizon
             Vector3 p = transform.position - off, f = Quaternion.Euler(0, yaw, 0) * Vector3.forward, r = new Vector3(f.z, 0, -f.x), nn = Vector3.zero; int touch = 0;
             for (int i = 0; i < 2; i++) { Ground(p + f * (i == 0 ? WF : WR), out gb[i], out Vector3 n); if (gb[i] > p.y + 1f) gb[i] = p.y; nn += n; if (p.y < gb[i] + .16f) touch++; }
             nn.Normalize(); float avg = (gb[0] + gb[1]) * .5f; bool air = touch == 0; float v0 = Vector3.Dot(vel, f), av = Mathf.Abs(v0), axs = 0, latR = 0; DriftAngle = av > 3f ? Mathf.Atan2(Vector3.Dot(vel, r), av) : 0;
-            steer = Mathf.MoveTowards(steer, input.x, dt * (Mathf.Abs(input.x) > .1f ? 3.6f : 5f)); for (Gear = 1; Gear < 6 && av > Gears[Gear - 1];) Gear++;
+            steer = Mathf.MoveTowards(steer, input.x, dt * (Mathf.Abs(input.x) > .1f ? 5.5f : 7f)); for (Gear = 1; Gear < 6 && av > Gears[Gear - 1];) Gear++;
             float pull = Mathf.Lerp(1.2f, .6f, (Gear - 1) / 5f), thr = 0, br = 0; if (Mathf.Abs(input.y) > .05f) { if (v0 * input.y < -.6f) br = Mathf.Abs(input.y); else thr = input.y; }
             int N = Mathf.Clamp(Mathf.CeilToInt(dt / .006f), 1, 16); float h = dt / N;
             for (int s = 0; s < N; s++)
@@ -162,15 +163,15 @@ namespace NeonHorizon
                 // Boyuna: çekiş, tek teker sınırı (g·b/h), ön ve arka fren
                 float lift = G * CB / CH, X = thr > 0 ? thr * pow * pull * Mathf.Clamp01(1.03f - vf * vf / (top * top)) : vf > -2.2f ? thr * 2.5f : 0; if (thr > 0) X = Mathf.Min(X, boost ? cap : Mathf.Min(cap, lift * .97f)) * Mathf.Clamp01(1f - wheelie / 1.7f);
                 if (br > 0) X -= sg * Mathf.Min(9.6f * br, cap * .93f); float drag = .15f + a * .014f + a * a * .0007f + (thr == 0 ? .8f : 0); if (a > .03f) X -= sg * Mathf.Min(drag, a / h); if (hand && a > .05f) X -= sg * Mathf.Min(cap * .42f, a / h);
-                X = Mathf.Clamp(X, -cap * .96f, cap * .96f); float side = cap * Mathf.Sqrt(Mathf.Max(.12f, 1f - X * X / (cap * cap))) * (wheelie > .05f ? .6f : 1f);
+                X = Mathf.Clamp(X, -cap * .96f, cap * .96f); if (X * sg > 0) X *= 1f - .5f * Mathf.Abs(steer); float side = cap * Mathf.Sqrt(Mathf.Max(.55f, 1f - X * X / (cap * cap))) * (wheelie > .05f ? .6f : 1f);
                 // Yatış: istenen dönüş hızı -> gereken açı; yüksek hızda motor ağırlaşır
-                float want = steer * Mathf.Min(a * .68f / BL, side * .92f / Mathf.Max(a, .5f)), goal = Mathf.Atan(want * a / G), om = Mathf.Lerp(8.5f, 3.8f, a / 48f); leanV += ((goal - lean) * om * om - leanV * 1.8f * om) * h; lean += leanV * h;
+                float want = steer * Mathf.Min(a * .95f / BL, side * .96f / Mathf.Max(a, .5f)), goal = Mathf.Atan(want * a / G), om = Mathf.Lerp(12f, 5.2f, a / 48f); leanV += ((goal - lean) * om * om - leanV * 1.8f * om) * h; lean += leanV * h;
                 float w = a < 2.5f ? Mathf.Lerp(want, G * Mathf.Tan(lean) / 2.5f, a / 2.5f) : G * Mathf.Tan(lean) / a; w *= sg; w += DriftAngle * 2.4f; if (hand) w += steer * 1.5f * Mathf.Clamp01(a / 7f) * Mathf.Clamp01(1f - Mathf.Abs(DriftAngle) / .75f);
                 yawV = Mathf.Lerp(yawV, w * Mathf.Rad2Deg, Mathf.Min(1, 13f * h)); yaw += yawV * h; float Y = Mathf.Clamp(-vr * 15f, -side, side) * (hand ? .5f : 1f); latR = Mathf.Max(latR, Mathf.Abs(vr));
                 vel += (f * X + r * Y) * h; vel += new Vector3(nn.x, 0, nn.z) * (G * .7f * nn.y * h); axs += X / N;
                 wheelieV += (X - lift * Mathf.Cos(wheelie)) * 2.4f * h; wheelieV -= wheelieV * 2.2f * h; wheelie += wheelieV * h; if (wheelie <= 0) { if (wheelieV < -1.2f) pitchV += -wheelieV * 14f; wheelie = wheelieV = 0; } else if (wheelie > .9f) { wheelie = .9f; wheelieV = Mathf.Min(0, wheelieV); }
             }
-            if (!air && thr == 0 && new Vector2(vel.x, vel.z).magnitude < .3f) { vel = Vector3.zero; yawV = 0; } if (!Driven && vel == Vector3.zero) { lean = leanV = 0; }
+            if (!air && thr == 0 && new Vector2(vel.x, vel.z).magnitude < .3f) { vel = Vector3.zero; yawV = 0; } if (!Driven && Devrik) { leanV = 0; lean = Mathf.MoveTowards(lean, .95f, h * 2.6f); vel *= Mathf.Clamp01(1 - 1.6f * h); } else if (!Driven && vel == Vector3.zero) { lean = leanV = 0; } if (Driven) Devrik = false;
             ax = Mathf.Lerp(ax, axs, 1f - Mathf.Exp(-12f * dt)); vel.y = 0; float sp = vel.magnitude; Slip = air ? 0 : Mathf.Max(0, latR - 1.1f) * 1.6f + (hand ? sp * .3f : 0); Quaternion q = Quaternion.Euler(0, yaw, 0); f = q * Vector3.forward; r = q * Vector3.right;
             Vector3 move = vel * dt; float dist = move.magnitude;
             if (dist > 1e-4f && Physics.BoxCast(p + Vector3.up * .95f, half * .96f, move / dist, out RaycastHit hit, q, dist + .06f, Mask, QueryTriggerInteraction.Ignore) && hit.normal.y < .55f)
@@ -184,7 +185,7 @@ namespace NeonHorizon
             else if ((unstick += dt) > .5f && !air && NHWorld.Sample(NHWorld.Coast, p.x, p.z) > 25f) { unstick = 0; safe = p; }
             float tp = Mathf.Clamp(-ax * .5f, -3.5f, 6f); for (int s = 0; s < N; s++) { pitchV += ((tp - pitch) * 120f - pitchV * 12f) * h; pitch += pitchV * h; } pitch = Mathf.Clamp(pitch, -7, 9);
             Quaternion face = q * Quaternion.Euler(-slope, 0, 0); Vector3 back = new Vector3(0, 0, WR); off = wheelie > .001f ? face * (back - Quaternion.Euler(-wheelie * Mathf.Rad2Deg, 0, 0) * back) : Vector3.zero;
-            transform.position = p + off; transform.rotation = face * Quaternion.Euler(-wheelie * Mathf.Rad2Deg, 0, -lean * Mathf.Rad2Deg); body.localRotation = Quaternion.Euler(pitch * .55f, 0, 0);
+            transform.position = p + off; transform.rotation = face * Quaternion.Euler(-wheelie * Mathf.Rad2Deg, 0, -lean * Mathf.Rad2Deg * (Devrik ? 1.42f : 1)); body.localRotation = Quaternion.Euler(pitch * .55f, 0, 0);
             float vNow = Vector3.Dot(vel, f), turn = Mathf.Clamp(Mathf.Atan(yawV * Mathf.Deg2Rad * BL / Mathf.Max(av, 1.5f)) * Mathf.Rad2Deg * (vNow < 0 ? -1 : 1) - DriftAngle * Mathf.Rad2Deg * (hand ? -.8f : 0), -32, 32); if (av < 1f) turn = steer * 28f; steerVis = Mathf.Lerp(steerVis, turn, 1f - Mathf.Exp(-12f * dt)); spin += vNow * dt / .33f * Mathf.Rad2Deg;
             Quaternion bar = body.localRotation * Quaternion.AngleAxis(steerVis, Rake); Vector3 hd = body.localRotation * Head; fork.localRotation = bar; fork.localPosition = hd - bar * Head;
             wheels[0].localRotation = bar * Quaternion.Euler(spin, 0, 0); wheels[0].localPosition = hd + bar * (new Vector3(0, .33f, WF) - Head); wheels[1].localRotation = Quaternion.Euler(hand && av > 1f ? 0 : spin, 0, 0); Smoke(Slip > 3.2f && sp > 2f ? Mathf.Clamp01((Slip - 3f) / 6f) : 0);
@@ -247,7 +248,7 @@ namespace NeonHorizon
 
         private void Update()
         {
-            if (Driven || !NHWorld.Ready) return; if (kind == Kind.Boat || vel.sqrMagnitude > .05f || transform.position.y > NHWorld.SurfaceY(transform.position.x, transform.position.z) + .3f && !Physics.Raycast(transform.position + Vector3.up * .4f, Vector3.down, .7f, Mask, QueryTriggerInteraction.Ignore)) Drive(Vector2.zero, true, false, Time.deltaTime);
+            if (Driven || !NHWorld.Ready) return; if (kind == Kind.Boat || vel.sqrMagnitude > .05f || Devrik && lean < .93f || transform.position.y > NHWorld.SurfaceY(transform.position.x, transform.position.z) + .3f && !Physics.Raycast(transform.position + Vector3.up * .4f, Vector3.down, .7f, Mask, QueryTriggerInteraction.Ignore)) Drive(Vector2.zero, true, false, Time.deltaTime);
         }
     }
 }

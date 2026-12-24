@@ -96,7 +96,7 @@ namespace NeonHorizon
             Vector3 yer = icYer ?? this.yer; bool on = Acik && icYer != null; if (govde.gameObject.activeSelf != on) govde.gameObject.SetActive(on);
             if (on)
             {
-                Vector3 d = player.WorldPos - yer; float hedef = d.x * d.x + d.z * d.z < 36 ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : yonIc; float a = Mathf.MoveTowardsAngle(govde.transform.eulerAngles.y, hedef, 120 * dt); govde.transform.SetPositionAndRotation(yer, Quaternion.Euler(0, a, 0)); govde.Animate(0, true, dt);
+                Vector3 d = player.WorldPos - yer; float hedef = d.x * d.x + d.z * d.z < 36 ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : yonIc; float a = Mathf.MoveTowardsAngle(govde.transform.eulerAngles.y, hedef, 120 * dt); govde.transform.SetPositionAndRotation(yer, Quaternion.Euler(0, a, 0)); if (player.Dancing && d.sqrMagnitude < 64) govde.Pose(2, Time.time); else govde.Animate(0, true, dt);
             }
             if ((kayitT -= dt) < 0) { kayitT = 6; if ((durum.Kirli || NHTelefon.Kirli) && !social.Open) Yaz(); }
         }

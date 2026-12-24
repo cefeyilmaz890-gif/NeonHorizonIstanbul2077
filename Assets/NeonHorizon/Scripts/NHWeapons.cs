@@ -27,7 +27,7 @@ namespace NeonHorizon
         public static void Buy(int i) { NHSave.AddGun(i); NHSave.AddAmmo(i, All[i].mag * 3); }
         private void Equip(int i)
         {
-            if (go != null) Destroy(go); go = null; reload = 0; cur = cur == i ? -1 : i; if (cur < 0) { NHHud.Toast("Silah kılıfta"); return; } NHHud.Toast(All[cur].n); go = Model(cur).ToObject("Silah", player.Hand, false); go.transform.localPosition = new Vector3(0, -.66f, .05f); go.transform.localRotation = Quaternion.Euler(90, 0, 0); if (mag[cur] == 0) StartReload();
+            if (go != null) Destroy(go); go = null; reload = 0; cur = cur == i ? -1 : i; if (cur < 0) { NHHud.Toast("Silah kılıfta"); return; } NHHud.Toast(All[cur].n); player.Uzun = cur == 2 || cur == 3 || cur == 5 || cur == 6 || cur == 8; go = Model(cur).ToObject("Silah", player.Hand, false); go.transform.localPosition = new Vector3(0, -.66f, .05f); go.transform.localRotation = Quaternion.Euler(90, 0, 0); if (mag[cur] == 0) StartReload();
         }
         private static NHMeshBuilder Model(int i)
         {
@@ -80,7 +80,7 @@ namespace NeonHorizon
             for (int i = 0; i < g.pellets; i++)
             {
                 Vector3 d = (f + cam.transform.right * Random.Range(-sp, sp) + cam.transform.up * Random.Range(-sp, sp)).normalized, e = o + d * g.range; float max = g.range; if (Hit(o, d, g.range, out Vector3 p, out Vector3 n)) { e = p; max = (p - o).magnitude; }
-                if (NHLootFight.Hit(o, d, max, cur, g.push, out Vector3 hp) || traffic.HitPed(o, d, max, g.push, out hp)) { hitT = .18f; e = hp; } else { NHTraffic.Car c = traffic.HitCar(o, d, max, out Vector3 cp); if (c != null) { e = cp; hitT = .1f; c.speed *= .8f; } if ((e - o).magnitude < g.range - .1f) Flash(e, .07f, NHCol.Amber, .3f, 0); } if (g.pellets < 3 || i % 2 == 0) Trace(muzzle, e);
+                if (NHLootFight.Hit(o, d, max, cur, g.push, out Vector3 hp) || NHYara.Isabet(o, d, max, g.push, out hp) || traffic.HitPed(o, d, max, g.push, out hp, true)) { hitT = .18f; e = hp; } else { NHTraffic.Car c = traffic.HitCar(o, d, max, out Vector3 cp); if (c != null) { e = cp; hitT = .1f; c.speed *= .8f; if (traffic.SurucuVur(c, o, d, g.push)) hitT = .18f; } if ((e - o).magnitude < g.range - .1f) Flash(e, .07f, NHCol.Amber, .3f, 0); } if (g.pellets < 3 || i % 2 == 0) Trace(muzzle, e);
             }
             if (mag[cur] <= 0) StartReload();
         }

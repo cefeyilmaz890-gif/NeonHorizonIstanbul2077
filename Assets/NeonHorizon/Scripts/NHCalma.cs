@@ -8,7 +8,7 @@ namespace NeonHorizon
     {
         private static NHCalma me; private NHPlayer pl; private NHVehicle arac; private NHHumanoid surucu; private Transform kapi; private Camera cam; private Vector3 kamP; private bool kamVar;
         // Yetişkin sürücü modelleri
-        private static readonly int[] Kisiler = { 3, 5, 7, 8, 22, 25, 27, 33 };
+        internal static readonly int[] Kisiler = { 3, 5, 7, 8, 22, 25, 27, 33 };
         private static readonly string[] Laf = { "Arabam! Daha taksiti bitmedi!", "İn dedin indim, bari telefonumu ver!", "Kasko yapmıştım, hayırlı olsun!", "Bagajda annemin börekleri var, onları geri getir!", "Plakanı aldım! Yani benim plakam o!", "Yavaş kullan bari, balatalar yeni!" };
         public static bool Suruyor => me != null && me.arac != null;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Sifirla() => me = null;
@@ -16,7 +16,7 @@ namespace NeonHorizon
         /// <summary>varyant: sürücü modeli; -1 boş araba.</summary>
         public static void Bin(NHPlayer p, NHVehicle v, bool dolu, Camera c)
         {
-            if (Suruyor) return; if (me == null) me = new GameObject("ArabaCalma").AddComponent<NHCalma>(); me.pl = p; me.arac = v; me.cam = c; me.StartCoroutine(me.Akis(dolu));
+            if (Suruyor) return; if (me == null) me = new GameObject("ArabaCalma").AddComponent<NHCalma>(); me.pl = p; me.arac = v; me.cam = c; me.StartCoroutine(v.kind == NHVehicle.Kind.Bike ? me.AkisMotor(dolu) : me.Akis(dolu));
         }
         private static Bounds Kutu(NHVehicle v)
         {
@@ -59,15 +59,71 @@ namespace NeonHorizon
             }
             if (arac == null) { Bitir(false); yield break; }
             // Koltuğa geçiş
-            o.rotation = Quaternion.LookRotation(v.forward); if (h is NHRig hr) hr.Birak(); Vector3 b0 = o.position, b1 = Y(-hw * .45f, zem - .3f, .02f); for (float t = 0; t < .42f; t += Time.deltaTime) { if (arac == null) { Bitir(false); yield break; } float k = t / .42f; o.position = Vector3.Lerp(b0, b1, k * k * (3 - 2 * k)); h.Pose(1, t); yield return null; }
-            yield return Kanat(68, 0, .2f); NHSes.Cal("car_door_slam", .6f); yield return new WaitForSeconds(.08f); Bitir(true);
+            Vector3 b0 = o.position, b1 = Y(-hw - .46f, zem, -.02f); Don(o, v.forward); yield return Yer(o, b0, b1, Mathf.Clamp((b1 - b0).magnitude / 3.2f, .1f, .35f), h); if (arac == null) { Bitir(false); yield break; }
+            yield return Otur(h as NHRig, hw, zem, boy, true); if (arac == null) { Bitir(false); yield break; } NHSes.Cal("car_door_slam", .6f); yield return new WaitForSeconds(.08f); Bitir(true);
         }
+        private static float S(float t, float a, float b) { t = Mathf.Clamp01((t - a) / (b - a)); return t * t * (3 - 2 * t); }
+        /// <summary>Koltuğa oturma: sağ ayak içeri, kalça koltuğa, sol ayak içeri, kapı kapanır. gir = false: tersi (iniş).</summary>
+        private IEnumerator Otur(NHRig r, float hw, float zem, float boy, bool gir)
+        {
+            if (r == null) yield break; Transform v = arac.transform, o = pl.transform; Vector3 Y(float x, float y, float z) => v.TransformPoint(new Vector3(x, y, z)); r.Birak(); r.Animate(0, true, .02f); o.position = Y(-hw - .46f, zem, -.02f); o.rotation = Quaternion.LookRotation(v.forward);
+            float kx = -hw * .45f, ky = zem + Mathf.Clamp((arac.type == NHModels.Taxi ? Mathf.Min(boy, 1.4f) : boy) - .93f, .36f, .72f), sn = gir ? 1.15f : 1f, hs = .93f; bool kapan = false; for (float s = 0; s < sn; s += Time.deltaTime)
+            {
+                if (arac == null || r == null) { if (r != null) r.ikW = 0; yield break; } float t = s / sn; if (!gir) t = 1 - t; r.Animate(0, true, Time.deltaTime);
+                float a = S(t, .02f, .4f), b = S(t, .2f, .66f), c = S(t, .58f, .94f); Vector3 u = v.up; r.ikW = gir ? S(t, 0, .1f) : 1;
+                r.ikAyakR = Vector3.Lerp(Y(-hw - .34f, zem + .09f, .02f), Y(kx + .12f, zem + .3f, .56f), a) + u * (.26f * Mathf.Sin(a * Mathf.PI)); r.ikAyakL = Vector3.Lerp(Y(-hw - .6f, zem + .09f, -.06f), Y(kx - .13f, zem + .3f, .5f), c) + u * (.24f * Mathf.Sin(c * Mathf.PI));
+                r.ikKalca = Vector3.Lerp(Y(-hw - .46f, zem + hs, -.02f), Y(kx, ky, -.02f), b) - u * (.1f * Mathf.Sin(b * Mathf.PI)); r.ikEgil = 36 * Mathf.Sin(b * Mathf.PI) - 8 * S(t, .8f, 1);
+                r.ikR = Y(kx + .12f, ky + .4f, .42f); r.ikElR = S(t, .25f, .6f); r.ikL = Vector3.Lerp(Y(-hw - .02f, boy * .72f, .5f), Y(kx - .14f, ky + .4f, .42f), S(t, .7f, .95f)); r.ikElL = S(t, .05f, .3f);
+                if (gir && !kapan && t > .84f) { kapan = true; StartCoroutine(Kanat(68, 0, .26f)); } yield return null;
+            }
+            if (gir) yield return new WaitForSeconds(.08f); r.ikW = 0;
+        }
+        /// <summary>Motora binme: sağ bacak selenin üstünden atılır. gir = false: tersi.</summary>
+        private IEnumerator Selele(NHRig r, float zem, bool gir)
+        {
+            if (r == null) yield break; Transform v = arac.transform, o = pl.transform; Vector3 Y(float x, float y, float z) => v.TransformPoint(new Vector3(x, y, z)); r.Birak(); r.Animate(0, true, .02f); o.position = Y(-.46f, zem, -.34f); o.rotation = Quaternion.LookRotation(v.forward); const float hs = .93f, sn = 1.05f;
+            for (float s = 0; s < sn; s += Time.deltaTime)
+            {
+                if (arac == null || r == null) { if (r != null) r.ikW = 0; yield break; } float t = s / sn; if (!gir) t = 1 - t; r.Animate(0, true, Time.deltaTime); r.ikW = gir ? S(t, 0, .1f) : 1;
+                float a = S(t, .08f, .72f), b = S(t, .2f, .78f), c = S(t, .78f, 1), g = 1 - a; r.ikAyakR = Y(-.34f, zem + .09f, -.42f) * (g * g * g) + Y(-.45f, 1.35f, -1.75f) * (3 * g * g * a) + Y(.85f, 1.3f, -1.35f) * (3 * g * a * a) + Y(.18f, .36f, -.13f) * (a * a * a);
+                r.ikAyakL = Vector3.Lerp(Y(-.42f, zem + .09f, -.2f), Y(-.18f, .36f, -.13f), c); r.ikKalca = Vector3.Lerp(Y(-.46f, zem + hs, -.34f), Y(0, .89f, -.34f), b) + v.up * (.06f * Mathf.Sin(b * Mathf.PI)); r.ikEgil = 22 * S(t, .1f, .6f); r.ikL = Y(-.3f, 1.02f, .36f); r.ikR = Y(.3f, 1.02f, .36f); r.ikElL = S(t, 0, .2f); r.ikElR = S(t, .1f, .4f); yield return null;
+            }
+            r.ikW = 0;
+        }
+        private IEnumerator AkisMotor(bool dolu)
+        {
+            Transform v = arac.transform, o = pl.transform; NHHumanoid h = pl.Beden; Vector3 Y(float x, float y, float z) => v.TransformPoint(new Vector3(x, y, z)); float zem = Mathf.Clamp(o.position.y - v.position.y, -.3f, .3f); pl.CalmaBasla(); kamVar = false; KamSec(); Vector3 q = v.InverseTransformPoint(o.position);
+            if (dolu) Surucu(Y(0, zem + .22f, -.34f));
+            if (q.x > -.35f) foreach (Vector3 e in new[] { Y(Mathf.Max(q.x, .7f), zem, -1.7f), Y(-.7f, zem, -1.7f) }) { Don(o, e - o.position); yield return Yer(o, o.position, e, Mathf.Max(.12f, (e - o.position).magnitude / 5.5f), h); if (arac == null) { Bitir(false); yield break; } }
+            if (dolu)
+            {
+                Vector3 d = Y(-.95f, zem, .35f); Don(o, d - o.position); yield return Yer(o, o.position, d, Mathf.Clamp((d - o.position).magnitude / 4.5f, .1f, 1), h); if (arac == null) { Bitir(false); yield break; } o.rotation = Quaternion.LookRotation(v.right - v.forward * .3f);
+                Klip(h, "Boks", .75f, .2f); yield return new WaitForSeconds(.14f); if (surucu != null) { Klip(surucu, "Cekilme", 3.25f); StartCoroutine(Savrul(surucu, -v.right)); surucu = null; } yield return new WaitForSeconds(1.35f); if (arac == null) { Bitir(false); yield break; }
+            }
+            Vector3 y = Y(-.46f, zem, -.34f); Don(o, y - o.position); yield return Yer(o, o.position, y, Mathf.Clamp((y - o.position).magnitude / 3.5f, .1f, .9f), h); if (arac == null) { Bitir(false); yield break; } yield return Selele(h as NHRig, zem, true); Bitir(arac != null);
+        }
+        private void Surucu(Vector3 yer) { surucu = NHModels.MakeHuman(Kisiler[Random.Range(0, Kisiler.Length)], transform); surucu.gameObject.SetActive(true); surucu.transform.rotation = arac.transform.rotation; surucu.transform.position = yer; if (arac.kind == NHVehicle.Kind.Bike && surucu is NHRig r) r.Ride(); else surucu.Pose(1, 0); }
+        /// <summary>İniş sahnesi oynatılabilir mi: durmuş araç, solu boş.</summary>
+        public static bool Inebilir(NHVehicle v) { if (Suruyor || v.kind == NHVehicle.Kind.Boat || v.Speed > 1.6f) return false; Vector3 p = v.transform.TransformPoint(new Vector3(v.kind == NHVehicle.Kind.Bike ? -.5f : -1.45f, 0, -.02f)); float y = NHWorld.SurfaceY(p.x, p.z); return Mathf.Abs(y - v.transform.position.y) < .35f && !Physics.CheckCapsule(new Vector3(p.x, y + .55f, p.z), new Vector3(p.x, y + 1.5f, p.z), .24f, ~(1 << 2), QueryTriggerInteraction.Ignore); }
+        public static void In(NHPlayer p, NHVehicle v, Camera c) { if (me == null) me = new GameObject("ArabaCalma").AddComponent<NHCalma>(); me.pl = p; me.arac = v; me.cam = c; v.vel = Vector3.zero; me.StartCoroutine(me.Inis()); }
+        private IEnumerator Inis()
+        {
+            Transform v = arac.transform, o = pl.transform; NHRig r = pl.Beden as NHRig; pl.CalmaBasla(); kamVar = false; KamSec();
+            if (arac.kind == NHVehicle.Kind.Bike) yield return Selele(r, Mathf.Clamp(Zem(v.TransformPoint(new Vector3(-.46f, 0, -.34f))) - v.position.y, -.35f, .35f), false);
+            else
+            {
+                Bounds kt = Kutu(arac); float boy = Mathf.Clamp(kt.max.y, 1.05f, 1.9f), hw = Mathf.Clamp(SolYuz(arac, boy * .25f, boy * .55f, Mathf.Min(-kt.min.x, 1)), .7f, 1.2f), zem = Mathf.Clamp(Zem(v.TransformPoint(new Vector3(-hw - .46f, 0, 0))) - v.position.y, -.35f, .35f);
+                KapiKur(hw, boy, Mathf.Min(hw, SolYuz(arac, boy * .8f, boy * .9f, hw - .16f))); NHSes.Cal("door_open", .5f); StartCoroutine(Kanat(0, 68, .3f)); yield return Otur(r, hw, zem, boy, false); if (arac != null) { Vector3 a = o.position, b = v.TransformPoint(new Vector3(-hw - .75f, zem, -.5f)); Don(o, b - a); yield return Yer(o, a, b, .22f, r); yield return Kanat(68, 0, .22f); NHSes.Cal("car_door_slam", .5f); }
+            }
+            Bitir(false);
+        }
+        private static float Zem(Vector3 p) => NHWorld.SurfaceY(p.x, p.z);
         private static void Don(Transform t, Vector3 d) { d.y = 0; if (d.sqrMagnitude > .01f) t.rotation = Quaternion.LookRotation(d); }
         private void Bitir(bool bin) { Goster(); if (kapi != null) Destroy(kapi.gameObject); if (arac != null) { Transform q = arac.transform.Find("KapiBosluk"); if (q != null) Destroy(q.gameObject); } if (surucu != null) Destroy(surucu.gameObject); surucu = null; kapi = null; NHVehicle v = arac; arac = null; pl.CalmaBitti(bin ? v : null); }
         /// <summary>Dışarı atılan sürücü yere kapaklanır, söylenir, kalkıp kaçar.</summary>
         private IEnumerator Savrul(NHHumanoid h, Vector3 yon)
         {
-            Transform t = h.transform; float Zem(Vector3 p) => NHWorld.SurfaceY(p.x, p.z); float y00 = t.position.y; for (float s = 0; s < 2.45f; s += Time.deltaTime) { if (t == null) yield break; if (h is NHRig g) { Vector3 q = t.position; q.y = Mathf.Lerp(y00, Zem(g.Kalca), s / 1.2f); t.position = q; } yield return null; }
+            Transform t = h.transform; float y00 = t.position.y; for (float s = 0; s < 2.45f; s += Time.deltaTime) { if (t == null) yield break; if (h is NHRig g) { Vector3 q = t.position; q.y = Mathf.Lerp(y00, Zem(g.Kalca), s / 1.2f); t.position = q; } yield return null; }
             NHHud.Toast("Sürücü: " + Laf[Random.Range(0, Laf.Length)]); if (h is NHRig r) { Vector3 k = r.Kalca; k.y = Zem(k); t.position = k; r.Oyna("Kalk", 5.5f, .3f); yield return new WaitForSeconds(5f); if (t == null) yield break; r.Birak(); yield return new WaitForSeconds(.2f); }
             float yaw = Quaternion.LookRotation(yon).eulerAngles.y, y0 = yaw + Random.Range(-35, 35); for (float s = 0; s < 14 && t != null; s += Time.deltaTime) { Vector3 f = Quaternion.Euler(0, y0, 0) * Vector3.forward; if (Physics.Raycast(t.position + Vector3.up, f, 1.4f, ~(1 << 2), QueryTriggerInteraction.Ignore)) y0 += 70; float dt = Time.deltaTime; t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.Euler(0, y0, 0), 420 * dt); Vector3 p = t.position + t.forward * 4.6f * dt; p.y = Zem(p); t.position = p; h.Animate(4.6f, true, dt); if (s > 5 && (p - pl.WorldPos).sqrMagnitude > 45 * 45) break; yield return null; } if (t != null) Destroy(t.gameObject);
         }

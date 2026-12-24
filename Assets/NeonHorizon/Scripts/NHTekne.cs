@@ -83,7 +83,7 @@ namespace NeonHorizon
             Govde(7.4f, 2.5f, 1.12f, .5f, NHCol.Black, NHCol.Hull, NHCol.Cyan, NHCol.Cyan); Kokpit(.1f, .62f, .84f, .82f, NHCol.Cream);
             OnCam(.55f, 1.18f, .98f, .62f, .55f, .42f); Kutu(NHMat.Paint, 0, 1.08f, .62f, 1.9f, .3f, .42f, NHCol.Black); Kutu(NHMat.Neon, .42f, 1.2f, .4f, .42f, .13f, .02f, NHCol.Cyan); Kutu(NHMat.Neon, -.42f, 1.2f, .4f, .3f, .1f, .02f, NHCol.Magenta);
             for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6, e = a + Mathf.PI / 6; b.Beam(NHMat.Solid, V(.42f + Mathf.Sin(a) * .17f, 1.2f + Mathf.Cos(a) * .15f, .24f + Mathf.Cos(a) * .07f), V(.42f + Mathf.Sin(e) * .17f, 1.2f + Mathf.Cos(e) * .15f, .24f + Mathf.Cos(e) * .07f), .028f, NHCol.Black); }
-            Koltuk(-.45f, .8f, -.75f, .56f, NHCol.White); Koltuk(.45f, .8f, -1.05f, .56f, NHCol.White); Kutu(NHMat.Solid, 0, 1, -2.55f, 1.8f, .3f, .55f, NHCol.White); Kutu(NHMat.Solid, 0, 1.28f, -2.8f, 1.8f, .4f, .14f, NHCol.Teal);
+            Koltuk(-.45f, .8f, -.75f, .56f, NHCol.White); Koltuk(.45f, .8f, -.5f, .56f, NHCol.White); Kutu(NHMat.Solid, 0, 1, -2.55f, 1.8f, .3f, .55f, NHCol.White); Kutu(NHMat.Solid, 0, 1.28f, -2.8f, 1.8f, .4f, .14f, NHCol.Teal);
             foreach (int s in new[] { -1, 1 })
             {   // Kıçtan takma motorlar, wake kemeri, burun korkuluğu
                 b.Ellipsoid(NHMat.Paint, V(s * .42f, 1.28f, -3.95f), V(.17f, .3f, .29f), 16, 10, NHCol.Black); Kutu(NHMat.Paint, s * .42f, .55f, -3.92f, .1f, 1.2f, .24f, NHCol.Black); Kutu(NHMat.Paint, s * .42f, -.12f, -4, .34f, .04f, .5f, NHCol.Black); b.Ellipsoid(NHMat.Paint, V(s * .42f, -.4f, -4), V(.08f, .08f, .3f), 10, 8, NHCol.Black); Kutu(NHMat.Neon, s * .42f, 1.36f, -4.29f, .24f, .03f, .02f, NHCol.Cyan);

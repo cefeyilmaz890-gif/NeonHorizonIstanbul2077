@@ -153,3 +153,23 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 
 ## Wifi bekleyen büyük indirmeler
 (henüz yok)
+
+## Oynama notları (24 Aralık akşamı, kullanıcı oynarken yazdı)
+
+- [ ] **Silah Dünyası Kadıköy çevresi (10, 12):** dükkânın önü dev, bomboş taş döşeme; arkası çıplak tepe. Böyle çok boş alan var, hepsi aranıp doldurulacak.
+- [ ] **Arabaya binme (6):** hâlâ "kütük gibi". Kapı açılıyor ama sürücüyü çekip çıkarma hareketi kullanıcıda görünmedi (**araba trafikteydi**, yani içinde sürücü olmalıydı; testte görünüyordu; farkın sebebi bulunacak: araba türü, taraf, hız, kamera).
+- [ ] **Motora binme:** direkt üstüne oturuyor; bacak atma hareketi yok.
+- [ ] **Motordaki sürücü:** çalınca havaya uçuyor; çekilip düşmesi gerek.
+- [ ] **Motor yön almıyor:** kütük gibi kalıyor; gidon, yatış ve dönüş düzeltilecek.
+- [ ] **Sabah güneşi (ekran görüntüsünden, 06.44):** gökyüzü ve beyaz gömlek patlıyor, ışık kısılacak.
+- [ ] **S ile geri koşu:** bacaklar ileri koşuyor, gövde geri gidiyor. Gerçek geri ve yan koşu hareketleri bağlanacak (aday: Kevin Iglesias paketi: Run01_Backward, StrafeRun01, Walk01_Backward; önce kalitesine bakılacak).
+- [x] **Silah tutuşu** iyileştirilecek (aday: Rokoko Pistol/Rifle Light-Medium-Heavy, Pistol_BehindCover). **YAPILDI (24 Aralık):** tabanca iki elle, uzun silah omuzda; dururken namlu aşağıda, parmaklar kabzayı sarıyor.
+- [x] **Birinci şahısta eller görünmüyor (60):** koşarken ve silah tutarken eller, kollar görünecek. **YAPILDI (24 Aralık):** gövde ve kollar görünür; koşarken yumruklar görüş alanına girer.
+- [ ] **Araç içindeki kişiler vurulamıyor:** sürücü ve yolcular mermi alacak; sürücü vurulunca araç kontrolden çıkacak.
+- [ ] **Vurulan hemen ölmesin (RDR 2 gibi):** yaralanma, yere düşme, sürünme, kan kaybı, sonra ölüm; vurulan yere göre süre değişecek. Çocuklar zarar görmez kuralı aynen kalır.
+- [x] **Kerem, oyuncu dans ederken bozuluyor:** boş boş koşup duruyor. Yanında durup izlemeli ya da kendisi de dans etmeli (Lara ve Defne'de de aynısı var mı bakılacak). **YAPILDI (24 Aralık):** sen dururken iz takibi kesildi; Kerem, Lara ve Defne sekiz danstan biriyle katılıyor.
+- [ ] **Bütün ana karakterler dans edebilsin:** Ceyhun, Lara, Kerem, Defne; oyuncu dans edince yanındakiler de katılsın (yeni danslarla).
+- [ ] **Defne bulunamadı (61):** kullanıcı ikinci kez bulamadı; yolu çok daha belirgin olacak (haritada kalıcı simge, telefonda "yerini göster", Kerem'in yönlendirmesi).
+- [ ] **Arabaya kayarak biniyor:** önce sağ ayağını içeri atacak, kalçası koltuğa inecek, sol ayağını çekecek, kapıyı kapatacak. İnişte tersi.
+- [ ] **Tekneyi hep ayakta sürüyor:** koltuğu olan teknelerde oturarak sürecek; ayakta sürülenlerde ayakta kalacak.
+- [ ] **Haritada bütün girilebilir mekânların simgesi olsun:** çay evleri, camiler, oteller, hastaneler, Kadıköy mekânları... Çay evi haritada bulunamadı.
