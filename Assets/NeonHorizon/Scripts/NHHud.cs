@@ -40,7 +40,7 @@ namespace NeonHorizon
 
         public void Styles()
         {
-            if (Big != null) return; GUIStyle S(int s, TextAnchor a) { GUIStyle g = new GUIStyle(GUI.skin.label) { fontSize = s, alignment = a, fontStyle = FontStyle.Bold, wordWrap = false, richText = true }; g.normal.textColor = Color.white; g.hover.textColor = Color.white; return g; } Title = S(58, TextAnchor.MiddleLeft); Big = S(38, TextAnchor.MiddleLeft); Mid = S(20, TextAnchor.MiddleLeft); Small = S(15, TextAnchor.MiddleLeft); Center = S(20, TextAnchor.MiddleCenter);
+            if (Big != null) { int sb = Mathf.RoundToInt(27 * NHSettings.Yazi); if (Sub.fontSize != sb) { Sub.fontSize = sb; Pick.fontSize = Mathf.RoundToInt(24 * NHSettings.Yazi); } return; } GUIStyle S(int s, TextAnchor a) { GUIStyle g = new GUIStyle(GUI.skin.label) { fontSize = s, alignment = a, fontStyle = FontStyle.Bold, wordWrap = false, richText = true }; g.normal.textColor = Color.white; g.hover.textColor = Color.white; return g; } Title = S(58, TextAnchor.MiddleLeft); Big = S(38, TextAnchor.MiddleLeft); Mid = S(20, TextAnchor.MiddleLeft); Small = S(15, TextAnchor.MiddleLeft); Center = S(20, TextAnchor.MiddleCenter);
             Font f = Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Segoe UI Semibold", "Segoe UI", "Arial" }, 26); GUIStyle C(int s, TextAnchor a, bool wrap) { GUIStyle g = S(s, a); g.font = f; g.fontStyle = FontStyle.Normal; g.wordWrap = wrap; return g; } Sub = C(27, TextAnchor.UpperCenter, true); Pick = C(24, TextAnchor.MiddleLeft, false); Cap = C(20, TextAnchor.MiddleCenter, false); fadeX = Fade(true); fadeY = Fade(false);
         }
         public void Box(Rect r, Color c) { Color k = GUI.color; GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = k; }

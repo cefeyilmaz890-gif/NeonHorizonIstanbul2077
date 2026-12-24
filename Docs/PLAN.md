@@ -120,7 +120,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 56. **Ekip emirleri:** saldır, bekle, koru, takip et.
 57. **Dinamik müzik.**
 58. **Küçük aktiviteler:** halı saha, bilardo, langırt, atari salonu, spor salonu.
-59. **Oynanış rahatlığı:** oyun kolu, zorluk, yazı boyutu, renk körlüğü.
+59. **Oynanış rahatlığı:** oyun kolu, zorluk, yazı boyutu, renk körlüğü. **(24.12: zorluk vardı; konuşma yazısı boyutu eklendi, oyunda DENENMEDİ. Kalan: oyun kolunun tamamı, renk körlüğü.)**
 60. **Birinci şahıs modu:** oyunun tamamında, üçüncü şahısla isteğe bağlı geçiş; ayrıntılar bana bırakıldı.
 61. **Defne:** Lara ve Kerem kadar öne çıkan ana karakter. Kodu var (NHDefne), kullanıcı oyunda görmemiş; sebebi bulunacak.
     **Sebep bulundu (24 Aralık):** kendi modeli yok (sıradan yaya), dükkânı yok, 23.00'te kapanıyordu. Artık 02.00'ye kadar açık, tanışana dek hep orada; Kerem mesajla çağırıp haritada işaretliyor. **Kalan:** kendi modeli (föy bekleniyor) ve dükkânı (madde 5 ile).
