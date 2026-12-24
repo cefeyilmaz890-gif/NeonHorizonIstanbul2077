@@ -1,3 +1,53 @@
+# Yeni işler (24 Aralık): önce bunlar
+
+Sırayla yap, hepsini bir günde bitirmen gerekmiyor. Resimleri bana at ya da `H:\NeonHorizonDosyaları\GPT` klasörüne koy.
+
+**Her isteğin sonuna şunu ekle:**
+
+> Gerçek marka, logo ve filigran koyma. Başka bir oyundan ya da filmden öğe alma. Tamamen özgün olsun.
+
+---
+
+## A. Otellerin 2077 hâli (en acil, sıradaki işim bu)
+
+Fotoğrafı GPT'ye yükle, altına bunu yapıştır. Şu 6 fotoğraf için ayrı ayrı yap: Wyndham dış cephe, Wyndham lobi, Wyndham çatı havuzu, Wyndham Kral Dairesi yatak odası, Hilton lobi, Hilton bar.
+
+> Bu otel fotoğrafını aynı açı ve aynı mimariyle 2077 yılının İstanbul'una uyarla. Binanın ve eşyaların düzeni değişmesin. Üzerine ekle: ince neon ışık şeritleri, hologram ekranlar, dijital paneller, ıslak yansımalar, turkuaz ve pembe gece ışığı. Lüks ve gerçekçi kalsın, çizgi film gibi olmasın. Yatay, yüksek çözünürlük.
+
+## B. Göztepe Hastanesi dış cephe
+
+> Bu hastane fotoğrafını aynı açı ve aynı mimariyle 2077 yılına uyarla. Lacivert cam gövde ve bordo çerçeveli üst kutu aynen kalsın. Ekle: çatıda uçan ambulans pisti, cephede ince turkuaz ışık çizgileri, girişte hologram yönlendirme. Gerçekçi, gece, yatay.
+
+## C. Hologram reklamlar (doğrudan oyuna girecek)
+
+Her biri ayrı resim, **dikey 1024x1536, düz siyah arka plan** (siyah yer oyunda şeffaf olacak). Yazıları aynen ve doğru yazsın.
+
+1. > Dikey neon hologram reklam: dumanı tüten ince belli çay bardağı, altında "ÇAY 2077" yazısı. Turkuaz ve pembe ışık çizgileri, düz siyah arka plan.
+2. > Dikey neon hologram reklam: neon ışıklı simit, altında "GEVREK" yazısı. Turuncu ve sarı, düz siyah arka plan.
+3. > Dikey neon hologram reklam: geleceğin vapuru ve martılar, altında "BOĞAZ HATTI" yazısı. Mavi ve beyaz, düz siyah arka plan.
+4. > Dikey neon hologram reklam: gözünde ışıklı lens olan genç bir kadının çizim portresi, altında "GÖZÜN AÇILSIN" yazısı. Pembe ve mor, düz siyah arka plan. Gerçek bir kişiye benzemesin.
+5. > Dikey neon hologram reklam: gerinen tombul bir kedi, altında "MIRNAV MAMA" yazısı. Yeşil ve sarı, düz siyah arka plan.
+6. > Dikey neon hologram reklam: uçan taksi, altında "HAVA TAKSİ" yazısı. Sarı ve siyah damalı, düz siyah arka plan.
+
+## D. Duvar resimleri
+
+Her biri **yatay 1536x1024**, tam kare dolu, çerçevesiz.
+
+1. > Sokak duvarına boyanmış grafiti duvar resmi, düz karşıdan: turuncu, turkuaz ve lacivert, üç boyutlu harflerle "RAHAT OL" yazısı. Sprey boya dokusu. (Wyndham çatı havuzu için)
+2. > Sokak duvarına boyanmış duvar resmi, düz karşıdan: sokak kedileri ve neon ışıklı Kadıköy vapur iskelesi. Sprey boya dokusu.
+3. > Sokak duvarına boyanmış duvar resmi, düz karşıdan: bağlama çalan robot amca, arkasında gecekondular ve gökdelenler. Sprey boya dokusu.
+
+## E. Tablolar (otel odaları ve kafeler için)
+
+Her biri **kare 1024x1024**, çerçevesiz.
+
+1. > Galata Kulesi'nin siyah beyaz kara kalem çizimi.
+2. > Kız Kulesi'nin gece, neon ışıklı yağlı boya tablosu.
+3. > Lacivert ve altın renkli soyut deniz dalgası tablosu.
+4. > Eski İstanbul sokağı ve tramvayın sepya suluboya tablosu.
+
+---
+
 # Senden istenenler (Gemini ve GPT)
 
 Hepsi `H:\NeonHorizonDosyaları` içine. Dosya adını aynen yaz, gerisini ben oyuna bağlarım.

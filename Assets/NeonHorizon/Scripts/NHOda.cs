@@ -56,7 +56,7 @@ namespace NeonHorizon
             pl.Warp(kok + giris + new Vector3(0, .1f, 1.7f), 0); NHHud.Toast(k.ad);
         }
         private static float Zemin(Vector3 p) => NHWorld.SurfaceY(p.x, p.z);
-        private void Cik(bool tasi) { NHDefne.Ice(null); if (oda != null) Destroy(oda); oda = null; b = null; c = null; canli = null; noktalar.Clear(); kisiler.Clear(); mobs.Clear(); yansi.Clear(); NHLife.OdaIc = false; if (tasi) { NHSes.Cal("door_close", .6f); pl.Warp(cikis, cikisYaw); pl.Sitting = false; } }
+        private void Cik(bool tasi) { otelKule = -1; kanatlar.Clear(); NHDefne.Ice(null); if (oda != null) Destroy(oda); oda = null; b = null; c = null; canli = null; noktalar.Clear(); kisiler.Clear(); mobs.Clear(); yansi.Clear(); NHLife.OdaIc = false; if (tasi) { NHSes.Cal("door_close", .6f); pl.Warp(cikis, cikisYaw); pl.Sitting = false; } }
 
         private void Update()
         {

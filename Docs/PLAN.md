@@ -45,7 +45,9 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 
 1. **Tekneler:** görünümleri gerçekçi seviyede elden geçirilecek.
     **Yapıldı (24 Aralık):** sürat teknesi, motoryat ve vapur baştan çizildi, yelkenli kullanıcının modeli; marina 105 FPS.
-2. **Hilton:** orta koridor sadece 2 katlı, yuvarlak kuleler aynı kalacak; içi yapılacak, girilebilecek.
+2. **Hilton:** orta koridor sadece 2 katlı, yuvarlak kuleler aynı kalacak; içi yapılacak, girilebilecek. Ek istek (24 Aralık): katlara çıkma, odalara girme, oda kiralama; görünüş kullanıcının fotoğraflarına göre (H:/NeonHorizonDosyaları/Referans/Hilton), 2077 dokunuşlu.
+    **Yapıldı (24 Aralık):** fotoğraflara göre dış cephe, iki katlı lobi, restoran, bar; iki kulede 20'şer kat (asansörden seçilir), her katta 7 oda (1-2'si açık), oda kiralama, uyku, Kral Dairesi. Katlar NHOdaOtel.cs.
+    **Hilton'dan sonra Wyndham Grand** (24 Aralık isteği): dış cephe fotoğrafa göre (Referans/Wyndham): krem taş gövde, siyah mansart çatı, kemerli çatı pencereleri, teras restoran, yeşil çatı bahçesi, havuz. İçi de fotoğraflara göre: lobide siyah-beyaz halkalı mermer, metal yaprak kakmalar, aynalı ızgara tavan, damlalı avize, ortada orkideli masa, dilimli ahşap tezgâhlar. Odalar: gri-beyaz çizgili duvar, defne yapraklı tavan süsü, krem oval mobilya, kemerli aynalar, mor çizgili halı, oval jakuzi. Çatıda sonsuzluk havuzu: koyu-turkuaz taş desenli, cam korkuluk, tuğla kafes duvar ve sarmaşık, şezlong ve şemsiyeler, duvar resmi, marina manzarası; yüzülebilecek. Hilton'daki kat ve kiralama sistemi burada da çalışacak.
 3. **Yağmur sesi** çok yüksek, kısılacak.
     **Yapıldı (24 Aralık):** üçte birine indirildi; kulakla denenecek.
 4. **Çay evi:** girilebilecek, çay içilebilecek.
@@ -61,6 +63,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 11. **Kadırga:** neon çerçeveli boş alan; ne olduğu bulunacak, eksikse tamamlanacak, peyzaj yapılacak.
 12. **Diğer büyük boşluklar** peyzajla doldurulacak.
 13. **Göztepe Hastanesi:** içi yapılacak, girilebilecek.
+    **Kalan, dış cephe** (fotoğraf 24 Aralık, H:/NeonHorizonDosyaları/Referans/GoztepeHastanesi; Wyndham'dan sonra, sırası gelince): lacivert cam panel gövde, sıra sıra sarı ışıklı pencereler, üstte bordo çerçeveli çıkma kutu, sarı-turuncu dikey kanatlar, geniş saçaklı düz çatı, uzun arka kanat, giriş saçağı ve otopark rampası.
     **Yapıldı (24 Aralık).**
 14. **City's Yaşam Merkezi:** içi yapılacak (internetten bakılacak), girilebilecek.
 15. **Optimum AVM:** aynı şekilde, içinde dükkânlar olacak.
