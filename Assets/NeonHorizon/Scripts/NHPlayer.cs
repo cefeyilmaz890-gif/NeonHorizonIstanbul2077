@@ -86,7 +86,7 @@ namespace NeonHorizon
         public NHStreamer streamer;
         private void Enter(NHVehicle v)
         {
-            Crouched = false; low = slide = 0; if (body is NHRig r0) r0.low = r0.slide = 0; Vehicle = v; v.Driven = true; cc.enabled = false; yaw = v.transform.eulerAngles.y; pitch = 10; body.gameObject.SetActive(v.kind == NHVehicle.Kind.Bike || v.kind == NHVehicle.Kind.Boat && v.type != 1);
+            Crouched = false; low = slide = 0; yuzY = 0; if (body is NHRig r0) { r0.low = r0.slide = 0; r0.Birak(); } Vehicle = v; v.Driven = true; cc.enabled = false; yaw = v.transform.eulerAngles.y; pitch = 10; body.gameObject.SetActive(v.kind == NHVehicle.Kind.Bike || v.kind == NHVehicle.Kind.Boat && v.type != 1);
             if (v.kind == NHVehicle.Kind.Bike)
             {
                 body.legL.localRotation = body.legR.localRotation = Quaternion.Euler(-62, 0, 0); body.armL.localRotation = body.armR.localRotation = Quaternion.Euler(-62, 0, 0); body.torso.localRotation = Quaternion.Euler(16, 0, 0); if (body is NHRig rk) rk.Ride();

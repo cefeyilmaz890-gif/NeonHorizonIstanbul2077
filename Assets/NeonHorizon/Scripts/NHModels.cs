@@ -141,42 +141,6 @@ namespace NeonHorizon
             b.Set(m);
         }
 
-        /// <summary>0 sürat teknesi, 1 motoryat, 2 yelkenli, 3 şehir hatları vapuru</summary>
-        public static void Boat(NHMeshBuilder b, int type)
-        {
-            Matrix4x4 m = b.M;
-            void H(float len, float beam, float free, float draft, NHCol c)
-            {
-                float[] z = { -.5f, -.42f, -.1f, .2f, .38f, .5f }, t = { .86f, .95f, 1f, .88f, .52f, .03f }, bo = { .6f, .68f, .7f, .55f, .22f, .01f }; int n = 6; float[] zz = new float[n], a = new float[n], d = new float[n], e = new float[n], f = new float[n];
-                for (int i = 0; i < n; i++) { zz[i] = z[i] * len; a[i] = t[i] * beam * .5f; d[i] = bo[i] * beam * .5f; e[i] = -draft + (i == 5 ? draft * .9f : i == 4 ? draft * .35f : 0); f[i] = free * (1f + (i > 2 ? (i - 2) * .12f : 0)); }
-                b.Hull(NHMat.Paint, zz, a, d, e, f, c);
-                for (int i = 0; i < n - 1; i++) for (int s = -1; s <= 1; s += 2) b.Beam(NHMat.Neon, new Vector3(s * (a[i] + .02f), f[i] - .12f, zz[i]), new Vector3(s * (a[i + 1] + .02f), f[i + 1] - .12f, zz[i + 1]), .06f, type == 3 ? NHCol.Amber : type == 1 ? NHCol.Magenta : NHCol.Cyan);
-            }
-            switch (type)
-            {
-                case 0:
-                    H(7.4f, 2.5f, .85f, .5f, NHCol.Hull); b.Box(NHMat.Solid, new Vector3(0, .9f, -1.2f), new Vector3(1.9f, .12f, 3.4f), NHCol.Deck);
-                    b.Hull(NHMat.Paint, new[] { -.1f, .5f, 1.4f }, new[] { .8f, .75f, .6f }, new[] { .9f, .9f, .75f }, new[] { .9f, .9f, .95f }, new[] { 1.6f, 1.55f, 1.0f }, NHCol.Glass);
-                    b.Box(NHMat.Solid, new Vector3(-.45f, 1.15f, -.75f), new Vector3(.55f, .5f, .5f), NHCol.White); b.Box(NHMat.Solid, new Vector3(.45f, 1.15f, -.75f), new Vector3(.55f, .5f, .5f), NHCol.White); b.Box(NHMat.Paint, new Vector3(0, .8f, -3.75f), new Vector3(.5f, 1f, .5f), NHCol.Black); break;
-                case 1:
-                    H(19f, 5.2f, 1.9f, .9f, NHCol.White); b.Hull(NHMat.Paint, new[] { -6.5f, -6f, 2f, 5f }, new[] { 1.9f, 1.9f, 1.8f, 1.1f }, new[] { 2.1f, 2.1f, 2f, 1.5f }, new[] { 1.9f, 1.9f, 1.9f, 2.1f }, new[] { 3.7f, 3.8f, 3.8f, 2.3f }, NHCol.Glass);
-                    b.Box(NHMat.Paint, new Vector3(0, 3.9f, -2.6f), new Vector3(4f, .18f, 9f), NHCol.White, true); b.Hull(NHMat.Paint, new[] { -4f, .2f, 1.8f }, new[] { 1.3f, 1.3f, .9f }, new[] { 1.5f, 1.5f, 1.3f }, new[] { 3.95f, 3.95f, 3.95f }, new[] { 5.4f, 5.4f, 4.1f }, NHCol.Glass); b.Box(NHMat.Paint, new Vector3(0, 5.5f, -2f), new Vector3(3f, .14f, 5f), NHCol.White, true);
-                    b.Box(NHMat.Solid, new Vector3(0, 6.6f, -3f), new Vector3(.1f, 2.2f, .1f), NHCol.White); b.Box(NHMat.Lamp, new Vector3(0, 3.76f, -5f), new Vector3(3f, .05f, 3f), NHCol.WarmWhite, true); break;
-                case 2:
-                    H(11f, 3.2f, 1.05f, .8f, NHCol.White); b.Hull(NHMat.Solid, new[] { -2.2f, 0, 1.9f }, new[] { .85f, .9f, .5f }, new[] { 1f, 1f, .7f }, new[] { 1f, 1f, 1.1f }, new[] { 1.65f, 1.7f, 1.3f }, NHCol.Wood);
-                    b.Box(NHMat.Paint, new Vector3(0, 7.6f, .7f), new Vector3(.14f, 13f, .14f), NHCol.Chrome); b.Beam(NHMat.Paint, new Vector3(0, 2.3f, .6f), new Vector3(0, 2.3f, -4.2f), .12f, NHCol.Chrome); b.Beam(NHMat.Solid, new Vector3(0, 2.5f, .4f), new Vector3(0, 2.5f, -4f), .34f, NHCol.Navy);
-                    b.Beam(NHMat.Solid, new Vector3(0, 14f, .7f), new Vector3(0, 1.3f, 5.3f), .03f, NHCol.Grey); b.Beam(NHMat.Solid, new Vector3(0, 14f, .7f), new Vector3(0, 1.1f, -5.3f), .03f, NHCol.Grey); b.Box(NHMat.Neon, new Vector3(0, 14.2f, .7f), new Vector3(.2f, .2f, .2f), NHCol.Red); break;
-                default:
-                    H(56f, 11.5f, 3f, 1.8f, NHCol.White); b.Box(NHMat.Paint, new Vector3(0, 4.5f, -2f), new Vector3(9.6f, 3f, 40f), NHCol.Cream); b.Box(NHMat.Paint, new Vector3(0, 6.15f, -2f), new Vector3(11f, .3f, 43f), NHCol.White, true);
-                    b.Box(NHMat.Paint, new Vector3(0, 7.6f, -3f), new Vector3(8.6f, 2.6f, 30f), NHCol.Cream); b.Box(NHMat.Paint, new Vector3(0, 9f, -3f), new Vector3(10f, .25f, 33f), NHCol.White, true); b.Box(NHMat.Paint, new Vector3(0, 10.3f, 9f), new Vector3(6f, 2.4f, 5f), NHCol.White);
-                    b.Box(NHMat.Paint, new Vector3(0, 10.7f, 11.55f), new Vector3(5.4f, 1f, .1f), NHCol.Glass); b.Lathe(NHMat.Solid, new Vector3(0, 9f, -5f), new[] { new Vector2(1.5f, 0), new Vector2(1.3f, 5f), new Vector2(1.35f, 5f), new Vector2(.01f, 5f) }, 12, NHCol.Amber);
-                    b.Lathe(NHMat.Solid, new Vector3(0, 12.9f, -5f), new[] { new Vector2(1.42f, 0), new Vector2(1.4f, 1.15f), new Vector2(.01f, 1.15f) }, 12, NHCol.Black);
-                    for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 15; k++) { b.Box(NHMat.Lamp, new Vector3(s * 4.82f, 4.6f, -20f + k * 2.6f), new Vector3(.06f, 1.1f, 1.7f), NHCol.WarmWhite); if (k < 11) b.Box(NHMat.Lamp, new Vector3(s * 4.32f, 7.7f, -16f + k * 2.6f), new Vector3(.06f, 1f, 1.7f), NHCol.WarmWhite); }
-                    break;
-            }
-            b.Set(m);
-        }
-
         /// <summary>Uçan araç (AV).</summary>
         public static void AV(NHMeshBuilder b)
         {
@@ -248,7 +212,7 @@ namespace NeonHorizon
         /// <summary>Sürülen motorun hareketli parçaları: 0 gövde, 1 gidon-çatal, 2 ön teker, 3 arka teker.</summary>
         public static GameObject MakeBikePart(int part, NHCol paint, Transform p) => part < 2 ? Make("BikePart", 21000 + (int)paint * 2 + part, b => Bike(b, paint, false, part + 1), p, "Motor_" + (part + 2), paint) : Make("BikeWheel", 31010 + part, b => BikeWheel(b, part == 2), p, "Teker_" + (part + 4));
         public static void BikeWheel(NHMeshBuilder b, bool front) => Wheel(b, Matrix4x4.identity, Vector3.zero, .33f, front ? .14f : .19f, NHCol.Magenta);
-        public static GameObject MakeBoat(int type, Transform p) => Make("Boat", 30000 + type, b => Boat(b, type), p, "Tekne_" + type);
+        public static GameObject MakeBoat(int type, Transform p) => (type == 2 ? NHTekne.Yelken(p) : null) ?? Make("Boat", 30000 + type, b => NHTekne.Ciz(b, type), p, "Tekne2_" + type);
         public static GameObject MakeWheel(int type, Transform p) => Make("Wheel", 31000 + type, b => Wheel(b, Matrix4x4.identity, Vector3.zero, WheelR[type], .23f, type == Sport ? NHCol.Cyan : (NHCol?)null), p, "Teker_" + type);
         public static GameObject MakeAV(Transform p) => Make("AV", 32000, AV, p, "AV");
         public static GameObject MakeOldTram(Transform p) => Make("OldTram", 32002, OldTram, p, "NostaljikTramvay");

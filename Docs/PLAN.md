@@ -44,6 +44,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 **Kapsam:** Her yere girilmeyecek. Adı verilen yerler + her dükkân türünden bir iki tane yeter; büyük yapılarda sadece gerekli bölümler. Diğer binalar derinlikli vitrinle kalır.
 
 1. **Tekneler:** görünümleri gerçekçi seviyede elden geçirilecek.
+    **Yapıldı (24 Aralık):** sürat teknesi, motoryat ve vapur baştan çizildi, yelkenli kullanıcının modeli; marina 105 FPS.
 2. **Hilton:** orta koridor sadece 2 katlı, yuvarlak kuleler aynı kalacak; içi yapılacak, girilebilecek.
 3. **Yağmur sesi** çok yüksek, kısılacak.
     **Yapıldı (24 Aralık):** üçte birine indirildi; kulakla denenecek.
@@ -136,7 +137,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Güncelleme:** camiler, Cızırtı ve Kadıköy mekânları da bitti. **Kalan:** Before Life (16), Hilton (2), diğer mekânlar.
 73. **Kadıköy'e yeni mekânlar:** Kemal Usta Waffles, Şekerci Cafer Erol, Tarih Edebiyat Sanat Kütüphanesi, Haldun Taner Sahnesi, Tombili heykeli; Beylerbeyi tarafına Kuleli Askeri Lisesi.
     **Yapıldı (24 Aralık):** hepsi yerinde. Kuleli gerçekte haritanın kuzeyinde kaldığı için Beylerbeyi kıyısına kondu.
-74. **Gemi trafiği:** kullanıcının verdiği modeller (`H:\NeonHorizonDosyaları\Gemiler`). **Yapıldı (24 Aralık);** kaynak ve lisans linki kullanıcıdan bekleniyor. **Kalan:** yelkenli marinaya.
+74. **Gemi trafiği:** kullanıcının verdiği modeller (`H:\NeonHorizonDosyaları\Gemiler`). **Yapıldı (24 Aralık);** kaynak ve lisans linki kullanıcıdan bekleniyor. Yelkenli marinada.
 75. **Hazır paketler:** Downtown City MegaKit (`ASSET_LIBRARY`, CC0) eski Kadıköy ve Moda cephelerine; `H:\NeonHorizonDosyaları\Repolar` içindeki CC0 modeller iç mekânlara; foleykit sesleri; Ara 3D Gen ile daha gerçekçi insanlar (Defne, Lara, Kerem dahil).
     **Güncelleme (24 Aralık):** 63 hazır eşya ve 31 ses eklendi; Kenney binaları çizgi film gibi durduğu için alınmadı. Kullanıcının araba paketleri `C:\Users\ceyhun` altında (free-game-assets-cars, realistic-racing-pack, free-3d-models, shooter-asset-library): madde 7 sırasında lisansına bakılıp 2077 dokunuşuyla eklenecek. **Kalan:** MegaKit cepheleri, Ara insanları.
 
