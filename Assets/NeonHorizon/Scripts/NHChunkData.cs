@@ -9,7 +9,12 @@ namespace NeonHorizon
         public struct L { public Vector3 p; public Color c; public float r, i; }
         public int cx, cz;
         public readonly NHMeshBuilder main = new NHMeshBuilder(), props = new NHMeshBuilder(), far = new NHMeshBuilder();
-        public readonly NHCollision col = new NHCollision();
+        public readonly NHCollision col = NHPaket.CarpAl();
+        /// <summary>Paketle() sonrası sahneye alınacak hazır veriler; üretim listeleri havuza dönmüştür.</summary>
+        public NHPaket pMain, pProps, pCol; public readonly List<NHPark> parks = new List<NHPark>(); private int parkNo;
+        public NHChunkData Paketle() { pMain = NHPaket.Yap(main); pProps = NHPaket.Yap(props); pCol = NHPaket.Yap(col); foreach (NHPark a in parks) for (int i = 0; i < a.parca.Count; i++) { Vector3Int q = a.parca[i]; q.y += pProps.Bas((NHMat)q.x); a.parca[i] = q; } return this; }
+        private readonly int[] once = new int[(int)NHMat.Count];
+        public void Bosalt() { pMain?.Bosalt(); pProps?.Bosalt(); pCol?.Bosalt(); }
         public readonly List<L> lights = new List<L>(); public readonly List<Vector3> kiosks = new List<Vector3>();
         public bool hasLand;
 
@@ -40,7 +45,7 @@ namespace NeonHorizon
         // ------------------------------------------------------------ YAKIN LOD
         public static NHChunkData BuildNear(int cx, int cz)
         {
-            NHChunkData d = new NHChunkData { cx = cx, cz = cz }; d.Terrain(d.main, NHMat.Terrain, 1, true); if (!d.hasLand) return d;
+            NHChunkData d = new NHChunkData { cx = cx, cz = cz }; d.main.havuz = 0; d.props.havuz = (int)NHMat.Count; d.Terrain(d.main, NHMat.Terrain, 1, true); if (!d.hasLand) return d;
             d.Drape(0, NHMat.Street, NHWorld.StreetY, true); d.Drape(1, NHMat.Pave, NHWorld.PadY, true); d.Drape(2, NHMat.Street, NHWorld.StreetY - .02f, true); d.Drape(3, NHMat.Paint, .1f, false); d.CurbLines();
             foreach (NHWorld.Edge e in d.Roads()) { if (e.bridge) d.Bridge(d.main, e, true); d.Paint(e); d.Furniture(e); }
             d.Signals(); for (int b = NHWorld.Bld0[d.C]; b < NHWorld.Bld0[d.C + 1]; b++) NHCity.Near(d.main, d.props, d.col, d.lights, b);
@@ -132,7 +137,9 @@ namespace NeonHorizon
                 float v = r.Value, w = r.Value; Vector3 p = On(e, t, s * (hw + .15f), 0); if (!Mine(p.x, p.z)) continue; e.At(t, out Vector3 d); Vector3 R = new Vector3(d.z, 0, -d.x).normalized;
                 if (e.cls >= 3 && v < (e.cls == 4 ? .3f : .16f))   // İstanbul usulü: iki tekeri kaldırımda
                 {
-                    if ((new Vector2(p.x, p.z) - sp).sqrMagnitude < 900f || Busy(e, p) || Busy(e, p + d * 2.4f) || Busy(e, p - d * 2.4f)) continue; Vector3 f = NHWorld.Ground(p.x + d.x, p.z + d.z) - NHWorld.Ground(p.x - d.x, p.z - d.z); if (s < 0 && !e.one) f = -f; if (f.sqrMagnitude < .01f) continue; Matrix4x4 mt = Matrix4x4.TRS(NHWorld.Ground(p.x, p.z, NHWorld.StreetY + .05f), Quaternion.LookRotation(f.normalized, Vector3.up), Vector3.one); props.Set(mt); NHModels.Car(props, r.Int(0, 4), NHModels.RandomPaint(ref r), false, true); props.Reset(); col.Box(mt, new Vector3(0, .7f, 0), new Vector3(1.8f, 1.4f, 4.2f)); continue;
+                    if ((new Vector2(p.x, p.z) - sp).sqrMagnitude < 900f || Busy(e, p) || Busy(e, p + d * 2.4f) || Busy(e, p - d * 2.4f)) continue; Vector3 f = NHWorld.Ground(p.x + d.x, p.z + d.z) - NHWorld.Ground(p.x - d.x, p.z - d.z); if (s < 0 && !e.one) f = -f; if (f.sqrMagnitude < .01f) continue; Matrix4x4 mt = Matrix4x4.TRS(NHWorld.Ground(p.x, p.z, NHWorld.StreetY + .05f), Quaternion.LookRotation(f.normalized, Vector3.up), Vector3.one); int ct = r.Int(0, 4); NHCol cp = NHModels.RandomPaint(ref r); int key = C * 1000 + parkNo++; if (NHPark.Alindi(key)) continue;
+                    for (int m = 0; m < once.Length; m++) once[m] = props.subs[m] == null ? 0 : props.subs[m].i.Count; props.Set(mt); NHModels.Car(props, ct, cp, false, true); props.Reset();
+                    NHPark a = new NHPark { p = mt.GetColumn(3), q = mt.rotation, type = ct, paint = cp, key = key }; for (int m = 0; m < once.Length; m++) if (props.subs[m] != null && props.subs[m].i.Count > once[m]) a.parca.Add(new Vector3Int(m, once[m], props.subs[m].i.Count - once[m])); parks.Add(a); continue;
                 }
                 Vector3 q = p + R * s * .75f; if (NHWorld.Sample(NHWorld.MajorDist, q.x, q.z) < .4f || InBld(q.x, q.z, 1.2f)) continue; q.y = NHWorld.HeightAt(q.x, q.z) + NHWorld.PadY;
                 if (v > (e.cls < 3 ? .5f : .74f)) Tree(q, r.Range(3.6f, 6f), ref r); else if (w < .06f) props.Box(NHMat.Solid, q + Vector3.up * .5f, new Vector3(.55f, 1f, .55f), NHCol.Teal);

@@ -38,13 +38,15 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 
 ## Yeni liste (kullanıcı istekleri, 23-24 Aralık 2026)
 
-**Kural:** Kullanıcı "başla" diyene kadar hiçbirine başlanmaz. Her işten önce ortalama süre söylenir. Tek çalışılır, para harcanmaz, büyük indirmeler wifi listesine yazılır.
+**Başlandı: 24 Aralık 2026.** Kullanıcıdan istenen resim ve metinler: `Docs/ISTEKLER.md`.
+**Kural:** Her işten önce ortalama süre söylenir. Tek çalışılır, para harcanmaz, ücretsiz ve lisansı uygun indirmeler serbest (24 Aralık: wifi var), `H:\NeonHorizonDosyaları` içine.
 **Sıra:** 1) FPS (42) 2) hızlı düzeltmeler (43, 3, 39, 18, 22, 10, 64, Defne'nin görünmemesi 61) 3) birinci şahıs (60) 4) ana hikâye ve soygun iskeleti (50, 51, 62) 5) sokak hayatı ve ulaşım 6) girilebilir yerler, hikâyenin uğradıkları önce 7) görünüm ve kalanlar.
 **Kapsam:** Her yere girilmeyecek. Adı verilen yerler + her dükkân türünden bir iki tane yeter; büyük yapılarda sadece gerekli bölümler. Diğer binalar derinlikli vitrinle kalır.
 
 1. **Tekneler:** görünümleri gerçekçi seviyede elden geçirilecek.
 2. **Hilton:** orta koridor sadece 2 katlı, yuvarlak kuleler aynı kalacak; içi yapılacak, girilebilecek.
 3. **Yağmur sesi** çok yüksek, kısılacak.
+    **Yapıldı (24 Aralık):** üçte birine indirildi; kulakla denenecek.
 4. **Çay evi:** girilebilecek, çay içilebilecek.
 5. **Cızırtı Plak ve Kahve:** içi yapılacak; oturup kahve içilecek, tatlı yenecek.
 6. **Araba çalma:** kapıyı açıp sürücüyü tutup dışarı atma, sonra binme animasyonu.
@@ -52,6 +54,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 8. **Camiler:** Çamlıca dışında birkaç büyük caminin içi yapılacak, girilebilecek.
 9. **Ezan:** 5 vakit (sabah, öğle, ikindi, akşam, yatsı), bütün şehirde.
 10. **Silahçı (Silah Dünyası Kadıköy):** yokuş dükkânın içine girmiş, tezgâh ve insanlar gömülü; zemin düzeltilecek, içi dolacak. Düzen örneği GTA 5 silah dükkânı, modeller kendimizin. Diğer şubelere de bakılacak.
+    **Zemin yapıldı (24 Aralık):** 29 mekânın arsası düzlendi, hiçbirine toprak girmiyor. **Kalan:** içini doldurmak.
 11. **Kadırga:** neon çerçeveli boş alan; ne olduğu bulunacak, eksikse tamamlanacak, peyzaj yapılacak.
 12. **Diğer büyük boşluklar** peyzajla doldurulacak.
 13. **Göztepe Hastanesi:** içi yapılacak, girilebilecek.
@@ -60,10 +63,12 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 16. **Before Life:** içi baştan tasarlanacak, çok kütük duruyor.
 17. **Dans pisti:** ücretsiz dans animasyonları kurulup optimize edilecek.
 18. **Park hâlindeki araçlara** binilebilecek.
+    **Yapıldı (24 Aralık):** sokaktaki bütün park araçları alınabiliyor (hırsızlık sayılır). **Kalan:** kampüs ve mekân otoparkları.
 19. **Daha çok dükkân:** yemek, kafe, kıyafet, balık malzemecisi, elektronikçi vb.; her türden bir iki tane, alışverişli.
 20. **Sanayi:** açık dükkân içleri, tezgâhlar, liftler, arabayı kaldırıp çalışan ustalar.
 21. **Otoban:** refüj, bariyer, geniş şerit, emniyet şeridi, tabela, aydınlatma.
 22. **Otobanın ortasındaki çocuk parkı** ve yol üstündeki diğer yanlış eşyalar kaldırılacak.
+    **Park yapıldı (24 Aralık):** otobanın iki yönü arasındaki 5 blok (1 çocuk parkı) kaldırıldı. **Kalan:** diğer yanlış eşyalar gezilerek aranacak.
 23. **Çocuklarla sohbet:** yaşa uygun, neşeli; zarar görmeme koruması aynen kalır.
 24. **Petrol Ofisi:** elden geçecek, birkaç yerde daha olacak; market içi, alışveriş, sigara.
 25. **Mahalle tekelleri:** alkol, sigara, abur cubur; çocuk karakterlere satılmaz.
@@ -81,10 +86,13 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 37. **Kadıköy kiliseleri:** gerçekteki 3-4 kilise, içleriyle.
 38. **Kız Kulesi:** çok kaba, güzelleştirilecek.
 39. **Konuşan ile görünen kişi uyuşmuyor:** "Teyze" konuşması genç erkekte çıktı; bütün olaylar ve hitaplar test edilerek denetlenecek.
+    **Sokak yapıldı (24 Aralık):** konuşan, yayanın yaş, cinsiyet ve işine göre seçiliyor (NHKim). **Kalan:** görev ve rastgele olay kişileri.
 40. **Şirketler:** lobi ve hikâyenin geçtiği katlara girilebilecek. (Hangileri olduğu varsayım: ASEDEFENSE, STARTECH, CEYBIOTECH, KENTHABITAT.)
 41. **Quickhack'ler:** beğenildi ama kaba; menü, animasyon, efekt, ses ve tepkiler elden geçecek.
 42. **Genel optimizasyon:** her yerde en az 60 FPS. Kullanıcı 30-40 görüyor; araba hızlanınca takılıyor. En kötü anlar da ölçülecek.
+    **İlk tur yapıldı (24 Aralık):** mahalle yükleme arka plana alındı, 115 km/s sürüşte 33 ms'yi aşan kare 32'den 1-2'ye indi. Ölçüm komutları: `fps`, `yerler`, `duzelt`. **Kalan:** Unity'siz oyunda ölçüm (68).
 43. **Arabalar çok kayıyor:** yol tutuşu artırılacak.
+    **Yapıldı (24 Aralık):** virajda sedan 0,94g yerine 1,20g, kayma 4° yerine 2°; el freniyle drift duruyor.
 44. **Polonez Araştırma Tesisi:** içi ve bodrum katları.
 45. **Çetelerin gizli depoları:** bodrumlu, gizli girişli, ganimetli.
 46. **Dolmuş** hatları.
@@ -103,6 +111,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 59. **Oynanış rahatlığı:** oyun kolu, zorluk, yazı boyutu, renk körlüğü.
 60. **Birinci şahıs modu:** oyunun tamamında, üçüncü şahısla isteğe bağlı geçiş; ayrıntılar bana bırakıldı.
 61. **Defne:** Lara ve Kerem kadar öne çıkan ana karakter. Kodu var (NHDefne), kullanıcı oyunda görmemiş; sebebi bulunacak.
+    **Sebep bulundu (24 Aralık):** kendi modeli yok (sıradan yaya), dükkânı yok, 23.00'te kapanıyordu. Artık 02.00'ye kadar açık, tanışana dek hep orada; Kerem mesajla çağırıp haritada işaretliyor. **Kalan:** kendi modeli (föy bekleniyor) ve dükkânı (madde 5 ile).
 62. **İlk yarım saat:** Kerem'le oynayarak öğreten giriş.
 63. **Araba modifiyesi:** sanayide liftte boya, jant, neon, motor, egzoz sesi.
 64. **İstanbul'un sesleri:** kullanıcı Kadıköy'den kendi kayıtlarını alacak, `H:\NeonHorizonDosyaları\Sesler` klasörüne tek tek koyacak.

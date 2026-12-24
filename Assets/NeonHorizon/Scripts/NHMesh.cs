@@ -39,7 +39,9 @@ namespace NeonHorizon
         public void Set(Matrix4x4 m) { M = m; identity = false; }
         public void Reset() { M = Matrix4x4.identity; identity = true; }
 
-        public Sub Get(NHMat m) => subs[(int)m] ?? (subs[(int)m] = new Sub());
+        public Sub Get(NHMat m) => subs[(int)m] ?? (subs[(int)m] = havuz < 0 ? new Sub() : NHPaket.SubAl(havuz + (int)m));
+        /// <summary>0 ve üstü: listeler NHPaket havuzundan gelir (yalnızca mahalle üretimi).</summary>
+        public int havuz = -1;
         public static Vector2 Pal(NHCol c) => new Vector2(((int)c % 16 + 0.5f) / 16f, ((int)c / 16 + 0.5f) / 16f);
 
         public int Vert(Sub s, Vector3 p, Vector3 n, Vector2 uv, Vector3 tan, Color32 c)

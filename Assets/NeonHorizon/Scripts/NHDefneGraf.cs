@@ -149,7 +149,7 @@ namespace NeonHorizon
         public NHDugum Giris(string g, INHBaglam b, NHDurum s, bool yalnizYeni = false, string kisi = null)
         {
             if (!grup.TryGetValue(g, out List<NHDugum> l)) return null; aday.Clear(); NHDugum eski = null; int es = int.MaxValue;
-            foreach (NHDugum d in l) { if (kisi != null && d.Kisi != kisi) continue; int gor = s.Gorulme(d.id); if (gor > 0 && (d.oncelik || yalnizYeni) || d.kosul != null && !d.kosul.Tut(b)) continue; if (gor == 0) { if (d.oncelik) return d; aday.Add(d); } else if (gor < es) { es = gor; eski = d; } }
+            foreach (NHDugum d in l) { if (kisi != null && d.Kisi != kisi || g == "sokak" && !NHKim.Uygun(d.Kisi, NHKim.Su)) continue; int gor = s.Gorulme(d.id); if (gor > 0 && (d.oncelik || yalnizYeni) || d.kosul != null && !d.kosul.Tut(b)) continue; if (gor == 0) { if (d.oncelik) return d; aday.Add(d); } else if (gor < es) { es = gor; eski = d; } }
             return aday.Count > 0 ? aday[b.Rastgele(aday.Count)] : eski;
         }
 

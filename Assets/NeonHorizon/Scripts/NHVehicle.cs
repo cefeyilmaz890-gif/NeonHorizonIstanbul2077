@@ -79,10 +79,10 @@ namespace NeonHorizon
 
         private void DriveCar(Vector2 input, bool hand, bool boost, float dt)
         {
-            dt = Mathf.Min(dt, .1f); bool sport = type == NHModels.Sport, bus = type == NHModels.Dolmus; float top = (sport ? 66f : bus ? 36f : 49f) * (boost ? 1.12f : 1f), pow = (sport ? 9.6f : bus ? 4.2f : 6.2f) * (boost ? 1.4f : 1f), mu = Grip * (sport ? 1.12f : bus ? .86f : 1f), brk = sport ? 11.5f : 10f, cg = bus ? .85f : sport ? .42f : .55f;
+            dt = Mathf.Min(dt, .1f); bool sport = type == NHModels.Sport, bus = type == NHModels.Dolmus; float top = (sport ? 66f : bus ? 36f : 49f) * (boost ? 1.12f : 1f), pow = (sport ? 9.6f : bus ? 4.2f : 6.2f) * (boost ? 1.4f : 1f), mu = Grip * 1.24f * (sport ? 1.12f : bus ? .86f : 1f), brk = sport ? 11.5f : 10f, cg = bus ? .85f : sport ? .42f : .55f;
             if (perf != null) { top *= 1 + .07f * perf.engine + .035f * perf.turbo + (boost ? .06f * perf.nitro : 0); pow *= 1 + .16f * perf.engine + .13f * perf.turbo + (boost ? .28f * perf.nitro : 0); mu *= 1 + perf.tires * .07f; brk += perf.brakes * 1.2f; }
             if (Hasar > 50) { float a = Mathf.InverseLerp(50, 100, Hasar); pow *= 1 - .6f * a; top *= 1 - .55f * a; }
-            mu *= 1f - .24f * Shader.GetGlobalFloat("_NH_Wet"); brk = Mathf.Min(brk, mu * 9.81f);
+            mu *= 1f - .14f * Shader.GetGlobalFloat("_NH_Wet"); brk = Mathf.Min(brk, mu * 9.81f);
             Vector3 p = transform.position; float L = Mathf.Abs(NHModels.WheelPos(type, 0).z), W = L * 2; Quaternion q = Quaternion.Euler(0, yaw, 0); float avg = 0; Vector3 nn = Vector3.zero; int touch = 0;
             for (int i = 0; i < 4; i++) { Vector3 w = p + q * Vector3.Scale(NHModels.WheelPos(type, i), new Vector3(1, 0, 1)); Ground(w, out gw[i], out Vector3 n); if (Mathf.Abs(gw[i] - p.y) > 1.1f && gw[i] > p.y) gw[i] = p.y; nn += n; avg += gw[i] * .25f; if (p.y < gw[i] + .16f) touch++; }
             nn.Normalize(); bool air = touch == 0; float hold = touch * .25f;
@@ -99,11 +99,12 @@ namespace NeonHorizon
                 float zf = Mathf.Clamp(4.9f - ax * cg / W, 1.2f, 8.6f), zr = 9.81f - zf, capF = mu * zf * hold, capR = mu * zr * hold;
                 float want = thr > 0 ? thr * pow * pull * Mathf.Clamp01(1.03f - vf * vf / (top * top)) : vf > -9f ? thr * 4.5f : 0, xr = want, xf = 0; if (type == NHModels.Suv) { xf = want * .4f; xr = want * .6f; }
                 if (br > 0) { xf -= sg * brk * br * .62f; xr -= sg * brk * br * .38f; } float roll0 = .12f + a * .012f + a * a * .00052f; if (thr == 0) roll0 += .9f; if (a > .05f) xf -= sg * Mathf.Min(roll0, a / h);
+                if (!hand) xr = Mathf.Clamp(xr, -capR * .80f, capR * .80f);   // çekiş kontrolü: gaz arka lastiğin yanal tutuşunu bitirmez
                 float locked = 0; if (hand) { xr = -sg * Mathf.Min(capR * .72f, a / h); locked = Mathf.Clamp01(a / 4f); }
                 spinSlip = Mathf.Max(spinSlip, Mathf.Clamp01((Mathf.Abs(xr) - capR * .92f) / 3f)); xf = Mathf.Clamp(xf, -capF * .97f, capF * .97f); xr = Mathf.Clamp(xr, -capR * .97f, capR * .97f);
                 float w = yawV * Mathf.Deg2Rad, lf = vr + w * L, lr = vr - w * L, den = Mathf.Max(a, 2.2f), af = Mathf.Atan2(lf, den) - delta * sg * Mathf.Clamp01(a / .6f), ar = Mathf.Atan2(lr, den); latR = Mathf.Max(latR, Mathf.Abs(lr));
                 float Tire(float al, float cap, float x) => -Mathf.Sin(1.42f * Mathf.Atan(10.5f * al)) * cap * Mathf.Sqrt(Mathf.Max(.06f, 1f - x * x / (cap * cap + .01f)));
-                float yf = Tire(af, capF, xf), yr = Tire(ar, capR, xr) * Mathf.Lerp(1f, .52f, locked); float cd = Mathf.Cos(delta), sd = Mathf.Sin(delta), X = xf * cd - yf * sd + xr, Y = yf * cd + xf * sd + yr;
+                float yf = Tire(af, capF, xf), yr = Tire(ar, capR, xr) * Mathf.Lerp(1.08f, .52f, locked); float cd = Mathf.Cos(delta), sd = Mathf.Sin(delta), X = xf * cd - yf * sd + xr, Y = yf * cd + xf * sd + yr;
                 vel += (f * X + r * Y) * h; vel += new Vector3(nn.x, 0, nn.z) * (9.81f * .7f * nn.y * h * hold); w += (yf * cd * L - yr * L) / (L * L * 1.22f) * h; w -= w * (a < 4f ? 2.4f : .55f) * h;
                 // Park hızında lastik modeli yerine geometrik dönüş
                 float slow = Mathf.Clamp01(1f - a / 3.2f); if (slow > 0) { w = Mathf.Lerp(w, vf * Mathf.Tan(delta) / W, slow * Mathf.Min(1, 14f * h)); vel -= r * (Vector3.Dot(vel, r) * slow * Mathf.Min(1, 12f * h)); }

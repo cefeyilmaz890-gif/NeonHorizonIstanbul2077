@@ -174,9 +174,9 @@ namespace NeonHorizon
         private static readonly string[] Hello = { "Selam", "İyi akşamlar", "Kolay gelsin", "Merhaba" };
         private void Street(int id)
         {
-            ped = id; Vector3 me0 = player.WorldPos; if (id >= 0) traffic.HoldPed(id, 60); int d = District, w = NHMapData.Wealth(d), rep = NHSave.Rep(d); if (rep <= -8 && rng.Chance(.6f)) { Say("Mahalleli", "Seni tanıyorum ben. Geçen gün ortalığı birbirine katan sensin. Bizden uzak dur."); return; }
+            ped = id; NHKim.Su = traffic.PedModel(id); Vector3 me0 = player.WorldPos; if (id >= 0) traffic.HoldPed(id, 60); int d = District, w = NHMapData.Wealth(d), rep = NHSave.Rep(d); if (rep <= -8 && rng.Chance(.6f)) { Say("Mahalleli", "Seni tanıyorum ben. Geçen gün ortalığı birbirine katan sensin. Bizden uzak dur."); return; }
             if (id >= 0 && id == evPed) { evPed = -1; Events(evId); return; } if (rng.Chance(.65f) && NHDefne.Basla("sokak")) return;
-            if (atmo.hour >= 1 && atmo.hour < 5 && rng.Chance(.55f)) { string gk = new[] { "Yabancı", "Gececi", "Kurye", "Sarhoş", "Tamirci", "Öğrenci" }[rng.Int(0, 6)], gs = NHMetin.Sec("gece", gk); if (gs != null) { Say(gk, gs, new Opt("Hayırlı geceler", null), new Opt("Gel bir çay içelim  (40 TL)", () => CayIc(gk, w, d))); return; } }
+            if (atmo.hour >= 1 && atmo.hour < 5 && rng.Chance(.55f)) { string gk = new[] { "Yabancı", "Gececi", "Kurye", "Sarhoş", "Tamirci", "Öğrenci" }[rng.Int(0, 6)]; if (!NHKim.Uygun(gk, NHKim.Su)) gk = "Gececi"; string gs = NHMetin.Sec("gece", gk); if (gs != null) { Say(gk, gs, new Opt("Hayırlı geceler", null), new Opt("Gel bir çay içelim  (40 TL)", () => CayIc(gk, w, d))); return; } }
             Topic t = KonuSec(w);
             string nm = w < 0 ? "Mahalleli" : w > 0 ? "Semt sakini" : "Yoldan geçen"; if (rep >= 15) nm += "  (seni tanıyor)";
             Say(nm, (rep >= 15 ? "Oo, hoş geldin! " : "") + t.n, new Opt(t.a, () => { if (t.a.Contains("(500 TL)") && !NHSave.Pay(500)) return; NHSave.Rep(d, t.da); Say(nm, t.ra); }), new Opt(t.b, () => { NHSave.Rep(d, t.db); Say(nm, t.rb); }), new Opt("Gel bir çay içelim  (40 TL)", () => CayIc(nm, w, d)), new Opt("Görüşürüz", null));
@@ -189,7 +189,9 @@ namespace NeonHorizon
             if (!NHSave.Pay(40)) { Say(nm, "\"Cebin boş galiba. Dert değil, bir dahakine ben ısmarlarım.\""); return; }
             string[] l = w < 0 ? CayF : w > 0 ? CayZ : CayO; NHSave.Rep(d, 5); atmo.hour = (atmo.hour + .25f) % 24; NHSokak.Cay(player.WorldPos); Say(nm, l[rng.Int(0, l.Length)], new Opt("Afiyet olsun", null));
         }
-        private const int EvCount = 7;
+        private const int EvCount = 7; private static readonly string[] EvKim = { "Teyze", "Tavlacı amca", "Çocuk", "", "Simitçi", "Kaybolmuş turist", "Sokak müzisyeni" };
+        /// <summary>Bu yayaya yakışan bir olay; çocuk olayı yetişkinde çıkmaz.</summary>
+        private int OlaySec(int id) { int m = traffic.PedModel(id), en = 3, n = 0; for (int i = 0; i < EvCount; i++) if (NHKim.Uygun(EvKim[i], m) && rng.Int(0, ++n) == 0) en = i; return en; }
         private void Events(int e)
         {
             int d = District; Opt End(string t, string r, int rep, long money = 0) => new Opt(t, () => { if (money < 0 && !NHSave.Pay(-money)) return; if (money > 0) NHSave.Earn(money); NHSave.Rep(d, rep); Say("", r); });
@@ -222,7 +224,7 @@ namespace NeonHorizon
                 Place at = null; foreach (Place q in places) if ((q.p - p).sqrMagnitude < 22 * 22) at = q; if (f.state == 2) { f.state = 1; NHHud.Toast(f == lara ? "Lara: Geldin. Güzel." : "Kerem: Nerede kaldın? Kök saldım burada!"); }
                 bool can = at != null && Time.time - f.last > 45; hint = "[C] " + f.name + (can ? " ile vakit geçir" : " ile konuş"); if (NHInput.Down(NHKey.C)) { if (f.h is NHRig r) r.LookAt(player.transform.position + Vector3.up * 1.6f); f.yaw = Yaw(p - f.pos); if (can) Hang(f, at.kind); else Chat(f); } return;
             }
-            if ((evT -= dt) < 0) { evT = rng.Range(80, 170); if (traffic.NearPed(p, 26, out _, out int id)) { evPed = id; evId = rng.Int(0, EvCount); traffic.HoldPed(id, 45); } }
+            if ((evT -= dt) < 0) { evT = rng.Range(80, 170); if (traffic.NearPed(p, 26, out _, out int id)) { evPed = id; evId = OlaySec(id); traffic.HoldPed(id, 45); } }
             if (traffic.NearPed(p, 2.6f, out _, out int n)) { hint = n == evPed ? "[C] Yardım ister gibi bakıyor" : "[C] " + Hello[n % Hello.Length] + " de"; if (NHInput.Down(NHKey.C)) Street(n); }
         }
         private static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;

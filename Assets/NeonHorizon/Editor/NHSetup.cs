@@ -51,7 +51,7 @@ namespace NeonHorizon.EditorTools
         [MenuItem("Neon Horizon/2 - URP Ayarlarını Uygula", false, 2)]
         public static void Urp()
         {
-            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a)) return; a.supportsHDR = true; a.shadowDistance = 190f; a.shadowCascadeCount = 4; a.mainLightShadowmapResolution = 4096; EditorUtility.SetDirty(a);
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a)) return; a.supportsHDR = true; a.shadowDistance = 150f; a.shadowCascadeCount = 3; a.mainLightShadowmapResolution = 4096; EditorUtility.SetDirty(a);
             SerializedObject so = new SerializedObject(a); SerializedProperty list = so.FindProperty("m_RendererDataList"); if (list != null) for (int i = 0; i < list.arraySize; i++) if (list.GetArrayElementAtIndex(i).objectReferenceValue is UniversalRendererData r) { r.renderingMode = RenderingMode.ForwardPlus; EditorUtility.SetDirty(r); }
             if (list != null) for (int i = 0; i < list.arraySize; i++) if (list.GetArrayElementAtIndex(i).objectReferenceValue is UniversalRendererData rd) Features(rd);
             PlayerSettings.colorSpace = ColorSpace.Linear; AssetDatabase.SaveAssets(); Debug.Log("NEON HORIZON: URP ayarlandı (Forward+, HDR, 190 m gölge).");

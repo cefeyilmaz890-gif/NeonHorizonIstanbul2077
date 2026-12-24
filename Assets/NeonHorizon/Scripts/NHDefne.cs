@@ -5,12 +5,12 @@ using UnityEngine;
 namespace NeonHorizon
 {
     /// <summary>
-    /// Defne'nin kendisi (Moda'daki dükkânının önünde, 10-23 arası) ve diyalog grafiğinin oyuna bağlandığı yer.
+    /// Defne'nin kendisi (Moda'daki dükkânının önünde, 10-02 arası) ve diyalog grafiğinin oyuna bağlandığı yer.
     /// NHSocial konuşma ekranını sağlar: Goster, Yaninda ve Ara kancalarını kurulumda doldurur.
     /// </summary>
     public class NHDefne : MonoBehaviour
     {
-        public const string Dukkan = "Cızırtı Plak ve Kahve"; private const int Ac = 10, Kapa = 23;
+        public const string Dukkan = "Cızırtı Plak ve Kahve"; private const int Ac = 10, Kapa = 2;
         // ------------------------------------------------------------ KANCALAR (NHSocial.Setup doldurur)
         /// <summary>Bir akışı konuşma ekranında oynatır.</summary>
         public static Action<NHAkis> Goster; /// <summary>"Kerem" ya da "Lara" şu an oyuncunun yanında mı?</summary>
@@ -39,7 +39,7 @@ namespace NeonHorizon
             GameObject g = new GameObject("Defne_ve_Telefon"); g.transform.SetParent(kok, false); NHDefne d = g.AddComponent<NHDefne>(); ben = d; d.player = p; d.hud = h; d.atmo = a; d.map = m; d.social = s; bag = new Baglam();
             if (Application.isEditor) foreach (string e in Denetle()) Debug.LogWarning("[Diyalog] " + e);
             d.yer = NeonHorizonGame.SpawnPoint(NHWorld.ToWorld(new Vector2(2.55f, 2.95f)), out d.yon); m.pois.Add(new NHMap.Poi { name = Dukkan, p = new Vector2(d.yer.x, d.yer.z), icon = 16, cat = 5 });
-            d.govde = NHRig.Make("Defne", g.transform); if (d.govde == null) d.govde = NHModels.MakeHuman(8, g.transform); d.govde.gameObject.SetActive(false);
+            d.govde = NHRig.Make("Defne", g.transform); if (d.govde == null) d.govde = NHModels.MakeHuman(2, g.transform); d.govde.gameObject.SetActive(false);
             NHTelefon.Kur(g.transform, p, h, a, m, s); Yukle(KayitOku != null ? KayitOku() : PlayerPrefs.GetString("NH_diyalog", "")); return d;
         }
 
@@ -66,7 +66,15 @@ namespace NeonHorizon
             if (tel) { NHDugum d = Graf.Bul(ad == "Lara" ? "lar_tel_nasil" : "ker_tel_nasil"); if (d != null && durum.Gorulme(d.id) == 0) return Oynat(d.id, true); if (zar.Next(3) == 0 && d != null) return Oynat(d.id, true); }
             return Basla(ad == "Lara" ? "lara" : "kerem", tel);
         }
-        public bool Acik => atmo.hour >= Ac && atmo.hour < Kapa;
+        /// <summary>10.00-02.00 açık. Tanışana kadar hep açık: oyun 21.30'da başlıyor, oyuncu onu kaçırmasın.</summary>
+        public bool Acik => durum.Al("def_tanis") == 0 || atmo.hour >= Ac || atmo.hour < Kapa;
+        private float davetT = 25; private bool davet;
+        /// <summary>Kerem, Ceyhun'u Defne'yle tanışmaya çağırır ve dükkânı haritada işaretler. Tanışılana kadar her oturumda bir kez.</summary>
+        private void Davet(float dt)
+        {
+            if (davet || !NHSave.Met || social.Open || NHTelefon.Mesgul || durum.Al("def_tanis") != 0 || player.Frozen || (davetT -= dt) > 0) return; davet = true;
+            NHTelefon.Mesaj("Kerem", "C, Defne seni soruyor. Moda'daki dükkâna bir uğra, " + Dukkan + ". Kahvesi iyidir, plaklara dokunma, sayıyor."); if (!map.HasTarget) HaritadaGoster();
+        }
         public static Vector3 Yer => ben != null ? ben.yer : Vector3.zero;
         /// <summary>Oyuncu Defne'nin yanında mı? İpucu yazısını da verir.</summary>
         public static bool Yakin(Vector3 p, out string ipucu) { ipucu = ""; if (ben == null || !ben.govde.gameObject.activeSelf || (ben.yer - p).sqrMagnitude > 2.8f * 2.8f) return false; ipucu = durum.Al("def_tanis") != 0 ? "[C] Defne ile konuş" : "[C] Plakçıya selam ver"; return true; }
@@ -80,7 +88,7 @@ namespace NeonHorizon
 
         private void Update()
         {
-            if (hud == null || !hud.done || hud.hidden) return; float dt = Time.deltaTime; if (telefonda && !social.Open) telefonda = false;
+            if (hud == null || !hud.done || hud.hidden) return; float dt = Time.deltaTime; if (telefonda && !social.Open) telefonda = false; Davet(dt);
             bool on = Acik && (yer - player.WorldPos).sqrMagnitude < 120 * 120; if (govde.gameObject.activeSelf != on) govde.gameObject.SetActive(on);
             if (on)
             {

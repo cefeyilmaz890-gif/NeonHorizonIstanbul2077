@@ -13,7 +13,7 @@ namespace NeonHorizon
     public class NHStreamer : MonoBehaviour
     {
         public int nearRadius = 2; public float propDistance = 420f;
-        private class Near { public GameObject go, main, props; public NHCollision col; public bool hasCol; public List<NHChunkData.L> lights; public List<Vector3> kiosks; }
+        private class Near { public GameObject go, main, props; public NHPaket pProps, pCol; public Mesh colMesh; public Task pisir; public bool hasCol; public List<NHChunkData.L> lights; public List<Vector3> kiosks; public List<NHPark> parks; }
         private readonly Dictionary<int, Near> near = new Dictionary<int, Near>();
         private readonly HashSet<int> pending = new HashSet<int>();
         private readonly ConcurrentQueue<NHChunkData> done = new ConcurrentQueue<NHChunkData>();
@@ -36,8 +36,22 @@ namespace NeonHorizon
             return Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) - NHWorld.ChunkSize * .5f;
         }
 
+        private NHPark.Kutular kutu; private IEnumerable<List<NHPark>> Parklar() { foreach (Near n in near.Values) if (n.props != null && n.parks != null) yield return n.parks; }
+        /// <summary>Yanına gelinen park hâlindeki araba.</summary>
+        public NHPark YakinPark(Vector3 p, float r)
+        {
+            NHPark en = null; float b = r; foreach (Near n in near.Values) { if (n.parks == null || n.props == null) continue; foreach (NHPark a in n.parks) { if (a.gitti || Mathf.Abs(a.p.x - p.x) > 6 || Mathf.Abs(a.p.z - p.z) > 6) continue; Vector3 l = Quaternion.Inverse(a.q) * (p - a.p); if (Mathf.Abs(l.y) > 2.2f) continue; float d = new Vector2(Mathf.Max(0, Mathf.Abs(l.x) - .9f), Mathf.Max(0, Mathf.Abs(l.z) - 2.1f)).magnitude; if (d < b) { b = d; en = a; } } } return en;
+        }
+        /// <summary>Arabayı mahalle ağından söker ve sürülebilir hâlini yerine koyar.</summary>
+        public NHVehicle ParkAl(NHPark a, Transform ust)
+        {
+            foreach (Near n in near.Values) { if (n.parks == null || !n.parks.Contains(a)) continue; Mesh m = n.props.GetComponent<MeshFilter>().sharedMesh; foreach (Vector3Int q in a.parca) NHPaket.Sil(m, q.y, q.z); break; }
+            a.gitti = true; NHPark.Isaretle(a.key); kutu?.Tick(a.p, Parklar(), true); return NHVehicle.Create(NHVehicle.Kind.Car, a.type, a.paint, a.p + Vector3.up * .1f, a.q.eulerAngles.y, ust);
+        }
+
         public void Tick(Vector3 p, int uploads)
         {
+            if (kutu == null) kutu = new NHPark.Kutular(transform); kutu.Tick(p, Parklar());
             int px = NHWorld.ChunkOf(p.x), pz = NHWorld.ChunkOf(p.z), best = -1; float bd = 1e9f;
             for (int k = 0; k < 2; k++)
             {
@@ -49,11 +63,12 @@ namespace NeonHorizon
                 if (best < 0) break; pending.Add(best); int cx = best % NHWorld.Chunks, cz = best / NHWorld.Chunks;
                 Task.Run(() =>
                 {
-                    try { done.Enqueue(NHChunkData.BuildNear(cx, cz)); }
+                    try { NHChunkData q = NHChunkData.BuildNear(cx, cz).Paketle(); if (bitti) q.Bosalt(); else done.Enqueue(q); }
                     catch (System.Exception e) { Debug.LogException(e); done.Enqueue(new NHChunkData { cx = cx, cz = cz }); }
                 });
             }
-            while (uploads-- > 0 && done.TryDequeue(out NHChunkData c)) Upload(c);
+            // Kare başına tek ağır iş: önce ana ağ, sonraki karede küçük objeler. Açılışta (uploads > 1) ikisi birden.
+            while (uploads-- > 0) { Near bekle = null; foreach (Near n in near.Values) if (n.pProps != null) { bekle = n; break; } if (bekle != null) { bekle.props = bekle.pProps.Nesne("Props", bekle.go.transform); bekle.pProps = null; } else if (done.TryDequeue(out NHChunkData c)) Upload(c); else break; }
 
             tmp.Clear();
             foreach (KeyValuePair<int, Near> kv in near)
@@ -61,22 +76,31 @@ namespace NeonHorizon
                 float d = Dist(kv.Key, p); if (d > (nearRadius + .6f) * NHWorld.ChunkSize) { tmp.Add(kv.Key); continue; }
                 bool pr = d < propDistance; if (kv.Value.props != null && kv.Value.props.activeSelf != pr) kv.Value.props.SetActive(pr);
             }
-            foreach (int id in tmp) Unload(id);
+            if (tmp.Count > 0) Unload(tmp[0]);   // boşaltma da kareye bir tane
             // Çarpışma mesh'i pahalı: kare başına yalnızca en yakın 1 chunk
             Near bn = null; bd = 260f; foreach (KeyValuePair<int, Near> kv in near) if (!kv.Value.hasCol) { float d = Dist(kv.Key, p); if (d < bd) { bd = d; bn = kv.Value; } }
-            if (bn != null) { bn.col.AddTo(bn.go); bn.hasCol = true; bn.col = null; }
+            if (bn == null) return; if (bn.pCol == null && bn.colMesh == null) { bn.hasCol = true; return; }
+            // Çarpışma ağı arka planda pişer; hazır olunca takılması bedavaya yakındır.
+            if (bn.pisir == null) { bn.colMesh = bn.pCol.Ag(bn.go.name + "_col"); bn.pCol = null; EntityId id = bn.colMesh.GetEntityId(); bn.pisir = Task.Run(() => Physics.BakeMesh(id, false)); }
+            else if (bn.pisir.IsCompleted) { if (bn.pisir.IsFaulted) Debug.LogException(bn.pisir.Exception); bn.go.AddComponent<MeshCollider>().sharedMesh = bn.colMesh; bn.hasCol = true; bn.pisir = null; }
         }
 
         private void Upload(NHChunkData c)
         {
-            int id = c.cz * NHWorld.Chunks + c.cx; pending.Remove(id); if (near.ContainsKey(id)) return;
-            Near n = new Near { go = new GameObject("Chunk_" + c.cx + "_" + c.cz), col = c.col, lights = c.lights, kiosks = c.kiosks }; n.go.transform.SetParent(transform, false);
-            n.main = c.main.ToObject("Main", n.go.transform); n.props = c.props.ToObject("Props", n.go.transform); near[id] = n; if (far[id] != null && !c.main.Empty) far[id].SetActive(false); Version++;
+            int id = c.cz * NHWorld.Chunks + c.cx; pending.Remove(id); if (near.ContainsKey(id)) { c.Bosalt(); return; }
+            Near n = new Near { go = new GameObject("Chunk_" + c.cx + "_" + c.cz), pCol = c.pCol, pProps = c.pProps, lights = c.lights, kiosks = c.kiosks, parks = c.parks }; n.go.transform.SetParent(transform, false);
+            bool dolu = c.pMain != null; if (dolu) n.main = c.pMain.Nesne("Main", n.go.transform); near[id] = n; if (far[id] != null && dolu) far[id].SetActive(false); Version++;
         }
         private void Unload(int id)
         {
-            Near n = near[id]; near.Remove(id); Version++; if (far[id] != null) far[id].SetActive(true);
-            foreach (MeshFilter f in n.go.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null) Destroy(f.sharedMesh); MeshCollider mc = n.go.GetComponent<MeshCollider>(); if (mc != null) Destroy(mc.sharedMesh); Destroy(n.go);
+            Near n = near[id]; if (n.pisir != null && !n.pisir.IsCompleted) return; near.Remove(id); n.pProps?.Bosalt(); n.pCol?.Bosalt(); Version++; if (far[id] != null) far[id].SetActive(true);
+            foreach (MeshFilter f in n.go.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null) Destroy(f.sharedMesh); if (n.colMesh != null) Destroy(n.colMesh); Destroy(n.go);
+        }
+        private volatile bool bitti;
+        private void OnDestroy()
+        {
+            bitti = true; while (done.TryDequeue(out NHChunkData c)) c.Bosalt();
+            foreach (Near n in near.Values) { n.pisir?.Wait(); n.pProps?.Bosalt(); n.pCol?.Bosalt(); }
         }
     }
 }

@@ -108,7 +108,7 @@ namespace NeonHorizon
             Curb0 = Off(R<int>(4)); Curbs = R<ushort>(2); Progress = .6f; ReadBuildings();
             string[] pn = S(); byte[] pt = R<byte>(1); float[] pf = R<float>(4); Pois = new Poi[pn.Length]; ChunkPois = new List<int>[Chunks * Chunks];
             for (int i = 0; i < pn.Length; i++) { int k = i * 6; Pois[i] = new Poi { name = pn[i], type = pt[i], p = new Vector2(pf[k], pf[k + 1]), s = new Vector2(pf[k + 2], pf[k + 3]), yaw = pf[k + 4], w = pf[k + 5] }; if (pf[k + 5] > 0) Bin(ChunkPois, pf[k + 2], pf[k + 3], i); }
-            buf = null; NHVenues.Resolve(Reserves); Progress = .7f; Ready = true;
+            buf = null; NHVenues.Resolve(Reserves); ArsaDuzle(); YoldakiEsya(); Progress = .7f; Ready = true;
         }
         private static float[] Scale(short[] a, float k) { float[] o = new float[a.Length]; for (int i = 0; i < o.Length; i++) o[i] = a[i] * k; return o; }
         private static void Bin(List<int>[] g, float x, float z, int id) { int cx = ChunkOf(x), cz = ChunkOf(z); if (cx < 0 || cz < 0 || cx >= Chunks || cz >= Chunks) return; int c = cz * Chunks + cx; (g[c] ??= new List<int>()).Add(id); }
@@ -138,6 +138,27 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------------ SORGULAR
+        /// <summary>Mekân zemininin üstüne çıkan yamacı indirir; dükkânın içine toprak girmez. Yollara dokunmaz.</summary>
+        private static void ArsaDuzle()
+        {
+            foreach (NHVenues.Venue v in NHVenues.All)
+            {
+                if (v.free) continue; float taban = HeightAt(v.c.x, v.c.y) - .12f; Quaternion q = Quaternion.Euler(0, -v.yaw, 0); float R = v.half.magnitude + Step; int x0 = Mathf.Max(0, (int)((v.c.x - R + Half) / Step)), x1 = Mathf.Min(N - 1, (int)((v.c.x + R + Half) / Step) + 1), z0 = Mathf.Max(0, (int)((v.c.y - R + Half) / Step)), z1 = Mathf.Min(N - 1, (int)((v.c.y + R + Half) / Step) + 1);
+                for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) { int k = z * N + x; if (H[k] <= taban || MajorDist[k] < 1) continue; Vector3 l = q * new Vector3(x * Step - Half - v.c.x, 0, z * Step - Half - v.c.y); if (Mathf.Abs(l.x) <= v.half.x && Mathf.Abs(l.z) <= v.half.y) H[k] = taban; }
+            }
+        }
+        /// <summary>Otobanın gidiş ve gelişi arasında (ya da bağlantı yollarının ortasında) mı? Karşılıklı iki yönde de otoban varsa evet.</summary>
+        private static bool Arada(Dec d)
+        {
+            int bit = 0; for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4, dx = Mathf.Cos(a), dz = Mathf.Sin(a); for (float t = 0; t < 84; t += 7) { Edge e = Nearest(d.c.x + dx * t, d.c.y + dz * t, 26, 1, out float u, out _); if (e != null && u < e.w * .5f + 3) { if (t < 8) return true; bit |= 1 << k; break; } } }
+            return (bit & bit >> 4 & 15) != 0;
+        }
+        public static int YoldanKalkan { get; private set; }
+        /// <summary>Ana yolun ya da otobanın üstüne düşen çocuk parkı, pazar ve benzeri blokları kaldırır.</summary>
+        private static void YoldakiEsya()
+        {
+            List<Dec> l = new List<Dec>(Decors.Length); YoldanKalkan = 0; foreach (Dec d in Decors) { bool yol = false; Quaternion q = Quaternion.Euler(0, d.yaw, 0); for (float z = -1; z <= 1.01f && !yol; z += .25f) for (float x = -1; x <= 1.01f; x += .25f) { Vector3 w = q * new Vector3(x * d.h.x * .9f, 0, z * d.h.y * .9f); if (Sample(MajorDist, d.c.x + w.x, d.c.y + w.z) < .5f) { yol = true; break; } } if ((yol || Arada(d)) && d.kind != 5) YoldanKalkan++; else l.Add(d); } Decors = l.ToArray();
+        }
         public static Reserve GetReserve(string n) { foreach (Reserve r in Reserves) if (r.name == n) return r; return default; }
         public static bool InReserve(float x, float z, float margin) { foreach (Reserve r in Reserves) { if (Mathf.Abs(x - r.c.x) + Mathf.Abs(z - r.c.y) > (r.h.x + r.h.y + margin) * 1.5f + 5) continue; Vector2 l = r.Local(x, z); if (Mathf.Abs(l.x) < r.h.x + margin && Mathf.Abs(l.y) < r.h.y + margin) return true; } return false; }
         public static int DistrictAt(float x, float z) => distr[Mathf.Clamp((int)((z + Half) / 20f), 0, 499) * 500 + Mathf.Clamp((int)((x + Half) / 20f), 0, 499)];

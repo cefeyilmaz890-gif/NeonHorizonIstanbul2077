@@ -202,6 +202,8 @@ namespace NeonHorizon
             p.from = at; p.corner = 1; if (best == null) { p.dir = -p.dir; p.side = -p.side; p.t = Start(p.e, p.dir); p.corner = 0; return; } p.e = best; p.dir = bd; p.t = Start(best, bd);
         }
         public bool NearPed(Vector3 o, float r, out Transform t, out int id) { t = null; id = -1; float b = r * r; for (int i = 0; i < peds.Count; i++) { if (!peds[i].active) continue; float q = (peds[i].pos - o).sqrMagnitude; if (q < b) { b = q; id = i; t = peds[i].h.transform; } } return id >= 0; }
+        /// <summary>Yayanın model numarası (NHKim konuşanı buna göre seçer).</summary>
+        public int PedModel(int id) => id >= 0 && id < peds.Count ? peds[id].v : -1;
         public void HoldPed(int id, float sec) { if (id >= 0 && id < peds.Count) peds[id].hold = sec; }
         public bool PedPos(int id, out Vector3 p) { p = Vector3.zero; if (id < 0 || id >= peds.Count || !peds[id].active) return false; p = peds[id].pos; return true; }
         private static readonly string[] Bagir = { "Allah'ım sen koru!", "Kaçın, silah var!", "Abi yapma, çocuğum var!", "Polis! Polis yok mu burada?", "Yere yatın, yere!", "Ben hiçbir şey görmedim, vallahi görmedim!" }, Carp = { "Önüne baksana birader!", "Yavaş ya, yangın mı var?", "Hop hop, kaldırım babanın mı?", "Çayımı döktün, helal et bari." }, Ceken = { "Çekiyorum abi, bu yayınlanır!", "Canlı yayındayız, bakın olaya!" };
