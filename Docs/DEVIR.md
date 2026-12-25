@@ -2,6 +2,13 @@
 
 Yeni oturum buradan devam eder. İş listesi: `Docs/PLAN.md`, istekler: `Docs/ISTEKLER.md`.
 
+## Son durum (25 Aralık, 12:30, bulut oturumundan)
+- Açık işler `Docs/EKSIKLER.md`. Bütün değişiklikler proje dosyalarında, Unity'de hatasız derlendi; `fps` testi temiz. `polis5` yürüyüş ve yükleme değişikliklerinden önce temizdi.
+- PC'deki git kaydı için `Library/NHAuto/kaydet.bat` çift tıklanır ya da çalıştırılır: `proje_ek.bundle` içindeki kayıtları alır, çalışma dosyalarına dokunmaz. Sonra `git status` temiz olmalı.
+- H yedeği: `proje.bundle` (84a1600) + `proje_ek.bundle` (sonrası). Bir sonraki tam yedekte ikisi tek `proje.bundle` olur.
+- `Library/NHAuto/bk_mod.txt` duruyor: `binkafa` testini modifiyeli resim kipine alır, asıl test için silinir.
+- Unity menüsü "Neon Horizon/Hız ölçümü (Unity içinde)" eklendi, denenmedi.
+
 ## Araçlar (`Araclar/`, proje kökünden çalıştırılır)
 - Derleme: `mkdir -p "$S/yeni"; timeout 45 python -X utf8 Araclar/derle.py "$S"` ($S = oturumun geçici klasörü; 146 + 25 dosya, 0 hata beklenir). `derley.py` aynı şeyi `$S/yeni/` içindeki dosyalarla yapar; Unity test ya da derleme yaparken projeye dokunmadan denemek için.
 - Test: `bash Araclar/sira.sh <test> ...` arka planda. Sonuç `Library/NHAuto/rapor.txt`, resimler `Library/NHAuto/`. Testler: `y24a` silah/mini oyun/otopark, `y24b` taksi, `y24c` altı araç, `y24d` binme, `y24e` Kerem girişi, `y24f` 8 sürücü, `polis`, `polisarac`, `fps`, `yolgor`, `bosluk`, `arabalar`, `ic` (liste `ic_liste.txt`), `oda` (liste `oda_liste.txt`: `Ad|foto|kam|bak`; ön ekler `DUKKAN:`, `SANAYI`, `PAZAR<n>`, `SINIR<n>`, `DIS:`, `KAT:`, `EV:e`, `EV:g`, `EV:K<0-4>` muayenehane, sonuna `!` ameliyat sahnesi), `hack`, `ulasim`, `ekip`, `hikaye`, `kucuk` (liste `kucuk_liste.txt`: oyun numaraları 0-5), `bolge`, `mahalle`, `esya` (yol üstünde yanlış eşya taraması; `esya_kisa.txt` varsa yalnız Moda), `sualti`, `polis5`. Önceki koşu bitince başlatmak: `bash Library/NHAuto/bekle.sh <test>...`. Kalan testi durdurmak: `touch Library/NHAuto/dur.txt`.

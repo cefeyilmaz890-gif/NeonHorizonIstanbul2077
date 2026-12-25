@@ -1,5 +1,7 @@
 # NEON HORIZON: İSTANBUL 2077 – Ana Hikâye (Taslak v2)
 
+> **25 Aralık 2026:** Ana belge artık `Docs/GDD_v3.3.md`. Bu belge silinmedi; içindeki fikirler oraya uyarlandı (bölüm 23). Çelişki olursa v3.3 geçerlidir.
+
 Bu belge, ilk hikâye taslağının düzeltilmiş hâlidir. Perde yapısı, 28 görev, dört final ve temel kurallar korunmuştur.
 **[YENİ]** etiketli her şey öneridir; Ceyhun (tasarımcı) onaylayana kadar kesin kanon sayılmaz.
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace NeonHorizon
 {
@@ -68,7 +69,7 @@ namespace NeonHorizon
         }
                 private void DurbunAc(Vector3 p, float yon, float egim)
         {
-            Camera a = Camera.main; if (a == null) return; durbun = new GameObject("Durbun").AddComponent<Camera>(); durbun.CopyFrom(a); durbun.depth = a.depth + 5; durbun.transform.SetParent(oda.transform, true); durYer = p; durYon = yon; durEgim = egim; durFov = 14; durbun.fieldOfView = durFov; durbun.transform.SetPositionAndRotation(p, Quaternion.Euler(egim, yon, 0)); pl.Frozen = true; durT = Time.unscaledTime + .3f; NHSes.Cal("door_open", .3f, 1.6f); NHHud.Toast("Fare: bak, tekerlek: yakınlaştır, E: bırak");
+            Camera a = Camera.main; if (a == null) return; durbun = new GameObject("Durbun").AddComponent<Camera>(); durbun.CopyFrom(a); durbun.depth = a.depth + 5; NHTekKamera.Devral(a, durbun); durbun.transform.SetParent(oda.transform, true); durYer = p; durYon = yon; durEgim = egim; durFov = 14; durbun.fieldOfView = durFov; durbun.transform.SetPositionAndRotation(p, Quaternion.Euler(egim, yon, 0)); pl.Frozen = true; durT = Time.unscaledTime + .3f; NHSes.Cal("door_open", .3f, 1.6f); NHHud.Toast("Fare: bak, tekerlek: yakınlaştır, E: bırak");
         }
         private float durT;
         private void DurbunGuncelle()
@@ -77,5 +78,17 @@ namespace NeonHorizon
             if (Time.unscaledTime > durT && NHInput.Down(NHKey.E)) DurbunKapat();
         }
         private void DurbunKapat() { if (durbun == null) return; Destroy(durbun.gameObject); durbun = null; pl.Frozen = false; pl.Hush = Time.frameCount; }
+    }
+
+    /// <summary>İkinci kamera açıkken ana kamera durur: yoksa bütün şehir iki kez çizilir. İkinci kamera silinince ana kamera kendiliğinden açılır.</summary>
+    public class NHTekKamera : MonoBehaviour
+    {
+        private Camera ana;
+        public static void Devral(Camera a, Camera b)
+        {
+            UniversalAdditionalCameraData x = a.GetUniversalAdditionalCameraData(), y = b.GetUniversalAdditionalCameraData(); y.renderPostProcessing = x.renderPostProcessing; y.antialiasing = x.antialiasing; y.antialiasingQuality = x.antialiasingQuality; y.volumeLayerMask = x.volumeLayerMask; y.volumeTrigger = x.volumeTrigger; y.stopNaN = x.stopNaN;
+            b.gameObject.AddComponent<NHTekKamera>().ana = a; a.enabled = false; b.enabled = true;
+        }
+        private void OnDestroy() { if (ana != null) ana.enabled = true; }
     }
 }

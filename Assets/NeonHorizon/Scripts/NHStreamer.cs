@@ -83,12 +83,12 @@ namespace NeonHorizon
                 if (best < 0) break; pending.Add(best); int cx = best % NHWorld.Chunks, cz = best / NHWorld.Chunks;
                 Task.Run(() =>
                 {
-                    try { NHChunkData q = NHChunkData.BuildNear(cx, cz).Paketle(); if (bitti) q.Bosalt(); else done.Enqueue(q); }
+                    try { UnityEngine.Profiling.Profiler.BeginThreadProfiling("NH", "Uretim"); NHChunkData q = NHChunkData.BuildNear(cx, cz); using (NHChunkData.Olc(6)) q.Paketle(); UnityEngine.Profiling.Profiler.EndThreadProfiling(); if (bitti) q.Bosalt(); else done.Enqueue(q); }
                     catch (System.Exception e) { Debug.LogException(e); done.Enqueue(new NHChunkData { cx = cx, cz = cz }); }
                 });
             }
             // Kare başına tek ağır iş: önce ana ağ, sonraki karede küçük objeler. Açılışta (uploads > 1) ikisi birden.
-            while (uploads-- > 0) { Near bekle = null; foreach (Near n in near.Values) if (n.pProps != null) { bekle = n; break; } if (bekle != null) { bekle.props = bekle.pProps.Nesne("Props", bekle.go.transform); bekle.pProps = null; } else if (done.TryDequeue(out NHChunkData c)) Upload(c); else break; }
+            bool acilis = uploads > 1; while (uploads-- > 0) { Near bekle = null; foreach (Near n in near.Values) if (n.pProps != null) { bekle = n; break; } if (bekle != null) { if (!bekle.pProps.Hazirla(acilis ? int.MaxValue : 90000)) break; bekle.props = bekle.pProps.Nesne("Props", bekle.go.transform); bekle.pProps = null; } else if (done.TryDequeue(out NHChunkData c)) Upload(c); else break; }
 
             tmp.Clear();
             foreach (KeyValuePair<int, Near> kv in near)

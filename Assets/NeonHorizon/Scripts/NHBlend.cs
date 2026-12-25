@@ -33,6 +33,7 @@ namespace NeonHorizon
             for (int i = 0; i < n; i++) { Vector3 m = s.n[i], t = a[i] - m * Vector3.Dot(m, a[i]); t = t.sqrMagnitude < 1e-14f ? Vector3.Cross(m, Mathf.Abs(m.y) < .9f ? Vector3.up : Vector3.right).normalized : t.normalized; o[i] = new Vector4(t.x, t.y, t.z, Vector3.Dot(Vector3.Cross(m, t), b[i]) < 0 ? -1 : 1); }
             return o;
         }
+        [ThreadStatic] private static int[] yerler;   // her damgada yeni dizi ayırmak sürüşte kare başına 140 KB çöp yapıyordu
         /// <summary>Modeli b.M dönüşümüyle ekler. body: boyalı parçanın malzemesi, glass: cam rengi.</summary>
         public static void Stamp(NHMeshBuilder b, string key, NHCol paint, NHMat body = NHMat.Paint, NHCol glass = NHCol.Glass)
         {
@@ -44,7 +45,7 @@ namespace NeonHorizon
                     for (int i = 0; i < p.v.Length; i++) { b.Vert(ds, p.v[i], p.n[i], p.u[i], p.t[i], k); Vector4 q = ds.t[ds.t.Count - 1]; q.w = p.t[i].w; ds.t[ds.t.Count - 1] = q; }
                     for (int i = 0; i < p.i.Length; i++) ds.i.Add(ilk + p.i[i]); continue;
                 }
-                bool split = p.m == NHMat.Paint && body != NHMat.Paint; NHMeshBuilder.Sub s = b.Get(p.m), t = split ? b.Get(body) : s; int[] at = new int[p.v.Length];
+                bool split = p.m == NHMat.Paint && body != NHMat.Paint; NHMeshBuilder.Sub s = b.Get(p.m), t = split ? b.Get(body) : s; int[] at = yerler; if (at == null || at.Length < p.v.Length) yerler = at = new int[Mathf.NextPowerOfTwo(p.v.Length)];
                 for (int i = 0; i < p.v.Length; i++) { NHCol c = (NHCol)p.c[i]; bool mk = c == Marker; at[i] = b.Vert(mk ? t : s, p.v[i], p.n[i], NHMeshBuilder.Pal(mk ? paint : c == NHCol.Glass ? glass : c), Vector3.right, new Color32(p.a[i], split && mk ? (byte)255 : p.l[i], 255, 255)); }
                 for (int i = 0; i < p.i.Length; i += 3) { NHMeshBuilder.Sub q = p.c[p.i[i]] == (byte)Marker ? t : s; q.i.Add(at[p.i[i]]); q.i.Add(at[p.i[i + 1]]); q.i.Add(at[p.i[i + 2]]); }
             }

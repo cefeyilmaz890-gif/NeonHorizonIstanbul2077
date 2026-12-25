@@ -43,7 +43,7 @@ namespace NeonHorizon
         private static readonly float[] zErr = { 1.7f, 1f, .76f, .56f }, zDmg = { .6f, 1f, 1.35f, 1.8f }, zHp = { .8f, 1f, 1.2f, 1.45f }, zReact = { 1.1f, .7f, .45f, .25f }; private static readonly int[] zGuns = { 2, 3, 4, 6 };
 
         public const int MaxUnits = 24; private const int Mask = ~(1 << 2); private static NHLootFight me; private readonly List<Unit> units = new List<Unit>(MaxUnits); private readonly List<Squad> squads = new List<Squad>(); private NHPlayer player; private NHHud hud; private Camera cam; private int shooters; private bool coverUsed; private Vector3 pLast, pVel;
-        private float hp = 100, ar, food, calm = 99, hurt, downT, hitAng; private int hpShown = -1, arShown = -1; private string hpText = "", arText = "";
+        private float hp = CanTaban, ar, food, calm = 99, hurt, downT, hitAng; private int hpShown = -1, arShown = -1; private string hpText = "", arText = "";
         /// <summary>Silahlı kişiler ateş edince kalabalığı ürkütmek için (NHTraffic.Panic bağlanır). Boşsa yayalar tepkisiz kalır.</summary>
         public static System.Action<Vector3> Panic; private static float panicT;
         /// <summary>Oyuncu yere serilince, hastaneye gitmeden hemen önce. Play'e her basışta sıfırlanır.</summary>
@@ -68,7 +68,7 @@ namespace NeonHorizon
         public static void Alert(Squad s, Vector3 from) { if (me == null || s == null) return; s.alerted = true; foreach (Unit u in me.units) if (u.on && u.sq == s && u.st == St.Bekle) { me.Go(u, St.FarkEt); u.react = zReact[(int)NHLootSystem.Zorluk] * Random.Range(.6f, 1.6f); Face(u, from, 999); } }
         /// <summary>Oyuncuyla çatışan kişi sayısı (müzik, polis yıldızı, hızlı yolculuk engeli için).</summary>
         public static int Fighting { get { int n = 0; if (me != null) foreach (Unit u in me.units) if (u.on && u.sq.hostile && u.foe == null && u.st != St.Bekle && u.st != St.Kac && u.st != St.Teslim) n++; return n; } }
-        public static float Health => me != null ? me.hp : 100; public static float Armor => me != null ? me.ar : 0; public static bool Down => me != null && me.downT > 0;
+        public static float Health => me != null ? me.hp : CanTaban; public static float Armor => me != null ? me.ar : 0; public static bool Down => me != null && me.downT > 0;
 
         /// <summary>Oyuncunun mermisi. En yakın silahlı kişiyi vurur; vurduysa true. Her çağrı silah sesi sayılır ve çevredekileri uyandırır.</summary>
         public static bool Hit(Vector3 o, Vector3 d, float max, int gun, float push, out Vector3 at)
@@ -93,27 +93,29 @@ namespace NeonHorizon
         /// <summary>Can ve zırh verir; slow: can yavaş yavaş gelir. Hiçbir işe yaramayacaksa false (eşya harcanmaz).</summary>
         public static bool Heal(float h, float armor, bool slow)
         {
-            if (me == null || me.downT > 0) return false; bool a = h > 0 && me.hp + me.food < 99.5f, b = armor > 0 && me.ar < ArMax - .5f; if (!a && !b) return false; if (a) { if (slow) me.food = Mathf.Min(100 - me.hp, me.food + h); else me.hp = Mathf.Min(100, me.hp + h); } if (b) me.ar = Mathf.Min(ArMax, me.ar + armor); return true;
+            if (me == null || me.downT > 0) return false; bool a = h > 0 && me.hp + me.food < CanMax - .5f, b = armor > 0 && me.ar < ArMax - .5f; if (!a && !b) return false; if (a) { if (slow) me.food = Mathf.Min(CanMax - me.hp, me.food + h); else me.hp = Mathf.Min(CanMax, me.hp + h); } if (b) me.ar = Mathf.Min(ArMax, me.ar + armor); return true;
         }
         /// <summary>Bütün grupları ganimetsiz kaldırır (yeni oyun, ara sahne).</summary>
         public static void ClearAll() { if (me == null) return; for (int i = me.squads.Count - 1; i >= 0; i--) me.squads[i].Dismiss(); foreach (Unit u in me.units) if (u.on) me.Off(u); }
 
         // ------------------------------------------------------------ OYUNCU
-        private static float ArMax => NHLootSystem.Bag.Armor; private Vector3 PlayerChest => player.WorldPos + Vector3.up * (player.Vehicle != null ? .9f : player.Crouched ? .7f : 1.15f);
+        /// <summary>Taban can ve herkese verilen hafif yelek; implantlar canı, giyim zırhı bunun üstüne ekler. DolmaBekle: hasarsız geçen süre.</summary>
+        private const float CanTaban = 150, ZirhTaban = 50, DolmaBekle = 4;
+        public static float CanMax => CanTaban + NHSiber.Get(NHStat.Can); private static float ArMax => ZirhTaban + NHLootSystem.Bag.Armor; private Vector3 PlayerChest => player.WorldPos + Vector3.up * (player.Vehicle != null ? .9f : player.Crouched ? .7f : 1.15f);
         private static float Absorb(ref float armor, float dmg) { float a = Mathf.Min(armor, dmg * .65f); armor -= a; return dmg - a; }
         private void HurtPlayer(float dmg, Vector3 from)
         {
-            if (downT > 0 || dmg <= 0) return; if (player.Siyriliyor) dmg *= .2f; NHHis.Titre(Mathf.Clamp(dmg * .03f, .2f, .8f), .3f, .16f); if (player.Vehicle != null && player.Vehicle.kind != NHVehicle.Kind.Bike) dmg *= .45f; hp -= Absorb(ref ar, dmg); calm = 0; food = 0; hurt = Mathf.Min(1, hurt + .25f + dmg * .015f); player.Kick(Mathf.Min(2.5f, dmg * .12f)); Vector3 d = from - player.WorldPos; hitAng = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; if (hp > 0) return;
+            if (downT > 0 || dmg <= 0) return; if (player.Siyriliyor) dmg *= .2f; NHHis.Titre(Mathf.Clamp(dmg * .03f, .2f, .8f), .3f, .16f); if (player.Vehicle != null && player.Vehicle.kind != NHVehicle.Kind.Bike) dmg *= .45f; hp -= Absorb(ref ar, dmg); calm = 0; food = 0; hurt = Mathf.Min(1, hurt + .25f + dmg * .015f); player.Kick(Mathf.Min(2.5f, dmg * .12f)); Vector3 d = from - player.WorldPos; hitAng = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; if (hp > 0) return; if (NHSiber.OlumdenDon()) { hp = CanMax * .5f; ar = ArMax; NHHud.Toast("İkinci Kalp devrede"); return; }
             hp = 0; downT = 1.6f; player.Frozen = true; if (player.Vehicle == null && player.Rig != null) player.Rig.Oyna("Dusme", 1.7f, .1f, .2f); NHHud.Toast("Işıklar söndü..."); NHAudio.Play(NHAudio.Sfx.Crash, .7f, .5f); PlayerDown?.Invoke();
         }
         private void Vitals(float dt)
         {
             Vector3 p = player.WorldPos, v = (p - pLast) / dt; pLast = p; if (v.sqrMagnitude > 90 * 90) v = Vector3.zero; pVel = Vector3.Lerp(pVel, v, 1 - Mathf.Exp(-8 * dt)); hurt = Mathf.MoveTowards(hurt, 0, dt * 1.4f); calm += dt;
-            if (downT > 0) { if ((downT -= dt) <= 0) Hospital(); return; } if (food > 0) { float k = Mathf.Min(food, 7 * dt); food -= k; hp = Mathf.Min(100, hp + k); } if (calm > 7 && hp < 40) hp = Mathf.Min(40, hp + 4 * dt); ar = calm > 9 ? Mathf.MoveTowards(ar, ArMax, 5 * dt) : Mathf.Min(ar, ArMax);
+            if (downT > 0) { if ((downT -= dt) <= 0) Hospital(); return; } if (food > 0) { float k = Mathf.Min(food, 7 * dt); food -= k; hp = Mathf.Min(CanMax, hp + k); } if (calm > DolmaBekle) hp = Mathf.Min(CanMax, hp + 35 * dt); hp = Mathf.Min(hp, CanMax); ar = calm > DolmaBekle ? Mathf.MoveTowards(ar, ArMax, 20 * dt) : Mathf.Min(ar, ArMax);
         }
         private void Hospital()
         {
-            downT = 0; hp = 60; ar = food = hurt = 0; calm = 99; player.Frozen = false; ClearAll(); Vector3 p = player.WorldPos, to = p; float b = 1e12f; foreach (NHVenues.Venue v in NHVenues.All) if (v.type == NHVenueType.Hospital) { float q = (v.c - new Vector2(p.x, p.z)).sqrMagnitude; if (q < b) { b = q; to = new Vector3(v.c.x, 0, v.c.y); } }
+            downT = 0; hp = CanMax; ar = food = hurt = 0; calm = 99; player.Frozen = false; ClearAll(); Vector3 p = player.WorldPos, to = p; float b = 1e12f; foreach (NHVenues.Venue v in NHVenues.All) if (v.type == NHVenueType.Hospital) { float q = (v.c - new Vector2(p.x, p.z)).sqrMagnitude; if (q < b) { b = q; to = new Vector3(v.c.x, 0, v.c.y); } }
             long fee = System.Math.Min(NHSave.Money, 2500); if (fee > 0) NHSave.Pay(fee); if (b < 1e11f) hud.onTravel?.Invoke(to); NHHud.Toast("Hastanede uyandın. Fatura: " + NHSave.TL(fee));
         }
 
@@ -304,9 +306,9 @@ namespace NeonHorizon
             {
                 if (!u.on || u.st != St.FarkEt && u.showHp <= 0) continue; Vector3 s = cam.WorldToScreenPoint(u.pos + Vector3.up * (2.1f - .6f * u.low)); if (s.z < .5f || s.z > 60) continue; float x = s.x / k, y = 1080 - s.y / k; if (u.st == St.FarkEt) hud.Text(new Rect(x - 30, y - 40, 60, 40), "!", hud.Center, new Color(1, .3f, .25f)); if (u.showHp <= 0) continue; float al = Mathf.Clamp01(u.showHp); hud.Box(new Rect(x - 32, y, 64, 6), new Color(0, 0, 0, .6f * al)); hud.Box(new Rect(x - 31, y + 1, 62 * Mathf.Clamp01(u.hp / u.hpMax), 4), new Color(1, .2f, .3f, al)); if (u.ar > 0) hud.Box(new Rect(x - 31, y - 3, 62 * Mathf.Clamp01(u.ar / 100), 2), new Color(.3f, .8f, 1, al));
             }
-            float max = ArMax; if ((hp < 99.5f || max > 0 || calm < 12) && (player.social == null || !player.social.Open))
+            float max = ArMax, cm = CanMax; if ((hp < cm - .5f || max > 0 || calm < 12) && (player.social == null || !player.social.Open))
             {
-                int h = Mathf.CeilToInt(hp), a = Mathf.RoundToInt(ar); if (h != hpShown) { hpShown = h; hpText = h.ToString(); } if (a != arShown) { arShown = a; arText = a.ToString(); } Rect r = new Rect(28, 984, 300, max > 0 ? 62 : 36); hud.Box(r, NHHud.Bg); hud.Box(new Rect(r.x, r.y, 4, r.height), NHHud.Mg); hud.Box(new Rect(r.x + 16, r.y + 12, 210, 12), new Color(1, 1, 1, .12f)); hud.Box(new Rect(r.x + 16, r.y + 12, 2.1f * Mathf.Min(100, hp + food), 12), new Color(1, .5f, .6f, .4f)); hud.Box(new Rect(r.x + 16, r.y + 12, 2.1f * hp, 12), hp < 30 ? new Color(1, .15f, .2f) : new Color(1, .3f, .45f)); hud.Text(new Rect(r.x + 236, r.y + 4, 60, 28), hpText, hud.Mid, Color.white);
+                int h = Mathf.CeilToInt(hp), a = Mathf.RoundToInt(ar); if (h != hpShown) { hpShown = h; hpText = h.ToString(); } if (a != arShown) { arShown = a; arText = a.ToString(); } Rect r = new Rect(28, 984, 300, max > 0 ? 62 : 36); hud.Box(r, NHHud.Bg); hud.Box(new Rect(r.x, r.y, 4, r.height), NHHud.Mg); hud.Box(new Rect(r.x + 16, r.y + 12, 210, 12), new Color(1, 1, 1, .12f)); hud.Box(new Rect(r.x + 16, r.y + 12, 210 * Mathf.Min(1, (hp + food) / cm), 12), new Color(1, .5f, .6f, .4f)); hud.Box(new Rect(r.x + 16, r.y + 12, 210 * Mathf.Clamp01(hp / cm), 12), hp < cm * .3f ? new Color(1, .15f, .2f) : new Color(1, .3f, .45f)); hud.Text(new Rect(r.x + 236, r.y + 4, 60, 28), hpText, hud.Mid, Color.white);
                 if (max > 0) { hud.Box(new Rect(r.x + 16, r.y + 40, 210, 8), new Color(1, 1, 1, .12f)); hud.Box(new Rect(r.x + 16, r.y + 40, 210 * Mathf.Clamp01(ar / max), 8), NHHud.Cy); hud.Text(new Rect(r.x + 236, r.y + 30, 60, 28), arText, hud.Small, NHHud.Cy); }
             }
             GUI.matrix = m;

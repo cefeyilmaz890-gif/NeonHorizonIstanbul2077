@@ -30,7 +30,7 @@ namespace NeonHorizon
             public readonly List<Vector4> t = new List<Vector4>();
             public readonly List<Vector2> uv = new List<Vector2>();
             public readonly List<Color32> c = new List<Color32>();
-            public readonly List<int> i = new List<int>();
+            public readonly List<int> i = new List<int>(); public long boy;
         }
         public readonly Sub[] subs = new Sub[(int)NHMat.Count]; public List<NHPark> park;   // ağa işlenen, sonradan binilebilen arabalar
         /// <summary>Yerel -> üretim dönüşümü (Push ile değişir).</summary>
@@ -75,13 +75,13 @@ namespace NeonHorizon
         /// <summary>Paletli kutu; c merkez.</summary>
         public void Box(NHMat m, Vector3 c, Vector3 size, NHCol col, bool bottom = false)
         {
-            Vector2 p = Pal(col); Box(m, c, size, (w, h) => p, p, bottom);
+            Vector2 p = Pal(col); Kutu(m, c, size, p, p, p, p, bottom);
         }
-        public void Box(NHMat m, Vector3 c, Vector3 size, System.Func<float, float, Vector2> uv, Vector2 uv0, bool bottom = false)
+        public void Box(NHMat m, Vector3 c, Vector3 size, System.Func<float, float, Vector2> uv, Vector2 uv0, bool bottom = false) => Kutu(m, c, size, uv0, uv(size.x, size.y), uv(size.z, size.y), uv(size.x, size.z), bottom);
+        private void Kutu(NHMat m, Vector3 c, Vector3 size, Vector2 uv0, Vector2 f, Vector2 g, Vector2 t, bool bottom)
         {
             float x = size.x * .5f, y = size.y * .5f, z = size.z * .5f;
             Vector3 P(float a, float b, float d) => new Vector3(c.x + a * x, c.y + b * y, c.z + d * z);
-            Vector2 f = uv(size.x, size.y), g = uv(size.z, size.y), t = uv(size.x, size.z);
             Quad(m, P(-1, -1, -1), P(-1, 1, -1), P(1, 1, -1), P(1, -1, -1), uv0, f);
             Quad(m, P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1), P(-1, -1, 1), uv0, f);
             Quad(m, P(1, -1, -1), P(1, 1, -1), P(1, 1, 1), P(1, -1, 1), uv0, g);
@@ -122,6 +122,21 @@ namespace NeonHorizon
             Vector2[] p = new Vector2[rings + 1];
             for (int i = 0; i <= rings; i++) { float a = -Mathf.PI * .5f + Mathf.PI * i / rings; p[i] = new Vector2(Mathf.Max(0.001f, Mathf.Cos(a)) * r.x, Mathf.Sin(a) * r.y); }
             Lathe(m, c, p, seg, col, 1f, r.z / r.x);
+        }
+
+        /// <summary>Yuvarlatılmış kesitli, uçlara doğru incelen kavisli parça (tampon, etek, rüzgarlık). boyuna: false x, true z boyunca uzanır. yay: uçların derinlikte geri kaçması (işaretli), kalk: uçların yükselmesi, ince: uçta incelme oranı.</summary>
+        public void Kavis(NHMat m, Vector3 c, float en, float boy, float der, float yay, float kalk, float ince, NHCol col, bool boyuna = false)
+        {
+            const int N = 14, R = 16; Sub s = Get(m); Vector2 uv = Pal(col); int st = s.v.Count; Vector3 T(float u, float y, float d) => boyuna ? new Vector3(d, y, u) : new Vector3(u, y, d); Vector3 ek = T(1, 0, 0); Vector3[] p = new Vector3[(N + 1) * (R + 1)], n = new Vector3[p.Length];
+            for (int i = 0; i <= N; i++)
+            {
+                float t = -1 + 2f * i / N, t2 = t * t, k = 1 - ince * t2 * t2, h = boy * .5f * k, d = der * .5f * k;
+                for (int j = 0; j <= R; j++) { float a = j * Mathf.PI * 2 / R, x = Mathf.Cos(a), y = Mathf.Sin(a), sx = Mathf.Sign(x) * Mathf.Pow(Mathf.Abs(x), .55f), sy = Mathf.Sign(y) * Mathf.Pow(Mathf.Abs(y), .55f); p[i * (R + 1) + j] = c + T(t * en * .5f, kalk * t2 + sy * h, -yay * t2 + sx * d); n[i * (R + 1) + j] = T(0, Mathf.Sign(y) * Mathf.Pow(Mathf.Abs(y), 1.45f) / Mathf.Max(h, .001f), Mathf.Sign(x) * Mathf.Pow(Mathf.Abs(x), 1.45f) / Mathf.Max(d, .001f)).normalized; }
+            }
+            for (int q = 0; q < p.Length; q++) Vert(s, p[q], n[q], uv, ek, W);
+            void Uc(int i0, int i1, int i2, Vector3 q0, Vector3 q1, Vector3 q2, Vector3 yon) { bool ters = Vector3.Dot(Vector3.Cross(q1 - q0, q2 - q0), yon) < 0; s.i.Add(i0); s.i.Add(ters ? i2 : i1); s.i.Add(ters ? i1 : i2); }
+            for (int i = 0; i < N; i++) for (int j = 0; j < R; j++) { int a = i * (R + 1) + j, b = a + R + 1; Vector3 y = n[a] + n[a + 1]; Uc(st + a, st + b, st + b + 1, p[a], p[b], p[b + 1], y); Uc(st + a, st + b + 1, st + a + 1, p[a], p[b + 1], p[a + 1], y); }
+            foreach (int i in new[] { 0, N }) { Vector3 yon = i == 0 ? -ek : ek, o = c + T((i == 0 ? -.5f : .5f) * en, kalk, -yay); int v0 = Vert(s, o, yon, uv, Vector3.up, W); for (int j = 0; j <= R; j++) Vert(s, p[i * (R + 1) + j], yon, uv, Vector3.up, W); for (int j = 0; j < R; j++) Uc(v0, v0 + 1 + j, v0 + 2 + j, o, p[i * (R + 1) + j], p[i * (R + 1) + j + 1], yon); }
         }
 
         /// <summary>İki nokta arası kiriş/kablo.</summary>

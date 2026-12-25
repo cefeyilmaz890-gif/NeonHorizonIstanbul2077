@@ -53,7 +53,7 @@ namespace NeonHorizon
             {
                 Mesh m = f.sharedMesh; if (m == null) continue; if (!ham.TryGetValue(f, out Vector3[] o)) { if (!m.isReadable) continue; if (!own.Contains(m)) { m = Instantiate(m); own.Add(m); f.sharedMesh = m; } ham[f] = o = m.vertices; }
                 Vector3[] v = m.vertices; bool deg = false; for (int i = 0; i < v.Length; i++) { Vector3 u = v[i] - yuz; u.y *= .75f; float q = u.magnitude / R; if (q >= 1) continue; Vector3 a = o[i]; float s = Mathf.Sin(a.x * 17.3f + a.y * 23.1f) * Mathf.Sin(a.z * 19.7f + a.y * 11.9f), w = (1 - q * q) * derin * (.8f + .45f * s); Vector3 n = v[i] + d * w + Vector3.up * (s * w * .35f), e = n - a; if (e.sqrMagnitude > .2f) n = a + e.normalized * .447f; v[i] = n; deg = true; }
-                if (deg) { m.vertices = v; m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds(); }
+                if (deg) { m.vertices = v; m.RecalculateNormals(); m.RecalculateBounds(); }   // teğetler ezikte neredeyse değişmez, yeniden hesabı 5-9 ms takılma yapıyordu
             }
         }
         private void MotorDumani(float dt) { if (buhar == null) { buhar = Fx("Motor_Dumani", new Vector3(.8f, .1f, .5f), new Vector2(.9f, 1.8f), new Vector2(.35f, .7f), 3.2f, Color.grey, 1.5f, 0, 90, false); buhar.transform.localPosition = new Vector3(0, .95f, half.z - .6f); } ParticleSystem.MainModule m = buhar.main; m.startColor = Color.Lerp(new Color(.5f, .5f, .52f), new Color(.10f, .10f, .11f), (Hasar - 55) / 40) * (1f - .7f * NHAtmosphere.Night); ParticleSystem.EmissionModule e = buhar.emission; e.rateOverTime = Mathf.Lerp(6, 34, (Hasar - 45) / 55); }

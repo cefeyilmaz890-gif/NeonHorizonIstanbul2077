@@ -28,6 +28,13 @@ namespace NeonHorizon
             if (ger == null) return; float M = NHSettings.Master * NHSettings.Music; To(ger[0], M * .8f * Mathf.Clamp01(gerilim * 2.2f), dt); To(ger[1], M * .85f * Mathf.Clamp01((gerilim - .42f) * 2.4f), dt);
         }
         public string NextTrack() { track = (track + 1) % 3; trackT = 0; mus.Stop(); Want(track); return NHSynth.Titles[track]; }
+        private AudioClip dolan; private int dolanNo = -1, dolanYer;
+        /// <summary>Şarkıyı karelere bölerek sese yazar (karede 4 saniyelik parça); hepsini birden yazmak 15 ms takılma yapıyordu.</summary>
+        private bool Dolan(int t, float[] d)
+        {
+            if (dolanNo != t || dolan == null) { dolan = AudioClip.Create(NHSynth.Titles[t], d.Length / 2, 2, NHSynth.SR, false); dolanNo = t; dolanYer = 0; return false; }
+            int n = Mathf.Min(NHSynth.SR * 8, d.Length - dolanYer); if (n > 0) { dolan.SetData(new System.ReadOnlySpan<float>(d, dolanYer, n), dolanYer / 2); dolanYer += n; } if (dolanYer < d.Length) return false; music[t] = dolan; dolan = null; dolanNo = -1; return true;
+        }
         private void Want(int t) { if (music[t] == null && mj[t] == null) mj[t] = Task.Run(() => NHSynth.Music(t)); }
         private void OnDestroy() { if (me == this) me = null; foreach (AudioClip c in sfx) if (c != null) Destroy(c); foreach (AudioClip c in music) if (c != null) Destroy(c); foreach (AudioClip c in engine) if (c != null) Destroy(c); }
 
@@ -41,7 +48,7 @@ namespace NeonHorizon
         private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHAudio");
         public void Tick(float dt)
         { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
-            if (sj != null && sj.IsCompleted) { if (sj.IsFaulted) { Debug.LogException(sj.Exception); sj = null; } else Loops(); } for (int i = 0; i < 3; i++) if (mj[i] != null && mj[i].IsCompleted) { if (!mj[i].IsFaulted) music[i] = Clip(NHSynth.Titles[i], mj[i].Result, 2); else Debug.LogException(mj[i].Exception); mj[i] = null; }
+            if (sj != null && sj.IsCompleted) { if (sj.IsFaulted) { Debug.LogException(sj.Exception); sj = null; } else Loops(); } for (int i = 0; i < 3; i++) if (mj[i] != null && mj[i].IsCompleted) { if (mj[i].IsFaulted) { Debug.LogException(mj[i].Exception); mj[i] = null; continue; } if (Dolan(i, mj[i].Result)) mj[i] = null; break; }
             GerilimTick(dt); float M = NHSettings.Master, S = M * NHSettings.Sfx; if (music[track] != null) { if (!mus.isPlaying) { mus.clip = music[track]; mus.time = 0; mus.Play(); trackT = 0; } trackT += dt; float len = music[track].length; if (trackT > len - 4f) { Want((track + 1) % 3); if (music[(track + 1) % 3] != null && trackT > len - .3f) { track = (track + 1) % 3; mus.Stop(); } } To(mus, M * NHSettings.Music * (ger == null ? 1 : 1 - .96f * Mathf.Clamp01(gerilim * 2.5f)) * (player != null && player.Vehicle == null && !Quiet ? Mathf.Lerp(.62f, 1.5f, NHLife.ClubNear) : .9f) * Mathf.Clamp01(Mathf.Min(trackT, len - trackT) * .5f + .02f), dt); }
             if (!ready) return; if (Quiet || player == null) { foreach (AudioSource a in new[] { city, sea, rain, eng, skid }) To(a, 0, dt * 2); foreach (AudioSource a in cars) To(a, 0, dt * 2); return; }
             Vector3 p = player.WorldPos; float coast = NHWorld.Sample(NHWorld.Coast, p.x, p.z), dens = NHWorld.Sample(NHWorld.Density, p.x, p.z), high = Mathf.Clamp01(1.2f - (p.y - NHWorld.HeightAt(p.x, p.z)) / 120f); To(city, S * (.10f + .38f * Mathf.Clamp01(dens)) * high, dt); To(sea, S * .55f * Mathf.Clamp01(1f - coast / 130f), dt); To(rain, S * .20f * atmo.RainAmount, dt);

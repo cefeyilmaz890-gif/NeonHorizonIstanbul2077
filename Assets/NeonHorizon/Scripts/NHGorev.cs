@@ -43,7 +43,7 @@ namespace NeonHorizon
         private void Isaretle(Vector3 p) { Hedef = p; isaret.gameObject.SetActive(true); isaret.position = p; map.SetTarget(Duz(p)); }
         private void Temizle() { if (veren != null) Object.Destroy(veren.gameObject); veren = null; if (kedi != null) Object.Destroy(kedi); kedi = null; if (Cete != null && !Cete.over) Cete.Dismiss(); Cete = null; if (Calinan != null && Calinan != pl.Vehicle) Object.Destroy(Calinan.gameObject); Calinan = null; dogdu = YolcuBindi = false; Durum = Asama.Yok; isaret.gameObject.SetActive(false); map.ClearTarget(); }
         public void Birak(string ne) { Temizle(); Su = null; if (ne != "") NHHud.Toast(ne); }
-        private void Veren(Vector3 p, float yaw) { if (veren == null) veren = NHModels.MakeHuman(NHModels.Street(3 + no * 5), kok); veren.gameObject.SetActive(true); veren.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); }
+        private void Veren(Vector3 p, float yaw) { if (veren == null) { int m = NHKim.Model(Su.veren, no); veren = NHModels.MakeHuman(m < 0 ? NHModels.Street(3 + no * 5) : m, kok); } veren.gameObject.SetActive(true); veren.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); }
 
         private void Konus()
         {

@@ -43,14 +43,15 @@ namespace NeonHorizon
         private static bool TreeOk(float x, float z) => NHWorld.CoverAt(x, z) == 3 && NHWorld.Sample(NHWorld.Coast, x, z) > 12f && NHWorld.Sample(NHWorld.MajorDist, x, z) > 4f && !NHWorld.InReserve(x, z, 8f);
 
         // ------------------------------------------------------------ YAKIN LOD
+        private static readonly Unity.Profiling.ProfilerMarker[] asama = System.Array.ConvertAll(new[] { "Arazi", "Ortu", "Yol", "Bina", "Dekor", "Yesil", "Paket" }, x => new Unity.Profiling.ProfilerMarker("NH U" + x)); public static Unity.Profiling.ProfilerMarker.AutoScope Olc(int k) => asama[k].Auto();
         public static NHChunkData BuildNear(int cx, int cz)
         {
-            NHChunkData d = new NHChunkData { cx = cx, cz = cz }; d.main.havuz = 0; d.props.havuz = (int)NHMat.Count; d.Terrain(d.main, NHMat.Terrain, 1, true); if (!d.hasLand) return d;
-            d.Drape(0, NHMat.Street, NHWorld.StreetY, true); d.Drape(1, NHMat.Pave, NHWorld.PadY, true); d.Drape(2, NHMat.Street, NHWorld.StreetY - .02f, true); d.Drape(3, NHMat.Paint, .1f, false); d.CurbLines();
-            foreach (NHWorld.Edge e in d.Roads()) { if (e.bridge) d.Bridge(d.main, e, true); d.Paint(e); if (NHPazar.Var(e)) { for (float t = e.ta + 9; t < e.len - e.tb - 5; t += 13) { Vector3 q = d.On(e, t, 0, 3.1f); if (d.Mine(q.x, q.z)) d.lights.Add(new L { p = q, c = new Color(1f, .82f, .58f), r = 12, i = 2.2f }); } continue; } d.Furniture(e); d.Refuj(e); d.Babalar(e); d.Oklar(e); }
-            d.Signals(); for (int b = NHWorld.Bld0[d.C]; b < NHWorld.Bld0[d.C + 1]; b++) NHCity.Near(d.main, d.props, d.col, d.lights, b);
-            for (int i = 0; i < NHWorld.Decors.Length; i++) { NHWorld.Dec q = NHWorld.Decors[i]; if (!d.Mine(q.c.x, q.c.y)) continue; if (q.kind == 5) d.Industry(q, i); else if (q.kind >= 8) d.Peyzaj(q, i); else if (q.kind >= 6) d.Pitch(q); else d.Decor(q, i); }
-            d.Green(); d.CoastProps(); return d;
+            NHChunkData d = new NHChunkData { cx = cx, cz = cz }; d.main.havuz = 0; d.props.havuz = (int)NHMat.Count; using (Olc(0)) d.Terrain(d.main, NHMat.Terrain, 1, true); if (!d.hasLand) return d;
+            using (Olc(1)) { d.Drape(0, NHMat.Street, NHWorld.StreetY, true); d.Drape(1, NHMat.Pave, NHWorld.PadY, true); d.Drape(2, NHMat.Street, NHWorld.StreetY - .02f, true); d.Drape(3, NHMat.Paint, .1f, false); d.CurbLines(); }
+            using (Olc(2)) foreach (NHWorld.Edge e in d.Roads()) { if (e.bridge) d.Bridge(d.main, e, true); d.Paint(e); if (NHPazar.Var(e)) { for (float t = e.ta + 9; t < e.len - e.tb - 5; t += 13) { Vector3 q = d.On(e, t, 0, 3.1f); if (d.Mine(q.x, q.z)) d.lights.Add(new L { p = q, c = new Color(1f, .82f, .58f), r = 12, i = 2.2f }); } continue; } d.Furniture(e); d.Refuj(e); d.Babalar(e); d.Oklar(e); }
+            d.Signals(); using (Olc(3)) for (int b = NHWorld.Bld0[d.C]; b < NHWorld.Bld0[d.C + 1]; b++) NHCity.Near(d.main, d.props, d.col, d.lights, b);
+            using (Olc(4)) for (int i = 0; i < NHWorld.Decors.Length; i++) { NHWorld.Dec q = NHWorld.Decors[i]; if (!d.Mine(q.c.x, q.c.y)) continue; if (q.kind == 5) d.Industry(q, i); else if (q.kind >= 8) d.Peyzaj(q, i); else if (q.kind >= 6) d.Pitch(q); else d.Decor(q, i); }
+            using (Olc(5)) { d.Green(); d.CoastProps(); } return d;
         }
 
         // ------------------------------------------------------------ ARAZİYE ÖRTÜLEN KATMAN
@@ -152,7 +153,7 @@ namespace NeonHorizon
         /// <summary>Nokta başka bir (köprü olmayan) yolun üstünde mi?</summary>
         private bool Busy(NHWorld.Edge self, Vector3 p)
         {
-            foreach (NHWorld.Edge e in Roads()) { if (e == self || e.bridge || e.cls == 6) continue; float w = e.w * .5f + .7f; for (int k = 0; k < e.p.Length - 1; k++) { Vector3 a = e.p[k], b = e.p[k + 1]; float dx = b.x - a.x, dz = b.z - a.z, t = Mathf.Clamp01(((p.x - a.x) * dx + (p.z - a.z) * dz) / Mathf.Max(1e-4f, dx * dx + dz * dz)), ex = a.x + dx * t - p.x, ez = a.z + dz * t - p.z; if (ex * ex + ez * ez < w * w) return true; } }
+            List<int> yl = NHWorld.ChunkEdges[C]; if (yl != null) foreach (int yi in yl) { NHWorld.Edge e = NHWorld.Edges[yi]; if (e == self || e.bridge || e.cls == 6) continue; float w = e.w * .5f + .7f; for (int k = 0; k < e.p.Length - 1; k++) { Vector3 a = e.p[k], b = e.p[k + 1]; float dx = b.x - a.x, dz = b.z - a.z, t = Mathf.Clamp01(((p.x - a.x) * dx + (p.z - a.z) * dz) / Mathf.Max(1e-4f, dx * dx + dz * dz)), ex = a.x + dx * t - p.x, ez = a.z + dz * t - p.z; if (ex * ex + ez * ez < w * w) return true; } }
             return false;
         }
         public static bool InBld(float x, float z, float margin)

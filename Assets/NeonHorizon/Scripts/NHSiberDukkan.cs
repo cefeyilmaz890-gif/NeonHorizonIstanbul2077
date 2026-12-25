@@ -5,17 +5,17 @@ namespace NeonHorizon
     /// <summary>Beş Çipçi: yer, fiyat, uzmanlık ve konuşma.</summary>
     public class NHCipci
     {
-        public int no, variant, enCok; public string ad, yer, ipucu, ilk, parasiz, dolu, yuksek; public string[] gel, takti, soktu, sohbet; public Vector2 km; public float kat; public NHYuva[] uzman; public NHCol isik, zemin; public bool tekne;
+        public int no, variant, enCok; public string yol, ad, yer, ipucu, ilk, parasiz, dolu, yuksek; public string[] gel, takti, soktu, sohbet; public Vector2 km; public float kat; public NHYuva[] uzman; public NHCol isik, zemin; public bool tekne;
         /// <summary>km: harita koordinatı; tezgâh en yakın kaldırıma kurulur.</summary>
         public static readonly NHCipci[] Hepsi =
         {
-            new NHCipci { no = 0, variant = 7, enCok = 3, ad = "Bobin Nazmi", yer = "Kadıköy, pasajın dibi", ipucu = "[E] Bobin Nazmi'ye görün", km = new Vector2(3.30f, 5.50f), kat = 1f, uzman = new[] { NHYuva.Isletim, NHYuva.Beyin }, isik = NHCol.Amber, zemin = NHCol.WoodDark,
+            new NHCipci { no = 0, variant = 7, enCok = 3, ad = "Bobin Nazmi", yer = "Kadıköy, pasajın dibi", ipucu = "[E] Bobin Nazmi'ye görün", km = new Vector2(2.4073f, 3.5591f), kat = 1f, uzman = new[] { NHYuva.Isletim, NHYuva.Beyin }, isik = NHCol.Amber, zemin = NHCol.WoodDark,
                 ilk = "Gel evladım, dikkat et, oradaki radyo çalışıyor. Ben kırk sene radyo tamir ettim. İnsan da radyo gibidir: önce toz alırsın, sonra sesi açılır.",
                 gel = new[] { "Hoş geldin. Lehim kokusu dokunmaz inşallah.", "Yine mi sen? Çay demledim, otur, fişini de çıkarma.", "Kafanda cızırtı var mı? Yoksa radyodandır." },
                 takti = new[] { "Oldu. Üç gün deterjan değdirme, bir de mıknatıstan uzak dur.", "Bak, temiz iş. İçinde bir vida arttı ama o benimdir." }, soktu = new[] { "Çıkardım. Poşete koydum, buzdolabına koyma.", "Yerinde yeller esecek biraz. Alışırsın." },
                 sohbet = new[] { "Eskiden parazit dinlerdik, Moskova çıkardı. Şimdi parazit yok, ama kimse kimseyi de duymuyor.", "Holding malı takan çok. Abonelik bitince kolunu kaldıramıyor adam. Benim işimde abonelik yok, dua var.", "Hanım \"bırak şu işi\" diyor. Bırakırsam kim tamir edecek hanımın işitme cihazını?" },
                 parasiz = "Evladım bu para radyonun düğmesini almaz.", dolu = "Dolusun. Bir prize kaç fiş takılır? Sen de prizsin.", yuksek = "O kademe bana gelmez, gelse de elim titrer. Bağdat'a sor." },
-            new NHCipci { no = 1, variant = 8, enCok = 4, ad = "İğne Suna", yer = "Moda, dövme atölyesi", ipucu = "[E] İğne Suna'nın koltuğuna otur", km = new Vector2(2.75f, 4.35f), kat = 1.1f, uzman = new[] { NHYuva.Deri, NHYuva.Goz }, isik = NHCol.Magenta, zemin = NHCol.Purple,
+            new NHCipci { no = 1, variant = 8, enCok = 4, ad = "İğne Suna", yer = "Moda, dövme atölyesi", ipucu = "[E] İğne Suna'nın koltuğuna otur", km = new Vector2(2.3402f, 2.8763f), kat = 1.1f, uzman = new[] { NHYuva.Deri, NHYuva.Goz }, isik = NHCol.Magenta, zemin = NHCol.Purple,
                 ilk = "Selam. Dövme mi, göz mü, yoksa ikisinin ortası mı? Acımaz demem. Acır. Ama hikâyesi olur.",
                 gel = new[] { "Geç otur. Kedi kalkmaz, sen yanına sığ.", "Yine geldin, demek ilki güzel olmuş.", "Müziği sen seç, iğneyi ben." },
                 takti = new[] { "Aynaya bak. Hayır, gülerek bak, ışığı öyle oturuyor.", "Bitti. Güneşe çıkarma, eski sevgiline göster." }, soktu = new[] { "Söktüm. İster misin izini kapatayım, yoksa hatıra mı kalsın?", "Pişmanlık da deriye dahil, merak etme." },
@@ -27,7 +27,7 @@ namespace NeonHorizon
                 takti = new[] { "Tamamdır. Bin kilometrede bir getir, yağına bakarız.", "Vurdum bir punto, fil assan kopmaz." }, soktu = new[] { "Söktük. Hurdacıya verme, ben alırım.", "Hafifledin birader, tartıya çık sevin." },
                 sohbet = new[] { "Fabrika kol takıyor işçiye, işten çıkarınca geri istiyor. Ben takarım, geri istemem. Helal kol.", "Geçen biri geldi, bacağı arabadan hızlı. Ehliyet sordular adama.", "Oğlan mühendis olacak. \"Baba kaynak yapma, lazer var\" diyor. Lazerin eli nasırlı mı?" },
                 parasiz = "Birader veresiye defterini kapattım, yenisi de doldu.", dolu = "Şasi kaldırmaz. Yükü azaltacağız.", yuksek = "O malın kutusunu bile açtırmazlar bana. Üç kademe, namusumuzla." },
-            new NHCipci { no = 3, variant = 27, enCok = 5, ad = "Op. Dr. Levent Sezen", yer = "Bağdat Caddesi, klinik", ipucu = "[E] Dr. Levent Sezen'in kliniği", km = new Vector2(5.95f, 4.72f), kat = 1.35f, uzman = new[] { NHYuva.Govde, NHYuva.Beyin }, isik = NHCol.ColdWhite, zemin = NHCol.White,
+            new NHCipci { no = 3, variant = 27, enCok = 5, ad = "Op. Dr. Levent Sezen", yer = "Bağdat Caddesi, klinik", ipucu = "[E] Dr. Levent Sezen'in kliniği", km = new Vector2(5.75f, 1.40f), yol = "Bağdat Cad", kat = 1.35f, uzman = new[] { NHYuva.Govde, NHYuva.Beyin }, isik = NHCol.ColdWhite, zemin = NHCol.White,
                 ilk = "Hoş geldiniz. Randevunuz yok, görüyorum. Sorun değil, bakışlarınızda bir aciliyet var. Ayakkabılara galoş rica edeyim.",
                 gel = new[] { "Tekrar hoş geldiniz. Cildiniz dinlenmiş, implantınız değil.", "Suyunuzu nasıl alırsınız? Maden suyu, limon, sessizlik.", "Lütfen rahat olun. Faturayı en sona bırakıyoruz." },
                 takti = new[] { "Kusursuz. Arkadaşlarınıza benden söz edebilirsiniz, fiyattan etmeyin.", "İşlem tamam. Üç gün spor yok, cadde yürüyüşü serbest." }, soktu = new[] { "Çıkardık. Hijyenik kutusu size hediyemiz.", "Sade bir tercih. Saygı duyuyorum, anlamıyorum." },

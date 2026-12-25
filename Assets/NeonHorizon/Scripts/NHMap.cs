@@ -9,8 +9,8 @@ namespace NeonHorizon
     public class NHMap : MonoBehaviour
     {
         public struct Poi { public string name; public Vector2 p; public int icon, cat; public bool gir; }
-        public static readonly string[] Cats = { "Simge Yapılar", "Şirketler", "Marina ve İskeleler", "Camiler", "Araçların", "Yeme İçme ve Eğlence", "Alışveriş ve Oto", "Kamu Hizmetleri", "Toplu Taşıma", "İşaretlerin" };
-        public readonly bool[] show = { true, true, true, true, true, true, true, true, true, true }; public readonly List<Poi> pois = new List<Poi>();
+        public static readonly string[] Cats = { "Simge Yapılar", "Şirketler", "Marina ve İskeleler", "Camiler", "Araçların", "Yeme İçme ve Eğlence", "Alışveriş ve Oto", "Kamu Hizmetleri", "Toplu Taşıma", "İşaretlerin", "Çipçiler (Ripper Doktor)" };
+        public readonly bool[] show = { true, true, true, true, true, true, true, true, true, true, true }; public readonly List<Poi> pois = new List<Poi>();
         public NHPlayer player; public bool HasTarget { get; private set; } public Vector2 Target { get; private set; } public float RouteLength { get; private set; }
         private const int TS = 512; private const float TM = 500f; private const int BS = 4096; private Texture2D baseTex, icons; private Material mat; public RenderTexture Mini { get; private set; } public RenderTexture Full { get; private set; }
         private class Tl { public Texture2D t; public int used; } private readonly Dictionary<int, Tl> tiles = new Dictionary<int, Tl>(); private readonly HashSet<int> pend = new HashSet<int>(); private readonly ConcurrentQueue<KeyValuePair<int, Color32[]>> done = new ConcurrentQueue<KeyValuePair<int, Color32[]>>();
@@ -30,6 +30,27 @@ namespace NeonHorizon
             // İçine girilen odalar ve çay evleri: uzaktan da görünür
             foreach (NHOda.Kapi k in NHOda.Kapilar()) { if (k.tur == NHOda.Tur.Plak || k.tur == NHOda.Tur.Depo) continue; int ic = k.tur == NHOda.Tur.Cami ? 4 : k.tur == NHOda.Tur.Waffle || k.tur == NHOda.Tur.Seker ? 17 : k.tur == NHOda.Tur.Metro ? 7 : 10; int e = pois.FindIndex(q => q.icon == ic && (q.p - k.p).sqrMagnitude < 90 * 90); if (e >= 0) { Poi g = pois[e]; g.gir = true; pois[e] = g; } else pois.Add(new Poi { name = k.ad, p = k.p, icon = ic, cat = ic == 4 ? 3 : 5, gir = true }); }
             foreach (int i in NHKiraat.Yerler()) { NHWorld.Poi q = NHWorld.Pois[i]; pois.Add(new Poi { name = q.name, p = q.p, icon = 16, cat = 5, gir = true }); }
+        }
+
+        // ------------------------------------------------------------ ÇİPÇİLER (siber implant doktorları)
+        private const int CipCat = 10, CipIkon = 32; private Texture2D cipTex;
+        public void CipciEkle(string ad, Vector3 p) => pois.Add(new Poi { name = ad + " (çipçi)", p = Flat(p), icon = CipIkon, cat = CipCat, gir = true });
+        /// <summary>İkon tablosu dolu olduğundan çip simgesi burada çizilir: pembe daire, beyaz çip.</summary>
+        private static Texture2D CipCiz()
+        {
+            const int N = 128; Color32[] c = new Color32[N * N]; Color ic = new Color(.78f, .05f, .42f), be = Color.white;
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+            {
+                float u = Mathf.Abs(x + .5f - 64), v = Mathf.Abs(y + .5f - 64), r = Mathf.Sqrt(u * u + v * v), k = Mathf.Max(u, v), l = Mathf.Min(u, v); bool bacak = k >= 28 && k < 40 && (l < 3 || l > 11 && l < 17), cip = k < 28 && k >= 21 || k < 10 || bacak;
+                Color q = r > 49 ? be : cip ? be : ic; q.a = Mathf.Clamp01(57 - r); c[y * N + x] = q;
+            }
+            Texture2D t = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "NH_CipIkon", wrapMode = TextureWrapMode.Clamp }; t.SetPixels32(c); t.Apply(true, true); return t;
+        }
+        private void Cipciler(float s)
+        {
+            if (!show[CipCat]) return; if (cipTex == null) cipTex = CipCiz(); GL.End(); Tex(cipTex); GL.Begin(GL.QUADS); GL.Color(Color.white); float h = s * .56f;
+            foreach (Poi p in pois) if (p.icon == CipIkon) { Vector2 q = S(p.p); if (!In(q, s)) continue; V(q + new Vector2(-h, h), 0, 0); V(q + new Vector2(-h, -h), 0, 1); V(q + new Vector2(h, -h), 1, 1); V(q + new Vector2(h, h), 1, 0); }
+            GL.End(); Tex(icons); GL.Begin(GL.QUADS);
         }
 
         // ------------------------------------------------------------ OYUNCUNUN İŞARETLERİ (kayıt: x,z;x,z)
@@ -104,7 +125,8 @@ namespace NeonHorizon
             if (mini) Mask(NHHud.MapAlpha);
             if (HasTarget && route.Count > 1) { Tex(Texture2D.whiteTexture); Path(6.2f * ui, new Color(.05f, .02f, .08f, .9f)); Path(4f * ui, new Color(1f, .16f, .62f)); }
             Tex(icons); GL.Begin(GL.QUADS); float s = (mini ? 25f : Mathf.Lerp(40f, 28f, Mathf.InverseLerp(2f, 9f, mpp))) * ui;
-            foreach (Poi p in pois) if (show[p.cat] && (mini || mpp < 6.5f || p.cat < 5 || p.gir || p.icon == 21 || p.icon == 18)) { Vector2 q = S(p.p); if (In(q, s)) Icon(p.icon, q, s * (p.icon == 31 ? .7f : p.name == NHDefne.Dukkan ? 1.4f + .15f * Mathf.Sin(Time.unscaledTime * 3) : 1f), 0); } if (show[4]) foreach (NHVehicle v in NHVehicle.All) if (v != player.Vehicle) { Vector2 q = S(Flat(v.transform.position)); if (In(q, s)) Icon(v.kind == NHVehicle.Kind.Car ? 12 : v.kind == NHVehicle.Kind.Bike ? 13 : 14, q, s * .86f, 0); }
+            foreach (Poi p in pois) if (p.icon != CipIkon && show[p.cat] && (mini || mpp < 6.5f || p.cat < 5 || p.gir || p.icon == 21 || p.icon == 18)) { Vector2 q = S(p.p); if (In(q, s)) Icon(p.icon, q, s * (p.icon == 31 ? .7f : p.name == NHDefne.Dukkan ? 1.4f + .15f * Mathf.Sin(Time.unscaledTime * 3) : 1f), 0); } if (show[4]) foreach (NHVehicle v in NHVehicle.All) if (v != player.Vehicle) { Vector2 q = S(Flat(v.transform.position)); if (In(q, s)) Icon(v.kind == NHVehicle.Kind.Car ? 12 : v.kind == NHVehicle.Kind.Bike ? 13 : 14, q, s * .86f, 0); }
+            Cipciler(s);
             if (NHOlaylar.Etkin != "" && NHOlaylar.Etkin != "Kesinti") { Vector2 q = S(Flat(NHOlaylar.Yer)); if (mini) { Vector2 o = new Vector2(vw, vhgt) * .5f; q = o + Vector2.ClampMagnitude(q - o, vw * .5f - s * .8f); } Icon(1, q - new Vector2(0, s * .45f), s * (1 + .15f * Mathf.Sin(Time.unscaledTime * 6)), 0); }
             if (mini && Time.unscaledTime % .6f < .42f) foreach (Vector3 w in NHPolis.Yerler()) { Vector2 q = S(Flat(w)), o = new Vector2(vw, vhgt) * .5f; Icon(23, o + Vector2.ClampMagnitude(q - o, vw * .5f - s * .8f), s, 0); }
             if (HasTarget) { Vector2 q = S(Target); if (mini) { Vector2 o = new Vector2(vw, vhgt) * .5f; q = o + Vector2.ClampMagnitude(q - o, vw * .5f - s * .8f); } Icon(1, q - new Vector2(0, s * .45f), s * 1.15f, 0); } if (sel && !mini) Icon(1, S(selP) - new Vector2(0, s * .45f), s * 1.15f, 0, .55f);
@@ -168,6 +190,6 @@ namespace NeonHorizon
         private void Pick(Vector2 p, string n) { sel = true; selP = new Vector2(Mathf.Clamp(p.x, -4940, 4940), Mathf.Clamp(p.y, -4940, 4940)); selName = n; }
         private void Limit() { center.x = Mathf.Clamp(center.x, -5200, 5200); center.y = Mathf.Clamp(center.y, -5200, 5200); }
         private static bool Press(Rect r) { Event e = Event.current; if (e.type != EventType.MouseDown || e.button != 0 || !r.Contains(e.mousePosition)) return false; NHAudio.Play(NHAudio.Sfx.Click); e.Use(); return true; }
-        private void OnDestroy() { if (Mini != null) Mini.Release(); if (Full != null) Full.Release(); foreach (Tl t in tiles.Values) Destroy(t.t); if (baseTex != null) Destroy(baseTex); }
+        private void OnDestroy() { if (Mini != null) Mini.Release(); if (Full != null) Full.Release(); foreach (Tl t in tiles.Values) Destroy(t.t); if (baseTex != null) Destroy(baseTex); if (cipTex != null) Destroy(cipTex); }
     }
 }

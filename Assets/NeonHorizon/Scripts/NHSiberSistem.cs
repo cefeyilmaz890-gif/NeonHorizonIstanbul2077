@@ -25,7 +25,8 @@ namespace NeonHorizon
         {
             foreach (NHCipci c in NHCipci.Hepsi)
             {
-                Vector3 p = NeonHorizonGame.SpawnPoint(NHWorld.ToWorld(c.km), out float yaw); Quaternion q = Quaternion.Euler(0, yaw, 0); p += q * Vector3.right * 1.15f; p.y = NHWorld.HeightAt(p.x, p.z) + NHWorld.PadY;   // kaldırımın bina tarafı, yola bakar
+                Vector2 ist = NHWorld.ToWorld(c.km); if (c.yol != null) { float en = 1500 * 1500; Vector2 ilk = ist; foreach (NHWorld.Edge e in NHWorld.Edges) { if (e.bridge || e.name == null || e.name.IndexOf(c.yol, System.StringComparison.OrdinalIgnoreCase) < 0) continue; Vector2 o = new Vector2(e.Mid.x, e.Mid.z); float u = (o - ilk).sqrMagnitude; if (u < en) { en = u; ist = o; } } }   // adı verilen caddenin en yakın parçası
+                Vector3 p = NeonHorizonGame.SpawnPoint(ist, out float yaw); Quaternion q = Quaternion.Euler(0, yaw, 0); p += q * Vector3.right * 1.15f; p.y = NHWorld.HeightAt(p.x, p.z) + NHWorld.PadY;   // kaldırımın bina tarafı, yola bakar
                 GameObject g = Tezgah(c).ToObject("Cipci_" + c.ad, transform); g.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw - 90, 0)); BoxCollider b = g.AddComponent<BoxCollider>(); b.center = new Vector3(0, .5f, .35f); b.size = new Vector3(2.4f, 1, .5f); g.SetActive(false); yerler.Add(new Yer { c = c, p = p, yaw = yaw - 90, go = g });
             }
             foreach (NHVenues.Venue v in NHVenues.All) if (v.type == NHVenueType.Police || v.type == NHVenueType.Gun || v.type == NHVenueType.Gallery || v.type == NHVenueType.Club || v.type == NHVenueType.HotelClub || v.type == NHVenueType.Mall || v.type == NHVenueType.Hospital) { Vector3 p = NeonHorizonGame.SpawnPoint(v.c, out float yaw); Quaternion q = Quaternion.Euler(0, yaw, 0); NHSiberKamera.Kur(p + q * new Vector3(1.3f, 0, 1.6f), yaw - 90, v.name + " kamerası", transform); }

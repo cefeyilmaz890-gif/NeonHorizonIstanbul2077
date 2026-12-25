@@ -92,7 +92,7 @@ namespace NeonHorizon
 
         private static IEnumerator Olc(string ad, float sure, System.Action kare, bool sebep)
         {
-            List<float> ms = new List<float>(4096); double gpu = 0, cpu = 0; int gn = 0; FrameTiming[] ft = new FrameTiming[1]; int gc0 = System.GC.CollectionCount(0);
+            List<float> ms = new List<float>(4096); double gpu = 0, cpu = 0; int gn = 0; FrameTiming[] ft = new FrameTiming[1]; int gc0 = System.GC.CollectionCount(0); double by0 = NHPaket.BuyumeMB;
             using ProfilerRecorder dc = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count"), tri = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count"), sp = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count"), al = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             double ds = 0, ts = 0, ss = 0, als = 0; if (sebep) { ProfilerDriver.ClearAllFrames(); ProfilerDriver.profileEditor = false; ProfilerDriver.enabled = true; }
             Dictionary<string, float[]> top = new Dictionary<string, float[]>(); int islenen = -1; List<(float, string)> kotu = new List<(float, string)>(); float t0 = Time.realtimeSinceStartup;
@@ -103,7 +103,7 @@ namespace NeonHorizon
                 ds += dc.LastValue; ts += tri.LastValue; ss += sp.LastValue; als += al.LastValue;
             }
             float[] o = ms.OrderBy(x => x).ToArray(); int n = o.Length; if (n < 5) { Yaz("-- " + ad + ": kare yok"); yield break; } float P(double q) => o[Mathf.Min(n - 1, (int)(n * q))];
-            Yaz("-- " + ad + (sebep ? " (profil açık, sayılar ağır)" : "") + ": FPS ort " + S(1000 / o.Average(), "0") + " | ms orta " + S(P(.5)) + " %95 " + S(P(.95)) + " %99 " + S(P(.99)) + " en kötü " + S(o[n - 1]) + " | >16,7ms %" + S(100.0 * o.Count(x => x > 16.7f) / n) + " >33ms " + o.Count(x => x > 33.3f) + " kare | CPU " + S(cpu / Mathf.Max(1, gn)) + " GPU " + S(gpu / Mathf.Max(1, gn)) + " | çizim " + S(ds / n, "0") + " setpass " + S(ss / n, "0") + " üçgen " + S(ts / n / 1e6, "0.00") + "M | çöp " + S(als / n / 1024) + " KB/kare, GC " + (System.GC.CollectionCount(0) - gc0));
+            Yaz("-- " + ad + (sebep ? " (profil açık, sayılar ağır)" : "") + ": FPS ort " + S(1000 / o.Average(), "0") + " | ms orta " + S(P(.5)) + " %95 " + S(P(.95)) + " %99 " + S(P(.99)) + " en kötü " + S(o[n - 1]) + " | >16,7ms %" + S(100.0 * o.Count(x => x > 16.7f) / n) + " >33ms " + o.Count(x => x > 33.3f) + " kare | CPU " + S(cpu / Mathf.Max(1, gn)) + " GPU " + S(gpu / Mathf.Max(1, gn)) + " | çizim " + S(ds / n, "0") + " setpass " + S(ss / n, "0") + " üçgen " + S(ts / n / 1e6, "0.00") + "M | çöp " + S(als / n / 1024) + " KB/kare, GC " + (System.GC.CollectionCount(0) - gc0) + ", toplam " + S(als / 1048576) + " MB, liste büyümesi " + S(NHPaket.BuyumeMB - by0) + " MB, havuz " + S(NHPaket.HavuzMB) + " MB");
             if (!sebep) yield break; ProfilerDriver.enabled = false; yield return null;
             int f0 = Mathf.Max(ProfilerDriver.firstFrameIndex, 0), f1 = ProfilerDriver.lastFrameIndex; int say = 0;
             for (int f = f0; f <= f1; f++)
@@ -112,14 +112,16 @@ namespace NeonHorizon
                 if (v == null || !v.valid) continue; say++; Dictionary<string, float> k = new Dictionary<string, float>(); Gez(v, v.GetRootItemID(), k); foreach (KeyValuePair<string, float> q in k) { if (!top.TryGetValue(q.Key, out float[] a)) top[q.Key] = a = new float[2]; a[0] += q.Value; a[1] = Mathf.Max(a[1], q.Value); }
                 kotu.Add((v.frameTimeMs, string.Join(", ", k.OrderByDescending(x => x.Value).Take(7).Select(x => x.Key + " " + S(x.Value)))));
             }
+            for (int f = f0; f <= f1; f++) for (int th = 1; th < 200; th++) { using RawFrameDataView w = ProfilerDriver.GetRawFrameDataView(f, th); if (w == null || !w.valid) break; if (w.threadGroupName != "NH") continue; int gid = w.GetMarkerId("GC.Alloc"); if (gid == FrameDataView.invalidMarkerId) continue; string ust = "?"; for (int s = 0; s < w.sampleCount; s++) { if (w.GetSampleMarkerId(s) != gid) { if (w.GetSampleChildrenCount(s) > 0) ust = "[arka] " + w.GetSampleName(s); continue; } long by = w.GetSampleMetadataAsLong(s, 0); string us = ust + (by >= 1 << 20 ? " [>1MB]" : by >= 1 << 16 ? " [>64K]" : by >= 1 << 10 ? " [>1K]" : " [küçük]"); cop.TryGetValue(us, out float ge); cop[us] = ge + by; } }
             if (say == 0) { Yaz("   profil karesi yok"); yield break; }
             StringBuilder b = new StringBuilder("   profil " + say + " kare, ortalama öz süre (ms / en yüksek):\n"); foreach (KeyValuePair<string, float[]> q in top.OrderByDescending(x => x.Value[0]).Take(28)) b.Append("      ").Append(q.Key).Append("  ").Append(S(q.Value[0] / say, "0.00")).Append(" / ").Append(S(q.Value[1])).Append('\n');
-            b.Append("   en kötü kareler:\n"); foreach ((float, string) q in kotu.OrderByDescending(x => x.Item1).Take(8)) b.Append("      ").Append(S(q.Item1)).Append(" ms: ").Append(q.Item2).Append('\n'); Yaz(b.ToString());
+            b.Append("   en kötü kareler:\n"); foreach ((float, string) q in kotu.OrderByDescending(x => x.Item1).Take(8)) b.Append("      ").Append(S(q.Item1)).Append(" ms: ").Append(q.Item2).Append('\n'); b.Append("   çöp (KB/kare, ana iş parçacığı):\n"); foreach (KeyValuePair<string, float> q in cop.OrderByDescending(x => x.Value).Take(14)) b.Append("      ").Append(q.Key).Append("  ").Append(S(q.Value / say / 1024, "0.0")).Append('\n'); cop.Clear(); Yaz(b.ToString());
         }
+        private static readonly Dictionary<string, float> cop = new Dictionary<string, float>();
         private static void Gez(HierarchyFrameDataView v, int id, Dictionary<string, float> k)
         {
             List<int> c = new List<int>(); v.GetItemChildren(id, c);
-            foreach (int i in c) { string ad = v.GetItemName(i); if (ad == "EditorLoop") continue; float t = v.GetItemColumnDataAsFloat(i, HierarchyFrameDataView.columnSelfTime); k.TryGetValue(ad, out float e); k[ad] = e + t; Gez(v, i, k); }
+            foreach (int i in c) { string ad = v.GetItemName(i); if (ad == "EditorLoop") continue; float t = v.GetItemColumnDataAsFloat(i, HierarchyFrameDataView.columnSelfTime); k.TryGetValue(ad, out float e); k[ad] = e + t; float g = v.GetItemColumnDataAsFloat(i, HierarchyFrameDataView.columnGcMemory); if (g > 0) { List<int> d = new List<int>(); v.GetItemChildren(i, d); foreach (int j in d) if (v.GetItemName(j) != "GC.Alloc") g -= v.GetItemColumnDataAsFloat(j, HierarchyFrameDataView.columnGcMemory); if (g > 0 && ad != "GC.Alloc") { cop.TryGetValue(ad, out float ge); cop[ad] = ge + g; } } Gez(v, i, k); }
         }
     }
 }

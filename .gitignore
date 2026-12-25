@@ -33,3 +33,6 @@ crashlytics-build.properties
 Thumbs.db
 Desktop.ini
 .DS_Store
+# Unity crash recovery
+/Assets/_Recovery/
+/Assets/_Recovery.meta

@@ -74,13 +74,24 @@ namespace NeonHorizon
             for (int k = 0; k < 2; k++) { float x = W * .5f + .16f + k * .19f, z = D * .5f - .02f; m.Cylinder(NHMat.Paint, V(x, 0, z), .085f, .07f, .05f, 14, k == 0 ? NHCol.Chrome : a); m.Ellipsoid(k == 0 ? NHMat.Paint : NHMat.Solid, V(x, .048f, z), V(.066f, k == 0 ? .003f : .016f, .066f), 12, 5, k == 0 ? NHCol.Cyan : NHCol.Rust); }
             GameObject g = m.ToObject("KediEvi", transform); g.transform.SetPositionAndRotation(p, Quaternion.LookRotation(d)); BoxCollider c = g.AddComponent<BoxCollider>(); c.center = V(0, .35f, 0); c.size = V(W, .7f, D); return new Ev { g = g, p = p, key = key };
         }
+        private readonly Dictionary<int, GameObject> kediKalip = new Dictionary<int, GameObject>();
+        /// <summary>Her rengin kedisi bir kez kurulur, sonrakiler kopyadır (yedi ağ yeniden üretilmez).</summary>
         private Kedi KediYap(Vector3 p, int renk, long key, float yaw)
+        {
+            if (kediKalip.TryGetValue(renk, out GameObject kal) && kal != null)
+            {
+                Kedi y = new Kedi { renk = renk, key = key, p = p, ev = p, yaw = yaw, sure = Random.Range(2f, 9f) }; GameObject yg = Instantiate(kal, transform, false); yg.name = "Kedi"; y.t = yg.transform; int n = 0;
+                foreach (Transform c in y.t) if (c.name == "Bacak") y.bacak[n++] = c; else if (c.name == "Kafa") y.kafa = c; else if (c.name == "Kuyruk") y.kuyruk = c; yg.SetActive(true); return y;
+            }
+            Kedi ilk = KediKur(p, renk, key, yaw); GameObject sablon = Instantiate(ilk.t.gameObject, transform, false); sablon.name = "KediKalip"; sablon.SetActive(false); kediKalip[renk] = sablon; return ilk;
+        }
+        private Kedi KediKur(Vector3 p, int renk, long key, float yaw)
         {
             NHCol a = renk == 0 ? NHCol.Orange : renk == 1 ? NHCol.Grey : renk == 2 ? NHCol.Black : renk == 3 ? NHCol.Cream : renk == 4 ? NHCol.Rust : NHCol.LightGrey, b = renk == 2 ? NHCol.Black : NHCol.White; Kedi k = new Kedi { renk = renk, key = key, p = p, ev = p, yaw = yaw, sure = Random.Range(2f, 9f) }; NHMeshBuilder m = new NHMeshBuilder();
             m.Ellipsoid(NHMat.Solid, new Vector3(0, .20f, -.03f), new Vector3(.072f, .078f, .17f), 10, 7, a); m.Ellipsoid(NHMat.Solid, new Vector3(0, .205f, .11f), new Vector3(.062f, .078f, .08f), 10, 6, b); m.Ellipsoid(NHMat.Solid, new Vector3(0, .255f, .165f), new Vector3(.04f, .055f, .055f), 8, 5, a); GameObject g = m.ToObject("Kedi", transform); k.t = g.transform;
             m = new NHMeshBuilder(); m.Ellipsoid(NHMat.Solid, Vector3.zero, new Vector3(.056f, .050f, .055f), 10, 7, a); m.Ellipsoid(NHMat.Solid, new Vector3(0, -.014f, .042f), new Vector3(.030f, .022f, .026f), 8, 5, b); m.Ellipsoid(NHMat.Solid, new Vector3(0, -.004f, .066f), new Vector3(.008f, .006f, .006f), 6, 4, NHCol.Pink); foreach (float s in new[] { -1f, 1f }) { m.Cylinder(NHMat.Solid, new Vector3(s * .032f, .034f, -.002f), .021f, .002f, .05f, 5, a); m.Ellipsoid(NHMat.Solid, new Vector3(s * .024f, .010f, .046f), new Vector3(.011f, .012f, .007f), 6, 4, NHCol.Lime); m.Ellipsoid(NHMat.Solid, new Vector3(s * .024f, .010f, .052f), new Vector3(.003f, .009f, .003f), 5, 4, NHCol.Black); } k.kafa = m.ToObject("Kafa", k.t).transform; k.kafa.localPosition = new Vector3(0, .31f, .20f);
             for (int i = 0; i < 4; i++) { m = new NHMeshBuilder(); m.Cylinder(NHMat.Solid, new Vector3(0, -.17f, 0), .013f, .021f, .17f, 6, a); m.Ellipsoid(NHMat.Solid, new Vector3(0, -.165f, .012f), new Vector3(.017f, .013f, .025f), 6, 4, b); k.bacak[i] = m.ToObject("Bacak", k.t).transform; k.bacak[i].localPosition = new Vector3(i % 2 == 0 ? -.04f : .04f, .175f, i < 2 ? .11f : -.13f); }
-            m = new NHMeshBuilder(); Vector3 q = Vector3.zero; for (int i = 0; i < 6; i++) { Vector3 w = q + new Vector3(0, .012f + i * .009f, -.045f + i * .004f); m.Beam(NHMat.Solid, q, w, .024f - i * .0018f, i == 5 ? b : a); q = w; } k.kuyruk = m.ToObject("Kuyruk", k.t).transform; k.kuyruk.localPosition = new Vector3(0, .235f, -.18f); return k;
+            m = new NHMeshBuilder(); Vector3 q = Vector3.zero; for (int i = 0; i < 6; i++) { Vector3 w = q + new Vector3(0, .012f + i * .009f, -.045f + i * .004f); m.Beam(NHMat.Solid, q, w, .024f - i * .0018f, i == 5 ? b : a); q = w; } k.kuyruk = m.ToObject("Kuyruk", k.t).transform; k.kuyruk.localPosition = new Vector3(0, .235f, -.18f); NHModels.UzaktaKapat(k.t.gameObject, .008f); return k;
         }
         private Marti MartiYap(int i)
         {

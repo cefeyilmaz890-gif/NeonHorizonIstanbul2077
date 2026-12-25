@@ -39,6 +39,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 ## Yeni liste (kullanıcı istekleri, 23-24 Aralık 2026)
 
 ### Özet (25 Aralık, kodla karşılaştırıldı)
+- **Güncel açık iş listesi: `Docs/EKSIKLER.md`.** 39 ve 63 kapandı (63'ün devamı rafta), 49 FPS ölçümü yanıltıcıydı.
 - **Yapılmış: 69 madde.** Bir kısmı yalnız testle denendi, elle oynanmadı.
 - **Kısmen: 5 madde.** 7 (eski altı arabanın kaplaması), 39 (görev ve olay kişileri), 59 (gerçek kol), 63 (kutu parçalar), 72 (Westport).
 - **Yapılmamış: 3 madde.** 9 (ezan), 64 (Kadıköy ses kayıtları), 66 (kullanıcının oynaması). Üçü de kullanıcıdan bir şey bekliyor.
@@ -123,7 +124,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Yapıldı (25 Aralık):** Aya Efimia, Surp Takavor, Aya Triada ve Moda Katolik; dışı, içi, mum yakma, görevliyle sohbet. İçleri 94-128 FPS. Kilisenin yerindeki eski dükkân tabelaları kalktı. Mum yakma tuşla DENENMEDİ.
 38. **Kız Kulesi:** çok kaba, güzelleştirilecek.
     **Yapıldı (25 Aralık):** baştan yapıldı: taş kule, kubbe, balkon, alt yapı, rıhtım. Balkona çıkılıyor. 112 FPS; içinden çıkan sıradan binalar kalktı.
-39. **Konuşan ile görünen kişi uyuşmuyor:** "Teyze" konuşması genç erkekte çıktı; bütün olaylar ve hitaplar test edilerek denetlenecek. **(24.12: kod yazıldı, oyunda DENENMEDİ: sokak bağırmaları yaşa göre.)** **(25 Aralık durumu: sokaktakiler yapıldı; görev ve rastgele olay kişileri KALDI.)**
+39. **Konuşan ile görünen kişi uyuşmuyor:** "Teyze" konuşması genç erkekte çıktı; bütün olaylar ve hitaplar test edilerek denetlenecek. **(24.12: kod yazıldı, oyunda DENENMEDİ: sokak bağırmaları yaşa göre.)** **(25 Aralık durumu: sokaktakiler yapıldı; görev ve rastgele olay kişileri KALDI.)** **(25.12 bulut oturumu: görev verenin modeli adına göre seçiliyor, soyulan esnaf esnaf modeli; görev metinleri, olay ve araba çalma sözleri kodda gözden geçirildi, başka uyumsuzluk görülmedi; derlenmedi, oyunda DENENMEDİ.)**
     **Kod düzeltildi (25 Aralık):** yardım isteyen yayanın sözü modeline göre seçiliyor; yaya bu sırada değişirse söz yeniden seçiliyor. Oyunda tek tek DENENMEDİ.
     **Sokak yapıldı (24 Aralık):** konuşan, yayanın yaş, cinsiyet ve işine göre seçiliyor (NHKim). **Kalan:** görev ve rastgele olay kişileri.
 40. **Şirketler:** lobi ve hikâyenin geçtiği katlara girilebilecek. (Hangileri olduğu varsayım: ASEDEFENSE, STARTECH, CEYBIOTECH, KENTHABITAT.)
@@ -172,7 +173,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Sebep bulundu (24 Aralık):** kendi modeli yok (sıradan yaya), dükkânı yok, 23.00'te kapanıyordu. Artık 02.00'ye kadar açık, tanışana dek hep orada; Kerem mesajla çağırıp haritada işaretliyor. **Kalan:** kendi modeli (föy bekleniyor) ve dükkânı (madde 5 ile).
     **Dükkânı yapıldı, konuşmaları denendi (24 Aralık):** 300 rastgele sohbetin hepsi takılmadan bitti. **Kalan:** kendi modeli.
 62. **İlk yarım saat:** Kerem'le oynayarak öğreten giriş. **(25.12: Kerem evden alıp sahile götürüyor, 10 adım; adımlar testte zorlanarak denendi, tuşlarla baştan sona oynanmadı.)**
-63. **Araba modifiyesi:** sanayide liftte boya, jant, neon, motor, egzoz sesi. **(25 Aralık durumu: 19 parça başlığı çalışıyor. Tampon, etek, kaput ve rüzgarlık hâlâ köşeli kutu; gerçekçi parçalarla değişecek.)**
+63. **Araba modifiyesi:** sanayide liftte boya, jant, neon, motor, egzoz sesi. **(25 Aralık durumu: 19 parça başlığı çalışıyor. Tampon, etek, kaput ve rüzgarlık hâlâ köşeli kutu; gerçekçi parçalarla değişecek.)** **(25.12 öğlen: hepsi kavisli, yuvarlatılmış parçalarla değişti (`NHMeshBuilder.Kavis`); 26 araç resimle çekildi, 7 tanesine bakıldı. Resim için: `bk_mod.txt` duruyor, `binkafa` testi önce silinmesini ister.)** **(RAFTA, kullanıcı kararı 25.12: bundan sonrası sonraki güncellemede, örnek kaporta fotoğraflarıyla.)**
     **(25.12: yapıldı. Oto sanayide liftlerin beşte ikisi boş; araba lifte kalkar, tamir + boya, kaporta, jant, neon, performans ekranı orada açılır. Egzoz kademesi motor sesini kalınlaştırır. Testte araba 1,97 m'ye kalktı ve sağlam indi.)**
 64. **İstanbul'un sesleri:** kullanıcı Kadıköy'den kendi kayıtlarını alacak, `H:\NeonHorizonDosyaları\Sesler` klasörüne tek tek koyacak.
 65. **Kedi sahiplenme.**
@@ -272,6 +273,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 ## 25 Aralık gecesi
 
 - [x] **5 yıldızlı araçlı kovalamaca:** asıl hata testteydi. Oyuncunun test direksiyonu (`NHVehicle.Auto`) polis arabalarına da gidiyordu; artık kendi sürücüsü olan araçlara karışmıyor. Oyunda da iki şey düzeldi: dağılan barikat kovalamacaya katılıyor, görünmeden geride kalan ekibin yerine daha yakını geliyor. Ölçüm (4 koşu): ekipler 5-50 m arasında, en yakın 3-5 m; `y24f` 314 m / 30 sn, `y24b` 96 sn'de vardı.
+- [x] **Can, zırh ve hız turu (25 Aralık öğlen, uzaktan):** can 100 yerine 150, herkeste 50 zırhlık yelek (giyim üstüne ekler), 4 sn hasarsız kalınca can saniyede 35, zırh 20 dolar. Can implantları (`NHStat.Can`) ve İkinci Kalp önceden hiç bağlı değildi, bağlandı. `polis5`: 48 sn 5 yıldızda can 150 ile bitti (önce 34); implantlar ayrıca DENENMEDİ. Hız: trafik konumları karede bir okunur (NH Av 1,25 → 0,66 ms), hızlı giderken sık ot ekilmez (NH Karo 0,69 → 0,35 ms), tünel ve kediler uzakta çizilmez, uçan araç ve tünel gölge vermez, sürekli açık 10 ekran yazısı karede bir kez işlenir. Dürbün ve "tepeden" ölçümü şehri iki kamerayla iki kez çiziyordu (`NHTekKamera`); eski 49 FPS sayısı bu yüzden yanıltıcı, YENİDEN ÖLÇÜLECEK. Mahalleli yer araması 213 ms takılma yapıyordu, karelere yayıldı: 6 ms. Mahalle ağı karelere bölünerek yüklenir, kediler kopyalanır, ezikte teğet hesabı yok, çöp toplama karede 1 ms. Editörde `fps`: gündüz 95, gece 104, hızlı sürüş 94; 180 km/s sürüşte 33 ms üstü kare 6 → 2.
 - [x] **Çatışma hissi (25 Aralık, `his` testi):** nişandayken yön + Space takla (hasarın %80'i ıskalar), oyun kolunda nişan yardımı ve titreşim, son düşmanda yarım saniye ağır çekim, ekip çete karşısında daha sert vuruyor (oyuncu hiç ateş etmeden, bombasız: 3 kişilik nöbet 50 sn, 6 kişilik reis çatışması yaklaşık 65 sn). Titreşim gerçek kolla DENENMEDİ.
 - [x] **Cami içi (25 Aralık):** alçı kafesli vitray, kündekâri minber ve kürsü, mukarnaslı mihrap; resimde görüldü.
 - [x] **Yaya oyuncuya inmeyen ekip:** 28-54 m'de takılan ekip artık inip yaya geliyor (kod yazıldı; `polis` testinde ekipler 5 ve 12 m'de indi, 25 Aralık `yayapol` testi: yoldan 32-52 m içeride duran oyuncuya iki yerde de ilk ekip 16-21. sn'de indi, 51 m'de takılan araçtan da indiler).

@@ -24,6 +24,12 @@ namespace NeonHorizon
         /// <summary>Şu an konuşulan yayanın modeli; -1 bilinmiyor (herkes uygun).</summary>
         public static int Su = -1;
         public static IEnumerable<string> Adlar => kim.Keys;
+        /// <summary>Görev ve olay kişisinin adına uyan yaya modeli; -1 adı kısıtlamıyor (çağıran kendi seçer).</summary>
+        public static int Model(string ad, int tohum)
+        {
+            string a = ad == "Bakkal amca" || ad == "Galeri dayısı" ? "Amca" : ad == "Tamirci çırağı" ? "Öğrenci" : ad == "Çekici şoförü" ? "Taksici" : ad == "Nargileci" || ad == "Kasap" || ad == "Börekçi" || ad == "Aktar" || ad == "Hurdacı" || ad == "Fırın ustası" || ad == "Çiğköfteci" ? "Esnaf" : ad;
+            return a != null && kim.TryGetValue(a, out int[] m) ? m[System.Math.Abs(tohum) % m.Length] : -1;
+        }
         /// <summary>Tabloda olmayan adlar (Mahalleli, Yoldan geçen, Adalı...) herkese uyar.</summary>
         public static bool Uygun(string ad, int model) => model < 0 || string.IsNullOrEmpty(ad) || !kim.TryGetValue(ad, out int[] m) || System.Array.IndexOf(m, model) >= 0;
     }
