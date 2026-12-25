@@ -230,7 +230,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     Getz için seçilen: Sketchfab "2005 Hyundai Getz (Rally Configure)", Cobalt Design, CC-BY (jenerikte adı yazılacak). Kırmızı 2006 modeli alınmaz: plakasında HUMSTER3D (ücretli site) yazıyor.
     Ford polis arabası kullanılmayacak: 952 bin üçgen, kaplamasında NYPD logoları.
 - [ ] **Yeni arabalar (24 Aralık, ASSET_LIBRARY/cars):** görünüşleri iyi, yaklaşık 18-20 bin üçgen. Tek parça oldukları için tekerlekler kesilip ayrılacak, sonra siberpunk dokunuşu.
-- [ ] **Kıyafet etekleri:** bazı kazak ve tişörtlerin alt kenarı yırtık görünüyor (NPC).
+- [x] **Kıyafet etekleri (25 Aralık: 43 insan yeniden üretildi, 8 kişi Blender resminde düzgün; sokakta bakılmadı):** bazı kazak ve tişörtlerin alt kenarı yırtık görünüyor (NPC).
 - [x] **Jenerik:** CC-BY silahların yapımcıları yazılacak: drollShark, White-Horse, Cpt_Panic, Hafeez Ahmed, HippoStance; Hitansh 3D (tabanca), Pixel Life (mermi kutusu); Cobalt Design (Gezgin arabası). **(25.12: ana menüye "Emeği geçenler" sayfası eklendi, resimde görüldü.)**
 - **Kullanılmayacak:** m40a3_sniper_rifle (içindeki malzeme adları bir ticari oyuna işaret ediyor), metal_gun_rack (aynı şüphe).
 - **Araç:** tevy kaplamaları BLENDER_ASSETS/betik/ktx.cjs ile açılıyor; eşya dönüştürme silah.py, tabela ekleme tabela3.py.
@@ -267,3 +267,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 - [x] **Çatışma hissi (25 Aralık, `his` testi):** nişandayken yön + Space takla (hasarın %80'i ıskalar), oyun kolunda nişan yardımı ve titreşim, son düşmanda yarım saniye ağır çekim, ekip çete karşısında daha sert vuruyor (oyuncu hiç ateş etmeden, bombasız: 3 kişilik nöbet 50 sn, 6 kişilik reis çatışması yaklaşık 65 sn). Titreşim gerçek kolla DENENMEDİ.
 - [x] **Cami içi (25 Aralık):** alçı kafesli vitray, kündekâri minber ve kürsü, mukarnaslı mihrap; resimde görüldü.
 - [x] **Yaya oyuncuya inmeyen ekip:** 28-54 m'de takılan ekip artık inip yaya geliyor (kod yazıldı; `polis` testinde ekipler 5 ve 12 m'de indi, 25 Aralık `yayapol` testi: yoldan 32-52 m içeride duran oyuncuya iki yerde de ilk ekip 16-21. sn'de indi, 51 m'de takılan araçtan da indiler).
+- [x] **Binerken kafa tavandan çıkıyordu (kullanıcı, 25 Aralık):** oturma yüksekliği tavana göre ayarlanıyor. `binkafa` testi: 18 araçta oyuncu ve çekilen sürücü 0 cm (önce sırayla en çok 40 ve 80 cm). Araçların boyu değişmedi.
+- [x] **Motor sürüşü (25 Aralık, `motor` testi):** 72 km/h yarıçap kuru 33 m, ıslak 40 m; sağdan sola yatış 0,43 sn; 100-0 fren kuru 36 m. Hissi kullanıcıda; 50 km/h üstünde duvara çarpınca düşme denenmedi.
+- [x] **Defne modeli (25 Aralık):** hardal hırka, plak tişörtü, kulaklık; `defne` testinde tezgâhta göründü ve konuştu.
+- **Araçlar (25 Aralık, H:/NeonHorizonDosyaları/Araclar, hepsi MIT):** Material Maker 1.8 (genel kaplamalar), gltfpack 1.3 (model hafifletme), FastNoise Lite 1.1.1 (desen; henüz oyunda değil).

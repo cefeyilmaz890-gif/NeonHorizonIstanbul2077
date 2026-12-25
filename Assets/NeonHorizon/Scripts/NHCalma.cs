@@ -59,7 +59,8 @@ namespace NeonHorizon
             Don(o, v.right); h.Animate(0, true, .02f); KapiKur(hw, boy, Mathf.Min(hw, SolOlc(arac, boy * .8f, boy * .9f, hw - .16f))); Klip(h, "Dugme", .7f, .5f); yield return new WaitForSeconds(.28f); NHSes.Cal("door_open", .5f); yield return Kanat(0, 68, .28f);
             if (dolu)
             {
-                int no = Kisiler[Random.Range(0, Kisiler.Length)]; surucu = NHModels.MakeHuman(no, transform); Transform s = surucu.transform; surucu.gameObject.SetActive(true); s.rotation = v.rotation; Vector3 koltuk = Y(-hw * .45f, zem - .28f, .02f); s.position = koltuk; surucu.Pose(1, 0); if (surucu is NHRig sr) TavanVer(sr, arac, hw, zem);
+                int no = Kisiler[Random.Range(0, Kisiler.Length)]; surucu = NHModels.MakeHuman(no, transform); Transform s = surucu.transform; surucu.gameObject.SetActive(true); s.rotation = v.rotation; Vector3 koltuk = Y(-hw * .45f, zem - .28f, .02f); s.position = koltuk - v.up; surucu.Pose(1, 0); if (surucu is NHRig sr) TavanVer(sr, arac, hw, zem); yield return null; if (arac == null || s == null) { Bitir(false); yield break; } s.position = koltuk;   // ilk karede poz henüz oturmamış oluyor: o kare aşağıda durur
+               
                 Klip(h, "Boks", .75f, .2f); yield return new WaitForSeconds(.14f); Vector3 oy = o.position, og = Y(-hw - .85f, zem, .5f); s.position = Y(-hw * .45f, zem, .02f); Klip(surucu, "Cekilme", 3.25f); for (float t = 0; t < .75f; t += Time.deltaTime) { if (arac == null || s == null) break; o.position = Vector3.Lerp(oy, og, t / .5f); if (t > .3f && h is NHRig hg && hg.Hareket == null) Klip(h, "Boks", .5f, .2f); yield return null; }
                 StartCoroutine(Savrul(surucu, -v.right)); surucu = null; yield return new WaitForSeconds(.75f);
             }
