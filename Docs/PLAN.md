@@ -144,6 +144,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 52. **Ev ve garaj.**
     **(25.12: City's asansöründen çıkılan döşeli daire ve satın alınan arabaların sergilendiği 10 arabalık garaj yapıldı. Resimle görüldü, 86-94 FPS.)**
 53. **Seslendirme** (ücretsiz yolla).
+    **(25.12: hikâye ve soygunlardaki 59 karakter repliğinin 58'i seslendirildi. Sesler tamamen yapay (Chatterbox, bilgisayarda üretildi), konuşma tanımayla denetlendi, kulakla DİNLENMEDİ. Kaptan'ın "Bedenim gitti Ceyhun" repliği denetime takıldı, sessiz. Sohbet, telefon ve sokak konuşmaları sessiz.)**
 54. **Yaşayan insanlar:** günlük düzen, oyuncuyu hatırlama.
     **(25.12: yapıldı, `NHMahalleli`: 32 isimli kişi sabah işe, akşam kahveye, gece eve gider. Kaç kez konuştuğunu, çay ısmarladığını, peşindeki polisi ve semtin kurtulduğunu hatırlar. Testte 32'si de yerleşti, konuşma ve yürüyüş çalıştı.)**
 55. **Bölge mücadelesi.**
