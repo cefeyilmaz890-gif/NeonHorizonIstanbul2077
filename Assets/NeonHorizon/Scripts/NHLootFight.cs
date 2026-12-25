@@ -103,7 +103,7 @@ namespace NeonHorizon
         private static float Absorb(ref float armor, float dmg) { float a = Mathf.Min(armor, dmg * .65f); armor -= a; return dmg - a; }
         private void HurtPlayer(float dmg, Vector3 from)
         {
-            if (downT > 0 || dmg <= 0) return; if (player.Vehicle != null && player.Vehicle.kind != NHVehicle.Kind.Bike) dmg *= .45f; hp -= Absorb(ref ar, dmg); calm = 0; food = 0; hurt = Mathf.Min(1, hurt + .25f + dmg * .015f); player.Kick(Mathf.Min(2.5f, dmg * .12f)); Vector3 d = from - player.WorldPos; hitAng = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; if (hp > 0) return;
+            if (downT > 0 || dmg <= 0) return; if (player.Siyriliyor) dmg *= .2f; NHHis.Titre(Mathf.Clamp(dmg * .03f, .2f, .8f), .3f, .16f); if (player.Vehicle != null && player.Vehicle.kind != NHVehicle.Kind.Bike) dmg *= .45f; hp -= Absorb(ref ar, dmg); calm = 0; food = 0; hurt = Mathf.Min(1, hurt + .25f + dmg * .015f); player.Kick(Mathf.Min(2.5f, dmg * .12f)); Vector3 d = from - player.WorldPos; hitAng = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; if (hp > 0) return;
             hp = 0; downT = 1.6f; player.Frozen = true; if (player.Vehicle == null && player.Rig != null) player.Rig.Oyna("Dusme", 1.7f, .1f, .2f); NHHud.Toast("Işıklar söndü..."); NHAudio.Play(NHAudio.Sfx.Crash, .7f, .5f); PlayerDown?.Invoke();
         }
         private void Vitals(float dt)
@@ -145,7 +145,12 @@ namespace NeonHorizon
             u.hp = u.hpMax = (70 + 25 * s.level) * zHp[z]; u.ar = (s.side == NHTaraf.Polis ? 25 : s.side == NHTaraf.Sirket ? 45 : 0) + (s.level - 1) * 25; u.wpn = Pick(s.side, s.level); u.mag = W[u.wpn].mag; u.gun.gameObject.SetActive(true); Arm(u); u.foe = null; u.los = u.hasCover = false; u.low = u.vy = u.flinch = u.tilt = u.showHp = u.seen = u.coverT = u.probe = u.still = 0; u.burst = 0; u.cool = Random.Range(.2f, .9f); u.side = Random.value < .5f ? -1 : 1; u.think = Random.Range(0, .2f); u.vel = u.knock = Vector3.zero; u.nobet = u.pos; u.icte = false; if (u.rig != null) u.rig.low = 0; Go(u, s.alerted ? St.FarkEt : St.Bekle); u.react = zReact[z] * Random.Range(.6f, 1.6f); u.inis = false; if (s.arac != null && s.inen < 4) { u.inis = true; u.cc.enabled = false; u.gun.gameObject.SetActive(false); StartCoroutine(NHCalma.InisNpc(u.root, u.rig, s.arac, s.inen++, () => u.on && u.inis, () => { if (!u.on) { if (u.rig != null) u.rig.ikW = 0; return; } u.inis = false; u.pos = u.goal = u.last = u.root.position; u.yaw = u.root.eulerAngles.y; u.cc.enabled = true; u.gun.gameObject.SetActive(true); })); }
         }
         private void Off(Unit u) { if (!u.on) return; u.on = false; u.foe = null; u.root.gameObject.SetActive(false); foreach (Unit x in units) if (x.foe == u) x.foe = null; if (!u.counted) { u.counted = true; u.sq.alive--; } }
-        private void Check(Squad s) { if (s.over || s.Active > 0) return; s.over = true; squads.Remove(s); if (s.hostile && s.side != NHTaraf.Polis && s.killed + s.fled + s.surrendered > 1) NHHaber.Olay("çatışma", player.WorldPos, (s.killed + s.fled + s.surrendered).ToString()); s.done?.Invoke(s); }
+        /// <summary>Nişan çizgisine açıca en yakın düşmanın göğsü (oyun kolu yardımı).</summary>
+        public static bool NisanHedefi(Vector3 o, Vector3 d, float aci, float max, out Vector3 hedef)
+        {
+            hedef = o; bool var = false; if (me == null) return false; float en = Mathf.Cos(aci * Mathf.Deg2Rad); foreach (Unit u in me.units) { if (!u.on || !u.sq.hostile || u.sq.dost || u.st == St.Teslim || u.st == St.Kac) continue; Vector3 h = u.pos + Vector3.up * (1.25f - .5f * u.low), f = h - o; float m = f.magnitude; if (m > max || m < 1.5f) continue; float c = Vector3.Dot(f / m, d); if (c > en && Clear(o, h)) { en = c; hedef = h; var = true; } } return var;
+        }
+        private void Check(Squad s) { if (s.over || s.Active > 0) return; s.over = true; squads.Remove(s); if (s.hostile && s.side != NHTaraf.Polis && s.killed + s.fled + s.surrendered > 1) NHHis.SonDusman(player); if (s.hostile && s.side != NHTaraf.Polis && s.killed + s.fled + s.surrendered > 1) NHHaber.Olay("çatışma", player.WorldPos, (s.killed + s.fled + s.surrendered).ToString()); s.done?.Invoke(s); }
         private void Go(Unit u, St s) { u.st = s; u.t = 0; u.settle = 0; u.arrived = false; u.stuck = 0; u.steer = 0; }
 
         // ------------------------------------------------------------ VURULMA
@@ -254,7 +259,7 @@ namespace NeonHorizon
             for (int k = 0; k < w.pellets; k++)
             {
                 Vector3 d = (to + r * (Bell() * e) + up * (Bell() * e * .8f)).normalized; float max = w.range; if (Physics.Raycast(o, d, out RaycastHit h, max, Mask, QueryTriggerInteraction.Ignore)) max = h.distance; float dmg = w.dmg * Mathf.Lerp(1.1f, .6f, dist / w.range);
-                if (foe != null) { if (foe.on && Ray(foe.pos, 1.78f - .6f * foe.low, o, d, .2f, max, out float t, out bool hd)) { max = t; Hurt(foe, dmg * 1.4f * (hd ? 1.8f : 1), d, 2.5f, false); } } else if (Ray(player.WorldPos, player.Crouched ? 1.15f : 1.78f, o, d, .2f, max, out float t2, out bool _)) { max = t2; HurtPlayer(dmg * zDmg[z], o); }
+                if (foe != null) { if (foe.on && Ray(foe.pos, 1.78f - .6f * foe.low, o, d, .2f, max, out float t, out bool hd)) { max = t; Hurt(foe, dmg * (EkipVar && foe.sq != ekip && foe.sq.rival == ekip ? 2.3f : 1.4f) * (hd ? 1.8f : 1), d, 2.5f, false); } } else if (Ray(player.WorldPos, player.Crouched ? 1.15f : 1.78f, o, d, .2f, max, out float t2, out bool _)) { max = t2; HurtPlayer(dmg * zDmg[z], o); }
                 Trace(muzzle, o + d * max, u.sq.side);
             }
             Flash(muzzle, .14f); NHAudio.Play(NHAudio.Sfx.Shot, .5f * Near01((u.pos - player.WorldPos).magnitude), w.pitch * Random.Range(.94f, 1.06f)); if (panicT <= 0) { panicT = 1; Panic?.Invoke(u.pos); }

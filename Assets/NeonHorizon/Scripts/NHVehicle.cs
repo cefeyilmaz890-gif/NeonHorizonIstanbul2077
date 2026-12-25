@@ -182,7 +182,7 @@ namespace NeonHorizon
             Vector3 move = vel * dt; float dist = move.magnitude;
             if (dist > 1e-4f && Physics.BoxCast(p + Vector3.up * .95f, half * .96f, move / dist, out RaycastHit hit, q, dist + .06f, Mask, QueryTriggerInteraction.Ignore) && hit.normal.y < .55f)
             {
-                Vector3 n = hit.normal; n.y = 0; n.Normalize(); float into = Vector3.Dot(vel, n); if (into < 0) { Impact = Mathf.Max(Impact, -into); vel -= n * (into * 1.15f); vel *= Mathf.Clamp01(1f + into * .035f); leanV += Vector3.Dot(n, r) * Mathf.Min(-into, 12f) * .28f; pitchV += Mathf.Max(0, -Vector3.Dot(n, f)) * -into * 7f; } move = move / dist * Mathf.Max(0, hit.distance - .06f);
+                Vector3 n = hit.normal; n.y = 0; n.Normalize(); float into = Vector3.Dot(vel, n); if (into < 0) { Impact = Mathf.Max(Impact, -into); if (Driven && into < -3) NHHis.Titre(Mathf.Clamp01(-into * .06f), Mathf.Clamp01(-into * .04f), .25f); vel -= n * (into * 1.15f); vel *= Mathf.Clamp01(1f + into * .035f); leanV += Vector3.Dot(n, r) * Mathf.Min(-into, 12f) * .28f; pitchV += Mathf.Max(0, -Vector3.Dot(n, f)) * -into * 7f; } move = move / dist * Mathf.Max(0, hit.distance - .06f);
             }
             p += move; p.x = Mathf.Clamp(p.x, -4960, 4960); p.z = Mathf.Clamp(p.z, -4960, 4960); lean = Mathf.Clamp(lean, -.95f, .95f);
             for (int s = 0; s < N; s++) { if (p.y < avg + .16f) vy += ((avg - p.y) * 190f - vy * 19f) * h; else vy -= 12f * h; p.y += vy * h; if (p.y < avg - .14f) { p.y = avg - .14f; if (vy < -3f) { pitchV -= vy * 6f; Impact = Mathf.Max(Impact, -vy * .5f); } vy = Mathf.Max(vy, 0); } }

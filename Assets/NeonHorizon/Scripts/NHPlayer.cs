@@ -32,7 +32,7 @@ namespace NeonHorizon
             Surdugu = Vehicle; if (body is NHRig bg) bg.basGizli = fps && !NHCalma.Suruyor;
             if (Frozen || Hush == Time.frameCount || !NHWorld.Ready) return; float dt = Mathf.Min(Time.deltaTime, .05f); Vector2 look = NHInput.Look * NHSettings.Sens * (AimFov > 0 && Vehicle == null ? Mathf.Clamp(AimFov / 62f, .22f, 1f) : 1f); if (NHSettings.InvertY) look.y = -look.y; yaw += look.x; pitch = Mathf.Clamp(pitch - look.y, fps ? -80 : -25, 78); idleLook = look.sqrMagnitude > .0004f ? 1.6f : idleLook - dt;
             if (Ride != null) { Riding(dt); return; }
-            if (NHInput.Down(NHKey.V)) fps = !fps; if (NHInput.Down(NHKey.F)) lamp = !lamp; dist = Mathf.Clamp(dist - NHInput.Scroll * .6f, 2.2f, 9f); if (Vehicle != null) Driving(dt); else Walking(dt); torch.enabled = lamp && Vehicle == null; Cam(dt);
+            if (NHInput.Down(NHKey.V)) fps = !fps; if (NHInput.Down(NHKey.F)) lamp = !lamp; dist = Mathf.Clamp(dist - NHInput.Scroll * .6f, 2.2f, 9f); if (Vehicle != null) Driving(dt); else { Walking(dt); Siyril(dt); } NHHis.NisanYardimi(this, dt); torch.enabled = lamp && Vehicle == null; Cam(dt);
         }
 
         public NHRig Rig => body as NHRig; private bool Dovuste => Rig != null && (Rig.Hareket == "Boks" || Rig.Hareket == "Tekme");
@@ -49,13 +49,23 @@ namespace NeonHorizon
             if (tirT <= 0) return false; tirT -= dt; Vector3 p = transform.position; if (p.y < tirUst) cc.Move(Vector3.up * Mathf.Min(1.9f * dt, tirUst - p.y + .01f)); else { float a = Mathf.Min(tirIleri, 2.4f * dt); cc.Move(tirYon * a); tirIleri -= a; if (tirIleri <= .001f) tirT = 0; }
             if (body is NHRig r) { r.low = 0; r.slide = 0; r.aim = false; r.Animate(0, true, dt); r.Tut("Tirman", .1f, .15f, 0); } body.gameObject.SetActive(true); Prompt = ""; return true;
         }
+        /// <summary>Bakışı en çok verilen derece kadar hedefe yaklaştırır.</summary>
+        public void Cevir(float dy, float dp, float enCok) { yaw += Mathf.Clamp(dy, -enCok, enCok); pitch = Mathf.Clamp(pitch + Mathf.Clamp(dp, -enCok, enCok), fps ? -80 : -25, 78); }
+        /// <summary>Sıyrılma: nişan alırken yön + zıplama tuşu. Yarım saniyelik takla; bu sırada gelen hasarın çoğu ıskalar.</summary>
+        public float siyT, siyBek; private Vector3 siyYon; public bool Siyriliyor => siyT > 0; private const float SiySn = .58f;
+        private bool SiyrilBasla(Vector3 want) { if (siyT > 0 || siyBek > 0 || Dovuste || want.sqrMagnitude < .04f) return false; siyT = SiySn; siyBek = 1.05f; siyYon = want.normalized; slide = 0; vy = -3; NHAudio.Play(NHAudio.Sfx.Step1, .55f, .7f); NHHis.Titre(.25f, .1f, .12f); return true; }
+        private void Siyril(float dt)
+        {
+            siyBek -= dt; Transform t = body.transform; if (siyT <= 0) return; siyT -= dt; if (siyT <= 0 || Frozen || Dancing || Sitting || Swimming) { siyT = 0; if (body is NHRig rz) rz.top = 0; t.localRotation = Quaternion.identity; t.localPosition = Vector3.zero; return; }
+            float k = 1 - siyT / SiySn; if (body is NHRig rt) { rt.top = Mathf.Clamp01(Mathf.Min(k * 6, (1 - k) * 4.5f)); } Vector3 e = transform.InverseTransformDirection(Vector3.Cross(Vector3.up, siyYon)); Quaternion q = Quaternion.AngleAxis(360 * (k * k * (3 - 2 * k)), e); Vector3 g = Vector3.up * .56f; t.localRotation = q; t.localPosition = g - q * g + Vector3.down * (.12f * Mathf.Sin(k * Mathf.PI));
+        }
         private void Walking(float dt)
         {
             if (Tirman(dt)) return; Vector2 m = NHInput.Move; Vector3 want = Quaternion.Euler(0, yaw, 0) * new Vector3(m.x, 0, m.y); bool havuz = NHHavuz.Su(transform.position, out float suY), swim = havuz ? transform.position.y < suY - .55f : transform.position.y < -.55f && NHWorld.IsWater(transform.position.x, transform.position.z), run = NHInput.Held(NHKey.Shift); float sp = swim ? (run ? 3.4f : 2.2f) : AimFov > 0 ? 2.1f : run ? 7.6f : 2.9f;
             bool gr = cc.isGrounded; if (NHInput.Down(NHKey.X) && gr && !swim && !Dancing && !Sitting) { if (!Crouched && planar.magnitude > 5.5f) { slide = .95f; slideDir = planar.normalized * Mathf.Max(planar.magnitude, 7.6f); Crouched = true; } else if (Crouched && slide <= 0) { if (Headroom()) Crouched = false; else NHHud.Toast("Üstün kapalı"); } else Crouched = true; }
             if (Crouched && slide <= 0 && (run && m.sqrMagnitude > .1f || NHInput.Down(NHKey.Space) || Dancing || Sitting) && Headroom()) Crouched = false; if (swim) { Crouched = false; slide = 0; } if (Crouched) sp = AimFov > 0 ? 1.3f : 1.7f; sp *= NHSiber.Hiz(swim); if (Dovuste) sp *= .3f;
-            low = Mathf.MoveTowards(low, Crouched ? 1 : 0, dt * 5.5f); cc.height = Mathf.Lerp(1.78f, 1.12f, low); cc.center = new Vector3(0, cc.height * .5f + .04f, 0); Grounded = gr; Swimming = swim; if (slide > 0) { slide -= dt; planar = slideDir * Mathf.Lerp(.35f, 1.12f, Mathf.Clamp01(slide / .7f)); if (!gr && slide < .6f) slide = 0; } else planar = Vector3.MoveTowards(planar, want * sp, dt * (gr || swim ? 26f : 7f));
-            if (swim) { vy = Mathf.Lerp(vy, ((planar.magnitude > .5f ? -1.15f : -1.38f) + (havuz ? suY : NHTraffic.Wave(transform.position.x, transform.position.z, Time.time)) - transform.position.y) * 3f, dt * 6f); if (NHInput.Down(NHKey.Space) && TirmanBasla()) return; if (NHInput.Held(NHKey.Space)) vy = 2.6f; } else if (gr) { vy = -3f; hava = Mathf.RoundToInt(NHSiber.Get(NHStat.HavaZipla)); if (NHInput.Down(NHKey.Space) && m.y > .1f && TirmanBasla()) return; if (NHInput.Down(NHKey.Space)) vy = 6.4f * Mathf.Sqrt(NHSiber.Zipla); } else { vy -= 18f * dt; if (hava > 0 && NHInput.Down(NHKey.Space)) { hava--; vy = 6f; } }
+            low = Mathf.MoveTowards(low, Crouched || siyT > .1f ? 1 : 0, dt * (siyT > 0 ? 14 : 5.5f)); cc.height = Mathf.Lerp(1.78f, 1.12f, low); cc.center = new Vector3(0, cc.height * .5f + .04f, 0); Grounded = gr; Swimming = swim; if (slide > 0) { slide -= dt; planar = slideDir * Mathf.Lerp(.35f, 1.12f, Mathf.Clamp01(slide / .7f)); if (!gr && slide < .6f) slide = 0; } else if (siyT > 0) planar = siyYon * Mathf.Lerp(3.2f, 9f, siyT / SiySn); else planar = Vector3.MoveTowards(planar, want * sp, dt * (gr || swim ? 26f : 7f));
+            if (swim) { vy = Mathf.Lerp(vy, ((planar.magnitude > .5f ? -1.15f : -1.38f) + (havuz ? suY : NHTraffic.Wave(transform.position.x, transform.position.z, Time.time)) - transform.position.y) * 3f, dt * 6f); if (NHInput.Down(NHKey.Space) && TirmanBasla()) return; if (NHInput.Held(NHKey.Space)) vy = 2.6f; } else if (gr) { vy = -3f; hava = Mathf.RoundToInt(NHSiber.Get(NHStat.HavaZipla)); if (AimFov > 0 && NHInput.Down(NHKey.Space) && SiyrilBasla(want)) { } else if (NHInput.Down(NHKey.Space) && m.y > .1f && TirmanBasla()) return; else if (NHInput.Down(NHKey.Space)) vy = 6.4f * Mathf.Sqrt(NHSiber.Zipla); } else { vy -= 18f * dt; if (hava > 0 && NHInput.Down(NHKey.Space)) { hava--; vy = 6f; } }
             if (!cc.enabled) return; cc.Move((planar + Vector3.up * vy) * dt); Vector3 p = transform.position;
             if (p.y < NHWorld.HeightAt(p.x, p.z) - 2.4f || p.y < -30f || Mathf.Abs(p.x) > 4970 || Mathf.Abs(p.z) > 4970) { cc.enabled = false; p.x = Mathf.Clamp(p.x, -4950, 4950); p.z = Mathf.Clamp(p.z, -4950, 4950); p.y = Mathf.Max(NHWorld.SurfaceY(p.x, p.z), -1f) + .3f; transform.position = p; cc.enabled = true; vy = 0; }
             if (planar.sqrMagnitude > .1f && !fps) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(planar), 620f * dt); else if (fps) transform.rotation = Quaternion.Euler(0, yaw, 0);
@@ -95,7 +105,7 @@ namespace NeonHorizon
 
         public NHStreamer streamer;
         public NHHumanoid Beden => body;
-        public void CalmaBasla() { Frozen = true; Prompt = ""; cc.enabled = false; Crouched = false; low = slide = 0; yuzY = 0; planar = Vector3.zero; vy = 0; body.transform.localPosition = Vector3.zero; body.gameObject.SetActive(true); }
+        public void CalmaBasla() { siyT = 0; body.transform.localRotation = Quaternion.identity; Frozen = true; Prompt = ""; cc.enabled = false; Crouched = false; low = slide = 0; yuzY = 0; planar = Vector3.zero; vy = 0; body.transform.localPosition = Vector3.zero; body.gameObject.SetActive(true); }
         public void CalmaBitti(NHVehicle v) { Frozen = false; if (v != null) Enter(v); else { cc.enabled = true; body.gameObject.SetActive(true); } }
         /// <summary>Garajdan çıkışta doğrudan direksiyona geçirir.</summary>
         public void ArabayaBin(NHVehicle v) => Enter(v);

@@ -9,7 +9,7 @@ namespace NeonHorizon
         Terrain, TerrainFar, Pave, Street, Avenue, Highway, FacadeApt, FacadeOffice, FacadeGlass, FacadeInd,
         Shop, Concrete, Solid, Paint, PaintMatte, PaintChrome, Neon, Lamp, Sign, Sign2, Ad, SignalA, SignalB, Glow, Yaprak, VitrayCam,
         // İç mekân kaplamaları (Resources/NeonHorizon/Ic/Mat)
-        IcMermerBeyaz, IcMermerSiyah, IcMermerKrem, IcMermerGri, IcOniks, IcTraverten, IcTerrazzo, IcDama, IcFayans, IcLinolyum, IcTavan, IcParke, IcMese, IcGul, IcLambri, IcHaliLacivert, IcHaliBej, IcKadife, IcDeri, IcSiva, IcJakar, IcCini, IcCamiHali, IcKalemIsi, IcCam, IcTabela, IcKizil, IcCity, IcEjutsu, IcKafeTas, IcEskiMese, IcTabaDeri, IcKaraAhsap, IcIkona, IcKafeEsya, FacadeEski, Count
+        IcMermerBeyaz, IcMermerSiyah, IcMermerKrem, IcMermerGri, IcOniks, IcTraverten, IcTerrazzo, IcDama, IcFayans, IcLinolyum, IcTavan, IcParke, IcMese, IcGul, IcLambri, IcHaliLacivert, IcHaliBej, IcKadife, IcDeri, IcSiva, IcJakar, IcCini, IcCamiHali, IcKalemIsi, IcCam, IcTabela, IcKizil, IcCity, IcEjutsu, IcKafeTas, IcEskiMese, IcTabaDeri, IcKaraAhsap, IcIkona, IcKafeEsya, FacadeEski, IcRevzen, IcKundekari, Count
     }
 
     /// <summary>16x16 palet: Solid / Paint / Neon / Lamp malzemeleri tek texture paylaşır (az draw call).</summary>
@@ -64,6 +64,11 @@ namespace NeonHorizon
             int i = Vert(s, a, n, uvMin, t, k);
             Vert(s, b, n, new Vector2(uvMin.x, uvMax.y), t, k); Vert(s, c, n, uvMax, t, k); Vert(s, d, n, new Vector2(uvMax.x, uvMin.y), t, k);
             s.i.Add(i); s.i.Add(i + 1); s.i.Add(i + 2); s.i.Add(i); s.i.Add(i + 2); s.i.Add(i + 3);
+        }
+        /// <summary>Köşe köşe doku koordinatı verilen yüzey (yamuk ve kemerli parçalar için).</summary>
+        public void QuadUV(NHMat m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+        {
+            Sub s = Get(m); Vector3 n = Vector3.Cross(b - a, c - a); if (n.sqrMagnitude < 1e-10f) n = Vector3.Cross(c - a, d - a); n = n.sqrMagnitude > 1e-14f ? n.normalized : Vector3.up; Vector3 t = (d - a).sqrMagnitude > 1e-8f ? (d - a).normalized : (c - b).normalized; int i = Vert(s, a, n, ua, t, W); Vert(s, b, n, ub, t, W); Vert(s, c, n, uc, t, W); Vert(s, d, n, ud, t, W); s.i.Add(i); s.i.Add(i + 1); s.i.Add(i + 2); s.i.Add(i); s.i.Add(i + 2); s.i.Add(i + 3);
         }
         public void Quad(NHMat m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, NHCol col) { Vector2 p = Pal(col); Quad(m, a, b, c, d, p, p); }
 

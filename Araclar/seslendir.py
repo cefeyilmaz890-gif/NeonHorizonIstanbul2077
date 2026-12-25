@@ -19,6 +19,9 @@ def satirlar():
     return o
 def temiz(t): return re.sub(r'\s+',' ',re.sub(r'^\([^)]*\)\s*','',t).replace('"','').replace('...',',')).strip(' ,')
 def sade(t): return re.sub(r'[^a-zçğıöşü0-9 ]','',t.replace('İ','i').replace('I','ı').lower()).split()
+BIR=['','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz']; ON=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan']
+def sayi(n): return 'sıfır' if n==0 else ' '.join(q for q in ((sayi(n//1000) if n>1999 else '')+' bin' if n>999 else '',(BIR[n//100%10] if n//100%10>1 else '')+' yüz' if n//100%10 else '',ON[n//10%10],BIR[n%10]) if q).strip()
+def yazi(t): return re.sub(r'\d{1,6}',lambda m:' '+sayi(int(m.group()))+' ',t)
 def fark(a,b):
     d=list(range(len(b)+1))
     for i,x in enumerate(a,1):
@@ -52,7 +55,7 @@ if __name__=='__main__':
         n-=1; en=None; tt=temiz(t); t0=time.time()
         for d in range(4):
             torch.manual_seed(100+d*17); k,ab,cf=SES[a]; w=m.generate(tt,language_id='tr',audio_prompt_path=H+'/ornek/'+fnv(a)+'.wav',exaggeration=ab,cfg_weight=cf,temperature=.7).squeeze().cpu().numpy(); sf.write(H+'/ornek/son.wav',w,m.sr)
-            s,_=wh.transcribe(H+'/ornek/son.wav',language='tr'); du=' '.join(q.text for q in s); f=fark(sade(tt),sade(du)); hiz=len(tt)/(len(w)/m.sr); f2=f+(.3 if hiz<7 or hiz>24 else 0)
+            s,_=wh.transcribe(H+'/ornek/son.wav',language='tr'); du=yazi(' '.join(q.text for q in s)); f=fark(sade(tt),sade(du)); hiz=len(tt)/(len(w)/m.sr); f2=f+(.3 if hiz<7 or hiz>24 else 0)
             if en is None or f2<en[0]: en=(f2,w,du,hiz)
             if f2<.13: break
         f2,w,du,hiz=en; w=w/max(1e-4,np.abs(w).max())*.89

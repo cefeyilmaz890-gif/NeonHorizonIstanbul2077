@@ -135,8 +135,16 @@ namespace NeonHorizon
         }
         /// <summary>Birinci şahısta koşarken kollar görüş alanına kalkar (0-1).</summary>
         [System.NonSerialized] public float kosKol; [System.NonSerialized] public Vector3 kosGoz; private float kosSal; public static float Yumruk = .5f; public Vector3 Bas => hd != null ? hd.position : transform.position + Vector3.up * 1.6f;
+        /// <summary>Takla: 1 tam toplanmış (dizler göğüste, sırt yuvarlak, kollar dizlere sarılı).</summary>
+        [System.NonSerialized] public float top;
+        private void Topla(float k)
+        {
+            Vector3 r = transform.right; void D(Transform t, float a) { if (t != null) t.rotation = Quaternion.AngleAxis(a * k, r) * t.rotation; }
+            D(spine, 48); D(hd, 34); D(thL, -72); D(thR, -78); D(shL, 88); D(shR, 82); D(upL, -46); D(upR, -46); D(foL, -52); D(foR, -52);
+        }
         private void LateUpdate()
         {
+            if (top > 0) { Topla(top); return; }
             if (hd != null && !npc) { Vector3 olc = basGizli ? Vector3.one * .001f : Vector3.one; if (hd.localScale != olc) hd.localScale = olc; }
             if (ikW > 0 && upR != null && haR != null && spine != null && hd != null) { Ik(); return; }
             if (upR == null || haR == null) return; if (hipK != 1 && hips.localPosition != hipLast) { hips.localPosition *= hipK; hipLast = hips.localPosition; } if (npc && mode == 0 && lookW <= 0 && low <= .01f) return; Vector3 f = transform.forward, u = transform.up, r = transform.right;

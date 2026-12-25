@@ -20,7 +20,7 @@ namespace NeonHorizon
         }
 #endif
         /// <summary>Unity bu dört tabela malzemesinin parlamasını derlerken kapatıyor; açılışta geri açılır.</summary>
-        public static readonly string[] Parlak = { "IcCity", "IcEjutsu", "IcKizil", "IcTabela" };
+        public static readonly string[] Parlak = { "IcCity", "IcEjutsu", "IcKizil", "IcRevzen", "IcTabela" };
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] private static void Parlat() { foreach (string ad in Parlak) { Material m = Resources.Load<Material>("NeonHorizon/Ic/Mat/" + ad); if (m != null) { m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; } } }
         private void Awake() => Application.logMessageReceived += Kayit;
         private void OnDestroy() => Application.logMessageReceived -= Kayit;
