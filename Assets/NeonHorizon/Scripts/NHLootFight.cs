@@ -213,7 +213,7 @@ namespace NeonHorizon
                 case St.FarkEt: Face(u, Foot(u), 420 * dt); aim = u.t > u.react * .5f; if (u.t >= u.react) { FindCover(u); Go(u, u.hasCover ? St.Siper : St.Ates); } break;
                 case St.Siper:
                     if (!u.hasCover) { Go(u, St.Ates); break; } if (!u.arrived && u.t < 5) { u.goal = u.cover; speed = 4.8f; break; } wantLow = 1; Face(u, Foot(u), 300 * dt); if (u.mag <= 0) { Go(u, St.Doldur); break; } if (u.flinch > 0) break;
-                    if (u.seen > 5 && u.cool < -2 && Flankers(u.sq) == 0) { Flank(u, dist); break; } if (u.cool <= 0 && canShoot) { Go(u, St.Ates); if (u.foe == null) shooters++; } else if (u.los && dist < 7 && u.coverT <= 0 && !coverUsed) { u.hasCover = false; FindCover(u); Go(u, u.hasCover ? St.Siper : St.Ates); } break;
+                    if (u.seen > (u.sq == ekip ? 2.5f : 5) && u.cool < (u.sq == ekip ? -.8f : -2) && Flankers(u.sq) < (u.sq == ekip ? 2 : 1)) { Flank(u, dist); break; } if (u.cool <= 0 && canShoot) { Go(u, St.Ates); if (u.foe == null) shooters++; } else if (u.los && dist < 7 && u.coverT <= 0 && !coverUsed) { u.hasCover = false; FindCover(u); Go(u, u.hasCover ? St.Siper : St.Ates); } break;
                 case St.Ates:
                     aim = true; Face(u, Foot(u), 380 * dt); if (u.mag <= 0) { u.burst = 0; Go(u, St.Doldur); break; }
                     if (u.hasCover) { if (!u.arrived && u.t < 2.5f) { u.goal = u.peek; speed = 2.6f; } } else if (u.coverT <= 0 && u.burst == 0) { FindCover(u); if (u.hasCover) { Go(u, St.Siper); break; } }
@@ -255,7 +255,7 @@ namespace NeonHorizon
         private void Shoot(Unit u, float dist, int z)
         { if (NHSiberKisi.SilahTutuk(u.h) || NHSiberKisi.Kor(u.h)) return;
             Wpn w = W[u.wpn]; u.mag--; Vector3 fwd = u.root.forward, o = u.pos + Vector3.up * (1.45f - .5f * u.low) + fwd * .35f, c = Chest(u), to = c - o; float l = to.magnitude; if (l < .1f) return; to /= l; Vector3 r = Vector3.Cross(Vector3.up, to).normalized, up = Vector3.Cross(to, r), muzzle = u.gun.position + fwd * .4f, tv = u.foe != null ? u.foe.vel : pVel; tv -= to * Vector3.Dot(tv, to); bool tl = u.foe != null ? u.foe.low > .5f : player.Crouched;
-            float e = AimError(w.err, (NHZorluk)z, dist, tv.magnitude, u.vel.magnitude, tl, u.settle) * Mathf.Deg2Rad; Unit foe = u.foe;
+            float e = AimError(w.err, (NHZorluk)z, dist, tv.magnitude, u.vel.magnitude, tl, u.settle) * Mathf.Deg2Rad; Unit foe = u.foe; if (foe != null) e *= u.sq == ekip ? .45f : .8f;
             for (int k = 0; k < w.pellets; k++)
             {
                 Vector3 d = (to + r * (Bell() * e) + up * (Bell() * e * .8f)).normalized; float max = w.range; if (Physics.Raycast(o, d, out RaycastHit h, max, Mask, QueryTriggerInteraction.Ignore)) max = h.distance; float dmg = w.dmg * Mathf.Lerp(1.1f, .6f, dist / w.range);

@@ -264,6 +264,6 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 ## 25 Aralık gecesi
 
 - [x] **5 yıldızlı araçlı kovalamaca:** asıl hata testteydi. Oyuncunun test direksiyonu (`NHVehicle.Auto`) polis arabalarına da gidiyordu; artık kendi sürücüsü olan araçlara karışmıyor. Oyunda da iki şey düzeldi: dağılan barikat kovalamacaya katılıyor, görünmeden geride kalan ekibin yerine daha yakını geliyor. Ölçüm (4 koşu): ekipler 5-50 m arasında, en yakın 3-5 m; `y24f` 314 m / 30 sn, `y24b` 96 sn'de vardı.
-- [x] **Çatışma hissi (25 Aralık, `his` testi):** nişandayken yön + Space takla (hasarın %80'i ıskalar), oyun kolunda nişan yardımı ve titreşim, son düşmanda yarım saniye ağır çekim, ekip çete karşısında daha sert vuruyor (nöbet yalnız ekiple 51 sn, düşük FPS'te ölçüldü). Titreşim gerçek kolla DENENMEDİ.
+- [x] **Çatışma hissi (25 Aralık, `his` testi):** nişandayken yön + Space takla (hasarın %80'i ıskalar), oyun kolunda nişan yardımı ve titreşim, son düşmanda yarım saniye ağır çekim, ekip çete karşısında daha sert vuruyor (oyuncu hiç ateş etmeden, bombasız: 3 kişilik nöbet 50 sn, 6 kişilik reis çatışması yaklaşık 65 sn). Titreşim gerçek kolla DENENMEDİ.
 - [x] **Cami içi (25 Aralık):** alçı kafesli vitray, kündekâri minber ve kürsü, mukarnaslı mihrap; resimde görüldü.
-- [ ] **Yaya oyuncuya inmeyen ekip:** 28-54 m'de takılan ekip artık inip yaya geliyor (kod yazıldı; `polis` testinde ekipler 5 ve 12 m'de indi, 28-54 m durumu ayrıca denenmedi).
+- [x] **Yaya oyuncuya inmeyen ekip:** 28-54 m'de takılan ekip artık inip yaya geliyor (kod yazıldı; `polis` testinde ekipler 5 ve 12 m'de indi, 25 Aralık `yayapol` testi: yoldan 32-52 m içeride duran oyuncuya iki yerde de ilk ekip 16-21. sn'de indi, 51 m'de takılan araçtan da indiler).
