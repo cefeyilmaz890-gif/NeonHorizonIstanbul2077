@@ -51,6 +51,9 @@ namespace NeonHorizon
             else { gs.guc = Mathf.Max(0, gs.guc - 20); NHSave.Rep(gs.no, 2); NHHud.Toast(gs.guc > 0 ? gs.ad + ": " + Cete[gs.sahip] + " gücü %" + gs.guc : gs.ad + ": " + Cete[gs.sahip] + " dağılıyor. Son çatışma için J, Bölge mücadelesi."); } Kaydet(); gs = null;
         }
         private void Dustu() { savunma = false; if (gs == null) return; int c = gs.guc < 0 ? -gs.guc - 1 : 0; gs.sahip = c; gs.guc = 40; NHTelefon.Mesaj("Mahalle", gs.ad + " yeniden " + Cete[c] + " elinde. Canın sağ olsun, bir daha alırız."); Kaydet(); gs = null; }
+        /// <summary>Ölçüm: 1 reisle son çatışma, 2 semti geri isteyen çeteye karşı savunma.</summary>
+        public static bool TestKip(int kip) { if (kip == 0) return TestNobet(); if (me == null || !me.semt.TryGetValue(NHWorld.DistrictAt(me.pl.WorldPos.x, me.pl.WorldPos.z), out Semt b)) return false; if (kip == 1) { if (b.sahip < 0) return false; b.guc = 0; me.Nobet(b); return me.grup != null; } if (b.sahip >= 0 || !Kose(me.pl.WorldPos, 32, 60, out me.savYer)) return false; me.gs = b; me.savunma = true; me.sureT = 60; me.Update(); return me.grup != null; }
+        public static string TestSemt { get { return me != null && me.semt.TryGetValue(NHWorld.DistrictAt(me.pl.WorldPos.x, me.pl.WorldPos.z), out Semt b) ? b.ad + " sahip " + b.sahip + " güç " + b.guc : "-"; } }
         public static bool TestNobet() { if (me == null || !me.semt.TryGetValue(NHWorld.DistrictAt(me.pl.WorldPos.x, me.pl.WorldPos.z), out Semt b) || b.sahip < 0) return false; me.Nobet(b); return me.grup != null; }
         private void OnDestroy() { if (me == this) me = null; }
     }

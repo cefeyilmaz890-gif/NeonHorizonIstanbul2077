@@ -1,7 +1,7 @@
 # Hikâye ve soygun konuşmalarını seslendirir (Chatterbox Multilingual, MIT). Sesler tamamen yapaydır: modelin kendi sesi perde/boy değiştirilip örnek yapılır, gerçek kişi sesi kullanılmaz.
 # Kullanım: ort/Scripts/python.exe -X utf8 seslendir.py ornek | uret [en_cok] ; çıktı: Assets/NeonHorizon/Resources/NeonHorizon/Ses/Konus/<fnv1a>.ogg
 import os,re,sys,io,time,random
-H='H:/NeonHorizonDosyaları/Seslendirme'; os.environ.setdefault('HF_HOME',H+'/hf'); os.environ['HF_HUB_DISABLE_SYMLINKS']='1'; os.environ['HF_HUB_DISABLE_TELEMETRY']='1'; os.environ['HF_HUB_DISABLE_XET']='1'
+H='E:/NEON_HORIZON_STUDIO/TOOLS/seslendirme'; os.environ.setdefault('HF_HOME',H+'/hf'); os.environ['HF_HUB_DISABLE_SYMLINKS']='1'; os.environ['HF_HUB_DISABLE_TELEMETRY']='1'; os.environ['HF_HUB_DISABLE_XET']='1'
 import numpy as np, soundfile as sf
 K=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); M=K+'/Assets/NeonHorizon/Resources/NeonHorizon/Metin/'; C=K+'/Assets/NeonHorizon/Resources/NeonHorizon/Ses/Konus/'
 # ad: (perde katsayısı, abartı, cfg)
