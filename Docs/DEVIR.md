@@ -3,7 +3,7 @@
 Yeni oturum buradan devam eder. İş listesi: `Docs/PLAN.md`, istekler: `Docs/ISTEKLER.md`.
 
 ## Araçlar (`Araclar/`, proje kökünden çalıştırılır)
-- Derleme: `mkdir -p "$S/yeni"; timeout 45 python -X utf8 Araclar/derle.py "$S"` ($S = oturumun geçici klasörü; 145 + 24 dosya, 0 hata beklenir). `derley.py` aynı şeyi `$S/yeni/` içindeki dosyalarla yapar; Unity test ya da derleme yaparken projeye dokunmadan denemek için.
+- Derleme: `mkdir -p "$S/yeni"; timeout 45 python -X utf8 Araclar/derle.py "$S"` ($S = oturumun geçici klasörü; 146 + 24 dosya, 0 hata beklenir). `derley.py` aynı şeyi `$S/yeni/` içindeki dosyalarla yapar; Unity test ya da derleme yaparken projeye dokunmadan denemek için.
 - Test: `bash Araclar/sira.sh <test> ...` arka planda. Sonuç `Library/NHAuto/rapor.txt`, resimler `Library/NHAuto/`. Testler: `y24a` silah/mini oyun/otopark, `y24b` taksi, `y24c` altı araç, `y24d` binme, `y24e` Kerem girişi, `y24f` 8 sürücü, `polis`, `polisarac`, `fps`, `yolgor`, `bosluk`, `arabalar`, `ic` (liste `ic_liste.txt`), `oda` (liste `oda_liste.txt`: `Ad|foto|kam|bak`; ön ekler `DUKKAN:`, `SANAYI`, `PAZAR<n>`, `SINIR<n>`, `DIS:`, `KAT:`, `EV:e`, `EV:g`, `EV:K<0-4>` muayenehane, sonuna `!` ameliyat sahnesi), `hack`, `ulasim`, `ekip`, `hikaye`, `kucuk` (liste `kucuk_liste.txt`: oyun numaraları 0-5), `bolge`, `mahalle`, `esya` (yol üstünde yanlış eşya taraması; `esya_kisa.txt` varsa yalnız Moda), `sualti`, `polis5`. Önceki koşu bitince başlatmak: `bash Library/NHAuto/bekle.sh <test>...`. Kalan testi durdurmak: `touch Library/NHAuto/dur.txt`.
 - Oyun dosyası: `Library/NHAuto/cmd.txt` içine `yapim`; raporda "YAPIM BITTI" beklenir. Ölçüm: `Builds/NeonHorizon/NeonHorizon.exe -nholcum "<tam klasör>" -screen-width 1920 -screen-height 1080 -screen-fullscreen 0 -logFile "<dosya>"` → `surum_rapor.txt`.
 - Resim birleştirme: `py -3.12 Araclar/kolaj.py cikti.jpg resimler...`
@@ -25,7 +25,7 @@ Yeni oturum buradan devam eder. İş listesi: `Docs/PLAN.md`, istekler: `Docs/IS
 2. Kulakla dinlenmeyenler: gerilim müziği, hack sesleri, egzoz sesi, seslendirme.
 3. Bölge mücadelesinde yalnız ekip dövüşürse bir nöbet 75 sn sürüyor; oynarken uzun gelirse ekip güçlendirilecek.
 4. Para dengesi hesapla ayarlandı; uzun oyunla bakılacak.
-5. Yapılmayan: insanların üstünde çanta, şapka, kulaklık; Ara 3D Gen ile yeni insanlar; kalan iç mekânlar (72).
+5. Yapılmayan: şapka ve kulaklık; Ara 3D Gen ile yeni insanlar; kalan iç mekânlar (72).
 6. Beklenen: 64 (ses kayıtları), 66 (kullanıcının oynaması), 9 (ezan kaydı).
 7. H diski USB bellek: binlerce küçük dosya yazınca kilitleniyor; oraya yalnız tek parça büyük dosya konsun. Seslendirme ortamı bu yüzden `E:/NEON_HORIZON_STUDIO/TOOLS/seslendirme` içinde.
 

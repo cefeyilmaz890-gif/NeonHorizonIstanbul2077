@@ -48,7 +48,7 @@ namespace NeonHorizon
                 Car c = new Car { bike = k % 9 == 0, type = k % 7 == 1 ? NHModels.Taxi : k % 11 == 2 ? NHModels.Dolmus : k % 13 == 4 ? NHModels.Panelvan + k / 13 % 2 * (NHModels.Minibus - NHModels.Panelvan) : k % 23 == 6 ? NHModels.Kamyon : NHModels.Tur(rng.Int(0, 20)), paint = NHModels.RandomPaint(ref rng) };
                 c.t = (c.bike ? NHModels.MakeBike(c.paint, true, transform) : NHModels.MakeCar(c.type, c.type == NHModels.Taxi ? NHCol.Yellow : c.paint, true, true, transform)).transform; c.t.gameObject.SetActive(false); pool.Add(c);
             }
-            for (int k = peds.Count; k < np; k++) { int v = NHModels.Street(k); Ped p = new Ped { v = v, h = NHModels.MakeHuman(v, transform) }; p.h.gameObject.SetActive(false); peds.Add(p); }
+            for (int k = peds.Count; k < np; k++) { int v = NHModels.Street(k); Ped p = new Ped { v = v, h = NHModels.MakeHuman(v, transform) }; if (k % 6 == 2) NHCanta.Tak(p.h, v, k / 6); p.h.gameObject.SetActive(false); peds.Add(p); }
             cars = nc; people = np;
         }
 
