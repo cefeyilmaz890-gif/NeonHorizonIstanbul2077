@@ -77,7 +77,8 @@ namespace NeonHorizon
             Put(NHMat.PaintMatte, Lit("PaintMatte", Palette, null, null, w, .32f, 0), Color.black); Put(NHMat.PaintChrome, Lit("PaintChrome", Palette, null, null, w, .97f, .95f), Color.black);
             Detail(NHMat.Solid, 0); Detail(NHMat.Paint, 1); Detail(NHMat.PaintMatte, 1); Detail(NHMat.PaintChrome, 2);
             Real(NHMat.Street, 0); Real(NHMat.Avenue, 0); Real(NHMat.Highway, 0); Real(NHMat.Pave, 1); Real(NHMat.Concrete, 2); Real(NHMat.Terrain, 3); Real(NHMat.FacadeApt, 4); Real(NHMat.FacadeOffice, 5); Real(NHMat.FacadeGlass, 6); Real(NHMat.FacadeInd, 7); Real(NHMat.Shop, 8);
-            Shader ys = Resources.Load<Shader>("NeonHorizon/Shaders/NHYaprak"); Texture2D yt = Resources.Load<Texture2D>("NeonHorizon/Tex/NH_Yaprak"); Material ym = ys != null && yt != null ? new Material(ys) { name = "NH_Yaprak", enableInstancing = true } : new Material(m[(int)NHMat.Solid]); if (ys != null && yt != null) { ym.SetTexture("_BaseMap", yt); ym.SetFloat("_Cutoff", .4f); ym.SetFloat("_Cull", 0); ym.EnableKeyword("_ALPHATEST_ON"); ym.doubleSidedGI = true; } Put(NHMat.Yaprak, ym, Color.black); for (NHMat ik = NHMat.IcMermerBeyaz; ik < NHMat.Count; ik++) Put(ik, Resources.Load<Material>("NeonHorizon/Ic/Mat/" + ik) ?? m[(int)NHMat.Concrete] ?? m[(int)NHMat.Solid], Color.black);
+            Shader ys = Resources.Load<Shader>("NeonHorizon/Shaders/NHYaprak"); Texture2D yt = Resources.Load<Texture2D>("NeonHorizon/Tex/NH_Yaprak"); Material ym = ys != null && yt != null ? new Material(ys) { name = "NH_Yaprak", enableInstancing = true } : new Material(m[(int)NHMat.Solid]); if (ys != null && yt != null) { ym.SetTexture("_BaseMap", yt); ym.SetFloat("_Cutoff", .4f); ym.SetFloat("_Cull", 0); ym.EnableKeyword("_ALPHATEST_ON"); ym.doubleSidedGI = true; } Put(NHMat.Yaprak, ym, Color.black); for (NHMat ik = NHMat.IcMermerBeyaz; ik < NHMat.FacadeEski; ik++) Put(ik, Resources.Load<Material>("NeonHorizon/Ic/Mat/" + ik) ?? m[(int)NHMat.Concrete] ?? m[(int)NHMat.Solid], Color.black);
+            Put(NHMat.FacadeEski, Fac("FacadeEski", .2f, 0), w * 2.1f); Real(NHMat.FacadeEski, 9);
             Texture2D s2 = T("Signs2"); Put(NHMat.Sign2, Lit("Sign2", s2, null, s2, w, .4f, 0), w * 3.2f);
             Put(NHMat.Neon, Lit("Neon", Palette, null, Palette, w, .3f, 0), w * 6.5f);
             Put(NHMat.VitrayCam, Lit("VitrayCam", Palette, null, Palette, w, .7f, 0), w * 1.1f);
@@ -98,7 +99,7 @@ namespace NeonHorizon
         {
             Shader.SetGlobalFloat("_NH_Wet", wet);
             void E(NHMat k, float f) => m[(int)k].SetColor(EmissionColor, emis[(int)k] * (f * (1 - .97f * Kesinti)));
-            float win = Mathf.SmoothStep(0, 1, night); E(NHMat.TerrainFar, win); E(NHMat.FacadeApt, win); E(NHMat.FacadeOffice, Mathf.Lerp(.06f, 1, win)); E(NHMat.FacadeGlass, Mathf.Lerp(.05f, 1, win)); E(NHMat.FacadeInd, Mathf.Lerp(.06f, 1, win));
+            float win = Mathf.SmoothStep(0, 1, night); E(NHMat.TerrainFar, win); E(NHMat.FacadeApt, win); E(NHMat.FacadeEski, win); E(NHMat.FacadeOffice, Mathf.Lerp(.06f, 1, win)); E(NHMat.FacadeGlass, Mathf.Lerp(.05f, 1, win)); E(NHMat.FacadeInd, Mathf.Lerp(.06f, 1, win));
             E(NHMat.Shop, Mathf.Lerp(.3f, 1, win)); float ic = Mathf.Max(win, Mathf.Max(NHKulup.Gece, NHAtmosphere.Ic)); E(NHMat.Neon, Mathf.Lerp(.28f, 1, ic)); E(NHMat.Lamp, Mathf.Lerp(.12f, 1, ic)); E(NHMat.VitrayCam, Mathf.Lerp(.3f, 1, ic)); E(NHMat.Sign, Mathf.Lerp(.35f, 1, ic)); E(NHMat.Sign2, Mathf.Lerp(.4f, 1, ic)); E(NHMat.Ad, Mathf.Lerp(.45f, 1, win));
             void S(NHMat k, float dry, float w) => m[(int)k].SetFloat(Smooth, Mathf.Lerp(dry, w, wet));
             S(NHMat.Street, .42f, .93f); S(NHMat.Avenue, .42f, .93f); S(NHMat.Highway, .4f, .9f); S(NHMat.Pave, .3f, .86f); S(NHMat.Terrain, .1f, .32f);

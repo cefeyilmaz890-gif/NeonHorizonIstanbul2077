@@ -23,10 +23,12 @@ namespace NeonHorizon
 
         internal static Vector2 P(int k) => new Vector2(NHWorld.BV[k * 2] * .01f, NHWorld.BV[k * 2 + 1] * .01f);
         private static Vector3 V(Vector2 p, float y) => new Vector3(p.x, y, p.y);
+        /// <summary>Tarihi semtlerde taş söveli, tuğla cepheli eski apartmanların payı.</summary>
+        private static float Eski(int d) { string n = NHMapData.Districts[d].name; return n == "KADIKOY_MERKEZ" ? .6f : n == "MODA" ? .55f : n == "YELDEGIRMENI" ? .65f : 0; }
         private static NHMat Facade(NHWorld.Bld b, int id)
         {
             NHRng r = new NHRng(id * 31 + 11); float v = r.Value;
-            switch (b.type) { case 1: return v < .55f ? NHMat.FacadeOffice : NHMat.FacadeGlass; case 2: return v < .6f ? NHMat.FacadeGlass : v < .85f ? NHMat.FacadeOffice : NHMat.FacadeApt; case 3: return NHMat.FacadeInd; case 4: case 7: return NHMat.Concrete; case 6: return v < .6f ? NHMat.FacadeOffice : NHMat.FacadeApt; default: return NHMat.FacadeApt; }
+            switch (b.type) { case 1: return v < .55f ? NHMat.FacadeOffice : NHMat.FacadeGlass; case 2: return v < .6f ? NHMat.FacadeGlass : v < .85f ? NHMat.FacadeOffice : NHMat.FacadeApt; case 3: return NHMat.FacadeInd; case 4: case 7: return NHMat.Concrete; case 6: return v < .6f ? NHMat.FacadeOffice : NHMat.FacadeApt; default: return b.type == 0 && b.h < 27 && new NHRng(id * 13 + 7).Value < Eski(b.district) ? NHMat.FacadeEski : NHMat.FacadeApt; }
         }
         /// <summary>Kırma kiremit çatı alacak mı? (dört köşeli, alçak apartman ve müstakil evler)</summary>
         private static bool Hip(NHWorld.Bld b, int id) => b.rings == 1 && NHWorld.BRing[b.r0] == 4 && (b.type == 5 || b.type == 0 && b.h < 24f && new NHRng(id * 17 + 5).Value < .5f);
@@ -66,7 +68,7 @@ namespace NeonHorizon
 
         public static void Near(NHMeshBuilder m, NHMeshBuilder props, NHCollision col, List<NHChunkData.L> lights, int id)
         {
-            NHWorld.Bld b = NHWorld.Blds[id]; if (NHYapi.Gizli(b.p.x, b.p.z)) return; NHMapData.District D = NHMapData.Districts[b.district]; m.Set(b.p, 0); Color32 kd = m.Kind; NHRng r = new NHRng(id); Vector2 uvo = new Vector2(r.Int(0, 8) / 8f, r.Int(0, 8) / 8f); NHMat f = Facade(b, id); int wealth = D.wealth; bool hip = Hip(b, id), flat = !hip && b.type != 4 && b.type != 7, apt = f == NHMat.FacadeApt && b.h < 60 && b.type != 6; float lo = b.lo - b.p.y - 1.5f, per = uvo.x, v1 = uvo.y + (b.h - ShopH) / (8 * Floor); int vi = b.v0, best = -1; float bl = 0; bool low = b.h < ShopH + 1f;
+            NHWorld.Bld b = NHWorld.Blds[id]; if (NHYapi.Gizli(b.p.x, b.p.z)) return; NHMapData.District D = NHMapData.Districts[b.district]; m.Set(b.p, 0); Color32 kd = m.Kind; NHRng r = new NHRng(id); Vector2 uvo = new Vector2(r.Int(0, 8) / 8f, r.Int(0, 8) / 8f); NHMat f = Facade(b, id); int wealth = D.wealth; bool hip = Hip(b, id), flat = !hip && b.type != 4 && b.type != 7, apt = (f == NHMat.FacadeApt || f == NHMat.FacadeEski) && b.h < 60 && b.type != 6; float lo = b.lo - b.p.y - 1.5f, per = uvo.x, v1 = uvo.y + (b.h - ShopH) / (8 * Floor); int vi = b.v0, best = -1; float bl = 0; bool low = b.h < ShopH + 1f;
             for (int ring = 0; ring < b.rings; ring++)
             {
                 int n = NHWorld.BRing[b.r0 + ring];

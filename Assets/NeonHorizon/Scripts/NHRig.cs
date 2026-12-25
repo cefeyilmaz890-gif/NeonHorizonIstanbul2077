@@ -75,7 +75,7 @@ namespace NeonHorizon
                 int k = (int)(seed * 97); if (pose == 0 && Canli(Ayakta[k % Ayakta.Length])) return; if (pose == 1 && Canli(Oturan[k % Oturan.Length])) { mode = 12; return; } if (pose == 4 && k % 5 < 2 && Canli("Kasa")) return; if (pose == 6 && Canli("Teslim")) return;
                 if (pose == 2 && k % 10 < 7 && Canli(Kulup[k % Kulup.Length])) return;
             }
-            if (pose == 2) { if (Time.time - sonDans > 1) { sonDansNo = (sonDansNo + (npc ? 1 : 3)) % Danslar.Length; dansNo = sonDansNo; } sonDans = Time.time; if (VarMi(Danslar[dansNo])) { Tut(Danslar[dansNo], .4f, .3f, npc ? seed * 3 : 0); return; } } else if (pose == 10) { Tut("Mekik", .4f, .3f, seed * 3); return; } else if (pose == 11) { Tut("Boks", .4f, .3f, seed * 2); return; }
+            if (pose == 2) { if (Time.time - sonDans > 1) { sonDansNo = (sonDansNo + (npc ? 1 : 3)) % Danslar.Length; dansNo = sonDansNo; } sonDans = Time.time; if (VarMi(Danslar[dansNo])) { Tut(Danslar[dansNo], .4f, .3f, npc ? seed * 3 : 0); return; } } else if (pose == 10) { Tut("Mekik", .4f, .3f, seed * 3); return; } else if (pose == 11) { Tut("Boks", .4f, .3f, seed * 2); return; } else if (pose == 13) { anim.SetFloat(Speed, 4.6f); anim.SetFloat(Rate, 1); anim.SetBool(Air, false); anim.SetBool(Dance, false); return; }
             if (EkSurer()) return; anim.SetFloat(Speed, 0); anim.SetFloat(Rate, 1); anim.SetBool(Air, false); anim.SetBool(Dance, pose == 2);
         }
         public override void Animate(float speed, bool grounded, float dt)

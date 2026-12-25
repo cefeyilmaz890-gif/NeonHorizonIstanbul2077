@@ -234,9 +234,14 @@ Shader "NeonHorizon/Gercek"
                 }
                 else
                 {
-                    float2 m = input.uv * float2(24.0, 25.6); float v = floor(i.g * 255.0 + .5), h = frac(v * .6180), lum = Lm(s.albedo); float esik = mod == 4 ? .075 : mod == 5 ? .035 : .05;
+                    float2 m = input.uv * float2(24.0, 25.6); float v = floor(i.g * 255.0 + .5), h = frac(v * .6180), lum = Lm(s.albedo); bool eski = mod == 9; if (eski) mod = 4; float esik = eski ? .06 : mod == 4 ? .075 : mod == 5 ? .035 : .05;
                     float duvar = mod == 6 ? 0.0 : smoothstep(esik * .75, esik * 1.25, lum), kaba = mod == 4 ? .24 : mod == 5 ? .085 : .115;
-                    [branch] if (duvar > .001)
+                    [branch] if (duvar > .001 && eski)
+                    {
+                        float akma = vn(float2(m.x * 1.7, m.y * .12)) * .5 + vn(m * .16) * .5; float3 boya = BOYA[(uint)(frac(v * .3819) * 7.99)]; float tugla = smoothstep(.3, .7, s.alpha);
+                        s.albedo = lerp(s.albedo, s.albedo * lerp(float3(1, 1, 1), boya * 2.1, tugla) * lerp(.68, 1.06, smoothstep(.25, .75, akma)), duvar); s.smoothness = lerp(s.smoothness, .16, duvar); s.metallic *= 1.0 - duvar;
+                    }
+                    else [branch] if (duvar > .001)
                     {
                         float k = mod == 5 ? (h < .5 ? 14.0 : 11.0) : mod == 7 ? 15.0 : h < .34 ? 9.0 : h < .68 ? 10.0 : h < .84 ? 12.0 : 13.0; Kat r = Al(k, m / (k == 13.0 ? 1.9 : 3.3)); uint bi = (uint)(frac(v * .3819) * 7.99);
                         float3 boya = mod == 5 ? lerp(float3(.16, .17, .19), float3(.42, .40, .37), frac(v * .27)) : mod == 7 ? lerp(float3(.22, .25, .27), BOYA[bi] * .6, .5) : BOYA[bi], det = r.a / ORT[(uint)k]; if (k == 12.0) det = lerp(1.0, det, .55);

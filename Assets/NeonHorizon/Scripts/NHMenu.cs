@@ -12,7 +12,7 @@ namespace NeonHorizon
     /// </summary>
     public class NHMenu : MonoBehaviour
     {
-        public enum Page { None, Main, Pause, Settings, Controls, NewGame, Saves }
+        public enum Page { None, Main, Pause, Settings, Controls, NewGame, Saves, Credits }
         public Page page = Page.None; public NHHud hud; public NeonHorizonGame game;
         public bool ClosedThisFrame { get; private set; }
 
@@ -22,7 +22,7 @@ namespace NeonHorizon
         // Çizim
         private float k = 1, W, H, alpha; private bool paint; private int fontH; private Texture2D ferry, wave; private GUIStyle sTitle, sHello, sRow, sHead, sText, sSmall, sTextR, sHelloR, sKey;
         // Dakikada bir değişen yazılar
-        private readonly string[] times = new string[6]; private int timeQ = -1, clockM = -1; private string clock = "", place = "", money = ""; private bool saved;
+        private readonly string[] times = new string[8]; private int timeQ = -1, clockM = -1; private string clock = "", place = "", money = ""; private bool saved;
 
         private static readonly Color Cream = new Color(.97f, .94f, .86f), Dim = new Color(.66f, .73f, .84f), Night = new Color(.008f, .02f, .05f);
         private static readonly string[] Tabs = { "Ses", "Grafik", "Oyun" };
@@ -51,7 +51,7 @@ namespace NeonHorizon
         {
             float dt = Time.unscaledDeltaTime; t += dt; dockT += dt;
             if (page == Page.None) { if (PadStart && CanPause) game.SendMessage("ToMenu", Page.Pause); return; }
-            if ((page == Page.Settings || page == Page.Controls || page == Page.NewGame || page == Page.Saves) && NHInput.Down(NHKey.Esc)) { Close(); return; }
+            if ((page == Page.Settings || page == Page.Controls || page == Page.NewGame || page == Page.Saves || page == Page.Credits) && NHInput.Down(NHKey.Esc)) { Close(); return; }
             Vector2 v = NHInput.Move + PadCross; Vector2Int d = Mathf.Abs(v.y) > .5f && Mathf.Abs(v.y) >= Mathf.Abs(v.x) ? new Vector2Int(0, v.y > 0 ? -1 : 1) : Mathf.Abs(v.x) > .5f ? new Vector2Int(v.x > 0 ? 1 : -1, 0) : Vector2Int.zero; bool step = false;
             if (d != held) { held = d; repeat = .38f; step = d != Vector2Int.zero; } else if (d != Vector2Int.zero && (repeat -= dt) <= 0) { repeat = d.x != 0 ? .05f : .13f; step = true; }
             if (t < .15f) return; if (PadUsed) pad = true; else if (KeyUsed) pad = false;
@@ -86,7 +86,7 @@ namespace NeonHorizon
             k = Mathf.Min(Screen.height / 1080f, Screen.width / 1280f); W = Screen.width / k; H = Screen.height / k; Fonts(); alpha = Mathf.Clamp01(t * 4f); paint = Event.current.type == EventType.Repaint; n = 0;
             Matrix4x4 m = GUI.matrix; GUI.matrix = Matrix4x4.identity; if (paint) { Vector2 p = Event.current.mousePosition; mouseMoved = (p - lastMouse).sqrMagnitude > 1f; lastMouse = p; if (mouseMoved) pad = false; if (sel != lastSel) { if (lastSel >= 0) NHAudio.Play(NHAudio.Sfx.Click, .25f, 1.5f); lastSel = sel; dockT = 0; } }
             Page now = page; Backdrop();
-            switch (page) { case Page.Main: Main(); break; case Page.Pause: Pause(); break; case Page.Settings: Settings(); break; case Page.Controls: Controls(); break; case Page.NewGame: NewGame(); break; case Page.Saves: Saves(); break; }
+            switch (page) { case Page.Main: Main(); break; case Page.Pause: Pause(); break; case Page.Settings: Settings(); break; case Page.Controls: Controls(); break; case Page.NewGame: NewGame(); break; case Page.Saves: Saves(); break; case Page.Credits: Credits(); break; }
             if (paint) { count = n; adj = 0; fire = false; if (goBack && page == now) { goBack = false; if (page == Page.Pause) game.Resume(); else if (page != Page.Main) Close(); } }
             GUI.matrix = m;
         }
@@ -150,6 +150,7 @@ namespace NeonHorizon
             if (Trip(ref y, "Kayıtlar", "Yuva " + (NHSave.Yuva + 1) + " açık, 3 ayrı hayat")) { Open(Page.Saves); return; }
             if (Trip(ref y, "Ayarlar", "Ses, grafik ve oyun")) { Open(Page.Settings); return; }
             if (Trip(ref y, "Kontroller", "Klavye, fare ve oyun kolu")) { Open(Page.Controls); return; }
+            if (Trip(ref y, "Emeği geçenler", "Modeller, sesler, harita")) { Open(Page.Credits); return; }
             if (Trip(ref y, "Çıkış", "Masaüstüne dön", true)) game.Quit();
         }
         private void Saves()
@@ -208,6 +209,25 @@ namespace NeonHorizon
             else { NHSettings.Sens = Slide(ref y, "Bakış hassasiyeti", NHSettings.Sens, .2f, 3f, "0.00", .05f); NHSettings.Fov = Slide(ref y, "Görüş açısı", NHSettings.Fov, 50, 90, "0", 1); NHSettings.Yazi = Slide(ref y, "Konuşma yazısı boyutu", NHSettings.Yazi, 1f, 1.4f, "0.00", .1f); NHSettings.Day = Mathf.RoundToInt(Slide(ref y, "Bir gün kaç dakika sürsün", NHSettings.Day, 2, 120, "0", 1)); if (NHLootSystem.Ready) NHLootSystem.Zorluk = (NHZorluk)Mathf.RoundToInt(Slide(ref y, "Zorluk (0 kolay, 1 normal, 2 zor, 3 efsane)", (int)NHLootSystem.Zorluk, 0, 3, "0", 1)); NHSettings.RenkKor = Mathf.RoundToInt(Slide(ref y, "Renk körlüğü (0 kapalı, 1 kırmızı, 2 yeşil, 3 mavi)", NHSettings.RenkKor, 0, 3, "0", 1)); NHSettings.InvertY = Toggle(ref y, "Dikey bakışı ters çevir", NHSettings.InvertY); NHSettings.RotateMap = Toggle(ref y, "Mini harita dönsün", NHSettings.RotateMap); }
             Txt(82, 868, 660, 26, "Harita verisi © OpenStreetMap katkıcıları", sSmall, Dim); Txt(82, 894, 660, 26, "Müzik ve sesler bu bilgisayarda kodla üretilir", sSmall, Dim);
             if (Btn(80, 786, 250, "Kaydet ve dön", 1)) { Close(); return; } if (Btn(346, 786, 250, "Varsayılana dön", -1)) { NHSettings.Reset(); game.LoadSettings(); }
+        }
+        /// <summary>Emeği geçenler: adı anılmak zorunda olan CC-BY yapımcılar ve ücretsiz kaynaklar.</summary>
+        private static readonly string[] Emek =
+        {
+            "Modeller (CC BY 4.0, oyuna uyarlandı)", "",
+            "Silahlar ve mermi kutuları", "drollShark, White-Horse, Cpt_Panic, Hafeez Ahmed, HippoStance, Hitansh 3D, Pixel Life, hammer.gamedev",
+            "Arabalar", "Cobalt Design (Gezgin), vinish.dev, Darmstadt Graphics Group / Eric Chadwick (Şimşek HX, Khronos CarConcept)",
+            "Teknolojiler ve kamuya açık kaynaklar", "",
+            "Sketchfab Standard", "ankitanimationstudio",
+            "CC0 modeller", "tevy.dev, Quaternius, Poly Haven",
+            "CC0 tablolar", "Cleveland Museum of Art",
+            "Hareketler", "Mixamo, Rokoko",
+            "Harita verisi", "© OpenStreetMap katkıcıları (ODbL)",
+            "Konuşma sesleri", "Chatterbox ile üretilmiş yapay sesler"
+        };
+        private void Credits()
+        {
+            Txt(82, 214, 500, 40, "Emeği geçenler", sHead, NHHud.Cy); Box(80, 262, 560, 2, Cream, .35f); float y = 274; for (int i = 0; i < Emek.Length; i += 2) { if (Emek[i + 1] == "") { y += 10; Txt(82, y, 560, 30, Emek[i], sText, NHHud.Ye); y += 36; continue; } Txt(82, y, 560, 26, Emek[i], sSmall, Dim); y += 24; string s = Emek[i + 1]; while (s.Length > 0) { int k = s.Length <= 58 ? s.Length : s.LastIndexOf(' ', 58); if (k <= 0) k = Mathf.Min(58, s.Length); Txt(82, y, 560, 28, s.Substring(0, k), sText, Cream); s = s.Substring(k).TrimStart(); y += 28; } y += 8; }
+            if (Btn(80, 926, 250, "Geri", 0)) Close();
         }
         private void Controls()
         {

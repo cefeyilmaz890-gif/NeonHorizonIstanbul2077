@@ -107,7 +107,7 @@ namespace NeonHorizon
         /// <summary>5 katlı kafe / internet kafe. En üst kat teras.</summary>
         private void Multi(bool net)
         {
-            const float w = 26, d = 20; Base(36, 36); At(V(0, 0, -18), 0); NHCol n = net ? NHCol.Cyan : NHCol.Lime, wall = net ? NHCol.Navy : NHCol.Cream, fr = net ? NHCol.Black : NHCol.WoodDark; NHMat fl = NHMat.Pave; float sx = 6; if (!net) n = NHCol.Teal;
+            const float w = 26, d = 20; Base(Mathf.Min(36, v.half.x), Mathf.Min(36, v.half.y)); At(V(0, 0, -18), 0); NHCol n = net ? NHCol.Cyan : NHCol.Lime, wall = net ? NHCol.Navy : NHCol.Cream, fr = net ? NHCol.Black : NHCol.WoodDark; NHMat fl = NHMat.Pave; float sx = 6; if (!net) n = NHCol.Teal;
             for (int f = 0; f < 5; f++)
             {
                 float y = f * FH; Slab(w, d, y + .02f, fl, f == 0 ? -1 : (f - 1) % 2, sx); if (f < 4) { Stair(d, y, FH, f % 2, sx); if (f == 0) Shell(w, d, y, FH, fr, wall, NHMat.FacadeOffice, -4); else Shell(w, d, y, FH, fr, wall, NHMat.FacadeOffice); } if (f > 0) Ring(ext, V(0, y - .1f, 0), w + .1f, d + .1f, .18f, net ? (f % 2 == 0 ? NHCol.Magenta : NHCol.Cyan) : NHCol.Amber); if (f == 4) break;
