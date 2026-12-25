@@ -38,6 +38,14 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 
 ## Yeni liste (kullanıcı istekleri, 23-24 Aralık 2026)
 
+### Özet (25 Aralık, kodla karşılaştırıldı)
+- **Yapılmış: 69 madde.** Bir kısmı yalnız testle denendi, elle oynanmadı.
+- **Kısmen: 5 madde.** 7 (eski altı arabanın kaplaması), 39 (görev ve olay kişileri), 59 (gerçek kol), 63 (kutu parçalar), 72 (Westport).
+- **Yapılmamış: 3 madde.** 9 (ezan), 64 (Kadıköy ses kayıtları), 66 (kullanıcının oynaması). Üçü de kullanıcıdan bir şey bekliyor.
+- **Sonraki büyük güncelleme (77'nin eki):** şöhret, baş düşmanlar, özel günler, şehir sırları.
+- **Listeden sonra:** genel kaplamalar; ertelenen: gerçek sesler.
+- **Yarım kalan (kullanıcı testleri durdurdu, prizden çekti):** Ejutsu koltuk minderleri düzeltildi ama oyunda GÖRÜLMEDİ ve oyun dosyasına GİRMEDİ. Modifiye parçalarının 8 yeni arabada duruşuna BAKILMADI (`binkafa`, `bk_bas.txt`=18 ve `bk_mod.txt` ile çekilir). Çok yüksekten bakışta 49 FPS (hedef 60).
+
 **Başlandı: 24 Aralık 2026.** Kullanıcıdan istenen resim ve metinler: `Docs/ISTEKLER.md`.
 **Kural:** Her işten önce ortalama süre söylenir. Tek çalışılır, para harcanmaz, ücretsiz ve lisansı uygun indirmeler serbest (24 Aralık: wifi var), `H:\NeonHorizonDosyaları` içine.
 **Sıra:** 1) FPS (42) 2) hızlı düzeltmeler (43, 3, 39, 18, 22, 10, 64, Defne'nin görünmemesi 61) 3) birinci şahıs (60) 4) ana hikâye ve soygun iskeleti (50, 51, 62) 5) sokak hayatı ve ulaşım 6) girilebilir yerler, hikâyenin uğradıkları önce 7) görünüm ve kalanlar.
@@ -55,16 +63,16 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 5. **Cızırtı Plak ve Kahve:** içi yapılacak; oturup kahve içilecek, tatlı yenecek.
     **Yapıldı (24 Aralık):** Moda, Şevki Bey Sokağı; plak kasaları, pikap, tezgâh, kahve ve tatlı menüsü, masaya oturma. Defne tezgâhın arkasında.
 6. **Araba çalma: bitti (24 Aralık)** (NHCalma): kapıya yürür, kapıyı açar, sürücüyü koltuktan çekip yere atar (Mixamo "Pulled From Seat"), biner; sürücü söylenir, kalkar, kaçar.
-7. **Arabalar: dört yeni tür eklendi (24 Aralık)**: Şimşek HX, Lodos S, Poyraz V8, Simit Kombi (trafik, park, galeri, çalma). Kalan: minibüs, polis, ambulans, otobüs, kamyon modelleri; eski türlerin kaplaması. **(24.12: altı yeni araç ve iki otobüs hattı oyunda denendi, sürülüyor.)**
+7. **Arabalar: dört yeni tür eklendi (24 Aralık)**: Şimşek HX, Lodos S, Poyraz V8, Simit Kombi (trafik, park, galeri, çalma). Kalan: minibüs, polis, ambulans, otobüs, kamyon modelleri; eski türlerin kaplaması. **(24.12: altı yeni araç ve iki otobüs hattı oyunda denendi, sürülüyor.)** **(25 Aralık durumu: minibüs, polis, ambulans, otobüs ve kamyon oyunda. Sekiz dokulu yeni araba eklendi: trafikte, galeride ve garajda; içleri de var. İlk altı türün kaplaması hâlâ eski.)**
     **Emeği geçenler listesine yazılacak:** Şimşek HX = "CarConcept", Darmstadt Graphics Group / Eric Chadwick, Khronos glTF Sample Assets, CC-BY 4.0 (değiştirildi).
     **Hareketler (24 Aralık):** Rokoko ve Mixamo'dan 23 hareket bağlandı (NHHareket, `hareket` komutu, betik/hareket.py). Çevrilmiş ama henüz bağlanmamış: davul, gitar, piyano, saksafon, rap, komedyen, balıkçı, sigara, yaslanma, nakavt, yalvarma, döner tekme (H:/NeonHorizonDosyaları/Animasyon/ortak). Rokoko zipinde 390 kadar farklı hareket var.
 8. **Camiler:** Çamlıca dışında birkaç büyük caminin içi yapılacak, girilebilecek.
     **Yapıldı (24 Aralık):** Kadıköy, Üsküdar ve Ümraniye camileri; çini, halı, mihrap, minber, avize.
-9. **Ezan:** 5 vakit (sabah, öğle, ikindi, akşam, yatsı), bütün şehirde.
-10. **Silahçı (Silah Dünyası Kadıköy):** yokuş dükkânın içine girmiş, tezgâh ve insanlar gömülü; zemin düzeltilecek, içi dolacak. Düzen örneği GTA 5 silah dükkânı, modeller kendimizin. Diğer şubelere de bakılacak. **(24.12: elde oyunda denendi: tabanca, SMG, pompalı, tüfek, keskin nişancı, makineli gerçek model; bomba ve roketatar eski.)**
+9. **Ezan:** 5 vakit (sabah, öğle, ikindi, akşam, yatsı), bütün şehirde. **(25 Aralık durumu: YAPILMADI, kodda ezan yok. Kullanıcının kendi kaydı ya da ticari kullanıma açık bir kayıt gerekiyor.)**
+10. **Silahçı (Silah Dünyası Kadıköy):** yokuş dükkânın içine girmiş, tezgâh ve insanlar gömülü; zemin düzeltilecek, içi dolacak. Düzen örneği GTA 5 silah dükkânı, modeller kendimizin. Diğer şubelere de bakılacak. **(24.12: elde oyunda denendi: tabanca, SMG, pompalı, tüfek, keskin nişancı, makineli gerçek model; bomba ve roketatar eski.)** **(25 Aralık durumu: bitti; bomba ve roketatar da yeni modelle değişti.)**
     **Zemin yapıldı (24 Aralık):** 29 mekânın arsası düzlendi, hiçbirine toprak girmiyor. **İçi dolduruldu (24 Aralık):** silah duvarı, cam vitrinler, mermi rafları, kasa, küçük atış poligonu (yalnız görüntü), satıcı sözleri; bütün şubelerde aynı. **Kalan:** eldeki silahların köşeli modellerini gerçekleriyle değiştirmek.
 11. **Kadırga (24 Aralık akşamı yapıldı):** lojistik kampüsü. Önde kapı, havuz üstünde neon kadırga, park; arkada vinçli konteyner sahası; depolarda yükleme rampaları; çatıda kargo dronları.
-12. **Diğer büyük boşluklar** peyzajla doldurulacak.
+12. **Diğer büyük boşluklar** peyzajla doldurulacak. **(25 Aralık durumu: yapıldı: dükkân bahçeleri, mahalle parkları, bostanlar, otoparklar.)**
 13. **Göztepe Hastanesi:** içi yapılacak, girilebilecek.
     **Göztepe dış cephesi bitti (24 Aralık)**, GPT görseline göre. Eski not (fotoğraf 24 Aralık, H:/NeonHorizonDosyaları/Referans/GoztepeHastanesi; Wyndham'dan sonra, sırası gelince): lacivert cam panel gövde, sıra sıra sarı ışıklı pencereler, üstte bordo çerçeveli çıkma kutu, sarı-turuncu dikey kanatlar, geniş saçaklı düz çatı, uzun arka kanat, giriş saçağı ve otopark rampası.
     **Yapıldı (24 Aralık).**
@@ -81,7 +89,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Yapıldı (25 Aralık):** açık atölyelerde lift, çalışan ustalar, çekmeceli tezgâh, alet panosu, dolu raf; araba tamiri denendi (hasar 29 > 0, 780 TL). 113 FPS.
 21. **Otoban:** refüj, bariyer, geniş şerit, emniyet şeridi, tabela, aydınlatma.
     **Yapıldı (25 Aralık):** emniyet şeridi, amber kedi gözleri, bariyerde ışık çizgisi. D100 parçası görüldü, 110 FPS. Kedi gözü ve ışık çizgisi gece görülmedi.
-22. **Otobanın ortasındaki çocuk parkı** ve yol üstündeki diğer yanlış eşyalar kaldırılacak. **(24.12: kod yazıldı, oyunda DENENMEDİ: parklar yoldan kaldırıldı; kalan eşya oyunda ölçülecek.)**
+22. **Otobanın ortasındaki çocuk parkı** ve yol üstündeki diğer yanlış eşyalar kaldırılacak. **(24.12: kod yazıldı, oyunda DENENMEDİ: parklar yoldan kaldırıldı; kalan eşya oyunda ölçülecek.)** **(25 Aralık durumu: yol taramasında 542 noktada 0 engel. 34 km yol önceki turda gezilmişti.)**
     **(25.12: oyunda ölçüldü. 28 semtte 34 km yol, 15.879 nokta tarandı: yol üstünde tek yanlış şey Moda'daki Buckstar Coffee'nin arsasıydı, düzeltildi. `esya` testi istendiğinde yeniden tarar.)**
     **Park yapıldı (24 Aralık):** otobanın iki yönü arasındaki 5 blok (1 çocuk parkı) kaldırıldı. **Kalan:** diğer yanlış eşyalar gezilerek aranacak.
 23. **Çocuklarla sohbet:** yaşa uygun, neşeli; zarar görmeme koruması aynen kalır.
@@ -115,7 +123,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Yapıldı (25 Aralık):** Aya Efimia, Surp Takavor, Aya Triada ve Moda Katolik; dışı, içi, mum yakma, görevliyle sohbet. İçleri 94-128 FPS. Kilisenin yerindeki eski dükkân tabelaları kalktı. Mum yakma tuşla DENENMEDİ.
 38. **Kız Kulesi:** çok kaba, güzelleştirilecek.
     **Yapıldı (25 Aralık):** baştan yapıldı: taş kule, kubbe, balkon, alt yapı, rıhtım. Balkona çıkılıyor. 112 FPS; içinden çıkan sıradan binalar kalktı.
-39. **Konuşan ile görünen kişi uyuşmuyor:** "Teyze" konuşması genç erkekte çıktı; bütün olaylar ve hitaplar test edilerek denetlenecek. **(24.12: kod yazıldı, oyunda DENENMEDİ: sokak bağırmaları yaşa göre.)**
+39. **Konuşan ile görünen kişi uyuşmuyor:** "Teyze" konuşması genç erkekte çıktı; bütün olaylar ve hitaplar test edilerek denetlenecek. **(24.12: kod yazıldı, oyunda DENENMEDİ: sokak bağırmaları yaşa göre.)** **(25 Aralık durumu: sokaktakiler yapıldı; görev ve rastgele olay kişileri KALDI.)**
     **Kod düzeltildi (25 Aralık):** yardım isteyen yayanın sözü modeline göre seçiliyor; yaya bu sırada değişirse söz yeniden seçiliyor. Oyunda tek tek DENENMEDİ.
     **Sokak yapıldı (24 Aralık):** konuşan, yayanın yaş, cinsiyet ve işine göre seçiliyor (NHKim). **Kalan:** görev ve rastgele olay kişileri.
 40. **Şirketler:** lobi ve hikâyenin geçtiği katlara girilebilecek. (Hangileri olduğu varsayım: ASEDEFENSE, STARTECH, CEYBIOTECH, KENTHABITAT.)
@@ -130,7 +138,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Yapıldı (25 Aralık):** giriş katı ve üç bodrum: sera, kriyo bölümü, çekirdek. 117-135 FPS. Asansör ve kart tuşla DENENMEDİ.
 45. **Çetelerin gizli depoları:** bodrumlu, gizli girişli, ganimetli.
     **Yapıldı (25 Aralık):** beş gizli depo; önü sıradan dükkân, arkadaki dolap kayıyor, bodrumda ganimet ve alarm. 118-130 FPS. Alarm sonrası çatışma ve dolap tuşla DENENMEDİ.
-46. **Dolmuş** hatları.
+46. **Dolmuş** hatları. **(25 Aralık durumu: dolmuş oyunda ve biniliyor.)**
     **Var:** Kadıköy-Bostancı ve Kadıköy-Üsküdar dolmuşu, iki minibüs hattı; durakta binilip iniliyor.
 47. **Toplu taşıma:** otobüs, metro, Marmaray, vapur. Önce var olan NHTransit'in ne yaptığına bakılacak.
     **Yapıldı (25 Aralık):** 19 istasyonlu M4, M5 ve Marmaray (peron, gelen tren, yolculuk, varış; 116-118 FPS) ve üzerinde gezilen şehir vapuru (7 iskele; Moda iskelesi sığ olduğu için yanaşamıyor). Otobüs zaten vardı. Oyunda ölçümle denendi, tuşla baştan sona DENENMEDİ.
@@ -143,7 +151,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **(25.12: üç soygun yapıldı (Taş Devri, Kiracı Bulut, Konteyner 212); hikâyenin 2. bölümünden sonra J menüsünde. Her birinde yol seçimi var. Testte üçü de bitti, elle oynanmadı.)**
 52. **Ev ve garaj.**
     **(25.12: City's asansöründen çıkılan döşeli daire ve satın alınan arabaların sergilendiği 10 arabalık garaj yapıldı. Resimle görüldü, 86-94 FPS.)**
-53. **Seslendirme** (ücretsiz yolla).
+53. **Seslendirme** (ücretsiz yolla). **(25 Aralık durumu: 58 satır yapay sesle seslendirildi; kulakla dinlenmedi.)**
     **(25.12: hikâye ve soygunlardaki 59 karakter repliğinin 59'u seslendirildi. Sesler tamamen yapay (Chatterbox, bilgisayarda üretildi), konuşma tanımayla denetlendi, kulakla DİNLENMEDİ. Sohbet, telefon ve sokak konuşmaları sessiz.)**
 54. **Yaşayan insanlar:** günlük düzen, oyuncuyu hatırlama.
     **(25.12: yapıldı, `NHMahalleli`: 32 isimli kişi sabah işe, akşam kahveye, gece eve gider. Kaç kez konuştuğunu, çay ısmarladığını, peşindeki polisi ve semtin kurtulduğunu hatırlar. Testte 32'si de yerleşti, konuşma ve yürüyüş çalıştı.)**
@@ -155,16 +163,16 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **(25.12: kod yazıldı: aranınca ve çatışmada iki katlı gerilim müziği girer. Sesi kulakla DİNLENMEDİ.)**
 58. **Küçük aktiviteler:** halı saha, bilardo, langırt, atari salonu, spor salonu.
     **(25.12: yapıldı, `NHKucuk`: bilardo, langırt, hava hokeyi, dart, çatıda penaltı atışları ve ritimli antrenman; hepsi Optimum'da, 82-113 FPS. Testte yapay zekâya karşı kendi kendine oynandı; fareyle elle oynanmadı.)**
-59. **Oynanış rahatlığı:** oyun kolu, zorluk, yazı boyutu, renk körlüğü. **(24.12: zorluk vardı; konuşma yazısı boyutu eklendi, oyunda DENENMEDİ. Kalan: oyun kolunun tamamı, renk körlüğü.)**
+59. **Oynanış rahatlığı:** oyun kolu, zorluk, yazı boyutu, renk körlüğü. **(24.12: zorluk vardı; konuşma yazısı boyutu eklendi, oyunda DENENMEDİ. Kalan: oyun kolunun tamamı, renk körlüğü.)** **(25 Aralık durumu: renk körlüğü ayarı var; gerçek oyun kolu DENENMEDİ.)**
     **(25.12: oyun kolunun bütün tuşları (RB ikinci kat, fareli pencerelerde imleç) ve üç renk körlüğü kipi eklendi. Sanal kolla 11 tuş denendi, hepsi çalıştı; gerçek kolla DENENMEDİ.)**
-60. **Birinci şahıs modu:** oyunun tamamında, üçüncü şahısla isteğe bağlı geçiş; ayrıntılar bana bırakıldı.
+60. **Birinci şahıs modu:** oyunun tamamında, üçüncü şahısla isteğe bağlı geçiş; ayrıntılar bana bırakıldı. **(25 Aralık durumu: yapıldı; V tuşu, yeni arabalarda gösterge ve direksiyonla.)**
     **(Zaten var: V tuşu; oyunun tamamında çalışır.)**
-61. **Defne:** Lara ve Kerem kadar öne çıkan ana karakter. Kodu var (NHDefne), kullanıcı oyunda görmemiş; sebebi bulunacak.
+61. **Defne:** Lara ve Kerem kadar öne çıkan ana karakter. Kodu var (NHDefne), kullanıcı oyunda görmemiş; sebebi bulunacak. **(25 Aralık durumu: Defne'nin kendi modeli ve dükkânı yapıldı.)**
     **(25.12: Defne artık ana hikâyenin ilk adımı: mesajla çağırıyor, dükkânında buluşuluyor. Önceden görünmemesinin sebebi, oyunu ona götüren hiçbir şeyin olmamasıydı.)**
     **Sebep bulundu (24 Aralık):** kendi modeli yok (sıradan yaya), dükkânı yok, 23.00'te kapanıyordu. Artık 02.00'ye kadar açık, tanışana dek hep orada; Kerem mesajla çağırıp haritada işaretliyor. **Kalan:** kendi modeli (föy bekleniyor) ve dükkânı (madde 5 ile).
     **Dükkânı yapıldı, konuşmaları denendi (24 Aralık):** 300 rastgele sohbetin hepsi takılmadan bitti. **Kalan:** kendi modeli.
 62. **İlk yarım saat:** Kerem'le oynayarak öğreten giriş. **(25.12: Kerem evden alıp sahile götürüyor, 10 adım; adımlar testte zorlanarak denendi, tuşlarla baştan sona oynanmadı.)**
-63. **Araba modifiyesi:** sanayide liftte boya, jant, neon, motor, egzoz sesi.
+63. **Araba modifiyesi:** sanayide liftte boya, jant, neon, motor, egzoz sesi. **(25 Aralık durumu: 19 parça başlığı çalışıyor. Tampon, etek, kaput ve rüzgarlık hâlâ köşeli kutu; gerçekçi parçalarla değişecek.)**
     **(25.12: yapıldı. Oto sanayide liftlerin beşte ikisi boş; araba lifte kalkar, tamir + boya, kaporta, jant, neon, performans ekranı orada açılır. Egzoz kademesi motor sesini kalınlaştırır. Testte araba 1,97 m'ye kalktı ve sağlam indi.)**
 64. **İstanbul'un sesleri:** kullanıcı Kadıköy'den kendi kayıtlarını alacak, `H:\NeonHorizonDosyaları\Sesler` klasörüne tek tek koyacak.
 65. **Kedi sahiplenme.**
@@ -181,17 +189,17 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **(Girişler caddeye dönük, kavşak tabelaları `NHYonTabela`, polis megafonu duruma göre konuşuyor: üçü de önceki turlarda yapıldı.)**
     **Yapıldı (24 Aralık).** Polis metinleri için Gemini istemi `Docs/ISTEKLER.md` içinde.
 71. **Kedi evleri ve daha çok kedi.** **Yapıldı (24 Aralık).**
-72. **İç mekânlar en az GTA 5 seviyesi:** Westport ve hastaneler yapıldı (24 Aralık). **Kalan:** Before Life, Hilton ve bazı camilerin içi 24 Aralık'ta yapıldı; GTA 5 seviyesi için kalan mekânlar tek tek gözden geçirilecek.
+72. **İç mekânlar en az GTA 5 seviyesi:** Westport ve hastaneler yapıldı (24 Aralık). **Kalan:** Before Life, Hilton ve bazı camilerin içi 24 Aralık'ta yapıldı; GTA 5 seviyesi için kalan mekânlar tek tek gözden geçirilecek. **(25 Aralık durumu: Buckstar, karakol, itfaiye, mobilyacı, galeri ve garaj yenilendi (editörde 81-99 FPS). Kalan: Westport (kullanıcının görselleri bekleniyor).)**
     **Güncelleme:** camiler, Cızırtı ve Kadıköy mekânları da bitti. Before Life ve Hilton da 24 Aralık'ta yapıldı. **Kalan:** bütün mekânlar resimle gözden geçirilip zayıf olanlar düzeltilecek.
 73. **Kadıköy'e yeni mekânlar:** Kemal Usta Waffles, Şekerci Cafer Erol, Tarih Edebiyat Sanat Kütüphanesi, Haldun Taner Sahnesi, Tombili heykeli; Beylerbeyi tarafına Kuleli Askeri Lisesi.
     **(Hepsi yapıldı: Kemal Usta Waffles, Cafer Erol, Tarih Edebiyat Sanat Kütüphanesi, Haldun Taner, Tombili, Kuleli.)**
     **Yapıldı (24 Aralık):** hepsi yerinde. Kuleli gerçekte haritanın kuzeyinde kaldığı için Beylerbeyi kıyısına kondu.
 74. **Gemi trafiği:** kullanıcının verdiği modeller (`H:\NeonHorizonDosyaları\Gemiler`). **Yapıldı (24 Aralık);** kaynak ve lisans linki kullanıcıdan bekleniyor. Yelkenli marinada.
-75. **Hazır paketler:** Downtown City MegaKit (`ASSET_LIBRARY`, CC0) eski Kadıköy ve Moda cephelerine; `H:\NeonHorizonDosyaları\Repolar` içindeki CC0 modeller iç mekânlara; foleykit sesleri; Ara 3D Gen ile daha gerçekçi insanlar (Defne, Lara, Kerem dahil).
+75. **Hazır paketler:** Downtown City MegaKit (`ASSET_LIBRARY`, CC0) eski Kadıköy ve Moda cephelerine; `H:\NeonHorizonDosyaları\Repolar` içindeki CC0 modeller iç mekânlara; foleykit sesleri; Ara 3D Gen ile daha gerçekçi insanlar (Defne, Lara, Kerem dahil). **(25 Aralık durumu: cepheler yapıldı; insanlar Ara yerine MPFB ve GNM kafalarla yenilendi, 11 yaya eski yüzüyle.)**
     **(25.12: Downtown City MegaKit'ten (CC0) taş söveli, tuğla kabartmalı cephe kaplaması üretildi (`eskicephe.py`); Kadıköy Merkez, Moda ve Yeldeğirmeni'ndeki alçak apartmanların yarısından çoğunda. Resimle görüldü. Gece içeride odalar görünüyor. Yapılmayan: Ara 3D Gen ile yeni insanlar, foleykit sesleri.)**
     **Güncelleme (24 Aralık):** 63 hazır eşya ve 31 ses eklendi; Kenney binaları çizgi film gibi durduğu için alınmadı. Kullanıcının araba paketleri `C:\Users\ceyhun` altında (free-game-assets-cars, realistic-racing-pack, free-3d-models, shooter-asset-library): madde 7 sırasında lisansına bakılıp 2077 dokunuşuyla eklenecek. **Kalan:** MegaKit cepheleri, Ara insanları.
 
-76. **Kullanıcının 13 Mixamo animasyonu** (`H:\NeonHorizonDosyaları\Animasyon`): yüzme, suda durma, yumruk, tekme, darbe yeme, yere düşme, tırmanma, kayma, içme, düğme, iki yeni dans bağlandı (24 Aralık). **Kalan:** mekik ve boks çalışan insanlar (58, spor salonu), su altı görüntüsü.
+76. **Kullanıcının 13 Mixamo animasyonu** (`H:\NeonHorizonDosyaları\Animasyon`): yüzme, suda durma, yumruk, tekme, darbe yeme, yere düşme, tırmanma, kayma, içme, düğme, iki yeni dans bağlandı (24 Aralık). **Kalan:** mekik ve boks çalışan insanlar (58, spor salonu), su altı görüntüsü. **(25 Aralık durumu: bitti; mekik ve boks çalışanlar spor salonunda.)**
     **(25.12: Optimum spor salonunda koşu bandında koşan, mekik çeken ve kum torbası çalışan insanlar eklendi. Su altı görüntüsü yapıldı (`NHSuAlti`): sis, alttan görünen yüzey, kabarcık, kısık ses.)**
 77. **Ripper doktorlar (kullanıcı isteği, 24 Aralık):** Beş çipçi zaten var (Bobin Nazmi, İğne Suna, Kaynakçı Haydar, Dr. Levent Sezen, Kaptan Zehra); implant satıp takıyorlar. **Yapılacak:** gerçek muayenehane içleri (ameliyat koltuğu, robot kollar, ekranlar, implant vitrini), koltuğa oturup takılma sahnesi, takılan implantın Kerem'in üstünde görünmesi, sokakta merdiven altı klinikler, haritada ikon. Kendi adlarımız kullanılır.
     **(25.12: yapıldı, `NHOdaKlinik`: beş ayrı muayenehane, ameliyat koltuğu, hareketli iki robot kol, ekranlar, implant vitrini ve koltuktaki kişinin gözünden 6 sn'lik ameliyat sahnesi; 90-99 FPS. Sokaktaki tezgâhtan E ile girilir.)**

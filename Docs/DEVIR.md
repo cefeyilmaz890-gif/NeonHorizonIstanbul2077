@@ -1,4 +1,4 @@
-# Devir notu (25 Aralık 2026, 04:15)
+# Devir notu (25 Aralık 2026, 10:25)
 
 Yeni oturum buradan devam eder. İş listesi: `Docs/PLAN.md`, istekler: `Docs/ISTEKLER.md`.
 
@@ -15,6 +15,7 @@ Yeni oturum buradan devam eder. İş listesi: `Docs/PLAN.md`, istekler: `Docs/IS
 - `BLENDER_ASSETS/betik`: `eskicephe.py` (tarihi cephe), `kafe_esya_doku.py`, `kafe_doku.py`, `ikona_doku.py`, `tabela3.py`, `dukkan.py`.
 
 ## Son ölçümler
+- Unity'siz oyun, 1080p (25 Aralık 10:16 yapımı, 8 yeni araba ve yeni yayalarla): gündüz 89, gece 85, Çamlıca 83-90, sürüş 84, çok yüksekten bakış 49 FPS; hata 0, takılma 0.
 - Unity'siz oyun, 1080p (25 Aralık 04:07 yapımı): gündüz 97, gece 92, sürüş 98 FPS; hata 0; sürüşte 229 m, takılma 0.
 - `y24f`: 8 araba ortalama 332 m / 30 sn, 2 takılma. `y24b`: hedefe 6 m kala vardı, takılma 0.
 - `polis5`: ekipler geliyor, barikat kuruyor, can 34'e düştü; 77 FPS (editör).

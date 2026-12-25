@@ -15,7 +15,13 @@ namespace NeonHorizon
             {
                 string yz = ""; float tavan = 0, tepe = 0; for (int e = 1; e < 2; e++)
                 {
-                    NHCalma.TavanKapali = e == 0; Vector3 p = bas + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 6; p.y = NHWorld.SurfaceY(p.x, p.z) + .1f; NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, tp, NHCol.White, p, yaw + 90, pl.transform.parent); yield return new WaitForSecondsRealtime(.35f); tavan = NHCalma.IcTavan(v); tepe = 0; foreach (MeshFilter f in v.GetComponentsInChildren<MeshFilter>()) if (f.sharedMesh != null) tepe = Mathf.Max(tepe, v.transform.InverseTransformPoint(f.GetComponent<Renderer>().bounds.max).y);
+                    NHCalma.TavanKapali = e == 0; Vector3 p = bas + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 6; p.y = NHWorld.SurfaceY(p.x, p.z) + .1f; NHVehicle v = NHVehicle.Create(NHVehicle.Kind.Car, tp, NHCol.White, p, yaw + 90, pl.transform.parent); yield return new WaitForSecondsRealtime(.35f); if (System.IO.File.Exists("Library/NHAuto/bk_mod.txt"))
+                    {   // modifiyeli hâli, önden ve arkadan
+                        v.SetSpec(new NHCarSpec { type = tp, paint = 1 + tp % 6, front = 3, rear = 3, skirt = 2, hood = 2, spoiler = 3, rim = tp % 2 * 3, rimCol = 3, rimSize = 2, neon = 1 + tp % 8, vinyl = tp % 2 * 2, vinylCol = 3, ride = 1, exhaust = 2 });
+                        for (int q = 0; q < 2; q++) { c.transform.position = v.transform.TransformPoint(new Vector3(q == 0 ? 3.1f : -3.1f, 1.7f, q == 0 ? 4.9f : -4.9f)); c.transform.LookAt(v.transform.TransformPoint(new Vector3(0, .55f, 0))); yield return new WaitForSecondsRealtime(.3f); Foto("bk_" + tp + "_d" + q); yield return new WaitForSecondsRealtime(.15f); }
+                        Object.Destroy(v.gameObject); continue;
+                    }
+                    tavan = NHCalma.IcTavan(v); tepe = 0; foreach (MeshFilter f in v.GetComponentsInChildren<MeshFilter>()) if (f.sharedMesh != null) tepe = Mathf.Max(tepe, v.transform.InverseTransformPoint(f.GetComponent<Renderer>().bounds.max).y);
                     pl.Warp(v.transform.TransformPoint(new Vector3(-NHModels.Yari(tp).x - .7f, .2f, NHModels.Kapi(tp).x)), yaw); yield return null; NHCalma.Bin(pl, v, e == 1, pl.cam); float t0 = Time.time, en = -9, sur = -9, surX = 0; int kare = 0, tasan = 0; bool cek = false; NHRig r = (NHRig)pl.Beden;
                     while (NHCalma.Suruyor && Time.time - t0 < 7)
                     {

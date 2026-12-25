@@ -29,7 +29,7 @@ namespace NeonHorizon
             Sirt(NHMat.IcDeri, V(0, .86f, -1.02f), -9, V(.23f, .4f, .06f), NHCol.White); Sirt(NHMat.PaintMatte, V(0, .88f, -1.055f), -9, V(.27f, .45f, .05f), koltuk); Sirt(NHMat.PaintMatte, V(0, 1.2f, -1.03f), -9, V(.13f, .08f, .05f), koltuk); inn.Cylinder(NHMat.Paint, V(0, .1f, -.72f), .035f, .035f, .32f, 8, NHCol.Lead); for (int k = 0; k < 5; k++) { float a = k * 1.2566f; inn.Beam(NHMat.Paint, V(0, .1f, -.72f), V(Mathf.Sin(a) * .29f, .05f, -.72f + Mathf.Cos(a) * .29f), .045f, NHCol.Black); }
             col.Box(inn.M, V(0, .55f, .12f), V(1.5f, 1.1f, .7f)); inn.Set(e); if (dolu) Who(V(x, y, z) + q * V(0, .02f, -.74f), yaw, 1);
         }
-        private void Sirt(NHMat m, Vector3 c, float egim, Vector3 b, NHCol k) { Matrix4x4 e = inn.M; inn.Set(e * Matrix4x4.TRS(c, Quaternion.Euler(egim, 0, 0), Vector3.one)); inn.Ellipsoid(m, Vector3.zero, b, 14, 9, k); inn.Set(e); }
+        private void Sirt(NHMat m, Vector3 c, float egim, Vector3 b, NHCol k) { Matrix4x4 e = inn.M; inn.Set(e * Matrix4x4.TRS(c, Quaternion.Euler(egim, 0, 0), Vector3.one)); Yumusak(m, k, Vector3.zero, b * .92f); inn.Set(e); }
         /// <summary>Yarış simülatörü: kırmızı kova koltuk, direksiyon, pedallar, üç parçalı kavisli ekran.</summary>
         private void EjSim(float x, float y, float z, float yaw, bool dolu)
         {
