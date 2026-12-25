@@ -62,6 +62,7 @@ SkinnedMeshRenderer:
   - {fileID: 2100000, guid: e349cb6d3fc8fbf46859217912714270, type: 2}
   - {fileID: 2100000, guid: a03dcd47d50bac2498a9c40ebdb05aa3, type: 2}
   - {fileID: 2100000, guid: bea4ddf320e1baf4eb8475cf7dc59b0f, type: 2}
+  - {fileID: 2100000, guid: a89821c43d767664ea2c8bb8ce522e5b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -446,6 +447,7 @@ SkinnedMeshRenderer:
   - {fileID: 2100000, guid: 231a7efd9a0ece542841a8ed432355aa, type: 2}
   - {fileID: 2100000, guid: a03dcd47d50bac2498a9c40ebdb05aa3, type: 2}
   - {fileID: 2100000, guid: bea4ddf320e1baf4eb8475cf7dc59b0f, type: 2}
+  - {fileID: 2100000, guid: a89821c43d767664ea2c8bb8ce522e5b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -640,6 +642,7 @@ SkinnedMeshRenderer:
   - {fileID: 2100000, guid: 1237095a63cd14b4c86956748db546ad, type: 2}
   - {fileID: 2100000, guid: a03dcd47d50bac2498a9c40ebdb05aa3, type: 2}
   - {fileID: 2100000, guid: bea4ddf320e1baf4eb8475cf7dc59b0f, type: 2}
+  - {fileID: 2100000, guid: a89821c43d767664ea2c8bb8ce522e5b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

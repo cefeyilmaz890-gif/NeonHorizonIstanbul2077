@@ -219,6 +219,7 @@ namespace NeonHorizon
             "Teknolojiler ve kamuya açık kaynaklar", "",
             "Sketchfab Standard", "ankitanimationstudio",
             "CC0 modeller", "tevy.dev, Quaternius, Poly Haven",
+            "Yüz çeşitliliği", "Google GNM (Apache 2.0)",
             "CC0 tablolar", "Cleveland Museum of Art",
             "Hareketler", "Mixamo, Rokoko",
             "Harita verisi", "© OpenStreetMap katkıcıları (ODbL)",
