@@ -180,7 +180,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **(Girişler caddeye dönük, kavşak tabelaları `NHYonTabela`, polis megafonu duruma göre konuşuyor: üçü de önceki turlarda yapıldı.)**
     **Yapıldı (24 Aralık).** Polis metinleri için Gemini istemi `Docs/ISTEKLER.md` içinde.
 71. **Kedi evleri ve daha çok kedi.** **Yapıldı (24 Aralık).**
-72. **İç mekânlar en az GTA 5 seviyesi:** Westport ve hastaneler yapıldı (24 Aralık). **Kalan:** camiler, Before Life, Hilton, diğer mekânlar.
+72. **İç mekânlar en az GTA 5 seviyesi:** Westport ve hastaneler yapıldı (24 Aralık). **Kalan:** Before Life, Hilton ve bazı camilerin içi 24 Aralık'ta yapıldı; GTA 5 seviyesi için kalan mekânlar tek tek gözden geçirilecek.
     **Güncelleme:** camiler, Cızırtı ve Kadıköy mekânları da bitti. **Kalan:** Before Life (16), Hilton (2), diğer mekânlar.
 73. **Kadıköy'e yeni mekânlar:** Kemal Usta Waffles, Şekerci Cafer Erol, Tarih Edebiyat Sanat Kütüphanesi, Haldun Taner Sahnesi, Tombili heykeli; Beylerbeyi tarafına Kuleli Askeri Lisesi.
     **(Hepsi yapıldı: Kemal Usta Waffles, Cafer Erol, Tarih Edebiyat Sanat Kütüphanesi, Haldun Taner, Tombili, Kuleli.)**
@@ -203,7 +203,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 ## Oynama notları (24 Aralık akşamı, kullanıcı oynarken yazdı)
 
 - [x] **Silah Dünyası Kadıköy çevresi (10, 12):** dükkânın önü dev, bomboş taş döşeme; arkası çıplak tepe. Böyle çok boş alan var, hepsi aranıp doldurulacak. **YAPILDI (24 Aralık):** arsa yeşil bahçe ve otopark oldu; haritada 1.020 boş alana mahalle parkı, bostan, otopark kondu (NHPeyzaj, bosluk.bytes). Dükkânın içi (10) sırada.
-- [ ] **Arabaya binme (6):** hâlâ "kütük gibi". Kapı açılıyor ama sürücüyü çekip çıkarma hareketi kullanıcıda görünmedi (**araba trafikteydi**, yani içinde sürücü olmalıydı; testte görünüyordu; farkın sebebi bulunacak: araba türü, taraf, hız, kamera).
+- [x] **Arabaya binme (6), YAPILDI (`3d11e49`, 24 Aralık 23:45, akıcı biniş; not 17:21'den, düzeltmeden önce). Trafikteki arabada sürücüyü çekme kullanıcı oynarken bir daha bakılacak. Eski not:** hâlâ "kütük gibi". Kapı açılıyor ama sürücüyü çekip çıkarma hareketi kullanıcıda görünmedi (**araba trafikteydi**, yani içinde sürücü olmalıydı; testte görünüyordu; farkın sebebi bulunacak: araba türü, taraf, hız, kamera).
 - [x] **Motora binme:** direkt üstüne oturuyor; bacak atma hareketi yok. **YAPILDI (24 Aralık):** bacak atarak biniyor.
 - [x] **Motordaki sürücü:** çalınca havaya uçuyor; çekilip düşmesi gerek. **YAPILDI (24 Aralık):** yakasından çekilip düşüyor.
 - [x] **Motor yön almıyor:** kütük gibi kalıyor; gidon, yatış ve dönüş düzeltilecek. **YAPILDI (24 Aralık):** ölçüldü; 3-28 m/s arası her hızda basılan yöne dönüyor.
