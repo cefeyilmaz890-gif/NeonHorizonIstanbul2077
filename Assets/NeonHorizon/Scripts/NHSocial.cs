@@ -39,7 +39,7 @@ namespace NeonHorizon
         // ------------------------------------------------------------ DİYALOG
         /// <summary>Dışarıdan konuşma penceresi: seçilen yazının işi çalışır; iş yeni pencere açmazsa kapanır.</summary>
         public static void Sor(string kim, string soz, params (string, Action)[] sec) { if (me == null) return; Opt[] o = new Opt[sec.Length]; for (int i = 0; i < o.Length; i++) o[i] = new Opt(sec[i].Item1, sec[i].Item2); me.Say(kim, soz, o); }
-        private void Say(string w, string t, params Opt[] o) { who = w; text = t; opts.Clear(); opts.AddRange(o); if (o.Length == 0) opts.Add(new Opt("Eyvallah", null)); if (!Open) { Open = true; player.Frozen = true; player.Prompt = ""; } openT = 0; sel = 0; rowY = 0; }
+        private void Say(string w, string t, params Opt[] o) { who = w; text = t; NHSesli.Oku(t); opts.Clear(); opts.AddRange(o); if (o.Length == 0) opts.Add(new Opt("Eyvallah", null)); if (!Open) { Open = true; player.Frozen = true; player.Prompt = ""; } openT = 0; sel = 0; rowY = 0; }
         /// <summary>Diyalog grafiğindeki bir sohbeti bu ekranda yürütür.</summary>
         private void Akit(NHAkis a)
         {
@@ -47,7 +47,7 @@ namespace NeonHorizon
             if (a.SecimVar) for (int i = 0; i < a.Secenekler.Count; i++) { int k = i; NHSecenek x = a.Secenekler[i]; o.Add(new Opt(x.bedel > 0 ? x.metin + "  (" + NHSave.TL(x.bedel) + ")" : x.metin, () => { a.Sec(k); Akit(a); })); } else o.Add(new Opt(a.SonSoz ? "Eyvallah" : "Devam", () => { a.Ilerle(); Akit(a); }));
             Say(a.Kim, new string(a.Metin.ToCharArray()), o.ToArray());
         }
-        private void Close() { Open = false; opts.Clear(); player.Frozen = false; player.Hush = Time.frameCount; }
+        private void Close() { NHSesli.Sus(); Open = false; opts.Clear(); player.Frozen = false; player.Hush = Time.frameCount; }
         /// <summary>Tekerlek (ya da W/S) seçer, F onaylar, Esc kapatır.</summary>
         private void Choose(float dt)
         {
@@ -88,7 +88,7 @@ namespace NeonHorizon
         }
 
         // ------------------------------------------------------------ TELEFON
-        private Opt EkipOpt() => NHLootFight.EkipVar ? new Opt("Ekibi gönder", () => NHLootFight.EkipGonder()) : new Opt("Ekip çağır (3 kişi, 2.400 TL)", () => { if (NHPolis.Yildiz > 2) { NHHud.Toast("Ekip: Üstün çok sıcak, bu gece gelmeyiz."); return; } if (NHSave.Money < 2400) { NHHud.Toast("Paran yetmiyor: ekip 2.400 TL istiyor."); return; } if (NHLootFight.EkipCagir(3)) { NHSave.Pay(2400); NHHud.Toast("Ekip yanında. Emir vermek için Z'ye bas: takip, saldır, koru, bekle."); } else NHHud.Toast("Ekip: Şu an ortalık kalabalık, birazdan ara."); });
+        private Opt EkipOpt() => NHLootFight.EkipVar ? new Opt("Ekibi gönder", () => NHLootFight.EkipGonder()) : new Opt("Ekip çağır (3 kişi, 2.400 TL)", () => { if (NHPolis.Yildiz > 2) { NHHud.Toast("Ekip: Üstün çok sıcak, bu gece gelmeyiz."); return; } if (NHSave.Money < 2400) { NHHud.Toast("Paran yetmiyor: ekip 2.400 TL istiyor."); return; } if (NHLootFight.EkipCagir(3)) { NHSave.Pay(2400); NHHud.Toast("Ekip yanında. Emir vermek için Y'ye bas: takip, saldır, koru, bekle."); } else NHHud.Toast("Ekip: Şu an ortalık kalabalık, birazdan ara."); });
         private void Phone()
         {
             Opt F(Friend f) => new Opt(f.name + "  (" + Heart(Bond(f)) + ")" + (f.state == 1 ? "  yanında" : f.state == 2 ? "  " + f.at.name + "'de bekliyor" : ""), () => Call(f));
@@ -229,6 +229,7 @@ namespace NeonHorizon
                 Place at = null; foreach (Place q in places) if ((q.p - p).sqrMagnitude < 22 * 22) at = q; if (f.state == 2) { f.state = 1; NHHud.Toast(f == lara ? "Lara: Geldin. Güzel." : "Kerem: Nerede kaldın? Kök saldım burada!"); }
                 bool can = at != null && Time.time - f.last > 45; hint = "[C] " + f.name + (can ? " ile vakit geçir" : " ile konuş"); if (NHInput.Down(NHKey.C)) { if (f.h is NHRig r) r.LookAt(player.transform.position + Vector3.up * 1.6f); f.yaw = Yaw(p - f.pos); if (can) Hang(f, at.kind); else Chat(f); } return;
             }
+            if (NHMahalleli.Yakin(p, out string mq)) { hint = mq; if (NHInput.Down(NHKey.C)) NHMahalleli.Konus(); return; }
             if ((evT -= dt) < 0) { evT = rng.Range(80, 170); if (traffic.NearPed(p, 26, out _, out int id)) { evPed = id; evId = OlaySec(id); traffic.HoldPed(id, 45); } }
             if (!NHCalma.Suruyor && traffic.NearPed(p, 2.6f, out _, out int n)) { hint = n == evPed ? "[C] Yardım ister gibi bakıyor" : "[C] " + Selam(n) + " de"; if (NHInput.Down(NHKey.C)) Street(n); }
         }

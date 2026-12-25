@@ -28,7 +28,10 @@ namespace NeonHorizon
         /// <summary>İş menüsüne eklenecek satırlar.</summary>
         public static void Ilan(List<(string, System.Action)> o)
         {
-            if (me == null) return; Bolum b = Siradaki(); if (b != null) o.Insert(0, ("HİKÂYE " + b.no + ": " + b.ad, () => me.Basla(b))); if (NHSave.GorevBitti("HK:2")) foreach (Bolum s in Hepsi()) { if (!s.soygun) continue; Bolum q = s; float kalan = soygunZaman.TryGetValue(s.no, out float z) ? z + 1500 - Time.time : 0; o.Insert(b != null ? 1 : 0, ("SOYGUN: " + s.ad + (kalan > 0 ? "  (ortalık " + Mathf.CeilToInt(kalan / 60) + " dk sonra soğur)" : ""), () => { if (kalan > 0) NHHud.Toast("Daha çok erken, herkes tetikte."); else me.Basla(q); })); }
+            if (me == null) return; Bolum b = Siradaki(); if (b != null) o.Insert(0, ("HİKÂYE " + b.no + ": " + b.ad, () => me.Basla(b))); if (NHSave.GorevBitti("HK:2")) o.Insert(b != null ? 1 : 0, ("Soygunlar", () => { List<(string, System.Action)> sl = new List<(string, System.Action)>(); me.Soygunlar(sl); sl.Add(("Vazgeç", null)); NHSocial.Sor("Soygun masası", "Hangi iş?", sl.ToArray()); })); }
+        private void Soygunlar(List<(string, System.Action)> o)
+        {
+            foreach (Bolum s in Hepsi()) { if (!s.soygun) continue; Bolum q = s; float kalan = soygunZaman.TryGetValue(s.no, out float z) ? z + 1500 - Time.time : 0; o.Add((s.ad + (kalan > 0 ? "  (ortalık " + Mathf.CeilToInt(kalan / 60) + " dk sonra soğur)" : ""), () => { if (kalan > 0) NHHud.Toast("Daha çok erken, herkes tetikte."); else me.Basla(q); })); }
         }
         public static bool BaslaNo(string no) { Bolum b = Hepsi().Find(q => q.no == no); if (me == null || b == null) return false; me.Basla(b); return true; }
         private void Basla(Bolum b) { Birak(null); su = b; i = -1; yeni.Clear(); NHHud.Toast((b.soygun ? "SOYGUN: " : "BÖLÜM " + b.no + ": ") + b.ad); NHSes.Cal("relay_click", .5f, .8f); bekle = 1.2f; Ileri(); }
@@ -52,7 +55,7 @@ namespace NeonHorizon
                     case "itibar": for (int d = 0; d < NHMapData.Districts.Length; d++) NHSave.Rep(d, int.Parse(s.Substring(7)) / 5); continue;
                     case "mesaj": { string[] q = s.Substring(6).Split('|'); NHTelefon.Mesaj(q[0].Trim(), q[1].Trim()); continue; }
                     case "bilgi": NHSocial.Sor("Not", s.Substring(6), ("Devam", null)); cmd = "soz"; sordu = true; return;
-                    case "ekip": if (!NHLootFight.EkipVar) NHLootFight.EkipCagir(int.Parse(s.Substring(5, 1))); NHHud.Toast("Ekip yanında. Emir için Z."); continue;
+                    case "ekip": if (!NHLootFight.EkipVar) NHLootFight.EkipCagir(int.Parse(s.Substring(5, 1))); NHHud.Toast("Ekip yanında. Emir için Y."); continue;
                     case "son_yazi": SonYazi(); return;
                     default: if (iki > 0) { Konus(s.Substring(0, iki), s.Substring(iki + 2)); return; } Debug.LogWarning("[Hikaye] anlaşılmadı: " + s); continue;
                 }

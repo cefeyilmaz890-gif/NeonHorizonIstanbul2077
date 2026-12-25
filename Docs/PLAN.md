@@ -82,6 +82,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 21. **Otoban:** refüj, bariyer, geniş şerit, emniyet şeridi, tabela, aydınlatma.
     **Yapıldı (25 Aralık):** emniyet şeridi, amber kedi gözleri, bariyerde ışık çizgisi. D100 parçası görüldü, 110 FPS. Kedi gözü ve ışık çizgisi gece görülmedi.
 22. **Otobanın ortasındaki çocuk parkı** ve yol üstündeki diğer yanlış eşyalar kaldırılacak. **(24.12: kod yazıldı, oyunda DENENMEDİ: parklar yoldan kaldırıldı; kalan eşya oyunda ölçülecek.)**
+    **(25.12: oyunda ölçüldü. 28 semtte 34 km yol, 15.879 nokta tarandı: yol üstünde tek yanlış şey Moda'daki Buckstar Coffee'nin arsasıydı, düzeltildi. `esya` testi istendiğinde yeniden tarar.)**
     **Park yapıldı (24 Aralık):** otobanın iki yönü arasındaki 5 blok (1 çocuk parkı) kaldırıldı. **Kalan:** diğer yanlış eşyalar gezilerek aranacak.
 23. **Çocuklarla sohbet:** yaşa uygun, neşeli; zarar görmeme koruması aynen kalır.
     **Yazıldı (25 Aralık):** çocuklar yalnız çocuk konuşması yapıyor, 10 yeni sohbet. Oyunda DENENMEDİ.
@@ -135,37 +136,54 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
     **Yapıldı (25 Aralık):** 19 istasyonlu M4, M5 ve Marmaray (peron, gelen tren, yolculuk, varış; 116-118 FPS) ve üzerinde gezilen şehir vapuru (7 iskele; Moda iskelesi sığ olduğu için yanaşamıyor). Otobüs zaten vardı. Oyunda ölçümle denendi, tuşla baştan sona DENENMEDİ.
 48. **Hızlı seyahat noktaları.** **(24.12: oyunda denendi: duraklardan biletle.)**
 49. **Taksi:** el etme, durak, telefon; taksimetre, sohbet, yolculuğu atlama. **(24.12: oyunda denendi, 950 m yolu iki seferde de kendisi gitti (85 ve 108 sn; dar sokakta bir iki manevra): haritadan şoförsüz taksi; el etme ve durak yok.)**
+    **(25.12: metro girişlerine taksi direği, yolda geçen boş taksiye el etme eklendi; ikisinin de ipucu testte göründü, tuşla binilmedi.)**
 50. **Ana hikâye:** Lara, Kerem, Defne, şirketler; seçimler ve çoklu son.
+    **(25.12: yapıldı, `NHHikaye`: 11 bölümlük "Düz Deniz" ve 4 ayrı son. J menüsünden başlar. Bütün bölümler hızlandırılmış testte bitti; baştan sona elle OYNANMADI.)**
 51. **Büyük soygunlar:** hazırlık, ekip, plan, uygulama, kaçış.
+    **(25.12: üç soygun yapıldı (Taş Devri, Kiracı Bulut, Konteyner 212); hikâyenin 2. bölümünden sonra J menüsünde. Her birinde yol seçimi var. Testte üçü de bitti, elle oynanmadı.)**
 52. **Ev ve garaj.**
+    **(25.12: City's asansöründen çıkılan döşeli daire ve satın alınan arabaların sergilendiği 10 arabalık garaj yapıldı. Resimle görüldü, 86-94 FPS.)**
 53. **Seslendirme** (ücretsiz yolla).
 54. **Yaşayan insanlar:** günlük düzen, oyuncuyu hatırlama.
+    **(25.12: yapıldı, `NHMahalleli`: 32 isimli kişi sabah işe, akşam kahveye, gece eve gider. Kaç kez konuştuğunu, çay ısmarladığını, peşindeki polisi ve semtin kurtulduğunu hatırlar. Testte 32'si de yerleşti, konuşma ve yürüyüş çalıştı.)**
 55. **Bölge mücadelesi.**
+    **(25.12: yapıldı, `NHBolge`: 24 semt beş çetenin elinde, harita çete renginde. Nöbetçiler yenildikçe güç düşer, son çatışmadan sonra semt serbest kalır ve günlük gelir verir; bazen geri saldırırlar. Testte nöbet kazanıldı; reisle son çatışma ve geri saldırı DENENMEDİ.)**
 56. **Ekip emirleri:** saldır, bekle, koru, takip et.
+    **(25.12: yapıldı, `NHEkip`. Telefondan 3 kişilik ekip çağrılır (2.400 TL), Y tuşuyla takip / saldır / koru / bekle emri verilir. Testte 3 kişilik çeteyi 41 sn'de yendiler, oyuncuya 2-4 m'de kaldılar. Tuşla elle oynanmadı.)**
 57. **Dinamik müzik.**
+    **(25.12: kod yazıldı: aranınca ve çatışmada iki katlı gerilim müziği girer. Sesi kulakla DİNLENMEDİ.)**
 58. **Küçük aktiviteler:** halı saha, bilardo, langırt, atari salonu, spor salonu.
+    **(25.12: yapıldı, `NHKucuk`: bilardo, langırt, hava hokeyi, dart, çatıda penaltı atışları ve ritimli antrenman; hepsi Optimum'da, 82-113 FPS. Testte yapay zekâya karşı kendi kendine oynandı; fareyle elle oynanmadı.)**
 59. **Oynanış rahatlığı:** oyun kolu, zorluk, yazı boyutu, renk körlüğü. **(24.12: zorluk vardı; konuşma yazısı boyutu eklendi, oyunda DENENMEDİ. Kalan: oyun kolunun tamamı, renk körlüğü.)**
+    **(25.12: oyun kolunun bütün tuşları (RB ikinci kat, fareli pencerelerde imleç) ve üç renk körlüğü kipi eklendi. Sanal kolla 11 tuş denendi, hepsi çalıştı; gerçek kolla DENENMEDİ.)**
 60. **Birinci şahıs modu:** oyunun tamamında, üçüncü şahısla isteğe bağlı geçiş; ayrıntılar bana bırakıldı.
+    **(Zaten var: V tuşu; oyunun tamamında çalışır.)**
 61. **Defne:** Lara ve Kerem kadar öne çıkan ana karakter. Kodu var (NHDefne), kullanıcı oyunda görmemiş; sebebi bulunacak.
+    **(25.12: Defne artık ana hikâyenin ilk adımı: mesajla çağırıyor, dükkânında buluşuluyor. Önceden görünmemesinin sebebi, oyunu ona götüren hiçbir şeyin olmamasıydı.)**
     **Sebep bulundu (24 Aralık):** kendi modeli yok (sıradan yaya), dükkânı yok, 23.00'te kapanıyordu. Artık 02.00'ye kadar açık, tanışana dek hep orada; Kerem mesajla çağırıp haritada işaretliyor. **Kalan:** kendi modeli (föy bekleniyor) ve dükkânı (madde 5 ile).
     **Dükkânı yapıldı, konuşmaları denendi (24 Aralık):** 300 rastgele sohbetin hepsi takılmadan bitti. **Kalan:** kendi modeli.
 62. **İlk yarım saat:** Kerem'le oynayarak öğreten giriş. **(25.12: Kerem evden alıp sahile götürüyor, 10 adım; adımlar testte zorlanarak denendi, tuşlarla baştan sona oynanmadı.)**
 63. **Araba modifiyesi:** sanayide liftte boya, jant, neon, motor, egzoz sesi.
+    **(25.12: yapıldı. Oto sanayide liftlerin beşte ikisi boş; araba lifte kalkar, tamir + boya, kaporta, jant, neon, performans ekranı orada açılır. Egzoz kademesi motor sesini kalınlaştırır. Testte araba 1,97 m'ye kalktı ve sağlam indi.)**
 64. **İstanbul'un sesleri:** kullanıcı Kadıköy'den kendi kayıtlarını alacak, `H:\NeonHorizonDosyaları\Sesler` klasörüne tek tek koyacak.
 65. **Kedi sahiplenme.**
+    **(25.12: yapıldı: sokak kedisi ikinci sevişte sahiplenilir, en çok 3; evde dolaşır. Sahiplenme elle DENENMEDİ, evdeki kediler resimde görüldü.)**
 66. **Oynayarak deneme:** her büyük parçadan sonra kullanıcı 15-20 dakika oynar, notları işlenir.
 67. **Para dengesi:** fiyatlar ve kazançlar baştan ayarlanacak.
+    **(25.12: ayarlandı. Bir görev 1.000-4.000 TL yerine 8.000-28.000 TL veriyor; yarış, olay, hikâye ve semt gelirleri de yükseldi. Hedef: en ucuz araba (390.000 TL) yaklaşık 2 saat, lüksler soygunlarla. Hesapla ayarlandı, uzun oyunla DENENMEDİ.)**
 68. **(25.12 YAPILDI: Builds/NeonHorizon/NeonHorizon.exe; 1080p gündüz 94, gece 90 FPS. Yeniden yapmak: menü Neon Horizon > Oyun dosyasını yap.)** **Unity'siz oyun:** çift tıkla açılan ayrı oyun dosyası; gerçek FPS orada da ölçülecek.
 69. **Kayıt güvenliği:** otomatik kayıt, yedek kayıtlar, güncellemede eski kaydın bozulmaması. **(24.12: yedek ve bozuk kayıttan dönüş oyunda denendi, otomatik kaydın başlama yeri denenmedi: otomatik kayıt, son 5 yedek, bozuk kayıttan dönüş.)**
 
 ### 24 Aralık akşamı eklenenler
 
 70. **Girişler ve tabelalar:** mekân girişleri caddeye dönecek, yön tabelaları binadan kalkıp kavşaklara gelecek, polis kovalarken duruma göre konuşacak.
+    **(Girişler caddeye dönük, kavşak tabelaları `NHYonTabela`, polis megafonu duruma göre konuşuyor: üçü de önceki turlarda yapıldı.)**
     **Yapıldı (24 Aralık).** Polis metinleri için Gemini istemi `Docs/ISTEKLER.md` içinde.
 71. **Kedi evleri ve daha çok kedi.** **Yapıldı (24 Aralık).**
 72. **İç mekânlar en az GTA 5 seviyesi:** Westport ve hastaneler yapıldı (24 Aralık). **Kalan:** camiler, Before Life, Hilton, diğer mekânlar.
     **Güncelleme:** camiler, Cızırtı ve Kadıköy mekânları da bitti. **Kalan:** Before Life (16), Hilton (2), diğer mekânlar.
 73. **Kadıköy'e yeni mekânlar:** Kemal Usta Waffles, Şekerci Cafer Erol, Tarih Edebiyat Sanat Kütüphanesi, Haldun Taner Sahnesi, Tombili heykeli; Beylerbeyi tarafına Kuleli Askeri Lisesi.
+    **(Hepsi yapıldı: Kemal Usta Waffles, Cafer Erol, Tarih Edebiyat Sanat Kütüphanesi, Haldun Taner, Tombili, Kuleli.)**
     **Yapıldı (24 Aralık):** hepsi yerinde. Kuleli gerçekte haritanın kuzeyinde kaldığı için Beylerbeyi kıyısına kondu.
 74. **Gemi trafiği:** kullanıcının verdiği modeller (`H:\NeonHorizonDosyaları\Gemiler`). **Yapıldı (24 Aralık);** kaynak ve lisans linki kullanıcıdan bekleniyor. Yelkenli marinada.
 75. **Hazır paketler:** Downtown City MegaKit (`ASSET_LIBRARY`, CC0) eski Kadıköy ve Moda cephelerine; `H:\NeonHorizonDosyaları\Repolar` içindeki CC0 modeller iç mekânlara; foleykit sesleri; Ara 3D Gen ile daha gerçekçi insanlar (Defne, Lara, Kerem dahil).
@@ -173,6 +191,7 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 
 76. **Kullanıcının 13 Mixamo animasyonu** (`H:\NeonHorizonDosyaları\Animasyon`): yüzme, suda durma, yumruk, tekme, darbe yeme, yere düşme, tırmanma, kayma, içme, düğme, iki yeni dans bağlandı (24 Aralık). **Kalan:** mekik ve boks çalışan insanlar (58, spor salonu), su altı görüntüsü.
 77. **Ripper doktorlar (kullanıcı isteği, 24 Aralık):** Beş çipçi zaten var (Bobin Nazmi, İğne Suna, Kaynakçı Haydar, Dr. Levent Sezen, Kaptan Zehra); implant satıp takıyorlar. **Yapılacak:** gerçek muayenehane içleri (ameliyat koltuğu, robot kollar, ekranlar, implant vitrini), koltuğa oturup takılma sahnesi, takılan implantın Kerem'in üstünde görünmesi, sokakta merdiven altı klinikler, haritada ikon. Kendi adlarımız kullanılır.
+    **(25.12: yapıldı, `NHOdaKlinik`: beş ayrı muayenehane, ameliyat koltuğu, hareketli iki robot kol, ekranlar, implant vitrini ve koltuktaki kişinin gözünden 6 sn'lik ameliyat sahnesi; 90-99 FPS. Sokaktaki tezgâhtan E ile girilir.)**
 
 İkinci büyük güncellemeye kalanlar: şöhret sistemi, baş düşmanlar, özel günler, şehir sırları.
 

@@ -47,7 +47,7 @@ namespace NeonHorizon
         {
             ipucu = ""; if (I == null) return false; I.yakin = null; foreach (Yer y in I.yerler) { Vector3 d = y.p - p; if (Mathf.Abs(d.y) < 2.5f && d.x * d.x + d.z * d.z < 2.4f * 2.4f) { I.yakin = y; ipucu = y.c.ipucu; return true; } } return false;
         }
-        public static void Kullan() { if (I != null && I.yakin != null) I.dukkan.Ac(I.yakin.c); }
+        public static void Kullan() { if (I != null && I.yakin != null) NHOda.KlinikGir(I.yakin.c.no, I.yakin.yaw); }
 
         // ------------------------------------------------------------ DÖNGÜ
         /// <summary>mesgul: harita, başka dükkân ya da sohbet açık.</summary>

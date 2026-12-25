@@ -20,7 +20,7 @@ is 5 | Dolabı açıyorsun
 bilgi Babanın telsizi sende. Arkasına kurşun kalemle bir sayı yazılmış: 16.
 [!kerem_uzak] Kerem: Bak hâlâ çalışıyor. Pili sekiz yıllık, inadı seninki kadar.
 [kerem_uzak] mesaj Kerem | Aldın mı? Aldıysan iyi. Bir dahakine beni kenarda bırakma, sinirleniyorum.
-para 2500
+para 20000
 
 # 2 | Gece Vardiyası
 mesaj Kerem | Bandın geçtiği gemi Kadırga'nınmış. Kayıtları binada tutuyorlar, liman memuru içince konuştu.
@@ -35,7 +35,7 @@ Defne: (Telsizden) Canlı ses ne demek? Ses canlı olmaz ki, sesin sahibi canlı
 [!defne_sordu] Defne: (Telsizden) Bilmiyorum. Bilmek istediğimden de emin değilim. Çık oradan.
 disari | Binadan çık
 kac 2 | Alarm çaldı, peşindekileri atlat
-para 3000
+para 24000
 
 # 3 | Nakaratın Altı
 mesaj Lara | Yeni parçanın altında bir ses var. Ben koymadım. Gel dinle, yoksa bu gece sahneye çıkmam.
@@ -50,7 +50,7 @@ Lara: Sinyalin geldiği anteni buldum, Acıbadem'de bir çatı. Araba sende mi? 
 surus 210 semt:Acıbadem | Anteni kapatmadan Acıbadem'e yetiş
 is 7 | Sinyali kaydediyorsun
 Lara: Sayı saymıyor Ceyhun. Koordinat okuyor. Hepsi Abıhayat'ın üstüne düşüyor.
-para 2000
+para 16000
 
 # 4 | Uyku Paketi
 git kapi:Abıhayat Biyoteknoloji | Abıhayat'a git
@@ -64,7 +64,7 @@ Defne: (Telsizden) Rüyalarını kiralıyorlar. Ses en ucuz kısmı, bir insanı
 disari | Dışarı çık
 cete 4 2 | Yatağan ekibi seni bekliyor
 kac 2 | İzini kaybettir
-para 3500
+para 28000
 
 # 5 | Borç
 mesaj Kerem | Konuşmamız lazım. Telefonda olmaz.
@@ -81,7 +81,7 @@ git semt:Ataşehir | Senetleri tutan adama git
 cete 5 2 | Tefecinin adamlarını yen
 is 6 | Senetleri yakıyorsun
 bilgi Senetlerin arasında bir Yatağan giriş rozeti var. Üstündeki kat numarası: 3.
-para 4000
+para 32000
 
 # 6 | Rozet
 git kapi:Yatağan Savunma | Yatağan Savunma'ya git
@@ -97,7 +97,7 @@ disari | Binadan çık
 [!sonmez_oyala] cete 5 2 | Sönmez'in korumalarını yen
 [sonmez_oyala] cete 3 2 | Geç uyanan korumaları yen
 kac 3 | Yatağan şikâyetçi oldu, izini kaybettir
-para 5000
+para 40000
 
 # 7 | Temizlenmiş Ses
 git kapi:Cızırtı Plak ve Kahve | Defne'ye git | Defne
@@ -115,7 +115,7 @@ is 10 | Silinen kayıtları geri getiriyorsun
 Bant: Ben kaptan. Kutulardakiler uyuyor. Onlara sayı saydırıyorum ki isimlerini unutmasınlar. Oğlum beni duyarsa bilsin: deniz düzdü.
 disari | Dışarı çık
 kac 3 | Uluğbey dronları seni işaretledi, kaç
-para 5000
+para 40000
 
 # 8 | Salacak'ta Bir Çay
 mesaj Rıza Kaptan | Evlat, telsizini on altıya al. O gece ben de denizdeydim. Salacak'tayım.
@@ -127,7 +127,7 @@ Rıza Kaptan: Fırtına raporunu bana imzalattılar. O imzanın mürekkebi elimd
 [kaptan] Rıza Kaptan: Anlatırım. Bir yayın bul, bu sefer sesim titremez.
 Rıza Kaptan: Yaşamak neye denir bilmem. Polonez'in altında bir oda var, herkesin sesi orada. Babanınki de. Kapıyı içeriden o tutuyor, duydum.
 bilgi Polonez. En alt kat. Çekirdek.
-para 1500
+para 12000
 
 # 9 | Kök
 mesaj Defne | Polonez'e girersen bodrumdaki seradan geç. Bitkiler sesi emer, kameralar seni duymaz.
@@ -139,7 +139,7 @@ bilgi 212 tüp. Hepsinin üstünde isim yok, yalnız numara var. 016 boş.
 Lara: (Telsizden) Boş mu? Boş ne demek?
 Bant: (Hoparlörden) Boş, çünkü ben artık tüpte değilim evlat. Bir kat daha in.
 cete 4 3 | Kriyo güvenliğini yen
-para 6000
+para 48000
 
 # 10 | Çekirdek
 kat 4 c | Çekirdeğe in

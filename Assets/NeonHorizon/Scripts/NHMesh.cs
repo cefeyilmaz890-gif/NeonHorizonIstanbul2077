@@ -60,7 +60,7 @@ namespace NeonHorizon
         /// <summary>Önden bakınca a sol-alt, b sol-üst, c sağ-üst, d sağ-alt.</summary>
         public void Quad(NHMat m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 uvMin, Vector2 uvMax, Color32? col = null)
         {
-            Sub s = Get(m); Vector3 n = Vector3.Cross(b - a, c - a); if (n.sqrMagnitude < 1e-10f) n = Vector3.Cross(c - a, d - a); n = n.normalized; Vector3 t = (d - a).normalized; Color32 k = col ?? W;
+            Sub s = Get(m); Vector3 n = Vector3.Cross(b - a, c - a); if (n.sqrMagnitude < 1e-10f) { Vector3 n2 = Vector3.Cross(c - a, d - a); if (n2.sqrMagnitude > n.sqrMagnitude) n = n2; } float nb = n.magnitude; n = nb > 1e-14f ? n / nb : Vector3.up; Vector3 t = d - a; float tb = t.magnitude; t = tb > 1e-9f ? t / tb : Vector3.right; Color32 k = col ?? W;
             int i = Vert(s, a, n, uvMin, t, k);
             Vert(s, b, n, new Vector2(uvMin.x, uvMax.y), t, k); Vert(s, c, n, uvMax, t, k); Vert(s, d, n, new Vector2(uvMax.x, uvMin.y), t, k);
             s.i.Add(i); s.i.Add(i + 1); s.i.Add(i + 2); s.i.Add(i); s.i.Add(i + 2); s.i.Add(i + 3);

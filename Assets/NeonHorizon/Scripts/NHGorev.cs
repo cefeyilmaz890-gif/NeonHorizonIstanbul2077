@@ -9,7 +9,7 @@ namespace NeonHorizon
     {
         public enum Is { Paket, Yolcu, Araba, Cete, Kedi } public enum Asama { Yok, Git, Yap, Don }
         public class Kayit { public string ad, veren, semt, ver, soz; public Is tur; }
-        private static List<Kayit> hepsi; private static readonly string[] TurAd = { "paket götür", "birini arabayla bırak", "çalınan arabayı getir", "çeteyi dağıt", "kayıp kediyi bul" }; private static readonly long[] Para = { 1200, 1800, 3500, 4000, 1000 };
+        private static List<Kayit> hepsi; private static readonly string[] TurAd = { "paket götür", "birini arabayla bırak", "çalınan arabayı getir", "çeteyi dağıt", "kayıp kediyi bul" }; private static readonly long[] Para = { 9000, 12000, 22000, 28000, 8000 };
         public Asama Durum { get; private set; } public Kayit Su { get; private set; } public Vector3 Hedef { get; private set; } public float Kalan { get; private set; } public NHVehicle Calinan { get; private set; } public NHLootFight.Squad Cete { get; private set; } public bool YolcuBindi { get; private set; } public Vector3 KediYer { get; private set; }
         private NHPlayer pl; private NHMap map; private Transform isaret, kok; private NHHumanoid veren; private Vector3 verenYer; private float verenYaw, ses, bekle; private int no; private bool dogdu; private GameObject kedi; private string yer = "";
         public static NHGorev Kur(NHPlayer p, NHMap m, Transform kok, Transform isaret) => new NHGorev { pl = p, map = m, kok = kok, isaret = isaret };
@@ -34,7 +34,7 @@ namespace NeonHorizon
         {
             List<Kayit> l = Hepsi(); Vector2 ben = Duz(pl.WorldPos); List<KeyValuePair<float, int>> s = new List<KeyValuePair<float, int>>(); bool kaldi = false; for (int i = 0; i < l.Count; i++) if (!NHSave.GorevBitti(l[i].ad)) kaldi = true;
             for (int i = 0; i < l.Count; i++) { if (kaldi && NHSave.GorevBitti(l[i].ad)) continue; int d = DukkanBul(ben, 0, 1e9f, l[i].semt, 77 + i * 13); if (d >= 0) s.Add(new KeyValuePair<float, int>((NHWorld.Pois[d].s - ben).magnitude, i)); } s.Sort((a, b) => a.Key.CompareTo(b.Key));
-            List<(string, System.Action)> o = new List<(string, System.Action)> { ("Kurye işi (hemen)", kurye) }; for (int k = 0; k < Mathf.Min(3, s.Count); k++) { int i = s[k].Value; o.Add((l[i].ad + "  (" + l[i].semt + ", " + (s[k].Key / 1000).ToString("0.0") + " km, " + NHSave.TL(Para[(int)l[i].tur]) + ")", () => Al(i))); } NHHikaye.Ilan(o); o.Add(("Boş ver", null)); NHSocial.Sor("İş ilanları", "Bugün ne yapıyoruz?", o.ToArray());
+            List<(string, System.Action)> o = new List<(string, System.Action)> { ("Kurye işi (hemen)", kurye) }; for (int k = 0; k < Mathf.Min(3, s.Count); k++) { int i = s[k].Value; o.Add((l[i].ad + "  (" + l[i].semt + ", " + (s[k].Key / 1000).ToString("0.0") + " km, " + NHSave.TL(Para[(int)l[i].tur]) + ")", () => Al(i))); } NHHikaye.Ilan(o); o.Add(("Bölge mücadelesi", () => NHBolge.Ilan())); o.Add(("Boş ver", null)); NHSocial.Sor("İş ilanları", "Bugün ne yapıyoruz?", o.ToArray());
         }
         public bool Al(int i)
         {

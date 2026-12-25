@@ -5,7 +5,7 @@ namespace NeonHorizon
 {
     public enum NHEmir { Takip, Saldir, Koru, Bekle }
 
-    /// <summary>Kiralık ekip: telefondan çağrılır, Z tuşuyla emir alır. Takip et: arkandan gelir, sana bulaşana karşılık verir. Saldır: 70 m içindeki düşmana gider. Koru: yanından ayrılmaz, yalnız sana yaklaşanı vurur. Bekle: olduğu yeri tutar.</summary>
+    /// <summary>Kiralık ekip: telefondan çağrılır, Y tuşuyla emir alır. Takip et: arkandan gelir, sana bulaşana karşılık verir. Saldır: 70 m içindeki düşmana gider. Koru: yanından ayrılmaz, yalnız sana yaklaşanı vurur. Bekle: olduğu yeri tutar.</summary>
     public partial class NHLootFight
     {
         private static Squad ekip; private static NHEmir emir; private float ekT, ekLaf; private static readonly string[] emirAd = { "Takip et", "Saldır", "Koru", "Bekle" };
@@ -20,12 +20,12 @@ namespace NeonHorizon
         public static void EmirVer(NHEmir e)
         {
             if (!EkipVar) return; emir = e; if (e == NHEmir.Bekle || e == NHEmir.Takip) ekip.rival = null; int k = 0; foreach (Unit u in me.units) if (u.on && u.sq == ekip) { u.nobet = u.pos; u.sira = k++; if (e == NHEmir.Takip && u.foe != null) { u.foe = null; me.Go(u, St.Bekle); } u.arrived = false; }
-            NHSes.Cal("relay_click", .3f, 1.4f); NHHud.Toast("Ekip: " + new[] { "Arkandayız.", "Gidiyoruz, eğil!", "Etrafını sardık.", "Burayı tutuyoruz." }[(int)e] + "   [Z] " + emirAd[((int)e + 1) % 4]);
+            NHSes.Cal("relay_click", .3f, 1.4f); NHHud.Toast("Ekip: " + new[] { "Arkandayız.", "Gidiyoruz, eğil!", "Etrafını sardık.", "Burayı tutuyoruz." }[(int)e] + "   [Y] " + emirAd[((int)e + 1) % 4]);
         }
         /// <summary>Her karede: düşman seçimi, geride kalanı toplama, tuş.</summary>
         private void EkipTick(float dt)
         {
-            if (ekip == null) return; if (!EkipVar) { ekip = null; return; } if (NHInput.Down(NHKey.Z) && !player.Frozen && !player.shop.Open) EmirVer((NHEmir)(((int)emir + 1) % 4)); if ((ekT -= dt) > 0) return; ekT = .35f; Vector3 p = player.WorldPos; bool arac = player.Vehicle != null || player.Ride != null; int k = 0;
+            if (ekip == null) return; if (!EkipVar) { ekip = null; return; } if (NHInput.Down(NHKey.Y) && !player.Frozen && !player.shop.Open) EmirVer((NHEmir)(((int)emir + 1) % 4)); if ((ekT -= dt) > 0) return; ekT = .35f; Vector3 p = player.WorldPos; bool arac = player.Vehicle != null || player.Ride != null; int k = 0;
             // En yakın düşman grup: emre göre menzil
             Squad en = null; float menzil = emir == NHEmir.Saldir ? 70 : emir == NHEmir.Koru ? 22 : emir == NHEmir.Takip ? 34 : 38, b = menzil * menzil; foreach (Unit x in units) { if (!x.on || !x.sq.hostile || x.sq.dost || x.st == St.Teslim || x.st == St.Kac) continue; if (emir != NHEmir.Saldir && x.st == St.Bekle) continue; float d = (x.pos - p).sqrMagnitude; if (d < b) { b = d; en = x.sq; } } if (ekip.rival != en) { ekip.rival = en; if (en != null) { if (en.rival == null || en.rival.over) en.rival = ekip; if (!en.alerted) Alert(en, p); foreach (Unit u in units) if (u.on && u.sq == ekip && u.st == St.Bekle) { Choose(u); if (u.foe != null) { Go(u, St.FarkEt); u.react = .25f; } } } }
             foreach (Unit u in units)

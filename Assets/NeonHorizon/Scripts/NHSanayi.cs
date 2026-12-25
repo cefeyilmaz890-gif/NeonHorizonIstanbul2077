@@ -6,10 +6,10 @@ namespace NeonHorizon
     /// <summary>Oto sanayi atölyelerinin canlı yanı: liftin altında ve tezgâhta çalışan ustalar, takım arabası, kaynak ışığı, araba tamiri. Binanın kendisi NHChunkData.Industry'de.</summary>
     public class NHSanayi : MonoBehaviour
     {
-        public struct Birim { public Matrix4x4 M; public bool lift, araba; public int is_; public int no; }   // is_: Trade sırası
+        public struct Birim { public Matrix4x4 M; public bool lift, araba, bos; public int is_; public int no; }   // is_: Trade sırası
         private class Acik { public Birim b; public GameObject g; public readonly List<(NHHumanoid h, int poz, float faz)> kisi = new List<(NHHumanoid, int, float)>(); public Light kaynak; }
         private static readonly Dictionary<int, List<Birim>> hepsi = new Dictionary<int, List<Birim>>(); private static NHSanayi me;
-        private readonly List<Acik> acik = new List<Acik>(); private readonly List<Birim> aday = new List<Birim>(); private NHPlayer pl; private float tara; private Acik yakin; private NHVehicle is1; private int laf; private const float Gor = 62; private const int EnCok = 5;
+        private readonly List<Acik> acik = new List<Acik>(); private readonly List<Birim> aday = new List<Birim>(); private NHPlayer pl; private float tara; private Acik yakin; private NHVehicle is1, mod; private int laf; private const float Gor = 62; private const int EnCok = 5;
         private static readonly string[] Laf = {
             "Usta: Sesinden anladım, bujiler. Sen yine de kaputu aç.", "Usta: Bu parça artık çıkmıyor. Ama ben çıkarırım.", "Usta: Çay iç, on dakikaya hazır. Sanayi dakikası tabii.", "Usta: Elektriklisi, hidrojenlisi, hepsi aynı. Vidası gevşer, bana gelir.", "Usta: Bilgisayar sağlam diyor, araba yürümüyor. Kime inanayım?", "Usta: Kaportada iz kalmaz. Kalırsa da hatıra kalır." };
 
@@ -71,13 +71,15 @@ namespace NeonHorizon
             m.Lathe(NHMat.Paint, V(-4.7f, 2.4f, 3.6f), new[] { new Vector2(.1f, 0), new Vector2(.26f, .01f), new Vector2(.27f, .16f), new Vector2(.1f, .17f) }, 18, NHCol.Red); m.Beam(NHMat.PaintMatte, V(-4.5f, 2.4f, 3.7f), V(-4.45f, .5f, 3.5f), .03f, NHCol.Yellow);
         }
 
+        public static bool BosLift(Vector3 p, out Matrix4x4 m) { m = Matrix4x4.identity; float en = 1e9f; lock (hepsi) foreach (List<Birim> l in hepsi.Values) foreach (Birim b in l) if (b.bos) { float u = ((Vector3)b.M.GetColumn(3) - p).sqrMagnitude; if (u < en) { en = u; m = b.M; } } return en < 1e9f; }
         private static long Ucret(NHVehicle v) => 150 + Mathf.RoundToInt(v.Hasar) * 22 / 10 * 10;
         public static bool Yakin(Vector3 p, out string s)
         {
             s = ""; if (me == null) return false; me.yakin = null; me.is1 = null; foreach (Acik a in me.acik) { Vector3 q = a.b.M.inverse.MultiplyPoint3x4(p); if (Mathf.Abs(q.x) < 4.6f && q.z > -8.5f && q.z < 6 && Mathf.Abs(q.y) < 2.5f) { me.yakin = a; break; } } if (me.yakin == null) return false;
             float en = 14 * 14; foreach (NHVehicle v in NHVehicle.All) if (v != null && v.kind == NHVehicle.Kind.Car && !v.polis && v.Hasar > 2) { float u = (v.transform.position - p).sqrMagnitude; if (u < en) { en = u; me.is1 = v; } }
+            me.mod = null; if (me.yakin.b.bos) { en = 16 * 16; foreach (NHVehicle v in NHVehicle.All) if (v != null && v.kind == NHVehicle.Kind.Car && !v.polis) { float u = (v.transform.position - p).sqrMagnitude; if (u < en) { en = u; me.mod = v; } } } if (me.mod != null) { s = "[E] Arabayı lifte al: tamir ve modifiye"; return true; }
             s = me.is1 != null ? "[E] Arabayı tamir ettir (" + Ucret(me.is1) + " TL)" : "[E] Ustayla konuş"; return true;
         }
-        public static void Kullan() { if (me == null || me.yakin == null) return; if (me.is1 == null) { NHHud.Toast(Laf[me.laf++ % Laf.Length]); return; } NHVehicle v = me.is1; if (!NHSave.Pay(Ucret(v))) return; v.Onar(); NHSes.Cal("door_close", .5f); NHHud.Toast("Usta: Al bakalım, fabrikadan çıktığı gibi. Bir daha bu kadar yorma."); }
+        public static void Kullan() { if (me == null || me.yakin == null) return; if (me.mod != null) { me.pl.shop.Modifiye(me.mod, me.yakin.b.M); return; } if (me.is1 == null) { NHHud.Toast(Laf[me.laf++ % Laf.Length]); return; } NHVehicle v = me.is1; if (!NHSave.Pay(Ucret(v))) return; v.Onar(); NHSes.Cal("door_close", .5f); NHHud.Toast("Usta: Al bakalım, fabrikadan çıktığı gibi. Bir daha bu kadar yorma."); }
     }
 }

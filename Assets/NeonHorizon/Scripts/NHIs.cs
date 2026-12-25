@@ -63,11 +63,11 @@ namespace NeonHorizon
                     break;
                 case Tur.Yaris:
                     if (pl.Vehicle == null || pl.Vehicle != arac) { Birak("Araçtan indin, yarış bitti"); return; } if (geri > 0) { int a = Mathf.CeilToInt(geri); geri -= dt; if (Mathf.CeilToInt(geri) != a) NHAudio.Play(NHAudio.Sfx.Click, 1, geri <= 0 ? 1.6f : 1); return; } gecen += dt; if (gecen > Sure(boy, 2) * 1.5f) { Birak("Herkes çoktan bitirdi"); return; }
-                    if ((p - Hedef).sqrMagnitude < Kapi * Kapi) { NHAudio.Play(NHAudio.Sfx.Click, 1, 1.3f); if (++KapiNo < kapi.Count) KapiKoy(); else { SonSira = 1; foreach (NHRakip.Surucu x in rakip.hepsi) if (x.bitis >= 0) SonSira++; int m = SonSira - 1; string ks = rakip.KaybedenSoz(SonSira); long o = m == 0 ? 6000 : m == 1 ? 3000 : m == 2 ? 1200 : 0; if (o > 0) NHSave.Earn(o); NHGelisim.Kazan(NHDal.Surus, 20 - m * 5); NHHaber.Olay(m == 0 ? "yarış" : "yarış kaybı", pl.WorldPos, SonSira + "."); Birak(SonSira + ". oldun. " + gecen.ToString("0.0") + " sn" + (o > 0 ? ", ödül " + NHSave.TL(o) : "") + (ks != "" ? "   " + ks : "")); } }
+                    if ((p - Hedef).sqrMagnitude < Kapi * Kapi) { NHAudio.Play(NHAudio.Sfx.Click, 1, 1.3f); if (++KapiNo < kapi.Count) KapiKoy(); else { SonSira = 1; foreach (NHRakip.Surucu x in rakip.hepsi) if (x.bitis >= 0) SonSira++; int m = SonSira - 1; string ks = rakip.KaybedenSoz(SonSira); long o = m == 0 ? 45000 : m == 1 ? 20000 : m == 2 ? 8000 : 0; if (o > 0) NHSave.Earn(o); NHGelisim.Kazan(NHDal.Surus, 20 - m * 5); NHHaber.Olay(m == 0 ? "yarış" : "yarış kaybı", pl.WorldPos, SonSira + "."); Birak(SonSira + ". oldun. " + gecen.ToString("0.0") + " sn" + (o > 0 ? ", ödül " + NHSave.TL(o) : "") + (ks != "" ? "   " + ks : "")); } }
                     break;
             }
         }
-        public static long Ucret(float boy, float kalan, int seri) => (long)((250 + boy * .7f + Mathf.Max(0, kalan) * 6) * (1 + .15f * Mathf.Min(seri, 6)) / 10) * 10;
+        public static long Ucret(float boy, float kalan, int seri) => (long)((1500 + boy * 4 + Mathf.Max(0, kalan) * 35) * (1 + .15f * Mathf.Min(seri, 6)) / 10) * 10;
         private void OnGUI()
         {
             bool gv = gorev != null && gorev.Durum != NHGorev.Asama.Yok; if (Durum == Tur.Yok && !gv || hud == null || !hud.done || hud.hidden || hud.MapOpen || NHTelefon.Acik || NHLootSystem.Open || NHSiberSistem.Acik || Event.current.type != EventType.Repaint) return; hud.Styles(); float k = Screen.height / 1080f; Matrix4x4 m0 = GUI.matrix; GUI.matrix = Matrix4x4.Scale(new Vector3(k, k, 1)); float W = Screen.width / k; float m = (Hedef - Duz(pl.WorldPos)).magnitude; string a, b; Color c = NHHud.Ye;

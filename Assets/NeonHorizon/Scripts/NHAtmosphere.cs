@@ -13,6 +13,16 @@ namespace NeonHorizon
         public Transform focus; public NHStreamer streamer; public bool Fast;
         private Light sun; private readonly List<Light> pool = new List<Light>(); private readonly List<NHChunkData.L> cand = new List<NHChunkData.L>(); /// <summary>Oyuncu içerideyse 1: iç mekân ışıkları gündüz de yanar.</summary>
         public static float Ic { get; private set; }
+        private ChannelMixer karis; private int karisSu = -1; /// <summary>Renk körlüğü düzeltmesi: kaybolan ton farkı, görülen kanallara taşınır (Machado benzetimi üstünden).</summary>
+        private void RenkKor()
+        {
+            int k = NHSettings.RenkKor; if (karis == null || k == karisSu) return; karisSu = k; float[,] c = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }; if (k > 0)
+            {
+                float[][] b = { new[] { .152286f, 1.052583f, -.204868f, .114503f, .786281f, .099216f, -.003882f, -.048116f, 1.051998f }, new[] { .367322f, .860646f, -.227968f, .280085f, .672501f, .047413f, -.01182f, .04294f, .968881f }, new[] { 1.255528f, -.076749f, -.178779f, -.078411f, .930809f, .147602f, .004733f, .691367f, .3039f } }; float[] s = b[k - 1]; float[,] kay = k < 3 ? new float[,] { { 0, 0, 0 }, { .7f, 1, 0 }, { .7f, 0, 1 } } : new float[,] { { 1, 0, .7f }, { 0, 1, .7f }, { 0, 0, 0 } };
+                for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) for (int m = 0; m < 3; m++) c[i, j] += kay[i, m] * ((m == j ? 1 : 0) - s[m * 3 + j]);
+            }
+            float Y(int i, int j) => Mathf.Clamp(c[i, j] * 100, -200, 200); karis.redOutRedIn.Override(Y(0, 0)); karis.redOutGreenIn.Override(Y(0, 1)); karis.redOutBlueIn.Override(Y(0, 2)); karis.greenOutRedIn.Override(Y(1, 0)); karis.greenOutGreenIn.Override(Y(1, 1)); karis.greenOutBlueIn.Override(Y(1, 2)); karis.blueOutRedIn.Override(Y(2, 0)); karis.blueOutGreenIn.Override(Y(2, 1)); karis.blueOutBlueIn.Override(Y(2, 2));
+        }
         private float icK; private float wet, rain, weatherT = 90f, pickT, probeT, matT; private ParticleSystem ps; private ReflectionProbe probe; private Bloom bloom; private ColorAdjustments color; private WhiteBalance white; private ShadowsMidtonesHighlights smh; private DepthOfField dof; private ScreenSpaceReflectionVolumeSettings ssr; private float talk;
         /// <summary>Sohbette arka planı yumuşatmak için.</summary>
         public System.Func<bool> Talking;
@@ -34,7 +44,7 @@ namespace NeonHorizon
             // Post-process
             GameObject v = new GameObject("PostProcess"); v.transform.SetParent(transform, false); Volume vol = v.AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 100; VolumeProfile pf = ScriptableObject.CreateInstance<VolumeProfile>(); vol.sharedProfile = pf;
             bloom = pf.Add<Bloom>(true); bloom.threshold.Override(.95f); bloom.intensity.Override(.9f); bloom.scatter.Override(.72f); bloom.highQualityFiltering.Override(true); bloom.tint.Override(new Color(1f, .93f, 1f));
-            Tonemapping tm = pf.Add<Tonemapping>(true); tm.mode.Override(TonemappingMode.ACES); color = pf.Add<ColorAdjustments>(true); color.contrast.Override(9f); color.saturation.Override(6f); color.postExposure.Override(.3f);
+            karis = pf.Add<ChannelMixer>(true); Tonemapping tm = pf.Add<Tonemapping>(true); tm.mode.Override(TonemappingMode.ACES); color = pf.Add<ColorAdjustments>(true); color.contrast.Override(9f); color.saturation.Override(6f); color.postExposure.Override(.3f);
             Vignette vg = pf.Add<Vignette>(true); vg.intensity.Override(.24f); vg.smoothness.Override(.45f); ChromaticAberration ca = pf.Add<ChromaticAberration>(true); ca.intensity.Override(.05f); FilmGrain fg = pf.Add<FilmGrain>(true); fg.type.Override(FilmGrainLookup.Medium1); fg.intensity.Override(.13f);
             white = pf.Add<WhiteBalance>(true); white.temperature.Override(0f); white.tint.Override(0f); smh = pf.Add<ShadowsMidtonesHighlights>(true); smh.shadows.Override(new Vector4(1, 1, 1, 0)); smh.midtones.Override(new Vector4(1, 1, 1, 0)); smh.highlights.Override(new Vector4(1, 1, 1, 0));
             dof = pf.Add<DepthOfField>(true); dof.mode.Override(DepthOfFieldMode.Off); dof.gaussianStart.Override(7f); dof.gaussianEnd.Override(34f); dof.gaussianMaxRadius.Override(1f); dof.highQualitySampling.Override(true);
@@ -84,7 +94,7 @@ namespace NeonHorizon
 
         private static readonly Unity.Profiling.ProfilerMarker olcIsaret = new Unity.Profiling.ProfilerMarker("NH NHAtmosphere");
         public void Tick(float dt)
-        { using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
+        { RenkKor(); using Unity.Profiling.ProfilerMarker.AutoScope olcum = olcIsaret.Auto();
             hour = (hour + dt * 24f / Mathf.Max(.5f, dayMinutes * 60f) * (Fast ? 60f : 1f)) % 24f; if (autoWeather && (weatherT -= dt) < 0) { raining = !raining; weatherT = raining ? 150f : 260f; } rain = Mathf.MoveTowards(rain, raining ? 1f : 0f, dt * .12f); wet = Mathf.MoveTowards(wet, raining ? 1f : 0f, dt * (raining ? .09f : .014f)); Apply(dt);
         }
 
