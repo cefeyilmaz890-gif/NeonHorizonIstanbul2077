@@ -57,7 +57,7 @@ namespace NeonHorizon
         private void Siyril(float dt)
         {
             siyBek -= dt; Transform t = body.transform; if (siyT <= 0) return; siyT -= dt; if (siyT <= 0 || Frozen || Dancing || Sitting || Swimming) { siyT = 0; if (body is NHRig rz) rz.top = 0; t.localRotation = Quaternion.identity; t.localPosition = Vector3.zero; return; }
-            float k = 1 - siyT / SiySn; if (body is NHRig rt) { rt.top = Mathf.Clamp01(Mathf.Min(k * 6, (1 - k) * 4.5f)); } Vector3 e = transform.InverseTransformDirection(Vector3.Cross(Vector3.up, siyYon)); Quaternion q = Quaternion.AngleAxis(360 * (k * k * (3 - 2 * k)), e); Vector3 g = Vector3.up * .56f; t.localRotation = q; t.localPosition = g - q * g + Vector3.down * (.12f * Mathf.Sin(k * Mathf.PI));
+            float k = 1 - siyT / SiySn; if (body is NHRig rt) { rt.top = Mathf.Clamp01(Mathf.Min(k * 6, (1 - k) * 4.5f)); } Vector3 e = transform.InverseTransformDirection(Vector3.Cross(Vector3.up, siyYon)); Quaternion q = Quaternion.AngleAxis(360 * (k * k * (3 - 2 * k)), e); Vector3 g = Vector3.up * .56f; t.localRotation = q; t.localPosition = g - q * g + Vector3.up * (.06f * Mathf.Sin(k * Mathf.PI));
         }
         private void Walking(float dt)
         {
