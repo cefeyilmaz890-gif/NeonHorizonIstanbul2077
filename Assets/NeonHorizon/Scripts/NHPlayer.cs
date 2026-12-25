@@ -119,6 +119,12 @@ namespace NeonHorizon
             else if (v.kind == NHVehicle.Kind.Boat) { if (body is NHRig rd) rd.Dumen(v.type >= 2); else body.Animate(0, true, 1f); }
         }
 
+        /// <summary>Sert çarpmada motordan düşer: hasar alır, motor devrilir, oyuncu yuvarlanıp kalkar.</summary>
+        private void MotordanDus()
+        {
+            NHVehicle m = Vehicle; float hiz = m.Firlat; m.Firlat = 0; if (!ExitSpot(out Vector3 at)) return; Vector3 yon = at - m.transform.position; yon.y = 0; Leave(at); m.Devrik = true; m.vel = Vector3.zero; NHLootFight.DamagePlayer(Mathf.Clamp((hiz - 10) * 2.2f, 8, 45), m.transform.position); siyBek = 0; SiyrilBasla(yon.normalized);
+        }
+
         private void Leave(Vector3 at)
         {
             Vehicle.Driven = false; Vehicle.Lights(false); Vehicle = null; cc.enabled = false; transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); cc.enabled = true; body.transform.localPosition = Vector3.zero; body.gameObject.SetActive(true); vy = 0; planar = Vector3.zero;
@@ -137,17 +143,18 @@ namespace NeonHorizon
         private void Driving(float dt)
         {
             Vehicle.Drive(NHInput.Move, NHInput.Held(NHKey.Space), NHInput.Held(NHKey.Shift), dt); Vehicle.Lights(lamp || NHAtmosphere.Night > .35f); Transform t = Vehicle.transform; transform.position = t.position;
-            if (Vehicle.kind == NHVehicle.Kind.Bike) { transform.rotation = t.rotation; body.transform.localPosition = new Vector3(0, -.06f, -.34f); } else if (Vehicle.kind == NHVehicle.Kind.Boat) { transform.rotation = t.rotation; body.transform.localPosition = Vehicle.type == 0 ? new Vector3(.45f, .36f, -.46f) : Vehicle.type == 1 ? new Vector3(.5f, 3.91f, -1.16f) : new Vector3(0, 1.06f, -4.62f); }
+            if (Vehicle.kind == NHVehicle.Kind.Bike) { transform.rotation = t.rotation; body.transform.localPosition = new Vector3(0, -.06f, -.34f); if (body is NHRig yr) yr.yatis = Vehicle.LeanAngle; if (Vehicle.Firlat > 0) { MotordanDus(); return; } } else if (Vehicle.kind == NHVehicle.Kind.Boat) { transform.rotation = t.rotation; body.transform.localPosition = Vehicle.type == 0 ? new Vector3(.45f, .36f, -.46f) : Vehicle.type == 1 ? new Vector3(.5f, 3.91f, -1.16f) : new Vector3(0, 1.06f, -4.62f); }
             if (Vehicle.Speed < 5f && life != null && life.Nearest(t.position, true, out NHVenueBuild.Spot sp, out NHVenueBuild pl)) { Prompt = sp.prompt + "    (uzaklaşıp E: in)"; if (NHInput.Down(NHKey.E)) shop.Do(pl, sp); return; }
             if (NHPetrol.Yakin(this, out string ptq)) { Prompt = ptq.Length > 0 ? ptq + "    (uzaklaşıp E: in)" : ""; if (NHInput.Down(NHKey.E)) NHPetrol.Kullan(); return; }
             Prompt = Vehicle.Speed < 6f ? "[E] İn" : ""; if (NHInput.Down(NHKey.E) && Vehicle.Speed < 6f) { NHVehicle iv = Vehicle; if (NHCalma.Inebilir(iv)) { Leave(iv.transform.TransformPoint(new Vector3(-1.2f, .1f, 0))); NHCalma.In(this, iv, cam); } else if (ExitSpot(out Vector3 at)) Leave(at); else NHHud.Toast("İnmek için iskeleye ya da kıyıya yanaş"); }
         }
 
+        private float motRoll;   // kamera motorla birlikte hafif yatar
         private void Cam(float dt)
         {
             if (fps && body is NHRig kr) { bool yaya = Vehicle == null; float on = yaya && !Aiming ? Vector3.Dot(kr.Bas - transform.position, Quaternion.Euler(0, yaw, 0) * Vector3.forward) : 0; onP = Mathf.Lerp(onP, Mathf.Clamp(on + .15f, .13f, .42f), 1 - Mathf.Exp(-9 * dt)); kr.kosGoz = new Vector3(0, 1.68f - .62f * low, onP); kr.kosKol = Mathf.MoveTowards(kr.kosKol, yaya && !Aiming && slide <= 0 && !Swimming && planar.magnitude > 3.6f && Vector3.Dot(planar, transform.forward) > 1 ? 1 : 0, dt * 4); } else if (body is NHRig kt) kt.kosKol = 0;
-            bool drv = Vehicle != null; if (drv && idleLook < 0 && Vehicle.Speed > 3f) { yaw = Mathf.LerpAngle(yaw, Vehicle.transform.eulerAngles.y, 1f - Mathf.Exp(-3f * dt)); pitch = Mathf.Lerp(pitch, 9f, 1f - Mathf.Exp(-2f * dt)); }
-            kick = Mathf.MoveTowards(kick, 0, dt * .7f); Quaternion q = Quaternion.Euler(pitch, yaw, 0); float fov = NHSettings.Fov; Vector3 pos;
+            bool drv = Vehicle != null; if (drv && idleLook < 0 && Vehicle.Speed > 3f) { bool mot = Vehicle.kind == NHVehicle.Kind.Bike; yaw = Mathf.LerpAngle(yaw, Vehicle.transform.eulerAngles.y + (mot ? Vehicle.LeanAngle * .16f : 0), 1f - Mathf.Exp((mot ? -5f : -3f) * dt)); pitch = Mathf.Lerp(pitch, 9f, 1f - Mathf.Exp(-2f * dt)); }
+            kick = Mathf.MoveTowards(kick, 0, dt * .7f); motRoll = Mathf.Lerp(motRoll, drv && Vehicle.kind == NHVehicle.Kind.Bike ? -Vehicle.LeanAngle * (fps ? .45f : .16f) : 0, 1f - Mathf.Exp(-7f * dt)); Quaternion q = Quaternion.Euler(pitch, yaw, motRoll); float fov = NHSettings.Fov; Vector3 pos;
             if (fps)
             {
                 pos = drv ? Vehicle.transform.TransformPoint(Vehicle.kind == NHVehicle.Kind.Car && Vehicle.type >= NHModels.Minibus ? new Vector3(-.42f, NHModels.Kapi(Vehicle.type).y, NHModels.Kapi(Vehicle.type).x + (Vehicle.type == NHModels.Kamyonet ? .72f : .6f)) : Vehicle.kind == NHVehicle.Kind.Car ? new Vector3(Vehicle.type == NHModels.Hiper ? 0 : -.36f, Vehicle.type == NHModels.Sport || Vehicle.type == NHModels.Lodos ? 1.02f : Vehicle.type == NHModels.Hiper ? 1.0f : Vehicle.type == NHModels.Dolmus ? 1.9f : 1.22f, Vehicle.type == NHModels.Dolmus ? 1.5f : Vehicle.type == NHModels.Hiper ? .12f : Vehicle.type == NHModels.Getz ? -.04f : .35f) : Vehicle.kind == NHVehicle.Kind.Boat ? Vehicle.type == 0 ? new Vector3(.45f, 2.08f, -.26f) : Vehicle.type == 1 ? new Vector3(.5f, 5.62f, -.9f) : new Vector3(0, 2.75f, -4.4f) : new Vector3(0, 1.62f, .1f)) : transform.position + Vector3.up * (1.68f - .62f * low) + Quaternion.Euler(0, yaw, 0) * Vector3.forward * onP; fov = NHSettings.Fov + 10f;

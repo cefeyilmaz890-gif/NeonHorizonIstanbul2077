@@ -59,7 +59,7 @@ namespace NeonHorizon
             Don(o, v.right); h.Animate(0, true, .02f); KapiKur(hw, boy, Mathf.Min(hw, SolOlc(arac, boy * .8f, boy * .9f, hw - .16f))); Klip(h, "Dugme", .7f, .5f); yield return new WaitForSeconds(.28f); NHSes.Cal("door_open", .5f); yield return Kanat(0, 68, .28f);
             if (dolu)
             {
-                int no = Kisiler[Random.Range(0, Kisiler.Length)]; surucu = NHModels.MakeHuman(no, transform); Transform s = surucu.transform; surucu.gameObject.SetActive(true); s.rotation = v.rotation; Vector3 koltuk = Y(-hw * .45f, zem - .28f, .02f); s.position = koltuk; surucu.Pose(1, 0);
+                int no = Kisiler[Random.Range(0, Kisiler.Length)]; surucu = NHModels.MakeHuman(no, transform); Transform s = surucu.transform; surucu.gameObject.SetActive(true); s.rotation = v.rotation; Vector3 koltuk = Y(-hw * .45f, zem - .28f, .02f); s.position = koltuk; surucu.Pose(1, 0); if (surucu is NHRig sr) TavanVer(sr, arac, hw, zem);
                 Klip(h, "Boks", .75f, .2f); yield return new WaitForSeconds(.14f); Vector3 oy = o.position, og = Y(-hw - .85f, zem, .5f); s.position = Y(-hw * .45f, zem, .02f); Klip(surucu, "Cekilme", 3.25f); for (float t = 0; t < .75f; t += Time.deltaTime) { if (arac == null || s == null) break; o.position = Vector3.Lerp(oy, og, t / .5f); if (t > .3f && h is NHRig hg && hg.Hareket == null) Klip(h, "Boks", .5f, .2f); yield return null; }
                 StartCoroutine(Savrul(surucu, -v.right)); surucu = null; yield return new WaitForSeconds(.75f);
             }
@@ -72,7 +72,7 @@ namespace NeonHorizon
         /// <summary>Koltuğa oturma: sağ ayak içeri, kalça koltuğa, sol ayak içeri, kapı kapanır. gir = false: tersi (iniş).</summary>
         private IEnumerator Otur(NHRig r, float hw, float zem, float boy, bool gir)
         {
-            if (r == null) yield break; Transform v = arac.transform, o = pl.transform; Vector3 Y(float x, float y, float z) => v.TransformPoint(new Vector3(x, y, z + NHModels.Kapi(arac.type).x)); r.Birak(); r.Animate(0, true, .02f); o.position = Y(-hw - .46f, zem, -.02f); o.rotation = Quaternion.LookRotation(v.forward);
+            if (r == null) yield break; Transform v = arac.transform, o = pl.transform; Vector3 Y(float x, float y, float z) => v.TransformPoint(new Vector3(x, y, z + NHModels.Kapi(arac.type).x)); r.Birak(); r.Animate(0, true, .02f); o.position = Y(-hw - .46f, zem, -.02f); o.rotation = Quaternion.LookRotation(v.forward); TavanVer(r, arac, hw, zem);
             float kx = -hw * .45f, ky = zem + Mathf.Clamp(Tavan(arac, boy) - .93f, .36f, .72f), sn = gir ? 1.15f : 1f, hs = .93f; bool kapan = false; for (float s = 0; s < sn; s += Time.deltaTime)
             {
                 if (arac == null || r == null) { if (r != null) r.ikW = 0; yield break; } float t = s / sn; if (!gir) t = 1 - t; r.Animate(0, true, Time.deltaTime);
@@ -82,7 +82,7 @@ namespace NeonHorizon
                 r.ikR = Y(kx + .12f, ky + .4f, .42f); r.ikElR = S(t, .25f, .6f); r.ikL = Vector3.Lerp(Y(-hw - .02f, boy * .72f, .5f), Y(kx - .14f, ky + .4f, .42f), S(t, .7f, .95f)); r.ikElL = S(t, .05f, .3f);
                 if (gir && !kapan && t > .84f) { kapan = true; StartCoroutine(Kanat(68, 0, .26f)); } yield return null;
             }
-            if (gir) yield return new WaitForSeconds(.08f); r.ikW = 0;
+            if (gir) yield return new WaitForSeconds(.08f); r.ikW = 0; r.ikArac = null;
         }
         /// <summary>Motora binme: sağ bacak selenin üstünden atılır. gir = false: tersi.</summary>
         private IEnumerator Selele(NHRig r, float zem, bool gir)
@@ -133,7 +133,7 @@ namespace NeonHorizon
             // Sağ taraf, sol tarafın aynası: kapı da kişi de aynı köke göre kurulur
             GameObject kok = new GameObject("InisKapi"); kok.transform.SetParent(v, false); kok.transform.localPosition = new Vector3(0, 0, dz); kok.transform.localScale = new Vector3(x0, 1, 1); Transform kapi = KapiYap(kok.transform, arac.basePaint, hw, boy, en.y);
             Vector3 Y(float x, float y, float z) => v.TransformPoint(new Vector3(x * x0, y, z + dz + NHModels.Kapi(arac.type).x + NHModels.Kapi(arac.type).x)); float zem = Mathf.Clamp(Zem(Y(-hw - .46f, 0, 0)) - v.position.y, -.35f, .35f), kx = -hw * .45f, ky = zem + Mathf.Clamp(Tavan(arac, boy) - .93f, .36f, .72f); const float hs = .93f, sn = .95f;
-            NHSes.Cal("door_open", .4f); if (r != null) { r.Birak(); r.Animate(0, true, .02f); } o.position = Y(-hw - .46f, zem, -.02f); o.rotation = Quaternion.LookRotation(v.forward);
+            NHSes.Cal("door_open", .4f); if (r != null) { r.Birak(); r.Animate(0, true, .02f); TavanVer(r, arac, hw, zem); } o.position = Y(-hw - .46f, zem, -.02f); o.rotation = Quaternion.LookRotation(v.forward);
             for (float s = 0; s < sn; s += Time.deltaTime)
             {
                 if (arac == null || o == null || !devam()) break; if (!o.gameObject.activeSelf) o.gameObject.SetActive(true); kapi.localRotation = Quaternion.Euler(0, 68 * S(s, 0, .28f), 0); if (r != null)
@@ -145,9 +145,27 @@ namespace NeonHorizon
                 }
                 yield return null;
             }
-            if (r != null) r.ikW = 0; if (arac != null && o != null && devam()) { Vector3 a = o.position, b = Y(-hw - .8f, zem, -.62f); { Vector3 yn = b - a; yn.y = 0; if (yn.sqrMagnitude > .01f) o.rotation = Quaternion.LookRotation(yn); } for (float s = 0; s < .3f; s += Time.deltaTime) { if (o == null || !devam()) break; o.position = Vector3.Lerp(a, b, s / .3f); if (r != null) r.Animate((b - a).magnitude / .3f, true, Time.deltaTime); yield return null; } }
+            if (r != null) { r.ikW = 0; r.ikArac = null; } if (arac != null && o != null && devam()) { Vector3 a = o.position, b = Y(-hw - .8f, zem, -.62f); { Vector3 yn = b - a; yn.y = 0; if (yn.sqrMagnitude > .01f) o.rotation = Quaternion.LookRotation(yn); } for (float s = 0; s < .3f; s += Time.deltaTime) { if (o == null || !devam()) break; o.position = Vector3.Lerp(a, b, s / .3f); if (r != null) r.Animate((b - a).magnitude / .3f, true, Time.deltaTime); yield return null; } }
             bitti(); for (float s = 0; s < .24f && kapi != null; s += Time.deltaTime) { kapi.localRotation = Quaternion.Euler(0, 68 * (1 - s / .24f), 0); yield return null; } if (kok != null) Destroy(kok); NHSes.Cal("car_door_slam", .4f);
         }
+        /// <summary>Ön koltuğun üstündeki iç tavan (araca göre y). Üstü açık ya da ölçülemeyen araçta 0.</summary>
+        public static float IcTavan(NHVehicle a)
+        {
+            if (icTavan.TryGetValue(a.type, out float t)) return t; float hw = NHModels.Yari(a.type).x * .45f, zk = NHModels.Kapi(a.type).x; Vector2[] n = new Vector2[9]; float[] y = new float[9]; for (int i = 0; i < 9; i++) n[i] = new Vector2(-hw + (i % 3 - 1) * .12f, zk - .28f + i / 3 * .2f); Matrix4x4 ters = a.transform.worldToLocalMatrix;
+            foreach (MeshFilter f in a.GetComponentsInChildren<MeshFilter>())
+            {
+                Mesh q = f.sharedMesh; if (q == null || !q.isReadable || f.name == "Kapi" || f.name == "KapiBosluk") continue; Matrix4x4 m = ters * f.transform.localToWorldMatrix; Vector3[] v = q.vertices; for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]); int[] ix = q.triangles;
+                for (int i = 0; i < ix.Length; i += 3)
+                {
+                    Vector3 p0 = v[ix[i]], p1 = v[ix[i + 1]], p2 = v[ix[i + 2]]; float D = (p1.z - p2.z) * (p0.x - p2.x) + (p2.x - p1.x) * (p0.z - p2.z); if (Mathf.Abs(D) < 1e-7f) continue;
+                    for (int k = 0; k < 9; k++) { float l0 = ((p1.z - p2.z) * (n[k].x - p2.x) + (p2.x - p1.x) * (n[k].y - p2.z)) / D, l1 = ((p2.z - p0.z) * (n[k].x - p2.x) + (p0.x - p2.x) * (n[k].y - p2.z)) / D, l2 = 1 - l0 - l1; if (l0 >= 0 && l1 >= 0 && l2 >= 0) y[k] = Mathf.Max(y[k], l0 * p0.y + l1 * p1.y + l2 * p2.y); }
+                }
+            }
+            System.Array.Sort(y); t = y[2]; return icTavan[a.type] = t < .95f ? 0 : t - .045f;
+        }
+        private static readonly Dictionary<int, float> icTavan = new Dictionary<int, float>();
+        public static bool TavanKapali;   // yalnız ölçüm: eski hâliyle karşılaştırmak için
+        private static void TavanVer(NHRig r, NHVehicle a, float hw, float zem) { float t = TavanKapali || a.kind != NHVehicle.Kind.Car ? 0 : IcTavan(a); r.ikArac = t > 0 ? a.transform : null; r.ikTavan = t; r.ikKenar = hw - .1f; r.ikTaban = Mathf.Max(.24f, Mathf.Min(zem + .3f, t - .8f)); }
         /// <summary>Tepe lambası ve taksi tabelası tavan sayılmaz.</summary>
         private static float Tavan(NHVehicle a, float boy) => a.type == NHModels.Polis ? 1.29f : a.type == NHModels.Taxi ? Mathf.Min(boy, 1.4f) : a.polis ? Mathf.Min(boy, a.type == NHModels.Suv ? 1.62f : 1.4f) : boy;
         private static float Zem(Vector3 p) => NHWorld.SurfaceY(p.x, p.z);

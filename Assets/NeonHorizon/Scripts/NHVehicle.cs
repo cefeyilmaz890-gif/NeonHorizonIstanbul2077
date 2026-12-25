@@ -151,15 +151,16 @@ namespace NeonHorizon
         private Transform fork; private Vector3 off; private float leanV, wheelie, wheelieV, slope; private readonly float[] gb = new float[2];
         private const float WF = .74f, WR = -.70f, BL = WF - WR; private static readonly Vector3 Head = new Vector3(0, 1f, .53f), Rake = new Vector3(0, .953f, -.304f);
         /// <summary>Sürücüsü düşen motor yan yatar; binilince kalkar.</summary>
-        [System.NonSerialized] public bool Devrik; public float LeanAngle => lean * Mathf.Rad2Deg; public float WheelieAngle => wheelie * Mathf.Rad2Deg;
+        [System.NonSerialized] public bool Devrik; /// <summary>50 km/h üstünde duvara dik çarpınca hız (m/sn); sürücü düşer.</summary>
+        [System.NonSerialized] public float Firlat; public float LeanAngle => lean * Mathf.Rad2Deg; public float WheelieAngle => wheelie * Mathf.Rad2Deg;
         /// <summary>Tek izli model: sürücü yatış açısını ister, viraj yatıştan doğar. Lastik sınırı fren ve gazla paylaşılır; gaz ön tekeri kaldırır, arka fren kaydırır.</summary>
         private void DriveBike(Vector2 input, bool hand, bool boost, float dt)
         {
-            const float G = 9.81f, CH = .68f, CB = .60f; dt = Mathf.Min(dt, .1f); float wet = Shader.GetGlobalFloat("_NH_Wet"), top = boost ? 78f : 70f, pow = boost ? 14.5f : 9.6f, cap = Grip * G * (1f - .30f * wet);
+            const float G = 9.81f, CH = .68f, CB = .60f; dt = Mathf.Min(dt, .1f); float wet = Shader.GetGlobalFloat("_NH_Wet"), top = boost ? 92f : 82f, pow = boost ? 14.5f : 9.6f, cap = Grip * G * (1f - .15f * wet);
             Vector3 p = transform.position - off, f = Quaternion.Euler(0, yaw, 0) * Vector3.forward, r = new Vector3(f.z, 0, -f.x), nn = Vector3.zero; int touch = 0;
             for (int i = 0; i < 2; i++) { Ground(p + f * (i == 0 ? WF : WR), out gb[i], out Vector3 n); if (gb[i] > p.y + 1f) gb[i] = p.y; nn += n; if (p.y < gb[i] + .16f) touch++; }
             nn.Normalize(); float avg = (gb[0] + gb[1]) * .5f; bool air = touch == 0; float v0 = Vector3.Dot(vel, f), av = Mathf.Abs(v0), axs = 0, latR = 0; DriftAngle = av > 3f ? Mathf.Atan2(Vector3.Dot(vel, r), av) : 0;
-            steer = Mathf.MoveTowards(steer, input.x, dt * (Mathf.Abs(input.x) > .1f ? 5.5f : 7f)); for (Gear = 1; Gear < 6 && av > Gears[Gear - 1];) Gear++;
+            steer = Mathf.MoveTowards(steer, input.x, dt * (Mathf.Abs(input.x) < .1f ? 10f : Mathf.Lerp(9f, 4.2f, av / 50f) * (input.x * steer < 0 ? 2.4f : 1f))); for (Gear = 1; Gear < 6 && av > Gears[Gear - 1];) Gear++;
             float pull = Mathf.Lerp(1.2f, .6f, (Gear - 1) / 5f), thr = 0, br = 0; if (Mathf.Abs(input.y) > .05f) { if (v0 * input.y < -.6f) br = Mathf.Abs(input.y); else thr = input.y; }
             int N = Mathf.Clamp(Mathf.CeilToInt(dt / .006f), 1, 16); float h = dt / N;
             for (int s = 0; s < N; s++)
@@ -168,11 +169,11 @@ namespace NeonHorizon
                 f = new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad), 0, Mathf.Cos(yaw * Mathf.Deg2Rad)); r = new Vector3(f.z, 0, -f.x); float vf = Vector3.Dot(vel, f), vr = Vector3.Dot(vel, r), a = Mathf.Abs(vf), sg = vf >= 0 ? 1 : -1;
                 // Boyuna: çekiş, tek teker sınırı (g·b/h), ön ve arka fren
                 float lift = G * CB / CH, X = thr > 0 ? thr * pow * pull * Mathf.Clamp01(1.03f - vf * vf / (top * top)) : vf > -2.2f ? thr * 2.5f : 0; if (thr > 0) X = Mathf.Min(X, boost ? cap : Mathf.Min(cap, lift * .97f)) * Mathf.Clamp01(1f - wheelie / 1.7f);
-                if (br > 0) X -= sg * Mathf.Min(9.6f * br, cap * .93f); float drag = .15f + a * .014f + a * a * .0007f + (thr == 0 ? .8f : 0); if (a > .03f) X -= sg * Mathf.Min(drag, a / h); if (hand && a > .05f) X -= sg * Mathf.Min(cap * .42f, a / h);
-                X = Mathf.Clamp(X, -cap * .96f, cap * .96f); if (X * sg > 0) X *= 1f - .5f * Mathf.Abs(steer); float side = cap * Mathf.Sqrt(Mathf.Max(.55f, 1f - X * X / (cap * cap))) * (wheelie > .05f ? .6f : 1f);
-                // Yatış: istenen dönüş hızı -> gereken açı; yüksek hızda motor ağırlaşır
-                float want = steer * Mathf.Min(a * .95f / BL, side * .96f / Mathf.Max(a, .5f)), goal = Mathf.Atan(want * a / G), om = Mathf.Lerp(12f, 5.2f, a / 48f); leanV += ((goal - lean) * om * om - leanV * 1.8f * om) * h; lean += leanV * h;
-                float w = a < 2.5f ? Mathf.Lerp(want, G * Mathf.Tan(lean) / 2.5f, a / 2.5f) : G * Mathf.Tan(lean) / a; w *= sg; w += DriftAngle * 2.4f; if (hand) w += steer * 1.5f * Mathf.Clamp01(a / 7f) * Mathf.Clamp01(1f - Mathf.Abs(DriftAngle) / .75f);
+                if (br > 0) X -= sg * Mathf.Min(9.6f * br, cap * .93f); float drag = .15f + a * .014f + a * a * .0005f + (thr == 0 ? .8f : 0); if (a > .03f) X -= sg * Mathf.Min(drag, a / h); if (hand && a > .05f) X -= sg * Mathf.Min(cap * .42f, a / h);
+                X = Mathf.Clamp(X, -cap * .96f, cap * .96f); if (X * sg > 0) X *= 1f - .25f * Mathf.Abs(steer); float K = Mathf.Lerp(1.75f, 1.3f, (a - 14f) / 40f), side = K * cap * Mathf.Sqrt(Mathf.Max(.55f, 1f - X * X / (cap * cap))) * (wheelie > .05f ? .6f : 1f);
+                // Yatış: istenen dönüş hızı -> gereken açı; K şehirde daha çevik döndürür (aynı yatışla daha dar viraj)
+                float want = steer * Mathf.Min(a * .95f / BL, side * .96f / Mathf.Max(a, .5f)), goal = Mathf.Atan(want * a / (G * K)), om = Mathf.Lerp(13f, 8.2f, a / 48f); leanV += ((goal - lean) * om * om - leanV * 2f * om) * h; lean += leanV * h;
+                float w = a < 2.5f ? Mathf.Lerp(want, G * K * Mathf.Tan(lean) / 2.5f, a / 2.5f) : G * K * Mathf.Tan(lean) / a; w *= sg; w += DriftAngle * 2.4f; if (hand) w += steer * 1.5f * Mathf.Clamp01(a / 7f) * Mathf.Clamp01(1f - Mathf.Abs(DriftAngle) / .75f);
                 yawV = Mathf.Lerp(yawV, w * Mathf.Rad2Deg, Mathf.Min(1, 13f * h)); yaw += yawV * h; float Y = Mathf.Clamp(-vr * 15f, -side, side) * (hand ? .5f : 1f); latR = Mathf.Max(latR, Mathf.Abs(vr));
                 vel += (f * X + r * Y) * h; vel += new Vector3(nn.x, 0, nn.z) * (G * .7f * nn.y * h); axs += X / N;
                 wheelieV += (X - lift * Mathf.Cos(wheelie)) * 2.4f * h; wheelieV -= wheelieV * 2.2f * h; wheelie += wheelieV * h; if (wheelie <= 0) { if (wheelieV < -1.2f) pitchV += -wheelieV * 14f; wheelie = wheelieV = 0; } else if (wheelie > .9f) { wheelie = .9f; wheelieV = Mathf.Min(0, wheelieV); }
@@ -182,7 +183,7 @@ namespace NeonHorizon
             Vector3 move = vel * dt; float dist = move.magnitude;
             if (dist > 1e-4f && Physics.BoxCast(p + Vector3.up * .95f, half * .96f, move / dist, out RaycastHit hit, q, dist + .06f, Mask, QueryTriggerInteraction.Ignore) && hit.normal.y < .55f)
             {
-                Vector3 n = hit.normal; n.y = 0; n.Normalize(); float into = Vector3.Dot(vel, n); if (into < 0) { Impact = Mathf.Max(Impact, -into); if (Driven && into < -3) NHHis.Titre(Mathf.Clamp01(-into * .06f), Mathf.Clamp01(-into * .04f), .25f); vel -= n * (into * 1.15f); vel *= Mathf.Clamp01(1f + into * .035f); leanV += Vector3.Dot(n, r) * Mathf.Min(-into, 12f) * .28f; pitchV += Mathf.Max(0, -Vector3.Dot(n, f)) * -into * 7f; } move = move / dist * Mathf.Max(0, hit.distance - .06f);
+                Vector3 n = hit.normal; n.y = 0; n.Normalize(); float into = Vector3.Dot(vel, n); if (into < 0) { Impact = Mathf.Max(Impact, -into); if (Driven && into < -3) NHHis.Titre(Mathf.Clamp01(-into * .06f), Mathf.Clamp01(-into * .04f), .25f); if (Driven && into < -14f) Firlat = -into; vel -= n * (into * 1.15f); vel *= Mathf.Clamp01(1f + into * .035f); leanV += Vector3.Dot(n, r) * Mathf.Min(-into, 12f) * .28f; pitchV += Mathf.Max(0, -Vector3.Dot(n, f)) * -into * 7f; } move = move / dist * Mathf.Max(0, hit.distance - .06f);
             }
             p += move; p.x = Mathf.Clamp(p.x, -4960, 4960); p.z = Mathf.Clamp(p.z, -4960, 4960); lean = Mathf.Clamp(lean, -.95f, .95f);
             for (int s = 0; s < N; s++) { if (p.y < avg + .16f) vy += ((avg - p.y) * 190f - vy * 19f) * h; else vy -= 12f * h; p.y += vy * h; if (p.y < avg - .14f) { p.y = avg - .14f; if (vy < -3f) { pitchV -= vy * 6f; Impact = Mathf.Max(Impact, -vy * .5f); } vy = Mathf.Max(vy, 0); } }

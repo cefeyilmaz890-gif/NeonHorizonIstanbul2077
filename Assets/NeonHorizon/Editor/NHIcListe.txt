@@ -272,3 +272,5 @@ holo_pano|holo_pano_2|-|-|-|sil_isik
 holo_pano|holo_pano_3|holo_pano_3_A.jpg|-|-|sil_normal
 pizza_firin|pizza_firin_0|pizza_firin_0_A.jpg|pizza_firin_0_N.jpg|pizza_firin_0_M.png|sil_normal
 pizza_firin|pizza_firin_1|pizza_firin_1_A.jpg|pizza_firin_1_N.jpg|-|sil_normal
+silah_bomba|silah_bomba_0|silah_bomba_0_A.jpg|silah_bomba_0_N.jpg|silah_bomba_0_M.png|sil_normal
+silah_roket|silah_roket_0|silah_roket_0_A.jpg|silah_roket_0_N.jpg|silah_roket_0_M.png|sil_normal

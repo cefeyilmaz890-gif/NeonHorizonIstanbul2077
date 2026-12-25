@@ -34,7 +34,7 @@ namespace NeonHorizon
         }
         /// <summary>Kafayı bir noktaya çevirir (sohbette).</summary>
         public void LookAt(Vector3 p) { look = p; lookW = 1; }
-        public void Ride() => mode = 5;
+        public void Ride() { mode = 5; yatis = 0; } [System.NonSerialized] public float yatis;
         /// <summary>Koltukta oturup direksiyon ya da dümen tutar.</summary>
         public void Dumen(bool ayakta = false) { mode = ayakta ? 14 : 13; sitT = 0; if (anim != null) { anim.SetFloat(Speed, 0); anim.SetBool(Air, false); anim.SetBool(Dance, false); } }
         private static readonly string[] Danslar = { "Swing", "DansMutlu", "Hiphop", "DansParti", "DansHafif", "Parti1", "DansIcki", "Parti2" }; private static int sonDansNo; private string ek; private float ekBit, sonDans = -9; private int dansNo = -1;
@@ -105,11 +105,24 @@ namespace NeonHorizon
             float x = (l1 * l1 - l2 * l2 + n * n) / (2 * n), y = Mathf.Sqrt(Mathf.Max(0, l1 * l1 - x * x)); Vector3 p = Vector3.ProjectOnPlane(pole, d).normalized; Dir(a, b, d * x + p * y); Dir(b, c, t - b.position);
         }
         /// <summary>Binme ve inme: kalça, ayak ve eller dünya konumuna taşınır (NHCalma her kare verir). ikW 0 ise kapalı.</summary>
+        /// <summary>Tavan sınırı: araç, iç tavan yüksekliği, tavan kenarının x'i, kalçanın inebileceği en alçak yer (hepsi araca göre). Null ise yok.</summary>
+        [System.NonSerialized] public Transform ikArac; [System.NonSerialized] public float ikTavan, ikKenar, ikTaban; public float BasUstu => .2f * transform.lossyScale.y;
         public float ikW, ikEgil, ikElL, ikElR; public Vector3 ikKalca, ikAyakL, ikAyakR, ikL, ikR;
+        /// <summary>Koltukta oturan ya da dışarı çekilen sürücü: kafası tavanı geçiyorsa bütün gövde iner (ayaklar tabanın altında görünmez).</summary>
+        private void KoltukIndir()
+        {
+            Vector3 b = ikArac.InverseTransformPoint(hd.position); float w = Mathf.SmoothStep(0, 1, (ikKenar + .2f - Mathf.Abs(b.x)) / .2f), k = (b.y + BasUstu - ikTavan) * w; if (k > 0) hips.position -= ikArac.up * Mathf.Min(k, .95f);
+        }
+        /// <summary>Kafa tavanı geçmesin: önce kalça iner, yetmezse gövde öne eğilir.</summary>
+        private void TavanSigdir(Vector3 r)
+        {
+            float Fark() { Vector3 b = ikArac.InverseTransformPoint(hd.position); float w = Mathf.SmoothStep(0, 1, (ikKenar + .2f - Mathf.Abs(b.x)) / .2f); return w <= 0 ? 0 : (b.y + BasUstu - ikTavan) * w; }
+            float k = Fark(); if (k <= 0) return; float yer = ikArac.InverseTransformPoint(hips.position).y - ikTaban, in_ = Mathf.Clamp(k, 0, Mathf.Max(0, yer)); hips.position -= ikArac.up * in_; for (int i = 0; i < 24 && Fark() > .004f; i++) { spine.rotation = Quaternion.AngleAxis(3, r) * spine.rotation; hd.rotation = Quaternion.AngleAxis(-1.6f, r) * hd.rotation; }
+        }
         private void Ik()
         {
             Vector3 f = transform.forward, u = transform.up, r = transform.right; Quaternion ql = ftL.rotation, qr = ftR.rotation; Vector3 al = Vector3.Lerp(ftL.position, ikAyakL, ikW), ar = Vector3.Lerp(ftR.position, ikAyakR, ikW); hips.position = Vector3.Lerp(hips.position, ikKalca, ikW);
-            spine.rotation = Quaternion.AngleAxis(ikEgil * ikW, r) * spine.rotation; hd.rotation = Quaternion.AngleAxis(-ikEgil * .6f * ikW, r) * hd.rotation; Leg(thL, shL, ftL, al, f + u * .35f - r * .2f); Leg(thR, shR, ftR, ar, f + u * .35f + r * .2f); ftL.rotation = ql; ftR.rotation = qr;
+            spine.rotation = Quaternion.AngleAxis(ikEgil * ikW, r) * spine.rotation; hd.rotation = Quaternion.AngleAxis(-ikEgil * .6f * ikW, r) * hd.rotation; if (ikArac != null) TavanSigdir(r); Leg(thL, shL, ftL, al, f + u * .35f - r * .2f); Leg(thR, shR, ftR, ar, f + u * .35f + r * .2f); ftL.rotation = ql; ftR.rotation = qr;
             if (ikElL > 0) Leg(upL, foL, haL, Vector3.Lerp(haL.position, ikL, ikElL * ikW), -u - r * .6f - f * .3f); if (ikElR > 0) Leg(upR, foR, haR, Vector3.Lerp(haR.position, ikR, ikElR * ikW), -u + r * .6f - f * .3f);
         }
         /// <summary>Birinci şahısta kafa çizilmez, gövde ve kollar görünür.</summary>
@@ -142,7 +155,8 @@ namespace NeonHorizon
             Vector3 r = transform.right; void D(Transform t, float a) { if (t != null) t.rotation = Quaternion.AngleAxis(a * k, r) * t.rotation; }
             D(spine, 48); D(hd, 34); D(thL, -72); D(thR, -78); D(shL, 88); D(shR, 82); D(upL, -46); D(upR, -46); D(foL, -52); D(foR, -52);
         }
-        private void LateUpdate()
+        private void LateUpdate() { PozKur(); if (ikArac != null && ikW <= 0 && hd != null && hips != null) KoltukIndir(); }
+        private void PozKur()
         {
             if (top > 0) { Topla(top); return; }
             if (hd != null && !npc) { Vector3 olc = basGizli ? Vector3.one * .001f : Vector3.one; if (hd.localScale != olc) hd.localScale = olc; }
@@ -153,7 +167,7 @@ namespace NeonHorizon
             else if (mode == 13) { Dir(thL, shL, f - r * .16f - u * .08f); Dir(thR, shR, f + r * .16f - u * .08f); Shin(shL, ftL, u, f); Shin(shR, ftR, u, f); Dir(upL, foL, f * .8f - u * .7f - r * .18f); Dir(upR, foR, f * .8f - u * .7f + r * .18f); Dir(foL, haL, f + u * .05f + r * .12f); Dir(foR, haR, f + u * .05f - r * .12f); }   // dümende
             else if (mode == 1 || mode == 5)   // oturma / motor
             {
-                float s = Mathf.Sin(sitT) * .04f; bool bike = mode == 5; if (bike && spine != null) spine.rotation = Quaternion.AngleAxis(22, r) * spine.rotation;
+                float s = Mathf.Sin(sitT) * .04f; bool bike = mode == 5; if (bike && spine != null) { spine.rotation = Quaternion.AngleAxis(-yatis * .14f, f) * Quaternion.AngleAxis(22, r) * spine.rotation; if (hd != null) hd.rotation = Quaternion.AngleAxis(yatis * .5f, f) * hd.rotation; }   // gövde viraja, baş ufka
                 Dir(thL, shL, f - r * .16f - u * (bike ? .35f : .08f)); Dir(thR, shR, f + r * .16f - u * (bike ? .35f : .08f)); if (bike) { Dir(shL, ftL, -u - f * .5f); Dir(shR, ftR, -u - f * .5f); } else { Shin(shL, ftL, u, f); Shin(shR, ftR, u, f); }
                 Vector3 a = bike ? f - u * .55f : f * .45f - u, b = bike ? f - u * .15f : f - u * (.25f + s); Dir(upL, foL, a - r * .2f); Dir(upR, foR, a + r * .2f); Dir(foL, haL, b + r * .1f); Dir(foR, haR, b - r * .1f);
             }
