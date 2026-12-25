@@ -11,7 +11,7 @@ namespace NeonHorizon
         {
             typeof(NHSave).GetField("kilit", All | System.Reflection.BindingFlags.Static).SetValue(null, true); NHAtmosphere at = Al<NHAtmosphere>(g, "atmo"); at.autoWeather = false; at.raining = false; at.hour = 11; NHPlayer pl = Al<NHPlayer>(g, "player"); yield return new WaitForSecondsRealtime(2); Vector3 bas = pl.transform.position; float yaw = pl.Yaw; System.Reflection.FieldInfo fs = typeof(NHCalma).GetField("surucu", All), fm = typeof(NHCalma).GetField("me", All | System.Reflection.BindingFlags.Static);
             GameObject kg = new GameObject("tcam"); Camera c = kg.AddComponent<Camera>(); c.CopyFrom(pl.cam); c.depth = 50; c.fieldOfView = 42; UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(c).renderPostProcessing = true;
-            for (int tp = 0; tp < NHModels.CarTypes; tp++)
+            for (int tp = System.IO.File.Exists("Library/NHAuto/bk_bas.txt") ? int.Parse(System.IO.File.ReadAllText("Library/NHAuto/bk_bas.txt")) : 0; tp < NHModels.CarTypes; tp++)
             {
                 string yz = ""; float tavan = 0, tepe = 0; for (int e = 1; e < 2; e++)
                 {
@@ -23,7 +23,12 @@ namespace NeonHorizon
                         float Bak(NHRig q) { Vector3 b = v.transform.InverseTransformPoint(q.Bas); return Mathf.Abs(b.x) < NHModels.Yari(tp).x - .2f ? b.y + q.BasUstu - tavan : -9; }
                         if (r.ikW > .5f) { float k = Bak(r); if (k > en) en = k; } if (!cek && sur > .1f) { cek = true; Foto("bk_" + tp + "_s"); } if (fm.GetValue(null) is NHCalma m && fs.GetValue(m) is NHRig sr && sr != null) { float q = Bak(sr); kare++; if (q > .02f) tasan++; if (tp == 3 && kare < 60 && (kare < 6 || kare % 6 == 0)) Yaz("  sürücü kare " + kare + " taşma " + (q * 100).ToString("0") + " ikArac " + (sr.ikArac != null) + " tavan " + sr.ikTavan.ToString("0.00") + " ikW " + sr.ikW + " açık " + sr.isActiveAndEnabled + " görünür " + sr.GetComponentsInChildren<Renderer>().Any(z => z.isVisible)); if (q > sur) { sur = q; surX = v.transform.InverseTransformPoint(sr.Bas).x; } }
                     }
-                    yz += (e == 0 ? " eski " : " yeni ") + (en * 100).ToString("0") + (sur > -8 ? " sürücü " + (sur * 100).ToString("0") + " (x " + surX.ToString("0.00") + ", taşan kare " + tasan + "/" + kare + ", kenar " + r.ikKenar.ToString("0.00") + ")" : ""); if (pl.Vehicle != null) pl.ForceExit(); yield return null; Object.Destroy(v.gameObject); pl.Warp(bas, yaw); yield return null;
+                    yz += (e == 0 ? " eski " : " yeni ") + (en * 100).ToString("0") + (sur > -8 ? " sürücü " + (sur * 100).ToString("0") + " (x " + surX.ToString("0.00") + ", taşan kare " + tasan + "/" + kare + ", kenar " + r.ikKenar.ToString("0.00") + ")" : ""); if (tp >= NHModels.Elektro && pl.Vehicle != null)
+                    {   // içeriden ve dışarıdan resim
+                        System.Reflection.FieldInfo ff = typeof(NHPlayer).GetField("fps", All); ff.SetValue(pl, true); c.enabled = false; yield return new WaitForSecondsRealtime(.5f); Foto("bk_" + tp + "_ic"); yield return new WaitForSecondsRealtime(.2f); ff.SetValue(pl, false); c.enabled = true;
+                        for (int q = 0; q < 2; q++) { c.transform.position = v.transform.TransformPoint(new Vector3(q == 0 ? 3f : -3.1f, 1.5f, q == 0 ? 4.6f : -4.8f)); c.transform.LookAt(v.transform.TransformPoint(new Vector3(0, .6f, 0))); yield return new WaitForSecondsRealtime(.25f); Foto("bk_" + tp + "_d" + q); yield return new WaitForSecondsRealtime(.15f); }
+                    }
+                    if (pl.Vehicle != null) pl.ForceExit(); yield return null; Object.Destroy(v.gameObject); pl.Warp(bas, yaw); yield return null;
                 }
                 Yaz(tp + " yükseklik " + tepe.ToString("0.00") + " iç tavan " + tavan.ToString("0.00") + yz + " cm");
             }

@@ -51,7 +51,7 @@ namespace NeonHorizon
 
         private IEnumerator Akis(bool dolu)
         {
-            Transform v = arac.transform, o = pl.transform; NHHumanoid h = pl.Beden; Bounds kt = KutuOlc(arac); float boy = Mathf.Clamp(kt.max.y, 1.05f, 1.9f), hw = arac.type >= NHModels.Minibus && arac.kind == NHVehicle.Kind.Car ? NHModels.Yari(arac.type).x : Mathf.Clamp(SolOlc(arac, boy * .25f, boy * .55f, Mathf.Min(-kt.min.x, 1)), .7f, 1.2f); Vector3 Y(float x, float y, float z) => v.TransformPoint(new Vector3(x, y, z + NHModels.Kapi(arac.type).x)); float zem = o.position.y - v.position.y; zem = Mathf.Clamp(zem, -.4f, .4f);
+            Transform v = arac.transform, o = pl.transform; NHHumanoid h = pl.Beden; Bounds kt = KutuOlc(arac); float boy = Mathf.Clamp(kt.max.y, 1.05f, 1.9f), hw = NHModels.Buyuk(arac.type) && arac.kind == NHVehicle.Kind.Car ? NHModels.Yari(arac.type).x : Mathf.Clamp(SolOlc(arac, boy * .25f, boy * .55f, Mathf.Min(-kt.min.x, 1)), .7f, 1.2f); Vector3 Y(float x, float y, float z) => v.TransformPoint(new Vector3(x, y, z + NHModels.Kapi(arac.type).x)); float zem = o.position.y - v.position.y; zem = Mathf.Clamp(zem, -.4f, .4f);
             pl.CalmaBasla(); kamVar = false; KamSec(); Vector3 dur = Y(-hw - .62f, zem, -.12f); Vector3 q = v.InverseTransformPoint(o.position);
             // Arabanın öbür tarafındaysa arkadan ya da önden dolan
             if (q.x > -hw) { float ark = q.z > 0 ? Mathf.Min(kt.max.z, 3) + .5f : Mathf.Max(kt.min.z, -3) - .5f; foreach (Vector3 ara in new[] { new Vector3(Mathf.Max(q.x, hw + .4f), zem, ark), new Vector3(-hw - .6f, zem, ark) }) { Vector3 e = Y(ara.x, ara.y, ara.z); Don(o, e - o.position); yield return Yer(o, o.position, e, Mathf.Max(.12f, (e - o.position).magnitude / 6.5f), h, true); if (arac == null) { Bitir(false); yield break; } } }
@@ -119,7 +119,7 @@ namespace NeonHorizon
             if (arac.kind == NHVehicle.Kind.Bike) yield return Selele(r, Mathf.Clamp(Zem(v.TransformPoint(new Vector3(-.46f, 0, -.34f))) - v.position.y, -.35f, .35f), false);
             else
             {
-                Bounds kt = KutuOlc(arac); float boy = Mathf.Clamp(kt.max.y, 1.05f, 1.9f), hw = arac.type >= NHModels.Minibus && arac.kind == NHVehicle.Kind.Car ? NHModels.Yari(arac.type).x : Mathf.Clamp(SolOlc(arac, boy * .25f, boy * .55f, Mathf.Min(-kt.min.x, 1)), .7f, 1.2f), zem = Mathf.Clamp(Zem(v.TransformPoint(new Vector3(-hw - .46f, 0, 0))) - v.position.y, -.35f, .35f);
+                Bounds kt = KutuOlc(arac); float boy = Mathf.Clamp(kt.max.y, 1.05f, 1.9f), hw = NHModels.Buyuk(arac.type) && arac.kind == NHVehicle.Kind.Car ? NHModels.Yari(arac.type).x : Mathf.Clamp(SolOlc(arac, boy * .25f, boy * .55f, Mathf.Min(-kt.min.x, 1)), .7f, 1.2f), zem = Mathf.Clamp(Zem(v.TransformPoint(new Vector3(-hw - .46f, 0, 0))) - v.position.y, -.35f, .35f);
                 KapiKur(hw, boy, Mathf.Min(hw, SolOlc(arac, boy * .8f, boy * .9f, hw - .16f))); NHSes.Cal("door_open", .5f); StartCoroutine(Kanat(0, 68, .3f)); yield return Otur(r, hw, zem, boy, false); if (arac != null) { Vector3 a = o.position, b = v.TransformPoint(new Vector3(-hw - .75f, zem, -.5f)); Don(o, b - a); yield return Yer(o, a, b, .22f, r); yield return Kanat(68, 0, .22f); NHSes.Cal("car_door_slam", .5f); }
             }
             Bitir(false);

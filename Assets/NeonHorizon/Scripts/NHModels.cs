@@ -9,22 +9,29 @@ namespace NeonHorizon
         private static readonly NHCol[] paints = { NHCol.Black, NHCol.DarkGrey, NHCol.LightGrey, NHCol.White, NHCol.Red, NHCol.Navy, NHCol.Purple, NHCol.Teal, NHCol.Orange, NHCol.Blue };
         public static NHCol RandomPaint(ref NHRng r) => paints[r.Int(0, paints.Length)];
 
-        public const int Sedan = 0, Hatch = 1, Suv = 2, Sport = 3, Taxi = 4, Dolmus = 5, Hiper = 6, Lodos = 7, Poyraz = 8, Kombi = 9, Polis = 10, Getz = 11, Minibus = 12, Panelvan = 13, Kamyonet = 14, Ambulans = 15, Otobus = 16, Kamyon = 17, CarTypes = 18;
+        public const int Sedan = 0, Hatch = 1, Suv = 2, Sport = 3, Taxi = 4, Dolmus = 5, Hiper = 6, Lodos = 7, Poyraz = 8, Kombi = 9, Polis = 10, Getz = 11, Minibus = 12, Panelvan = 13, Kamyonet = 14, Ambulans = 15, Otobus = 16, Kamyon = 17, Elektro = 18, Sardalya = 19, Kasirga = 20, Firtina = 21, Ralli = 22, Aga = 23, Karabatak = 24, Alev = 25, CarTypes = 26;   // 18 ve sonrası: dokulu (NHMat.ArabaDoku)
+        public static bool Buyuk(int t) => t >= Minibus && t <= Kamyon;
+        private static readonly float[] boyA = { 2.375f, 2.025f, 2.275f, 2.25f, 2.025f, 2.725f, 2.6f, 2.25f }, enA = { .97f, .89f, .94f, 1f, .92f, .96f, .97f, .95f }, tavA = { 1.39f, 1.58f, 1.36f, 1.16f, 1.64f, 1.43f, 1.51f, 1.27f }, belA = { .93f, 1.02f, .9f, .78f, 1.08f, 1f, 1f, .86f };
+        /// <summary>Birinci şahısta göz yüksekliği (yalnız dokulu arabalar).</summary>
+        public static float GozY(int t) => tavA[t - Elektro] - .2f;
         /// <summary>Ağır, yavaş hızlanan ve yüksek araç mı?</summary>
-        public static bool Agir(int t) => t == Dolmus || t >= Minibus && t != Kamyonet;
+        public static bool Agir(int t) => t == Dolmus || Buyuk(t) && t != Kamyonet;
         /// <summary>Satılmayan, yalnız görevde ya da hatta görülen araç.</summary>
         public static bool Resmi(int t) => t == Polis || t == Ambulans || t == Otobus;
         /// <summary>Yarı genişlik, yarı boy (çarpışma ve takip mesafesi).</summary>
-        public static Vector2 Yari(int t) => t switch { Dolmus => new Vector2(.92f, 2.5f), Getz => new Vector2(.9f, 1.92f), Minibus => new Vector2(.92f, 2.04f), Panelvan => new Vector2(1.02f, 2.98f), Kamyonet => new Vector2(.97f, 2.65f), Ambulans => new Vector2(1.2f, 3.65f), Otobus => new Vector2(1.25f, 5.7f), Kamyon => new Vector2(1.25f, 4.76f), _ => new Vector2(.9f, 2.1f) };
+        public static Vector2 Yari(int t) => t switch { Dolmus => new Vector2(.92f, 2.5f), Getz => new Vector2(.9f, 1.92f), Minibus => new Vector2(.92f, 2.04f), Panelvan => new Vector2(1.02f, 2.98f), Kamyonet => new Vector2(.97f, 2.65f), Ambulans => new Vector2(1.2f, 3.65f), Otobus => new Vector2(1.25f, 5.7f), Kamyon => new Vector2(1.25f, 4.76f), _ => t >= Elektro ? new Vector2(enA[t - Elektro], boyA[t - Elektro]) : new Vector2(.9f, 2.1f) };
         /// <summary>Sürücü kapısının z'si ve sürücünün göz yüksekliği.</summary>
         public static Vector2 Kapi(int t) => t switch { Minibus => new Vector2(.75f, 1.75f), Panelvan => new Vector2(1.1f, 1.72f), Kamyonet => new Vector2(.3f, 1.45f), Ambulans => new Vector2(1.7f, 1.95f), Otobus => new Vector2(4.7f, 2.05f), Kamyon => new Vector2(3.75f, 2.8f), _ => Vector2.zero };
         /// <summary>Trafikte ve park yerlerinde görülme sıklığı; r 0-19.</summary>
-        public static int Tur(int r) => r < 5 ? Sedan : r < 9 ? Hatch : r < 13 ? Suv : r < 14 ? Sport : r < 16 ? Kombi : r < 17 ? Kamyonet : r < 18 ? Poyraz : r < 19 ? Lodos : Hiper;
-        public static bool Hizli(int t) => t == Sport || t == Hiper || t == Lodos || t == Poyraz;
-        public static readonly float[] WheelZ = { 1.35f, 1.25f, 1.45f, 1.35f, 1.35f, 1.7f, 1.442f, 1.375f, 1.475f, 1.36f, 1.46f, 1.212f, 1.47f, 1.83f, 1.6f, 2.05f, 2.75f, 3.3f };
+        private static readonly int[] turler = { Sedan, Sedan, Hatch, Suv, Suv, Kombi, Kamyonet, Poyraz, Lodos, Elektro, Elektro, Sardalya, Sardalya, Sardalya, Karabatak, Karabatak, Kasirga, Aga, Alev, Hiper }; private static int turN;
+        /// <summary>Trafikteki ve park hâlindeki araba dağılımı (r: 0-19). Nadir modeller seyrek çıkar.</summary>
+        public static int Tur(int r) { int t = turler[Mathf.Clamp(r, 0, 19)]; if (t == Hiper) { int n = System.Threading.Interlocked.Increment(ref turN) % 3; return n == 0 ? Hiper : n == 1 ? Firtina : Ralli; } return t; }
+        public static bool Hizli(int t) => t == Sport || t == Hiper || t == Lodos || t == Poyraz || t == Elektro || t == Kasirga || t == Firtina || t == Alev;
+        public static readonly float[] WheelZ = { 1.35f, 1.25f, 1.45f, 1.35f, 1.35f, 1.7f, 1.442f, 1.375f, 1.475f, 1.36f, 1.46f, 1.212f, 1.47f, 1.83f, 1.6f, 2.05f, 2.75f, 3.3f, 1.447f, 1.271f, 1.268f, 1.308f, 1.284f, 1.528f, 1.547f, 1.331f };
         /// <summary>Dingillerin gövde ortasına göre kayması.</summary>
-        private static readonly float[] WheelO = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -.155f, .175f, .13f, .657f, .445f, .233f };
-        public static readonly float[] WheelR = { .34f, .33f, .40f, .35f, .34f, .37f, .396f, .372f, .367f, .334f, .335f, .287f, .326f, .352f, .39f, .372f, .42f, .514f };
+        private static readonly float[] WheelO = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -.155f, .175f, .13f, .657f, .445f, .233f, 0, 0, 0, 0, 0, 0, 0, 0 };
+        private static readonly float[] tekX = { .835f, .782f, .83f, .89f, .817f, .743f, .832f, .836f };
+        public static readonly float[] WheelR = { .34f, .33f, .40f, .35f, .34f, .37f, .396f, .372f, .367f, .334f, .335f, .287f, .326f, .352f, .39f, .372f, .42f, .514f, .37f, .332f, .326f, .331f, .364f, .369f, .371f, .386f };
 
         public static void Wheel(NHMeshBuilder b, Matrix4x4 at, Vector3 p, float r, float w, NHCol? rim = null)
         {
@@ -54,6 +61,7 @@ namespace NeonHorizon
                 case Polis: z = new[] { -2.6f, -2.3f, -.6f, .7f, 1.7f, 2.4f }; y1 = new[] { 1f, 1.05f, .95f, .93f, .88f, .76f }; roofY = 1.45f; c0 = -1.95f; r0 = -1.1f; r1 = .05f; c1 = .95f; w = .93f; break;
                 case Minibus: case Panelvan: case Ambulans: case Otobus: case Kamyon: { float L = Yari(type).y; z = new[] { -L, -L + .1f, -.6f, L - 1.2f, L - .4f, L }; y1 = new[] { 1.1f, 1.2f, 1.2f, 1.2f, 1.1f, .9f }; roofY = type == Minibus ? 2.4f : type == Panelvan ? 2.55f : type == Ambulans ? 2.85f : type == Otobus ? 2.9f : 3.2f; c0 = -L + .05f; r0 = -L + .15f; r1 = L - 1.6f; c1 = L - .8f; w = Yari(type).x; break; }
                 case Kamyonet: z = new[] { -2.65f, -2.5f, -.6f, .9f, 2.1f, 2.65f }; y1 = new[] { 1.2f, 1.25f, 1.2f, 1.15f, 1.12f, .95f }; roofY = 1.8f; c0 = -1.3f; r0 = -1f; r1 = .4f; c1 = 1.2f; w = .95f; break;
+                case Elektro: case Sardalya: case Kasirga: case Firtina: case Ralli: case Aga: case Karabatak: case Alev: { int e = type - Elektro; float L = boyA[e], B = belA[e]; z = new[] { -L, -L + .16f, -.6f, .8f, L - .45f, L }; y1 = new[] { B - .04f, B + .04f, B, B - .02f, B - .16f, B - .3f }; roofY = tavA[e]; c0 = -L * .72f; r0 = -L * .38f; r1 = .1f; c1 = 1f; w = enA[e]; break; }
                 default: z = new[] { -2.25f, -2.1f, -.8f, .75f, 1.95f, 2.25f }; y1 = new[] { .85f, .98f, .94f, .92f, .78f, .58f }; roofY = 1.42f; c0 = -1.6f; r0 = -.95f; r1 = .1f; c1 = .95f; break;
             }
             hb = new[] { w * .84f, w * .95f, w, w, w * .95f, w * .78f }; ht = new[] { w * .8f, w * .9f, w * .95f, w * .95f, w * .88f, w * .7f }; float gc = type == Suv ? .38f : type == Sport ? .2f : .28f;
@@ -82,7 +90,7 @@ namespace NeonHorizon
             if (!dosya) b.Box(NHMat.Neon, new Vector3(0, y1[0] - .085f, rz - .012f), new Vector3(w * .8f, .012f, .035f), NHCol.Red);
             b.Box(NHMat.Solid, new Vector3(0, gc + .2f, fz - .06f), new Vector3(w * 1.2f, .16f, .14f), NHCol.Black); b.Box(NHMat.Solid, new Vector3(0, gc + .28f, rz - .01f), new Vector3(.52f, .12f, .03f), NHCol.White);
             if (type == Taxi) b.Box(NHMat.Neon, new Vector3(0, roofY + .13f, -.4f), new Vector3(.6f, .18f, .2f), NHCol.Amber);
-            if (ready) { NHBlend.Cut(b, mark); NHBlend.Stamp(b, bl, paint, pm, glass); }
+            if (ready) { NHBlend.Cut(b, mark); NHBlend.Stamp(b, bl, paint, pm, glass); if (type >= Elektro && !wheels) Kokpit(b, type); }
             if (spec != null) Mods(b, spec, type, paint, pm, w, z, y1, gc, roofY, r0);
             if (type == Sport && spec == null)
             {
@@ -93,7 +101,7 @@ namespace NeonHorizon
             if (dosya && spec == null)
             {
                 // 2077: eşik neonları ve alt ışık
-                NHCol nc = type == Hiper ? NHCol.Magenta : type == Lodos ? NHCol.Cyan : type == Poyraz ? NHCol.Amber : type == Polis ? NHCol.Blue : type == Getz || type == Kamyonet || type == Otobus ? NHCol.Cyan : type == Ambulans ? NHCol.Red : type >= Minibus ? NHCol.Amber : NHCol.Lime; for (int s = -1; s <= 1; s += 2) b.Box(NHMat.Neon, new Vector3(s * w * .9f, .17f, 0), new Vector3(.03f, .025f, WheelZ[type] * 1.25f), nc); if (type != Kombi && type < Minibus) b.GroundGlow(new Vector3(0, .06f, 0), 2.5f, type == Hiper ? new Color32(130, 0, 80, 255) : type == Lodos ? new Color32(0, 105, 135, 255) : type == Polis ? new Color32(0, 45, 150, 255) : new Color32(120, 70, 0, 255));
+                NHCol nc = type == Hiper ? NHCol.Magenta : type == Lodos ? NHCol.Cyan : type == Poyraz ? NHCol.Amber : type == Polis ? NHCol.Blue : type == Getz || type == Kamyonet || type == Otobus ? NHCol.Cyan : type == Ambulans ? NHCol.Red : type == Firtina || type == Alev ? NHCol.Magenta : type == Elektro || type == Sardalya ? NHCol.Cyan : type == Kasirga ? NHCol.Violet : type >= Minibus ? NHCol.Amber : NHCol.Lime; for (int s = -1; s <= 1; s += 2) b.Box(NHMat.Neon, new Vector3(s * w * .9f, .17f, 0), new Vector3(.03f, .025f, WheelZ[type] * 1.25f), nc); if (type != Kombi && (type < Minibus || type == Firtina || type == Alev || type == Kasirga)) b.GroundGlow(new Vector3(0, .06f, 0), 2.5f, type == Hiper ? new Color32(130, 0, 80, 255) : type == Lodos ? new Color32(0, 105, 135, 255) : type == Polis ? new Color32(0, 45, 150, 255) : new Color32(120, 70, 0, 255));
             }
             if (type == Dolmus) b.Box(NHMat.Neon, new Vector3(0, 2.2f, 1.62f), new Vector3(1.2f, .16f, .05f), NHCol.Amber);
             if (beams) for (int s = -1; s <= 1; s += 2)
@@ -104,6 +112,23 @@ namespace NeonHorizon
             if (wheels && ready && spec == null) { if (type == Sport) for (int k = 0; k < 4; k++) { Vector3 q = WheelPos(type, k); b.Set(m * Matrix4x4.TRS(q, Quaternion.Euler(0, 0, q.x < 0 ? 90 : -90), Vector3.one)); b.Lathe(NHMat.Neon, new Vector3(0, .119f, 0), new[] { new Vector2(WheelR[type] * .72f, 0), new Vector2(WheelR[type] * .64f, .012f) }, 14, NHCol.Cyan); b.Set(m); } }
             else if (wheels) for (int k = 0; k < 4; k++) if (spec != null) Rim(b, m, WheelPos(type, k), WheelR[type], spec, k % 2 == 0); else Wheel(b, m, WheelPos(type, k), WheelR[type], .23f, type == Sport ? NHCol.Cyan : (NHCol?)null);
             b.Set(m);
+        }
+        /// <summary>Dokulu arabaların içi: camlar dışarıdan filmli, içeriden açık olduğundan yalnız birinci şahısta görünür.</summary>
+        private static void Kokpit(NHMeshBuilder b, int type)
+        {
+            Vector3 V(float x, float y, float q) => new Vector3(x, y, q); float g = GozY(type), t = tavA[type - Elektro], w = enA[type - Elektro] * .78f; NHCol n = type == Firtina || type == Alev ? NHCol.Magenta : type == Aga ? NHCol.Amber : NHCol.Cyan, k = type == Aga ? NHCol.WoodDark : NHCol.Black; const float dz = .92f, sx = -.36f;
+            b.Box(NHMat.Solid, V(0, g - .42f, dz + .1f), V(w * 2, .2f, .5f), NHCol.Black, true); b.Box(NHMat.Solid, V(0, g - .305f, dz + .16f), V(w * 1.96f, .03f, .44f), NHCol.DarkGrey); b.Box(NHMat.PaintMatte, V(.2f, g - .4f, dz - .155f), V(w * 1.2f, .05f, .012f), k == NHCol.Black ? NHCol.Lead : k); b.Box(NHMat.Neon, V(0, g - .335f, dz - .155f), V(w * 1.9f, .006f, .008f), n);
+            b.Box(NHMat.Solid, V(sx, g - .27f, dz - .02f), V(.4f, .1f, .16f), NHCol.Black, true); b.Box(NHMat.Neon, V(sx - .09f, g - .272f, dz - .104f), V(.1f, .05f, .004f), n); b.Box(NHMat.Lamp, V(sx + .02f, g - .262f, dz - .104f), V(.05f, .012f, .004f), NHCol.ColdWhite); b.Box(NHMat.Neon, V(sx + .1f, g - .285f, dz - .104f), V(.09f, .01f, .004f), NHCol.Red);
+            b.Box(NHMat.PaintMatte, V(0, g - .29f, dz - .1f), V(.3f, .17f, .018f), NHCol.Black, true); b.Box(NHMat.Neon, V(-.04f, g - .285f, dz - .111f), V(.17f, .11f, .003f), NHCol.Navy); for (int i = 0; i < 4; i++) b.Box(NHMat.Neon, V(.095f, g - .245f - i * .028f, dz - .112f), V(.06f, .012f, .003f), i == 1 ? NHCol.Amber : n); b.Beam(NHMat.Neon, V(-.1f, g - .33f, dz - .114f), V(.02f, g - .25f, dz - .114f), .006f, n);
+            b.Box(NHMat.Solid, V(0, g - .7f, .35f), V(.26f, .3f, 1.1f), NHCol.Black, true); b.Box(NHMat.PaintChrome, V(0, g - .54f, .42f), V(.04f, .1f, .04f), NHCol.Chrome);
+            Vector3 dc = V(sx, g - .37f, dz - .27f), du = new Vector3(0, .94f, .34f); for (int i = 0; i < 20; i++) { Vector3 D(int q) { float a = q * Mathf.PI / 10; return dc + (Vector3.right * Mathf.Cos(a) + du * Mathf.Sin(a)) * .175f; } b.Beam(NHMat.Solid, D(i), D(i + 1), .026f, NHCol.Black); }
+            foreach (int s in new[] { -1, 1 }) b.Beam(NHMat.PaintMatte, dc, dc + Vector3.right * s * .17f, .03f, NHCol.DarkGrey); b.Beam(NHMat.PaintMatte, dc, dc - du * .17f, .03f, NHCol.DarkGrey); b.Beam(NHMat.Solid, dc, dc + V(0, -.04f, .2f), .06f, NHCol.Black);
+            foreach (int s in new[] { -1, 1 })
+            {
+                b.Beam(NHMat.Solid, V(s * w * .99f, g - .3f, 1.2f), V(s * w * .8f, t - .06f, .32f), .055f, NHCol.Black); b.Beam(NHMat.Solid, V(s * w * .8f, t - .06f, .32f), V(s * w * .8f, t - .06f, -.9f), .05f, NHCol.Black); b.Beam(NHMat.Solid, V(s * w, g - .4f, -.32f), V(s * w * .8f, t - .06f, -.36f), .07f, NHCol.Black);
+                b.Box(NHMat.Solid, V(s * w, g - .5f, .2f), V(.07f, .36f, 1.6f), NHCol.Black, true); b.Box(NHMat.Neon, V(s * (w - .038f), g - .37f, .25f), V(.004f, .006f, 1.2f), n); b.Box(NHMat.PaintMatte, V(s * .36f, g - .68f, 0), V(.5f, .16f, .5f), k); b.Box(NHMat.PaintMatte, V(s * .36f, g - .38f, -.3f), V(.48f, .62f, .13f), k); b.Box(NHMat.PaintMatte, V(s * .36f, g - .01f, -.33f), V(.26f, .16f, .09f), k);
+            }
+            b.Box(NHMat.Solid, V(0, t - .05f, -.28f), V(w * 1.62f, .02f, 1.2f), NHCol.DarkGrey); b.Box(NHMat.Solid, V(0, t - .13f, .34f), V(.22f, .06f, .02f), NHCol.Black);
         }
         /// <summary>Modifiye parçaları: tampon, etek, kaput, rüzgarlık, vinil, egzoz, alt neon.</summary>
         private static void Mods(NHMeshBuilder b, NHCarSpec s, int type, NHCol paint, NHMat pm, float w, float[] z, float[] y1, float gc, float roofY, float r0)
@@ -140,7 +165,7 @@ namespace NeonHorizon
             if (n == 0) b.Cylinder(NHMat.PaintChrome, new Vector3(0, w * .42f, 0), q * .95f, q * .8f, .03f, 18, c); for (int k = 0; k < n; k++) { float a = k * Mathf.PI * 2 / n, tw = s.rim == 4 ? .45f : 0; Vector3 e = new Vector3(Mathf.Cos(a + tw) * q * .93f, w * .46f, Mathf.Sin(a + tw) * q * .93f); b.Beam(NHMat.Paint, new Vector3(Mathf.Cos(a) * r * .1f, w * .46f, Mathf.Sin(a) * r * .1f), e, s.rim == 1 ? .07f : s.rim == 3 ? .055f : .035f, c); if (s.rim == 3) { Vector3 f = new Vector3(Mathf.Cos(a + .28f) * q * .93f, w * .46f, Mathf.Sin(a + .28f) * q * .93f); b.Beam(NHMat.Paint, new Vector3(Mathf.Cos(a) * q * .4f, w * .46f, Mathf.Sin(a) * q * .4f), f, .04f, c); } }
             if (s.brakes > 0) b.Box(NHMat.Paint, new Vector3(r * .42f, w * .3f, 0), new Vector3(.08f, .06f, .18f), s.brakes == 2 ? NHCol.Yellow : NHCol.Red); b.Set(keep);
         }
-        public static Vector3 WheelPos(int type, int k) => new Vector3((k % 2 == 0 ? -1 : 1) * (type == Dolmus ? .9f : type == Suv ? .87f : type == Hiper ? .845f : type == Lodos ? .85f : type == Poyraz ? .825f : type == Kombi ? .788f : type == Polis ? .8f : type == Getz ? .7f : type == Minibus ? .78f : type == Panelvan ? .855f : type == Kamyonet ? .8f : type == Ambulans ? .86f : type == Otobus ? .905f : type == Kamyon ? .93f : .82f), WheelR[type], (k < 2 ? 1 : -1) * WheelZ[type] + WheelO[type]);
+        public static Vector3 WheelPos(int type, int k) => new Vector3((k % 2 == 0 ? -1 : 1) * (type == Dolmus ? .9f : type == Suv ? .87f : type == Hiper ? .845f : type == Lodos ? .85f : type == Poyraz ? .825f : type == Kombi ? .788f : type == Polis ? .8f : type == Getz ? .7f : type == Minibus ? .78f : type == Panelvan ? .855f : type == Kamyonet ? .8f : type == Ambulans ? .86f : type == Otobus ? .905f : type == Kamyon ? .93f : type >= Elektro ? tekX[type - Elektro] : .82f), WheelR[type], (k < 2 ? 1 : -1) * WheelZ[type] + WheelO[type]);
 
         public static void Bike(NHMeshBuilder b, NHCol paint, bool rider, int part = 0)
         {

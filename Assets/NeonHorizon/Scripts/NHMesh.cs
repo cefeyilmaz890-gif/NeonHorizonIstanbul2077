@@ -9,7 +9,7 @@ namespace NeonHorizon
         Terrain, TerrainFar, Pave, Street, Avenue, Highway, FacadeApt, FacadeOffice, FacadeGlass, FacadeInd,
         Shop, Concrete, Solid, Paint, PaintMatte, PaintChrome, Neon, Lamp, Sign, Sign2, Ad, SignalA, SignalB, Glow, Yaprak, VitrayCam,
         // İç mekân kaplamaları (Resources/NeonHorizon/Ic/Mat)
-        IcMermerBeyaz, IcMermerSiyah, IcMermerKrem, IcMermerGri, IcOniks, IcTraverten, IcTerrazzo, IcDama, IcFayans, IcLinolyum, IcTavan, IcParke, IcMese, IcGul, IcLambri, IcHaliLacivert, IcHaliBej, IcKadife, IcDeri, IcSiva, IcJakar, IcCini, IcCamiHali, IcKalemIsi, IcCam, IcTabela, IcKizil, IcCity, IcEjutsu, IcKafeTas, IcEskiMese, IcTabaDeri, IcKaraAhsap, IcIkona, IcKafeEsya, FacadeEski, IcRevzen, IcKundekari, Count
+        IcMermerBeyaz, IcMermerSiyah, IcMermerKrem, IcMermerGri, IcOniks, IcTraverten, IcTerrazzo, IcDama, IcFayans, IcLinolyum, IcTavan, IcParke, IcMese, IcGul, IcLambri, IcHaliLacivert, IcHaliBej, IcKadife, IcDeri, IcSiva, IcJakar, IcCini, IcCamiHali, IcKalemIsi, IcCam, IcTabela, IcKizil, IcCity, IcEjutsu, IcKafeTas, IcEskiMese, IcTabaDeri, IcKaraAhsap, IcIkona, IcKafeEsya, FacadeEski, IcRevzen, IcKundekari, ArabaDoku, Count
     }
 
     /// <summary>16x16 palet: Solid / Paint / Neon / Lamp malzemeleri tek texture paylaşır (az draw call).</summary>
