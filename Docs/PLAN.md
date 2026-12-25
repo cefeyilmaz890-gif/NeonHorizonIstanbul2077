@@ -271,3 +271,5 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 - [x] **Motor sürüşü (25 Aralık, `motor` testi):** 72 km/h yarıçap kuru 33 m, ıslak 40 m; sağdan sola yatış 0,43 sn; 100-0 fren kuru 36 m. Hissi kullanıcıda; 50 km/h üstünde duvara çarpınca düşme denenmedi.
 - [x] **Defne modeli (25 Aralık):** hardal hırka, plak tişörtü, kulaklık; `defne` testinde tezgâhta göründü ve konuştu.
 - **Araçlar (25 Aralık, H:/NeonHorizonDosyaları/Araclar, hepsi MIT):** Material Maker 1.8 (genel kaplamalar), gltfpack 1.3 (model hafifletme), FastNoise Lite 1.1.1 (desen; henüz oyunda değil).
+- [ ] **Yaya yüzleri için Google GNM (kullanıcı kararı, 25 Aralık):** yalnız kafa kısmı kullanılacak, gövde hayır. Apache 2.0, github.com/google/GNM. Sırası "yeni insanlar" işinde; önce tek yayada denenecek.
+- [ ] **Genel kaplamalar için teknik listesi (kullanıcının gösterdiği video, 25 Aralık):** yakın yüzeyde gerçek derinlik (taş, tuğla, kaldırım, kaya); köşe ve diplerde kir, yosun, pas, su izi; her tahtaya ve taşa ayrı ton; ıslak zeminde yansıma; suda akış ve köpük; ışık hüzmesi. Pahalı olanlar yalnız yakında, her adımda FPS ölçülecek.

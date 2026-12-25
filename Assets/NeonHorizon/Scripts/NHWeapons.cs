@@ -37,7 +37,7 @@ namespace NeonHorizon
                 0 => ("silah_tabanca", new Vector3(-.062f, .058f, 0), sol, 1f), 4 => ("silah_tabanca", new Vector3(-.062f, .058f, 0), sol, 1.24f),
                 1 => ("silah_taarruz", new Vector3(.165f, .101f, 0), sag, .74f), 3 => ("silah_taarruz", new Vector3(.165f, .101f, 0), sag, 1f),
                 2 => ("silah_pompali", new Vector3(.194f, .114f, 0), Quaternion.Euler(15, 0, 0) * sag, 1f), 6 => ("silah_vr80", new Vector3(.209f, .192f, 0), sag, 1.06f),
-                5 => ("silah_suikast", new Vector3(.28f, .165f, -.049f), Quaternion.LookRotation(Vector3.up, Vector3.left), 1f), 7 => ("silah_bomba", new Vector3(0, .045f, .045f), Quaternion.Euler(-90, 0, 0), 1f), 8 => ("silah_roket", new Vector3(-.045f, .10f, 0), sag, 1f), _ => (null, Vector3.zero, sag, 1f)
+                5 => ("silah_suikast", new Vector3(.28f, .165f, -.049f), Quaternion.LookRotation(Vector3.up, Vector3.left), 1f), 7 => ("silah_bomba", new Vector3(0, .11f, -.04f), Quaternion.Euler(-90, 0, 0), 1f), 8 => ("silah_roket", new Vector3(-.045f, .10f, 0), sag, 1f), _ => (null, Vector3.zero, sag, 1f)
             };
             if (m.ad == null) return null; GameObject k = new GameObject("Silah"); k.transform.SetParent(el, false); GameObject g = NHMob.Koy(new NHMob { ad = m.ad, s = m.s, carp = false }, k.transform); if (g == null) { Destroy(k); return null; }
             g.transform.localRotation = m.yon; g.transform.localPosition = new Vector3(0, -.07f, -.01f) - m.yon * (m.kabza * m.s); foreach (Transform t in k.GetComponentsInChildren<Transform>()) t.gameObject.layer = 2; return k;

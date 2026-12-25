@@ -24,7 +24,26 @@ namespace NeonHorizon
 
         public void AddFar(NHChunkData d)
         {
-            if (d.far.Empty) return; GameObject g = d.far.ToObject("Far_" + d.cx + "_" + d.cz, transform, false); g.isStatic = false; far[d.cz * NHWorld.Chunks + d.cx] = g;
+            if (d.far.Empty) return; GameObject g = d.far.ToObject("Far_" + d.cx + "_" + d.cz, transform, false); g.isStatic = false; far[d.cz * NHWorld.Chunks + d.cx] = g; uzakAg[d.cz * NHWorld.Chunks + d.cx] = d.far;
+        }
+        // ------------------------------------------------------------ UZAK BLOKLAR
+        // 1600 uzak kare tek tek çizilince yalnız onlar 10 bin çizim ediyordu. 1 km'lik bloklar tek ağ olur; içinde yakın kare olan blok yeniden karelerine ayrılır.
+        private const int BlokEn = 4, BlokSayi = NHWorld.Chunks / BlokEn; public const int Blok = BlokSayi * BlokSayi; private readonly GameObject[] blok = new GameObject[Blok]; private readonly int[] blokYakin = new int[Blok];
+        private static int BlokNo(int id) => id / NHWorld.Chunks / BlokEn * BlokSayi + id % NHWorld.Chunks / BlokEn;
+        private readonly NHMeshBuilder[] uzakAg = new NHMeshBuilder[NHWorld.Chunks * NHWorld.Chunks];
+        public void BlokKur(int b)
+        {
+            NHMeshBuilder m = new NHMeshBuilder(); for (int id = 0; id < uzakAg.Length; id++)
+            {
+                NHMeshBuilder q = uzakAg[id]; if (q == null || BlokNo(id) != b) continue; uzakAg[id] = null;
+                for (int k = 0; k < q.subs.Length; k++) { NHMeshBuilder.Sub s = q.subs[k]; if (s == null || s.i.Count == 0) continue; NHMeshBuilder.Sub h = m.subs[k] ??= new NHMeshBuilder.Sub(); int v0 = h.v.Count; h.v.AddRange(s.v); h.n.AddRange(s.n); h.t.AddRange(s.t); h.uv.AddRange(s.uv); h.c.AddRange(s.c); for (int i = 0; i < s.i.Count; i++) h.i.Add(s.i[i] + v0); }
+            }
+            if (m.Empty) return; blok[b] = m.ToObject("Uzak_" + b, transform, false); blok[b].GetComponent<MeshFilter>().sharedMesh.UploadMeshData(true); BlokGoster(b);
+        }
+        private void BlokGoster(int b)
+        {
+            if (blok[b] == null) return; bool tek = blokYakin[b] > 0; blok[b].SetActive(!tek);
+            int bx = b % BlokSayi * BlokEn, bz = b / BlokSayi * BlokEn; for (int z = bz; z < bz + BlokEn; z++) for (int x = bx; x < bx + BlokEn; x++) { int id = z * NHWorld.Chunks + x; if (far[id] != null) far[id].SetActive(tek && !(near.TryGetValue(id, out Near n) && n.main != null)); }
         }
         public IEnumerable<Vector3> Kiosks() { foreach (Near n in near.Values) if (n.kiosks != null) foreach (Vector3 k in n.kiosks) yield return k; }
         public IEnumerable<List<NHChunkData.L>> ActiveLights() { foreach (Near n in near.Values) yield return n.lights; }
@@ -90,11 +109,11 @@ namespace NeonHorizon
         {
             int id = c.cz * NHWorld.Chunks + c.cx; pending.Remove(id); if (near.ContainsKey(id)) { c.Bosalt(); return; }
             Near n = new Near { go = new GameObject("Chunk_" + c.cx + "_" + c.cz), pCol = c.pCol, pProps = c.pProps, lights = c.lights, kiosks = c.kiosks, parks = c.parks }; n.go.transform.SetParent(transform, false);
-            bool dolu = c.pMain != null; if (dolu) n.main = c.pMain.Nesne("Main", n.go.transform); near[id] = n; if (far[id] != null && dolu) far[id].SetActive(false); Version++;
+            bool dolu = c.pMain != null; if (dolu) n.main = c.pMain.Nesne("Main", n.go.transform); near[id] = n; if (far[id] != null && dolu) far[id].SetActive(false); int b = BlokNo(id); if (blokYakin[b]++ == 0) BlokGoster(b); Version++;
         }
         private void Unload(int id)
         {
-            Near n = near[id]; if (n.pisir != null && !n.pisir.IsCompleted) return; near.Remove(id); n.pProps?.Bosalt(); n.pCol?.Bosalt(); Version++; if (far[id] != null) far[id].SetActive(true);
+            Near n = near[id]; if (n.pisir != null && !n.pisir.IsCompleted) return; near.Remove(id); n.pProps?.Bosalt(); n.pCol?.Bosalt(); Version++; if (far[id] != null) far[id].SetActive(true); int b = BlokNo(id); if (--blokYakin[b] == 0) BlokGoster(b);
             foreach (MeshFilter f in n.go.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null) Destroy(f.sharedMesh); if (n.colMesh != null) Destroy(n.colMesh); Destroy(n.go);
         }
         private volatile bool bitti;
