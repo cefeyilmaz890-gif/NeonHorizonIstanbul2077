@@ -285,3 +285,21 @@ Küçük kusurlar: saç/sakal kenarı, oturanda sarkan etek, çorap gibi ayakkab
 - [ ] **Westport (ERTELENDİ, kullanıcı kararı 25 Aralık):** kullanıcı görünüşünü Gemini'ye çizdirecek; görseller gelene kadar dokunulmayacak.
 - [ ] **Gerçek sesler (ERTELENDİ, kullanıcı kararı 25 Aralık):** Openverse (api.openverse.org, üyeliksiz) ile yalnız CC0 sesler. Araçlar hazır: `Araclar/openverse.py` (arar, lisansı ses sayfasından doğrular, kaynağı yazar) ve `Araclar/sesisle.py` (keser, eşitler, döngü yapar; henüz DENENMEDİ). Aday listesi: `H:/NeonHorizonDosyaları/Sesler/openverse/`. Hiç ses indirilmedi, oyuna eklenmedi. Değişecekler: silah, adım (zemine göre), çarpma, şehir, deniz, martı, yağmur, gök gürültüsü; araba motoru sesi kalacak. İstek: sesi tanıyan yerel model (AudioSet etiketi + konuşma tanıma) ve videodan kare çıkaran araç; hazır eklentiler yalnız konuşma yazıyor ve dosyayı dışarı yüklüyor.
 - [ ] **Genel kaplamalar için teknik listesi (kullanıcının gösterdiği video, 25 Aralık):** yakın yüzeyde gerçek derinlik (taş, tuğla, kaldırım, kaya); köşe ve diplerde kir, yosun, pas, su izi; her tahtaya ve taşa ayrı ton; ıslak zeminde yansıma; suda akış ve köpük; ışık hüzmesi. Pahalı olanlar yalnız yakında, her adımda FPS ölçülecek.
+
+## Rol yapma oyunlarından tasarım dersleri (26 Aralık, kullanıcı onayladı)
+
+Cyberpunk 2077 geliştiricilerinin açık anlatımlarından alınan dersler ve kendi önerilerimiz. Kod, görsel, isim ya da hikâye alınmaz; her şey Neon Horizon'a özgü yapılır.
+
+- [ ] **1. Görünür sonuçlar (önce bu):** seçimler sonradan ve açıkça geri döner. Örnek: 1. perdede yardım ettiğin esnaf 3. perdede seni kurtarır ve nedenini söyler. Neon FM bülteni ve kahve dedikodusu bunu duyurur. (Kaynak: Paweł Sasko, görev tasarımı konuşması)
+- [ ] **2. Tekrarsız görevler:** her iş bir bilgiyi bir kez söyler (telefonda ya da yüz yüze); boş git-gel işleri çıkarılır. (Kaynak: aynı konuşma)
+- [ ] **3. Her yolun kendi ödülü:** gizlilik bir mektup bulur, hack ileride bir kısayol açar, konuşma bir tanıdık kazandırır. Yollar aynı ödül odasında birleşmez. (Kaynak: Miles Tost'un seviye tasarımı konuşmasının basın özeti)
+- [ ] **4. Küçük sokak olayları (öneri):** iskelede çalınan çanta, minibüs kavgası, tentede mahsur kalan kedi. 1-2 dakika sürer, mahallenin sana bakışını değiştirir.
+- [ ] **5. Her bölgeye ayrı ışık (öneri):** Kadıköy sıcak sarı ve neon, Ataşehir soğuk beyaz, Üsküdar loş sodyum lamba ve sis.
+- [ ] **6. Dikey yollar (öneri):** çatılar, merdivenler, üst geçitler ikinci rota olur; tırmanma işiyle birlikte yapılır.
+- [ ] **7. Gizlilik temeli (öneri):** görüş konisi, duyma, alarm kademeleri.
+
+Yapılmayacak: şehir büyüklüğü, kalabalık sayısı ya da el işi ayrıntı miktarında yarışmak. Daha küçük ve yoğun bir Kadıköy hedeflenir.
+
+Kaynaklar:
+- https://www.gamedeveloper.com/marketing/10-key-takeaways-from-the-quest-design-of-cyberpunk-2077-and-the-witcher-3
+- https://www.gamepressure.com/newsroom/cyberpunk-2077-and-non-linearity-cd-projekt-red-explains-what-wen/z05308
