@@ -59,7 +59,7 @@ namespace NeonHorizon
         // ------------------------------------------------------------ MODİFİYE GARAJI
         private void Garage(NHVenueBuild b, NHVenueBuild.Spot s)
         {
-            car = player.Vehicle; if (car == null || car.kind != NHVehicle.Kind.Car) { NHHud.Toast("Garaja arabayla gir"); return; } if (car.Spec == null) car.SetSpec(new NHCarSpec { type = car.type, paint = NHCarSpec.PaintIndex(car.basePaint), rim = car.type == NHModels.Sport ? 1 : 0 }); if (car.Hasar > 4) { long onar = (long)(car.Hasar * 70) / 100 * 100 + 200; if (NHSave.Pay(onar)) { car.SetSpec(car.Spec); NHHud.Toast("Kaporta ve motor onarıldı: " + NHSave.TL(onar)); } else NHHud.Toast("Onarım " + NHSave.TL(onar) + " tutuyor, paran yetmiyor"); } work = car.Spec.Copy(); car.Park(s.p, s.yaw); cat = 0; ang = s.yaw + 35; mode = 2; Freeze(true);
+            car = player.Vehicle; if (car == null || car.kind != NHVehicle.Kind.Car) { NHHud.Toast("Garaja arabayla gir"); return; } if (car.Spec == null) car.SetSpec(new NHCarSpec { type = car.type, paint = NHCarSpec.PaintIndex(car.basePaint), rim = car.type == NHModels.Sport ? 1 : 0 }); if (car.Hasar > 4) { long onar = (long)(car.Hasar * 70) / 100 * 100 + 200; if (NHSave.Pay(onar)) { car.Onar(); NHHud.Toast("Kaporta ve motor onarıldı: " + NHSave.TL(onar)); } else NHHud.Toast("Onarım " + NHSave.TL(onar) + " tutuyor, paran yetmiyor"); } work = car.Spec.Copy(); car.Park(s.p, s.yaw); cat = 0; ang = s.yaw + 35; mode = 2; Freeze(true);
         }
         private Vector3 liftP, liftC; private float liftT = -1, liftY; private const float LiftH = 1.92f;
         /// <summary>Oto sanayide araba lifte alınır, aynı modifiye ekranı lift üstünde açılır; bitince kapının önüne iner.</summary>

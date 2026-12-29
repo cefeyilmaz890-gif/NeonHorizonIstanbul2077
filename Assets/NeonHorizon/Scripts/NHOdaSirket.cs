@@ -15,7 +15,7 @@ namespace NeonHorizon
         };
         /// <summary>Bu oturumda kartı alınan şirketler.</summary>
         public static readonly HashSet<int> Kart = new HashSet<int>(); public static readonly HashSet<int> Alinan = new HashSet<int>();
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Sifirla() { Kart.Clear(); Alinan.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] public static void Sifirla() { Kart.Clear(); Alinan.Clear(); }
         public static IEnumerable<NHOda.Kapi> Kapilar()
         {
             foreach (NHMapData.Campus C in NHMapData.Campuses) { Yer y = System.Array.Find(Hepsi, q => q.kod == C.name); if (y == null) continue; Vector2 c = NHWorld.ToWorld(C.c); bool tr = C.h.y > C.h.x; float yaw = C.yaw + (tr ? 90 : 0); Vector3 f = Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0, -36 * (((tr ? C.h.x : C.h.y) * 1000 - 4) / 108) - 1.6f); yield return new NHOda.Kapi { tur = NHOda.Tur.Sirket, no = y.no, esya = '0', ad = y.ad, p = c + new Vector2(f.x, f.z), yaw = yaw + 180 }; }

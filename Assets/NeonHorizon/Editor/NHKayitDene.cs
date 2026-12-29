@@ -20,7 +20,10 @@ namespace NeonHorizon.EditorTools
                 kilit.SetValue(null, true); PlayerPrefs.SetInt("NH_yuva", 2); NHSave.Load(); long bos = NHSave.Money; Bak("hiç kayıt yok, yeni oyuncu", bos);
                 NHKayit.Yedekle(2, "{\"surum\":1,\"money\":777123}"); PlayerPrefs.DeleteKey(an); NHSave.Load(); Bak("ana kayıt kayboldu, yedekten döndü", 777123); r += " | ana kayda yazıldı " + PlayerPrefs.HasKey(an);
                 PlayerPrefs.SetString(an, "{\"surum\":1,\"mon"); NHSave.Load(); Bak("ana kayıt yarım, yedekten döndü", 777123);
-                NHSave.YeniOyun(); NHSave.Load(); Bak("yeni oyun eski paraya dönmedi", bos);
+                NHSirket.Kart.Add(1); NHSirket.Alinan.Add(1); NHSave.YeniOyun(); NHSave.Load(); Bak("yeni oyun eski paraya dönmedi", bos);
+                r += "\n   " + (NHSirket.Kart.Count + NHSirket.Alinan.Count == 0 ? "TAMAM  " : "YANLIŞ ") + "yeni oyunda şirket kartları sıfırlandı";
+                NHCarSpec x = new NHCarSpec(), y = new NHCarSpec(); int once = NHSave.Cars.Count; NHSave.AddCar(x); NHSave.AddCar(y); NHSave.RemoveCar(NHSave.Cars[1]); NHSave.AddCar(new NHCarSpec()); NHSave.RemoveCar(y);
+                r += "\n   " + (NHSave.Cars.Count == once + 1 ? "TAMAM  " : "YANLIŞ ") + "bir araba silinince diğeri durdu";
             }
             finally
             {
