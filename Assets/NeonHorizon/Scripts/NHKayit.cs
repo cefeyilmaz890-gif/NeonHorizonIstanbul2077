@@ -21,6 +21,12 @@ namespace NeonHorizon
             }
             catch (System.Exception e) { Debug.LogWarning("NEON HORIZON: kayıt yedeği yazılamadı: " + e.Message); }
         }
+        /// <summary>Yeni oyunda eski yedekleri "eski_" adıyla ayırır; silinmez ama yeni oyuna geri dönmez.</summary>
+        public static void Ayir(int yuva)
+        {
+            try { foreach (string f in Dosyalar(yuva)) { string h = Path.Combine(Klasor, "eski_" + Path.GetFileName(f)); File.Copy(f, h, true); File.Delete(f); } }
+            catch (System.Exception e) { Debug.LogWarning("NEON HORIZON: eski yedekler ayrılamadı: " + e.Message); }
+        }
         /// <summary>En yeniden eskiye yedek metinleri.</summary>
         public static System.Collections.Generic.IEnumerable<string> Yedekler(int yuva)
         {

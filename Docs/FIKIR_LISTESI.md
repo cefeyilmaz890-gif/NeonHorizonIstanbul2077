@@ -61,3 +61,13 @@ Kendi modellerimiz ya da lisansı uygun (CC0 gibi) modellerle:
 1 ve 2 (yeni mekân yapımını hızlandırır), sonra 4 ve 7 (görev yazımını hızlandırır), sonra 5.
 
 Eski mekânlar çalıştığı sürece taşınmaz; yeni yöntem yalnız yeni işlerde kullanılır.
+
+## Büyük şehirde hız: açık kaynaklardan yöntem (26 Aralık 2026)
+
+Yalnız arama özetleri okundu; konuşmaların ve yazıların tamamı okunmadı. Çamlıca bakışları için denenecek fikirler, henüz ölçülmedi.
+
+| Yöntem | Kaynak | Bizde deneme |
+|---|---|---|
+| Gölge çizimi kalabalık şehirde pahalı; uzak gölge haritasıyla görünmeyenleri elemek | [Shadows Optimizations in Cyberpunk 2077, SIGGRAPH 2021](https://history.siggraph.org/learning/shadows-optimizations-in-cyberpunk-2077-by-dybisz-and-witanowski) | Uzak nesnelerde gölge atmayı kapatıp Çamlıca 180° ve 270° ölçmek |
+| Bakılmayan yükseklikteki içeriği bellekten çıkarmak | [2019 röportaj haberi](https://wccftech.com/cyberpunk-2077-to-feature-vertical-asset-streaming-to-maximize-visual-quality-of-the-game/) | Tepeden bakışta görünmeyen iç ve alt detayları yüklememek |
+| Dünyayı katmanlı parçalar hâlinde kurup sistem sistem yüklemek | [Building Night City: The Technology, GDC](https://gdcvault.com/play/1028981/Building-Night-City-The-Technology) | NHStreamer'da uzak parçalar için sade sürüm (LOD) |

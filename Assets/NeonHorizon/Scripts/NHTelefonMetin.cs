@@ -9,7 +9,7 @@ namespace NeonHorizon
         public const string Metin = @"
 // ================================================================ TAYFA GRUBU
 # grp_ad @sms! [def_tanis] kisi=Tayfa
-Kerem: Grup kurdum. Adını “Tayfa” koydum, kaptan C, itiraz istemiyorum
+Kerem: Grup kurdum. Adını “Tayfa” koydum, kaptan E, itiraz istemiyorum
 Defne: Ben ne oluyorum?
 Kerem: Sen limansın
 Lara: Şu an ekranı kapattım, yüzümü yıkayıp geleceğim
@@ -27,7 +27,7 @@ Kerem: 3 iki lahmacun
   Kerem: Kardeşim benim
   Defne: Salata getiriyorum, itiraz edene de getiriyorum
 - Lara seçsin bu sefer {lara+3} -> son
-  Lara: Balık. Teşekkür ederim C, tarihe geçtin
+  Lara: Balık. Teşekkür ederim E, tarihe geçtin
   Kerem: Balığın içine lahmacun sarsak?
 - Yetişemem, bana da ayırın {defne+1} -> son
   Defne: Ayırdım. Kerem'in ulaşamayacağı rafta
@@ -61,7 +61,7 @@ Defne: “Telefon da mı” diye soran birinci kişi oldun, tebrikler
 
 // ================================================================ KEREM
 # sms_ker_vida @sms
-Kerem: C bende bir vida var. Senin motordan mı benim tosttan mı bilmiyorum
+Kerem: E bende bir vida var. Senin motordan mı benim tosttan mı bilmiyorum
 - Boyu ne kadar? {kerem+1} -> son
   Orta
   Tosttan değilse motoru çalıştırma
@@ -80,7 +80,7 @@ Kerem: Kardeşim acil. Defne “bir şeyim yok” dedi. Bu ne demek
 - Bir şeyi var demek {kerem+1} -> sms_ker_defne2
 - Belki gerçekten yoktur {defne+1} -> sms_ker_defne2
 # sms_ker_defne2
-Kerem: Sordum. Gerçekten bir şeyi yokmuş. “Olsa söylerim Kerem” dedi. Bu kadar kolay olabilir mi C, alışık değilim
+Kerem: Sordum. Gerçekten bir şeyi yokmuş. “Olsa söylerim Kerem” dedi. Bu kadar kolay olabilir mi E, alışık değilim
 - Şanslı adamsın {kerem+3,defne+1} -> son
   Biliyorum. Kalktım bulaşıkları yıkadım, sevinçten
 - Sen yine de çiçek al {kerem+2,defne+2} -> son
@@ -101,7 +101,7 @@ Kerem: Yağmur var, teknenin baş tarafındaki lombozu kapattın mı
 - Eyvah {kerem+2} -> son
   Sakin. Kapattım geçerken. Battaniyeni de içeri aldım, borcun bir çay
 # sms_ker_pazar @sms [ker_pazar]
-Kerem: Annem “Ceyhun'un kabı geldi mi” diyor. Kap gelmemiş. C o kap 2041'den
+Kerem: Annem “E'nin kabı geldi mi” diyor. Kap gelmemiş. E o kap 2041'den
 - Pazar günü getiriyorum {kerem+2} -> son
   Dolu getirme sakın, yarış başlar
 - Kerem... kap denize düştü {kerem+1} -> son
@@ -126,7 +126,7 @@ Lara: Bir kedi buldum. Ben onu bulmadım, o beni buldu. Çantamda uyuyor, kıpı
 # sms_lar_sergi @sms [lar_belge]
 Lara: Gösterime gelen teyzelerden biri mesaj atmış: “Kızım filminde bizim kapı görünüyor, kilidi değiştirelim mi?”
 - Değiştirsin tabii {lara+1} -> son
-  Kapı 2064'te yıkılmış C. Bunu bir türlü yazamadım ona
+  Kapı 2064'te yıkılmış E. Bunu bir türlü yazamadım ona
 - Ona ne yazdın? {lara+3} -> son
   “Kilit sağlam teyzeciğim” yazdım. Bir kalp yolladı
 # sms_lar_ask @sms [ask]
@@ -146,7 +146,7 @@ Lara: Kadıköy'de bir sokakta ışıklar gitti. On dakikadır herkes balkonda. 
 
 // ================================================================ DEFNE
 # sms_def_selam @sms! [def_tanis]
-Defne: Merhaba Ceyhun, ben Defne. Numaranı Kerem verdi. Yani “al, bir sürü sayı, oku” diye telefonunu verdi
+Defne: Merhaba E, ben Defne. Numaranı Kerem verdi. Yani “al, bir sürü sayı, oku” diye telefonunu verdi
 - Merhaba, kaydettim {defne+2} -> son
   Nasıl kaydettin? Kerem beni “DEFNE ARANACAK” diye kaydetmiş, iki yıldır değiştirmedi
 - Bardağı yıkadım bu arada [def_bardak] {defne+3} -> son
@@ -199,7 +199,7 @@ Rıza Reis: kaptan sana bi sey diycem. yanimdaki yer bos artik. sabahlari gel
 - Uykucuyum ben {riza+1} -> son
   balik da oyle diyodu. bak nerde simdi
 # sms_muhtar @sms [itibar>=5]
-Muhtar Şükran: Ceyhun oğlum, sokak aydınlatması için imza topluyoruz. Ekrandan imza olmuyor, lamba yanmadığı için masada karanlıkta oturuyorum.
+Muhtar Şükran: E oğlum, sokak aydınlatması için imza topluyoruz. Ekrandan imza olmuyor, lamba yanmadığı için masada karanlıkta oturuyorum.
 - Adımı yazın {itibar+4} -> son
   Yazdım. İki yüz on dördüncü sıradasın. Dün iki yüz on ikiydi, yavaş yavaş.
 - El feneri getireyim {itibar+3} -> son
@@ -237,7 +237,7 @@ Boğazbank: Sayın müşterimiz, size özel krediniz hazır. Faiz oranını duyg
 - İstemiyorum -> son
   Tercihiniz kaydedildi. Üzgün olduğunuzu not ettik. Yeni oran: yüzde 6,2.
 # sms_banka_zengin @sms [para>=1500000]
-Boğazbank: Sayın Ceyhun, bakiyeniz sizi “Boğaz Platin” ailesine taşıdı. Artık şubede sizi ayakta karşılıyoruz.
+Boğazbank: Sayın E, bakiyeniz sizi “Boğaz Platin” ailesine taşıdı. Artık şubede sizi ayakta karşılıyoruz.
 - Şube kaldı mı ki? -> son
   Bir tane. Müze olarak hizmet veriyor. Karşılayan personelimiz balmumudur.
 - Oturarak da olur -> son
@@ -289,13 +289,13 @@ Hızlı Tabak: Kuryeniz kapıda! Sipariş vermediniz ama verecekmiş gibi baktı
 
 // ================================================================ OYNANIŞTAN GELEN OLAYLAR  (NHTelefon.Olay)
 # oly_siddet1 @olay_siddet
-Kerem: C, bizim sokakta silah sesi duyuldu diyorlar. Sen misin? Sen değilsin de. Sen misin?
+Kerem: E, bizim sokakta silah sesi duyuldu diyorlar. Sen misin? Sen değilsin de. Sen misin?
 - İyiyim, geçti {kerem+1} -> son
   Tamam. Konum at bana. Sormadan at, soracağım zaten
 - Karışma Kerem {kerem-3} -> son
   Karışırım. İşim bu. Sen istemesen de karışırım
 # oly_siddet2 @olay_siddet [olay_siddet>=3]
-Kerem: Bu üçüncü C. Saymıyorum sanma. Ben motor tamir ederim, seni nereden sökeyim
+Kerem: Bu üçüncü E. Saymıyorum sanma. Ben motor tamir ederim, seni nereden sökeyim
 - Haklısın, duruyorum {kerem+3} -> son
   Dur. Gel bir çay iç, elin silah değil bardak tutsun
 - Başka yol bırakmadılar {kerem+1} -> son
@@ -314,7 +314,7 @@ Kerem: Yeni araba almışsın?? Bana haber vermeden?? Motor sesini dinleteceksin
 - Sürpriz olacaktı {kerem+2} -> son
   Oldu. Şimdi in aşağı, on dakikadır bekliyorum
 # oly_araba2 @olay_araba [def_tanis]
-Defne: Kerem “C araba almış” diye bütün dükkânı ayağa kaldırdı. Hayırlı olsun! Müşteriler alkışladı, seni tanımıyorlar
+Defne: Kerem “E araba almış” diye bütün dükkânı ayağa kaldırdı. Hayırlı olsun! Müşteriler alkışladı, seni tanımıyorlar
 - Bir tur attırırım {defne+2} -> son
   Olur. Torpidoda plak çalar varsa çok yükselirsin gözümde
 - Teşekkür ederim onlara {defne+1} -> son
@@ -358,7 +358,7 @@ Lara: Elektrik gitti. Bütün şehir bir an sustu, duydun mu? O “tık” sesin
 
 // ================================================================ GELEN ARAMALAR
 # gel_ker_is @gelen [saat>=9,saat<23]
-Kerem: C, elin boş mu? Bir teyzenin asansörü iki kat arasında kalmış, teyze içinde çay demlemiş. Fikir lazım bana.
+Kerem: E, elin boş mu? Bir teyzenin asansörü iki kat arasında kalmış, teyze içinde çay demlemiş. Fikir lazım bana.
 - Sigortayı kapat aç {kerem+2} -> son
   Kapattım açtım, indi! Teyze “acelesi yoktu” diyor, çayını bitirmemiş.
 - Teyzeyi ver telefona {kerem+2} -> son
@@ -366,7 +366,7 @@ Kerem: C, elin boş mu? Bir teyzenin asansörü iki kat arasında kalmış, teyz
 - Kapıyı zorlama, tekniker çağır {kerem+1} -> son
   Tekniker benim lan! Tamam, sakinim. Kılavuz açıyorum. Kılavuz Korece. Hallederim.
 # gel_def_kedi @gelen [def_tanis,saat>=9,saat<23]
-Defne: Ceyhun, rahatsız etmiyorum ya? Kırkbeşlik çatıya çıktı, Kerem de peşinden. Şimdi ikisi de inemiyor.
+Defne: E, rahatsız etmiyorum ya? Kırkbeşlik çatıya çıktı, Kerem de peşinden. Şimdi ikisi de inemiyor.
 - Kedi iner, Kerem'e merdiven bul {defne+2,kerem+1} -> son
   Kedi indi bile, mamanın sesini duydu. Kerem'e de tost gösterdim, geliyor.
 - Telefonu Kerem'e ver {kerem+2} -> son
@@ -379,7 +379,7 @@ Lara: Konuşma, sadece dinle. Duyuyor musun?
 - Akordeon nereden geliyor? {lara+3} -> son
   Bilmiyorum! Üç gecedir arıyorum. Bulmak istediğimden emin değilim, belki bulunmaması daha güzel.
 - Bir şey duymadım {lara-1} -> son
-  Akordeon vardı C. Olsun. Bir dahakine kulağını yaklaştır.
+  Akordeon vardı E. Olsun. Bir dahakine kulağını yaklaştır.
 - (Sus ve dinle) {lara+3} -> son
   Teşekkür ederim. Sen susunca iyi susuyorsun. Kapatıyorum.
 # gel_anket @gelen
@@ -400,13 +400,13 @@ Rıza Reis: ALO! DUYUYON MU BENİ? TORUN GÖRÜNTÜLÜ ARADI, KAPATAMIYORUM, SEN
 - Torunla konuş işte, ne güzel {riza+2} -> son
   Doğru diyosun. Yirmi dakikadır balığa bakıyo çocuk, ben de ona. HADİ KAPAT SEN!
 # gel_anne @gelen [saat>=10,saat<21,kerem>=50]
-Kerem'in annesi: Ceyhun, yavrum, ben Kerem'in annesi. Kerem'i aramıyorum, ona kızgınım. Seni arıyorum. Yemek yedin mi?
+Kerem'in annesi: E, yavrum, ben Kerem'in annesi. Kerem'i aramıyorum, ona kızgınım. Seni arıyorum. Yemek yedin mi?
 - Yedim, ellerinize sağlık {kerem+1} -> son
   Yalan söyleme, sesin aç geliyor. Kerem'le bir kap yolladım. Yarısını yolda yer, o yüzden iki kap yolladım.
 - Yemedim daha {kerem+2} -> son
   Biliyordum! Ana yüreği. On dakikaya biri kapında olur, Kerem'e kızgınlığım geçti, onu yolluyorum.
 - Kerem ne yaptı? {kerem+1} -> son
-  Tenceremi motorda kullanmış! Tencerede piston kaynatmış Ceyhun! Yıkamış getirmiş, bir de “tertemiz” diyor.
+  Tenceremi motorda kullanmış! Tencerede piston kaynatmış E! Yıkamış getirmiş, bir de “tertemiz” diyor.
 
 // ================================================================ REHBERDEN ARAMALAR
 # ara_riza1 @ara_riza [saat>=5,saat<22]

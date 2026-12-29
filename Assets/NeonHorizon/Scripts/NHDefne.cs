@@ -73,7 +73,7 @@ namespace NeonHorizon
         private void Davet(float dt)
         {
             if (davet || !NHSave.Met || social.Open || NHTelefon.Mesgul || durum.Al("def_tanis") != 0 || player.Frozen || (davetT -= dt) > 0) return; davet = true;
-            NHTelefon.Mesaj("Kerem", "C, Defne seni soruyor. Moda'daki dükkâna bir uğra, " + Dukkan + ". Kahvesi iyidir, plaklara dokunma, sayıyor."); if (!map.HasTarget) HaritadaGoster();
+            NHTelefon.Mesaj("Kerem", "E, Defne seni soruyor. Moda'daki dükkâna bir uğra, " + Dukkan + ". Kahvesi iyidir, plaklara dokunma, sayıyor."); if (!map.HasTarget) HaritadaGoster();
         }
         public static Vector3 Yer => ben != null ? ben.yer : Vector3.zero;
         /// <summary>Oyuncu Defne'nin yanında mı? İpucu yazısını da verir.</summary>

@@ -10,11 +10,11 @@ namespace NeonHorizon
 // ================================================================ TANIŞMA
 # def_ilk @defne! [!def_tanis] {def_tanis}
 Defne: Hoş geldin. Plak bakıyorsan sağ taraf, kahve bakıyorsan sol taraf, dert anlatacaksan tabure var.
-- Ben Ceyhun, Kerem'in arkadaşı {defne+3} -> def_ilk_kerem
+- Ben E, Kerem'in arkadaşı {defne+3} -> def_ilk_kerem
 - Kahveyle başlayalım -> def_ilk_kahve
 - Bu devirde plak satılıyor mu? -> def_ilk_plak
 # def_ilk_kerem
-Defne: Sen C'sin! Kerem'in anlattığı hikâyelerin yarısı seninle başlıyor, öbür yarısı seninle kötü bitiyor.
+Defne: Sen E'sin! Kerem'in anlattığı hikâyelerin yarısı seninle başlıyor, öbür yarısı seninle kötü bitiyor.
 - İftira, hepsini o başlatıyor {defne+2} -> def_ilk_son
   Biliyorum. Anlatırken kulakları kızarıyor, oradan yakalıyorum.
 - Umarım iyi şeyler anlatmıştır -> def_ilk_son
@@ -26,10 +26,10 @@ Defne: Güzel. Türk kahvesi var, filtre var. Bir de makine var, onu konuşmuyor
 - Şekersiz filtre -> def_ilk_ad
   Gece çalışan biri. Ya da uyumaktan kaçan biri.
 - Makineyi Kerem'e tamir ettirsek? {defne+2} -> def_ilk_ad
-  Kerem mi? Dur, sen onun C'si misin? Makineyi zaten o küstürdü.
+  Kerem mi? Dur, sen onun E'si misin? Makineyi zaten o küstürdü.
 # def_ilk_ad
 Defne: Ben Defne. Dükkân da benim, borcu da. Adı Cızırtı, çünkü içeride en dürüst konuşan şey o.
-- Ceyhun ben. Memnun oldum -> def_ilk_son
+- E ben. Memnun oldum -> def_ilk_son
   Ben de. Kerem'den adını o kadar duydum ki bir an eski müşterim sandım.
 # def_ilk_plak
 Defne: Satılıyor. İnsanlar kulağına akan müziğin kendilerinin olmadığını anlayınca buraya geliyor. Abonelik biter, plak kalır.
@@ -75,7 +75,7 @@ Defne: Nasıl olmuş? Dürüst ol, ben eleştiriye açığım. Üç saniye kadar
 - Biraz yanık sanki {defne+2} -> son
   Yanık değil, karakterli! Şaka şaka, haklısın. Kavururken telefon çaldı.
 - Annemin kahvesi gibi {defne+3} -> son
-  Bunu fiyat listesinin üstüne yazdıracağım. Teşekkür ederim Ceyhun.
+  Bunu fiyat listesinin üstüne yazdıracağım. Teşekkür ederim E.
 
 # def_aksam @defne [saat>=18]
 Defne: Kapanışa yakın geldin, en güzel saat. Müşteri azalır, müzik kısılmaz.
@@ -121,7 +121,7 @@ Defne: Soldaki kazanacak. Ben hep soldakini tutarım, hep kaybederim.
 - Sağdakine bir çay bahse girerim {defne+2} -> son
   Kaybettim bile! Çayın geliyor. Bu damla işini federasyona bağlamak lazım.
 - Bu sefer soldaki alacak {defne+2} -> son
-  Aldı! Ceyhun, gelişin uğurluymuş. Loto oynayan biri olsaydım şimdi koşardım.
+  Aldı! E, gelişin uğurluymuş. Loto oynayan biri olsaydım şimdi koşardım.
 
 # def_gecmis @defne [defne>=45]
 Defne: Bugün eski iş yerimden biri aradı. Uluğbey'den. “Geri dön, masan duruyor” diyor. Masa duruyorsa bir sorun var bence.
@@ -154,13 +154,13 @@ Defne: Yok. Sabah dükkânın kapısını açarken anahtar biraz takılıyor ya,
   Doğru mu bilmem ama benim kararım. Eksiğiyle beraber.
 
 # def_menemen @defne [!def_menemen]
-Defne: Ceyhun, çok ciddi bir soru soracağım, arkadaşlığımızın geleceği buna bağlı. Menemen soğanlı mı olur, soğansız mı?
+Defne: E, çok ciddi bir soru soracağım, arkadaşlığımızın geleceği buna bağlı. Menemen soğanlı mı olur, soğansız mı?
 - Soğanlı {def_menemen=1,defne+1} -> def_menemen_sogan
 - Soğansız {def_menemen=2,defne+1} -> def_menemen_siz
 - Kim pişiriyorsa o bilir {def_menemen=3,defne+2} -> son
   Diplomat! Seni Birleşmiş Milletler'e yollamak lazım. Yolda acıkırsan soğanlı ye.
 # def_menemen_sogan
-Defne: Oh be! Kerem'le bu yüzden iki tava kullanıyoruz. İki tava Ceyhun, iki ayrı sünger.
+Defne: Oh be! Kerem'le bu yüzden iki tava kullanıyoruz. İki tava E, iki ayrı sünger.
 - Barış masası kurayım mı? {defne+1} -> son
   Kurma, seviyoruz bu kavgayı. Pazar sabahlarımız onunla geçiyor.
 - Haklı olan sensin {defne+2,kerem-1} -> son
@@ -336,7 +336,7 @@ Defne: Takmam ama takanı da yargılamam. Halit Usta'nın kolu öyle, o kol olma
   Duydu. “Kolu severim, şirketi sevmem” dedi. Biraz katıdır ama özü sağlamdır.
 
 # def_para @defne [para>=1000000]
-Defne: Ceyhun, mahallede bir şey konuşuluyor: Cebin dolmuş. Sevindim. Yüzün de gülsün biraz, onu göremedim.
+Defne: E, mahallede bir şey konuşuluyor: Cebin dolmuş. Sevindim. Yüzün de gülsün biraz, onu göremedim.
 - Bir şey değişmedi ki {defne+2} -> son
   İyi. Değişirse söylerim. Dost dediğin cüzdanın değil, suratın hakkında konuşur.
 - Dükkâna ortak olayım {defne+1} -> def_para_ortak
@@ -350,7 +350,7 @@ Defne: Olmaz. Dostla ortak olunca ya dost gidiyor ya dükkân. Ama plak alırsan
   Teklifin yeter. Yeminle içim ısındı.
 
 # def_ozur @defne! [defne<20]
-Defne: Ceyhun. Kapıyı kapatmadım, ama bu ara bana karşı biraz kırıcıydın. Bunu içimde tutmak istemiyorum.
+Defne: E. Kapıyı kapatmadım, ama bu ara bana karşı biraz kırıcıydın. Bunu içimde tutmak istemiyorum.
 - Haklısın, özür dilerim {defne+20} -> son
   Tamam. Uzatmayı sevmem. Otur, kahve soğumasın.
 - Kastım o değildi {defne+12} -> son
@@ -382,7 +382,7 @@ Defne: Hoş geldin. Bugün bir şey olmadı, anlatayım: Hiç. Ne güzel değil 
 # def_kerem_hediye @defne [saat>=11,!def_hediye]
 Defne: Bana akıl ver. Kerem'in doğum günü yaklaşıyor. Ne alsam “niye masraf ettin” deyip üç gün onunla uyuyor.
 - Babasından kalan saati tamir ettir {def_hediye=1,defne+4,kerem+2} -> son
-  Çekmecedeki saat! Kendisi tamir edemedi, eli varmıyor. Ceyhun, bu çok güzel fikir.
+  Çekmecedeki saat! Kendisi tamir edemedi, eli varmıyor. E, bu çok güzel fikir.
 - Kaliteli tornavida takımı {def_hediye=2,defne+2} -> son
   Benimkini geri verirse olur. Tamam, bu iki kişiye birden hediye.
 - Birlikte bir gün, telefonsuz {def_hediye=3,defne+3} -> son
@@ -395,7 +395,7 @@ Defne: Hediye meselesi oldu! Kerem hiçbir şey demedi. Kerem! Beş dakika sustu
   “Gözüme lehim dumanı kaçtı” dedi. Evde lehim yoktu.
 
 # def_siddet @defne! [olay_siddet>=2]
-Defne: Ceyhun, bir şey soracağım, kızmadan. Dün sokakta silah sesi duyduk. Mahalle seni konuşuyor. İyi misin?
+Defne: E, bir şey soracağım, kızmadan. Dün sokakta silah sesi duyduk. Mahalle seni konuşuyor. İyi misin?
 - Mecbur kaldım {defne+1} -> def_siddet_dinle
 - Karışma bu işe {defne-3} -> son
   Karışmam. Ama kapımın önünden geçerken elin titriyordu, onu da görmemiş olamam.
@@ -409,7 +409,7 @@ Defne: Seni yargılamıyorum. Sadece akşam eve sağ dön diyorum. Kerem sen ara
 
 // ================================================================ TELEFONDA DEFNE
 # def_tel @ara_defne [saat>=9]
-Defne: Efendim Ceyhun? Bir saniye, müziği kısayım. Tamam, seni duyuyorum.
+Defne: Efendim E? Bir saniye, müziği kısayım. Tamam, seni duyuyorum.
 - Dükkân açık mı? -> def_tel_acik
 - Kerem yanında mı? -> def_tel_kerem
 - Sesini duyayım dedim {defne+2} -> def_tel_nasil
@@ -434,7 +434,7 @@ Defne: Ne güzel. İyiyim ben. Kırkbeşlik de iyi, az önce faturaların üstü
 - Sana bir selam vereyim dedim {defne+2} -> son
   Aleykümselam, başım gözüm üstüne. Denizde dikkat et, hava dönecek diyorlar.
 # def_tel_gece @ara_defne [saat<9]
-Defne: Ceyhun? Saat kaç? Bir şey mi oldu, iyi misin?
+Defne: E? Saat kaç? Bir şey mi oldu, iyi misin?
 - Uyku tutmadı {defne+1} -> def_tel_gece_uyku
 - Yanlış bastım, uyu sen {defne-1} -> son
   Tamam. Korkuttun ama. Yarın kahveyi sen ısmarlıyorsun.

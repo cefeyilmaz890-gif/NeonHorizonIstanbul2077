@@ -55,6 +55,8 @@ namespace NeonHorizon.EditorTools
             {
                 if (cmd == "yapim") { Log("yapim basladi"); Log(NHYapim.Kur()); Log("YAPIM BITTI"); }
                 else if (cmd == "refresh") { Log("refresh"); AssetDatabase.Refresh(); }
+                else if (cmd == "kayitdene") { Log("KAYIT DENEMESI" + NHKayitDene.Dene()); Log("KAYIT BITTI"); }
+                else if (cmd == "diyalogdene") { List<string> dh = NHDefne.Denetle(); Log("DİYALOG " + NHDefne.Graf.Sayim() + " sorun " + dh.Count + (dh.Count > 0 ? "\n   " + string.Join("\n   ", dh.Take(12)) : "")); Log("DİYALOG BITTI"); }
                 else if (cmd == "hareket") { Log(NHKarakter.Hareketler()); Log("HAREKET HAZIR"); }
                 else if (cmd == "animaktar") { Log(NHKarakter.EkAnimasyon()); Log("ANIM HAZIR"); }
                 else if (cmd == "probe") { File.WriteAllText(Path.Combine(Dir, "probe.txt"), NHKarakter.Build()); Log("PROBE"); }

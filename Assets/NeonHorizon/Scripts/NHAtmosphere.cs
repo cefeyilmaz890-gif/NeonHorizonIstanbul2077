@@ -82,7 +82,8 @@ namespace NeonHorizon
             }
         }
 
-        public string Clock { get { int h = (int)hour, m = (int)((hour - h) * 60); return h.ToString("00") + ":" + m.ToString("00"); } }
+        private int saatDk = -1; private string saatY = "";
+        public string Clock { get { int h = (int)hour, m = (int)((hour - h) * 60); if (saatDk != h * 60 + m) { saatDk = h * 60 + m; saatY = h.ToString("00") + ":" + m.ToString("00"); } return saatY; } }   // yazı dakikada bir kurulur
         public float RainAmount => rain;
         public void Configure(int lights, bool refl)
         {

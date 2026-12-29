@@ -1,5 +1,5 @@
 # 1 | Düz Deniz
-mesaj Defne | Ceyhun, dükkâna bir uğra. Elime bir bant geçti. Sesi tanıyınca kapıyı kilitledim.
+mesaj Defne | E, dükkâna bir uğra. Elime bir bant geçti. Sesi tanıyınca kapıyı kilitledim.
 git kapi:Cızırtı Plak ve Kahve | Cızırtı'ya git, Defne'yi bul | Defne
 Defne: Kapıyı kapat. Bu bant dün gece kutuların arasından çıktı, üstünde tek kelime var: "Fırtına".
 Defne: Makaraya taktım. Önce cızırtı, sonra bir adam. Kanal on altıdan sesleniyor. Dinle.
@@ -8,7 +8,7 @@ Bant: ...tekrar ediyorum, deniz düz. Rüzgâr yok. Karşımda Kadırga bandıra
 ? Bandı bir daha sar. => bant
 Defne: Biliyorum. O yüzden seni aradım, polisi değil.
 [bant] Defne: Sonuna sardım. En sonda bir şey daha var: "Telsizi çocuğa bırakın" diyor. Çocuk sensin herhâlde.
-Defne: O gece herkes fırtına dedi. Ben Uluğbey'de ses temizlerdim Ceyhun, fırtınanın sesi olur. Bu bantta rüzgâr yok.
+Defne: O gece herkes fırtına dedi. Ben Uluğbey'de ses temizlerdim E, fırtınanın sesi olur. Bu bantta rüzgâr yok.
 git semt:Kalamış | Kalamış'ta Kerem'i bul | Kerem
 Kerem: Babanın telsizi mi? Kardeşim onu ben sakladım. Sen o hafta kimseyle konuşmuyordun, soramadım.
 Kerem: Marinadaki dolapta duruyor. Ama iki gündür dolabın önünde takım elbiseli tipler dolaşıyor. Tekneci değiller, ayakkabıları temiz.
@@ -49,7 +49,7 @@ Lara: Stüdyo kaydı Uluğbey'in temizleme programından geçiyor. Gürültüyü
 Lara: Sinyalin geldiği anteni buldum, Acıbadem'de bir çatı. Araba sende mi? Kapatmadan yetişelim.
 surus 210 semt:Acıbadem | Anteni kapatmadan Acıbadem'e yetiş
 is 7 | Sinyali kaydediyorsun
-Lara: Sayı saymıyor Ceyhun. Koordinat okuyor. Hepsi Abıhayat'ın üstüne düşüyor.
+Lara: Sayı saymıyor E. Koordinat okuyor. Hepsi Abıhayat'ın üstüne düşüyor.
 para 16000
 
 # 4 | Uyku Paketi
@@ -57,7 +57,7 @@ git kapi:Abıhayat Biyoteknoloji | Abıhayat'a git
 kat 0 2 | Laboratuvar katına çık
 is 9 | Numune dolabını tarıyorsun
 bilgi Numune 016: "Denizci. Erkek. Ses sağlam. Uyku paketi için uygun." Tarih, fırtına gecesinden üç gün sonra.
-Defne: (Telsizden) Üç gün sonra mı? O zaman o gece ölmemiş Ceyhun. Almışlar.
+Defne: (Telsizden) Üç gün sonra mı? O zaman o gece ölmemiş E. Almışlar.
 ? Uyku paketi dedikleri rüyalar... insanların anıları mı? => 
 ? Şu an konuşamam. => 
 Defne: (Telsizden) Rüyalarını kiralıyorlar. Ses en ucuz kısmı, bir insanın sesini alınca gerisi peşinden geliyor.
@@ -103,7 +103,7 @@ para 40000
 git kapi:Cızırtı Plak ve Kahve | Defne'ye git | Defne
 Defne: Adımı gördün, değil mi. Yüzünden belli.
 Defne: Bana bir dosya geldi. "Deniz gürültüsü, temizle." Altında bir insan vardı. Sesi kısık, sayı sayıyordu. Müdür "parazit" dedi. Ben de sildim.
-Defne: Ertesi gün istifa ettim ama silmiştim bir kere. O bandı dükkânın arkasında bulmadım Ceyhun. Sekiz yıldır orada duruyordu.
+Defne: Ertesi gün istifa ettim ama silmiştim bir kere. O bandı dükkânın arkasında bulmadım E. Sekiz yıldır orada duruyordu.
 ? Sekiz yıl sustun. => defne_kir
 ? Sonunda anlattın. Bu da bir ses. => defne_af
 [defne_af] Defne: Bunu hak etmedim. Ama geri de vermem.
@@ -144,7 +144,7 @@ para 48000
 # 10 | Çekirdek
 kat 4 c | Çekirdeğe in
 Kaptan: Telsizi getirmişsin. Pili bitmedi mi onun?
-Kaptan: Bedenim gitti Ceyhun. Sesim kaldı. İki yüz on bir kişiye sayı saydırıyorum, bırakırsam unutacaklar.
+Kaptan: Bedenim gitti E. Sesim kaldı. İki yüz on bir kişiye sayı saydırıyorum, bırakırsam unutacaklar.
 Kaptan: Buradan üç kapı açılır. Hepsini gördüm, hiçbirinden geçemedim. Seçmek sana düştü.
 ? Hepsini uyandır, bütün şehir duysun. => son_yayin
 ? Yeter baba. Hepsini uyut, sen de uyu. => son_sessiz
@@ -169,7 +169,7 @@ git semt:Moda | Moda'ya dön | Defne
 [son_sessiz] Defne: Dün gece bir an bütün cızırtılar sustu. Plaktakiler bile. Anladım.
 [son_sessiz] Defne: Kimse bilmeyecek. Sen bileceksin, ben bileceğim. Bazı şeylere iki kişi yeter.
 [son_satis] Defne: Paran yatmış. Banka bana da mesaj attı, ortak hesap sanmışlar. Komik değil mi?
-[son_satis] Defne: Bandı geri al Ceyhun. Dükkânda çalmıyorum artık.
+[son_satis] Defne: Bandı geri al E. Dükkânda çalmıyorum artık.
 [son_ev] Defne: Telsizi tezgâha koydum. Sabah altıda "poyraz üç, deniz düz" dedi. Çayı döktüm.
 [son_ev] Defne: Kerem'e de laf atmış, uçurtma için. Adam sekiz yıldır ilk kez güldü.
 [kerem_kir] mesaj Kerem | Uzaktayım ama radyoyu dinliyorum. Kızmaya devam et, hakkın. Ben de aramaya devam edeyim.

@@ -6,7 +6,7 @@ namespace NeonHorizon
         public const string Metin = @"
 // ================================================================ KEREM
 # ker_dukkan @kerem
-Kerem: C, bir şey soracağım, gülme. Dükkân açsak adı ne olsun? “C ve K Elektromekanik” diyorum, içime siniyor.
+Kerem: E, bir şey soracağım, gülme. Dükkân açsak adı ne olsun? “E ve K Elektromekanik” diyorum, içime siniyor.
 - Neden önce benim harfim? {kerem+2} -> ker_dukkan_harf
 - “Kerem Usta ve Çırağı” {kerem+2} -> son
   Çırak sen misin? Tamam, sabah altıda gel, yerleri sil, çayı demle.
@@ -65,7 +65,7 @@ Kerem: Açtım. İki kablo, bir de dua. Para uzattı, almadım. Kolu açılınca
 - Risk alıyorsun {kerem+1,ker_kol} -> son
   Alıyorum. Birinin eli kapanmışken elim kolum bağlı duramam, hem de kelimesi kelimesine.
 # ker_implant_imza
-Kerem: Kırk altı sayfa sözleşme C. Kolu kopmuş adama kırk altı sayfa okutuyorlar. Sen okur muydun?
+Kerem: Kırk altı sayfa sözleşme E. Kolu kopmuş adama kırk altı sayfa okutuyorlar. Sen okur muydun?
 - Okumazdım, haklısın {kerem+3} -> son
   Kimse okumaz. Onlar da onu biliyor zaten. Neyse, sinirlendim, simit alalım.
 - Ben yine de okurdum {kerem-1} -> son
@@ -94,10 +94,10 @@ Kerem: Baban gibi. O da radyoyu direğe asardı, gol olunca düdük çalardı. M
 - Düdük hâlâ duruyor {kerem+4} -> son
   Duruyor mu? O zaman bu akşam çalıyoruz. Yenilsek de çalıyoruz.
 - Onu hatırlaman iyi geldi {kerem+4} -> son
-  Hatırlarım tabii. O tekne benim de çocukluğum C, kirasız oturmuşum.
+  Hatırlarım tabii. O tekne benim de çocukluğum E, kirasız oturmuşum.
 
 # ker_anne @kerem [saat>=9]
-Kerem: Annem yine seni sordu. “Ceyhun üşütmesin, atkısı var mı?” diyor. Ben iki gün hastayım, bana “perdeyi tak” dedi.
+Kerem: Annem yine seni sordu. “E üşütmesin, atkısı var mı?” diyor. Ben iki gün hastayım, bana “perdeyi tak” dedi.
 - Ellerinden öperim, söyle {kerem+2} -> ker_anne_yemek
 - Atkıyı kaybettim, söyleme {kerem+2} -> son
   Onu ben mi söylerim? Kadın üç günde örer, kaybettiğini duyarsa iki tane örer, ikincisi ceza.
@@ -136,7 +136,7 @@ Kerem: Biliyordu tabii. Uçurtmanın ipini kim düğümlemişti sanıyorsun? Biz
 # ker_araba @kerem [araba>=1]
 Kerem: Yeni arabanın sesini dinledim. Üçüncü viteste hafif bir “tık” var. Onu bana bırak, gece uyuyamam yoksa.
 - Al, ne istersen yap {kerem+3} -> son
-  Ne istersem mi? Bu cümleyi bana bir daha söyleme C, tanıkların olmadığı yerde hele.
+  Ne istersem mi? Bu cümleyi bana bir daha söyleme E, tanıkların olmadığı yerde hele.
 - Tık karakteri onun {kerem+1} -> son
   Karaktermiş. Pistonun karakteri mi olur? Tamam, bir hafta. Sonra kaçırıyorum arabayı.
 - Beraber bakalım {kerem+4} -> son
@@ -150,7 +150,7 @@ Kerem: Yağmur başladı mı aklıma sizin sokak gelir. Leğenleri kapının ön
   Batarsa çıkarırız. Yüzmeyi benden öğrenmedin ama çıkarmayı benden öğrendin.
 
 # ker_para @kerem [para<5000]
-Kerem: C, lafı uzatmayacağım. Elin dar bu ara, yürüyüşünden belli. Bende biraz var, sormadan söylüyorum.
+Kerem: E, lafı uzatmayacağım. Elin dar bu ara, yürüyüşünden belli. Bende biraz var, sormadan söylüyorum.
 - Al dersen almam {kerem+2} -> son
   Biliyorum, o yüzden buzdolabını doldurdum. Teknedekini. Anahtar saksının altındaymış, değiştir onu.
 - Bir haftalığına alayım {para+5000,kerem+3} -> son
@@ -170,7 +170,7 @@ Kerem: Bir ekmek makinesi. Kendini fırın sanıyor, bağırıyor. Sahibi “gec
 - Hangi kanal? {kerem+2} -> son
   Boğaz FM. Makine benden zevkli. Sökmeye kıyamadım, kadına “özellik” dedim.
 - Kapat gitsin -> son
-  Kapatılmaz. O makine yalnız yaşayan birinin mutfağında C. Bırak konuşsun.
+  Kapatılmaz. O makine yalnız yaşayan birinin mutfağında E. Bırak konuşsun.
 
 // ================================================================ LARA
 # lar_duvar @lara
@@ -179,7 +179,7 @@ Lara: Şu duvara bak. Dört kat boya, altında 2040'tan bir “kiralık oda” y
 - Fotoğrafını çekelim {lara+2} -> son
   Çek. Ama ışık soldan gelsin, sen de kadraja girme. Tamam, gölgen kalabilir.
 - Duvar işte {lara-2} -> son
-  Bir gün bir duvarı özleyeceksin C. O gün beni ara, “demiştim” demeyeceğim. Belki bir kere.
+  Bir gün bir duvarı özleyeceksin E. O gün beni ara, “demiştim” demeyeceğim. Belki bir kere.
 # lar_duvar_ac
 Lara: Tırnağınla olmaz, bende spatula var. Neden çantamda spatula var, onu sorma.
 - Neden çantanda spatula var? {lara+2} -> son
@@ -223,7 +223,7 @@ Lara: Saçım neden mavi, onu soran çok oluyor. Sen hiç sormadın. Bu da bir �
 # lar_mavi_anne
 Lara: Annem resim yaparken mutlaka bir yere mavi koyardı. “Göz orada dinlensin” derdi. Ben de insanlar bana bakınca dinlensin diye...
 - Dinleniyorum {lara+5,lar_mavi} -> son
-  ~ Bir an sana bakıyor, sonra kapüşonunu çekiyor: “Bunu söyleyip yürümeye devam edemezsin C. Yürü.”
+  ~ Bir an sana bakıyor, sonra kapüşonunu çekiyor: “Bunu söyleyip yürümeye devam edemezsin E. Yürü.”
 - Annen gurur duyardı {lara+3,lar_mavi} -> son
   Bilmiyorum. Bilmek isterdim. Neyse, konu değiştirme hakkımı kullanıyorum.
 - Ben daha çok yoruluyorum ama {lara+2} -> son
@@ -246,7 +246,7 @@ Lara: Yorgun olduğunu. Bak, şu apartmanda dört pencere yanıyor. Dördü de m
 # lar_yagmur @lara [yagmur]
 Lara: Yağmurda neon suya akıyor, bak. Reklam panosu yerde anlamsız bir resim oluyor. Şehrin en iyi sergisi, giriş bedava.
 - Şu mor birikinti benim favorim {lara+3} -> son
-  İyi göz. Kompozisyonu bozmadan etrafından dolaş. Bastın. C, bastın!
+  İyi göz. Kompozisyonu bozmadan etrafından dolaş. Bastın. E, bastın!
 - Bir çay içelim, ıslandın {lara+3} -> son
   Olur. Ama camın kenarı. Sergiyi yarıda bırakmam.
 
@@ -287,7 +287,7 @@ Lara: İyiyim. Bir buçuk saattir bir teyzenin balkonundayım, sokağı çekiyor
   Söyledim. “Evli mi?” diye soruyor. Kapatıyorum ben.
 
 # lar_siddet @lara! [olay_siddet>=3]
-Lara: Bir görüntü düştü önüme C. Sokakta silah, koşan insanlar. Yüzün net değil ama yürüyüşün belli. Silmedim, sana soruyorum.
+Lara: Bir görüntü düştü önüme E. Sokakta silah, koşan insanlar. Yüzün net değil ama yürüyüşün belli. Silmedim, sana soruyorum.
 - Kendimi korudum {lara+2} -> son
   Buna inanmak istiyorum. İnanıyorum da. Ama o karede koşan bir çocuk var, onu da gör.
 - Sil onu {lara-4} -> son
@@ -307,7 +307,7 @@ Lara: Fark etmez dedim çünkü ne desem lahmacuna bağlıyorsun.
   Kerem: Kardeşlik bitti, resmen bitti. Ben sizin tabaktan da yiyeceğim ama.
 # eki_lahmacun
 Kerem: Demokrasi kazandı!
-Lara: Bir oy sen, bir oy C. Buna koalisyon denir.
+Lara: Bir oy sen, bir oy E. Buna koalisyon denir.
 - Yanında ayran, Lara'ya iki limon {lara+3,kerem+2} -> son
   Lara: Limonu hatırladın. Peki, muhalefeti yumuşattın.
 - Azınlık haklarını koruyoruz {lara+2,kerem+1} -> son
@@ -334,7 +334,7 @@ Lara: Ve o birileri hep yoruluyor Kerem. Bir düşün bunu.
   Kerem: Defne'nin kahvesinden. Kafa açıyor.
 # eki_isik
 Lara: Teşekkür ederim. Yazılı da isterim.
-Kerem: Tamam, ışığı ben tutarım. Zaten hep feneri ben tutuyorum, C yanlış yere tutuyor.
+Kerem: Tamam, ışığı ben tutarım. Zaten hep feneri ben tutuyorum, E yanlış yere tutuyor.
 - Doğru, itiraf ediyorum {kerem+2} -> son
   Kerem: Kayda geçti. Lara, kamerayı kapatma sakın.
 # eki_tamir
@@ -360,24 +360,24 @@ Kerem: Hanımefendi, bir şikâyetim var. Bu dükkânda çok güzel biri çalı�
 Defne: Şikâyet formu arkada, beyefendi. Doldururken bana bakmayın, yazınız kayıyor.
 - Ben bir plaklara bakayım {defne+2,kerem+2} -> cif_plak
 - Ben de buradayım, hatırlatayım {defne+2,kerem+1} -> son
-  Defne: Ay Ceyhun! Kusura bakma. Bu adam gelince ses ayarım bozuluyor.
+  Defne: Ay E! Kusura bakma. Bu adam gelince ses ayarım bozuluyor.
   Kerem: Bizi ayıran tek şey sensin kardeşim. Yani ortadaki masa. Çayını oraya koydum.
 # cif_plak
 ~ Rafların arkasından gülüşlerini duyuyorsun. Kerem fısıldadığını sanıyor, bütün Moda duyuyor.
 Defne: Yakandaki yağ lekesi kalp şeklinde. Bilerek mi yaptın?
 Kerem: Yok ama öyle bir ustalığım varmış demek ki.
 - Kalp değil o, conta izi {kerem+2,defne+2} -> son
-  Defne: Ceyhun, bu contayı çerçeveletirim ben.
+  Defne: E, bu contayı çerçeveletirim ben.
   Kerem: Bozma şurada kurduğum havayı lan!
 - Duymamış gibi yap {defne+2} -> son
-  Kerem: C'nin sırtı bize dönük ama omuzları gülüyor, bak.
+  Kerem: E'nin sırtı bize dönük ama omuzları gülüyor, bak.
 
 # cif_menemen @cift [def_menemen]
-Defne: Kerem, Ceyhun da cevap verdi menemen meselesine. Mahkeme kararı gibi, saygı göstereceksin.
+Defne: Kerem, E da cevap verdi menemen meselesine. Mahkeme kararı gibi, saygı göstereceksin.
 Kerem: Benim temyiz hakkım var. Ustam, soğan dediğin menemenin sesini bastırır, sen sesçisin, anlarsın.
 - Yarı soğanlı yarı soğansız {defne+2,kerem+2} -> son
   Defne: Tek tavada mı? Sınır çizgisi ne olacak?
-  Kerem: Biber. Biberden sınır. C, sen dâhisin.
+  Kerem: Biber. Biberden sınır. E, sen dâhisin.
 - Ben ikisini de yerim {defne+2,kerem+2} -> son
   Kerem: En akıllımız bu. Karnı hep tok, vicdanı hep rahat.
 - Bu kavgaya bir daha girmem {defne+1} -> son
@@ -388,10 +388,10 @@ Defne: Ellerine bak, yine kesmişsin. Otur şuraya.
 Kerem: Bir şey değil Defnem, vida benden daha kötü durumda.
 ~ Defne çekmeceden küçük bir kutu çıkarıyor. Kutunun üstünde “Kerem” yazıyor. Belli ki sık açılıyor.
 - Seni düşünen biri olması güzel {kerem+4,defne+2} -> son
-  Kerem: Güzel mi? Şu kutuya bak C. Üstünde adım yazıyor. Bana kimse kutu ayırmamıştı.
+  Kerem: Güzel mi? Şu kutuya bak E. Üstünde adım yazıyor. Bana kimse kutu ayırmamıştı.
   Defne: Çünkü kimsenin çekmecesi bu kadar yara bandı görmemiştir. Kıpırdama.
 - Eldiven diye bir şey var {defne+3} -> son
-  Defne: Teşekkür ederim Ceyhun! Yalnız değilmişim.
+  Defne: Teşekkür ederim E! Yalnız değilmişim.
   Kerem: Eldivenle vidayı hissedemiyorum. Tamam, tamam, bakma öyle. Takacağım.
 
 # cif_dans @cift [gece]
@@ -432,7 +432,7 @@ Kerem: Tamamen kaza. Tutanak tutalım, bir süre böyle kalmamız gerekecek.
 - Beni de alın kadraja {lara+2,defne+2,kerem+2} -> uc_foto_cek
 - Ben çekeyim, Lara da girsin {lara+4,defne+1} -> uc_foto_lara
 # uc_foto_cek
-Lara: Üç, iki... C, denize değil bize bak. Gözün hep kaçıyor.
+Lara: Üç, iki... E, denize değil bize bak. Gözün hep kaçıyor.
 Defne: Kırkbeşlik de girdi, tamam, aile tamam.
 - Bunu saklayalım {lara+2,defne+2,kerem+2,uc_foto} -> son
   Lara: Basacağım. Ekranda değil, kâğıtta. Kâğıt şarj istemiyor.
@@ -441,7 +441,7 @@ Lara: Ben mi? Ben hep bu taraftayım, öbür tarafta ellerimi nereye koyacağım
 Defne: Koluma gir. Oldu işte. Bak, tam sığdık.
 - Kıpırdamayın, çok güzel {lara+3,defne+2,kerem+1,uc_foto} -> son
   Lara: On yıldır ilk defa bir fotoğrafta varım. Bulanıksa söyleme, öyle severim.
-  Kerem: Bulanık değil, C'nin eli titremiş. Demek ki duygulanmış, vay be.
+  Kerem: Bulanık değil, E'nin eli titremiş. Demek ki duygulanmış, vay be.
 # uc_foto_son @uclu! [uc_foto]
 Defne: Fotoğrafı tezgâhın arkasına astım. Müşteriler “aileniz mi?” diye soruyor.
 Kerem: Ne diyorsun peki?
@@ -490,7 +490,7 @@ Defne: Selma Hanım. Kadın bizi de gömer, tabelayı da.
 - Biz kalırız {defne+3,kerem+3,lara+3} -> uc_sehir_biz
 - Deniz {lara+3} -> son
   Lara: Umarım. Onu bile taşımaya kalkarlar, ihale açarlar.
-  Kerem: Taşısınlar bakalım, C arkasından gider, geri getirir.
+  Kerem: Taşısınlar bakalım, E arkasından gider, geri getirir.
 - Hiçbir şey kalmaz {lara-1,defne-1} -> son
   Defne: Olsun. Bugün var ya. Çayını iç, bugün soğuyor.
 # uc_sehir_biz

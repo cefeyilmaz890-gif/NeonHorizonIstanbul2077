@@ -120,7 +120,7 @@ namespace NeonHorizon
         private void OnDestroy()
         {
             bitti = true; while (done.TryDequeue(out NHChunkData c)) c.Bosalt();
-            foreach (Near n in near.Values) { n.pisir?.Wait(); n.pProps?.Bosalt(); n.pCol?.Bosalt(); }
+            foreach (Near n in near.Values) { try { n.pisir?.Wait(); } catch (System.AggregateException e) { Debug.LogException(e); } n.pProps?.Bosalt(); n.pCol?.Bosalt(); }
         }
     }
 }

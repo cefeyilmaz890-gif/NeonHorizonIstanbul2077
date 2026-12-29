@@ -79,7 +79,7 @@ namespace NeonHorizon
     /// <summary>Kıraathanede 101 okey: Ceyhun, Lara, Kerem, Defne. Üç el oynanır, en düşük puan kazanır.</summary>
     public class NHOkey : MonoBehaviour
     {
-        private static NHOkey me; public static bool Acik => me != null; public static readonly string[] Ad = { "Ceyhun", "Lara", "Kerem", "Defne" }; private static readonly int[] Huy = { 0, 0, 1, 2 }; private static readonly Color[] Renkler = { new Color(.85f, .1f, .12f), new Color(.85f, .55f, .02f), new Color(.1f, .3f, .85f), new Color(.08f, .08f, .1f) };
+        private static NHOkey me; public static bool Acik => me != null; public static readonly string[] Ad = { "E", "Lara", "Kerem", "Defne" }; private static readonly int[] Huy = { 0, 0, 1, 2 }; private static readonly Color[] Renkler = { new Color(.85f, .1f, .12f), new Color(.85f, .55f, .02f), new Color(.1f, .3f, .85f), new Color(.08f, .08f, .1f) };
         private NHHud hud; private NHOkeyEl e; private readonly int[] puan = new int[4]; private int elNo, secili = -1; private readonly int[] raf = new int[30]; private float bekle; private long bahis; private bool son; private string soz = "", bilgi = ""; private Color sozR = Color.white;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Sifirla() => me = null;
         public static void Ac(NHHud h, long b) { if (me != null || !NHSave.Pay(b)) return; me = new GameObject("Okey").AddComponent<NHOkey>(); me.hud = h; me.bahis = b; me.Yeni(); me.Soyle(Random.Range(1, 4), "başlarken"); }

@@ -48,8 +48,8 @@ Taksici: Nasıl olsun, kırmızı. Harita “yirmi dakika” diyor. Harita benim
 
 # sok_ogr_aksam @sokak [saat>=18]
 Öğrenci: Abi, bir şey soracağım. Sınav haftası üçümüz bir odada kalıyoruz, ısıtıcı bozuldu. Tamirci bilir misin, ucuzundan?
-- Kerem diye biri var, söyle “C yolladı” {itibar+4,kerem+1,sok_isitici} -> son
-  “C yolladı.” Şifre gibi, çok havalı. Allah razı olsun abi.
+- Kerem diye biri var, söyle “E yolladı” {itibar+4,kerem+1,sok_isitici} -> son
+  “E yolladı.” Şifre gibi, çok havalı. Allah razı olsun abi.
 - Al, yenisini alın {para-900,itibar+6} -> son
   Olmaz... Yani olur ama borç yazıyorum. Mezun olunca şantiyene bedava proje çizerim.
 - Kalın giyinin {itibar-1} -> son
@@ -609,7 +609,7 @@ Piknikçi: Gel otur, mangal yandı, köz tam kıvamında. Tanımıyoruz seni ama
 - Belki senin bahçendir artık {itibar+3} -> son
   Bunu hiç böyle düşünmedim. Kira ödemediğim tek yer olur.
 # lar_bahce @lara! [bahce]
-Lara: Yolladığın adamın rüyasını duydum. Erik ağacı, mavi leğen. C, o bahçe bende var. Küçükyalı, 2059, arşivde bir fotoğraf.
+Lara: Yolladığın adamın rüyasını duydum. Erik ağacı, mavi leğen. E, o bahçe bende var. Küçükyalı, 2059, arşivde bir fotoğraf.
 - Adama gösterdin mi? {lara+4} -> son
   Gösterdim. Uzun süre baktı, “leğenin kırığı bu tarafta değildi” dedi. Sonra ikimiz de sustuk.
 - Çip kimindi peki? {lara+3} -> son

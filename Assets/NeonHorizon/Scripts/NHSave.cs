@@ -36,9 +36,9 @@ namespace NeonHorizon
         public static List<string> Haber => d.haber ??= new List<string>();
         public static bool Egitim { get => d.egitim; set { d.egitim = value; Write(); } } public static string Otel { get => d.otel ?? ""; set { d.otel = value; Write(); } } public static string Isaret { get => d.isaret ?? ""; set { d.isaret = value; Write(); } }
         /// <summary>Sıfırdan başlar. Eski kayıt aynı anahtarın _eski halinde durur. Şehir yeniden yüklenene kadar yazma kapalıdır; kapanan sistemler eski veriyi geri yazamaz.</summary>
-        public static void YeniOyun() { string s = PlayerPrefs.GetString(Anahtar, ""); if (s.Length > 2) PlayerPrefs.SetString(Anahtar + "_eski", s); d = new Data(); PlayerPrefs.DeleteKey(Anahtar); PlayerPrefs.Save(); kilit = true; }
-        public static void Load() { kilit = false; string s = PlayerPrefs.GetString(Anahtar, ""); d = s.Length > 0 ? Coz(s) : null; if (d == null && s.Length > 0) Kurtar(s); if (d == null) d = new Data(); else if (d.surum != Surum) NHKayit.Yedekle(Yuva, s, "surum" + d.surum); else NHKayit.Yedekle(Yuva, s); oto = yedek = 0; if (d.cars == null) d.cars = new List<NHCarSpec>(); if (!d.getz) { d.getz = true; if (!d.cars.Exists(c => c.type == NHModels.Getz)) d.cars.Insert(0, new NHCarSpec { type = NHModels.Getz, paint = 2, neon = 1, id = "CGETZ", owned = true }); }   // başlangıç arabası
-            if (d.rep == null || d.rep.Length < 64) d.rep = new int[64]; if (d.xp == null || d.xp.Length < 4) d.xp = new float[4]; if (d.ammo == null || d.ammo.Length < 16) d.ammo = new int[16]; }
+        public static void YeniOyun() { string s = PlayerPrefs.GetString(Anahtar, ""); if (s.Length > 2) PlayerPrefs.SetString(Anahtar + "_eski", s); NHKayit.Ayir(Yuva); d = new Data(); PlayerPrefs.DeleteKey(Anahtar); PlayerPrefs.SetInt(Anahtar + "_yeni", 1); PlayerPrefs.Save(); kilit = true; }
+        public static void Load() { kilit = false; string s = PlayerPrefs.GetString(Anahtar, ""); d = s.Length > 0 ? Coz(s) : null; bool dondu = false; bool yeni = PlayerPrefs.GetInt(Anahtar + "_yeni", 0) == 1; if (yeni) PlayerPrefs.DeleteKey(Anahtar + "_yeni"); if (d == null && (s.Length > 0 || !yeni)) { Kurtar(ref s); dondu = d != null; } if (d == null) d = new Data(); else if (d.surum != Surum) NHKayit.Yedekle(Yuva, s, "surum" + d.surum); else NHKayit.Yedekle(Yuva, s); oto = yedek = 0; if (d.cars == null) d.cars = new List<NHCarSpec>(); if (!d.getz) { d.getz = true; if (!d.cars.Exists(c => c.type == NHModels.Getz)) d.cars.Insert(0, new NHCarSpec { type = NHModels.Getz, paint = 2, neon = 1, id = "CGETZ", owned = true }); }   // başlangıç arabası
+            if (d.rep == null || d.rep.Length < 64) d.rep = new int[64]; if (d.xp == null || d.xp.Length < 4) d.xp = new float[4]; if (d.ammo == null || d.ammo.Length < 16) d.ammo = new int[16]; if (dondu) Write(); }   // yedekten dönen kayıt hemen ana kayda yazılır
         public static string Siber { get => d.siber ?? ""; set { d.siber = value; Write(); } } public static string Diyalog { get => d.diyalog ?? ""; set { d.diyalog = value; Write(); } } public static string Loot { get => d.loot ?? ""; set { d.loot = value; Write(); } } public static int Lara => d.lara; public static int Kerem => d.kerem; public static void Bond(bool l, int v) { if (l) d.lara = Mathf.Clamp(d.lara + v, 0, 100); else d.kerem = Mathf.Clamp(d.kerem + v, 0, 100); Write(); }
         public static bool Love { get => d.love; set { d.love = value; Write(); } } public static bool Met { get => d.met; set { d.met = value; Write(); } }
         /// <summary>Mahalle hafızası: iyi davranış artırır, olay çıkarmak düşürür.</summary>
@@ -49,11 +49,11 @@ namespace NeonHorizon
         /// <summary>Kayıt biçiminin sürümü. Biçim değişince artırılır; eski kaydın kopyası "surumN" adıyla kalıcı saklanır.</summary>
         public const int Surum = 1; private static float oto, yedek; private static string uyari;
         private static Data Coz(string s) { if (string.IsNullOrEmpty(s) || s.Length < 3) return null; try { return JsonUtility.FromJson<Data>(s); } catch (System.Exception) { return null; } }
-        /// <summary>Ana kayıt okunamadı: bozuk metni sakla, en yeni sağlam yedeğe dön.</summary>
-        private static void Kurtar(string s)
+        /// <summary>Ana kayıt okunamadı ya da kayboldu: bozuk metni sakla, en yeni sağlam yedeğe dön.</summary>
+        private static void Kurtar(ref string s)
         {
-            PlayerPrefs.SetString(Anahtar + "_bozuk", s); PlayerPrefs.Save(); foreach (string y in NHKayit.Yedekler(Yuva)) if ((d = Coz(y)) != null) break;
-            uyari = d != null ? "Kaydın bozulmuştu, son yedekten açıldı" : "Kaydın okunamadı ve yedek yok; bozuk kayıt saklandı";
+            bool bos = s.Length == 0; if (!bos) { PlayerPrefs.SetString(Anahtar + "_bozuk", s); PlayerPrefs.Save(); } foreach (string y in NHKayit.Yedekler(Yuva)) if ((d = Coz(y)) != null) { s = y; break; }   // bozuk metin yedeklenmesin
+            uyari = d != null ? bos ? "Kaydın kaybolmuştu, son yedekten açıldı" : "Kaydın bozulmuştu, son yedekten açıldı" : bos ? null : "Kaydın okunamadı ve yedek yok; bozuk kayıt saklandı";
         }
         public static bool KonumVar(out Vector2 p) { p = new Vector2(d.kx, d.kz); return d.konum; } public static float Saat => d.saat;
         /// <summary>Otomatik kayıt: dakikada bir yer ve saat, on dakikada bir dosya yedeği.</summary>
