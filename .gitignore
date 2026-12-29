@@ -36,3 +36,18 @@ Desktop.ini
 # Unity crash recovery
 /Assets/_Recovery/
 /Assets/_Recovery.meta
+
+# Third-party source files: allowed in the game, not for public sharing. They stay on this PC.
+/Assets/DoubleL/
+/Assets/DoubleL.meta
+/Assets/Versatile Studio Assets/
+/Assets/Versatile Studio Assets.meta
+/Assets/Kevin Iglesias/
+/Assets/Kevin Iglesias.meta
+/Assets/EEJANAI_Team/
+/Assets/EEJANAI_Team.meta
+/Assets/Maxiomo/
+/Assets/Maxiomo.meta
+/Assets/NeonHorizon/Karakter/*.*
+/Assets/NeonHorizon/Karakter/Insan/**/*.anim
+/Assets/NeonHorizon/Karakter/Insan/**/*.anim.meta
